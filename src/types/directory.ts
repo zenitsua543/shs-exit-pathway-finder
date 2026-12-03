@@ -48,6 +48,11 @@ export interface InstitutionProfile {
   websiteUrl: string | null;
   websiteLabel: string;
   facebookUrl?: string;
+  contactInfo?: {
+    phone?: string;
+    email?: string;
+    admissionsUrl?: string;
+  };
   verificationStatus: VerificationStatus;
   summary?: string;
 }
@@ -92,6 +97,7 @@ export interface UniversityDirectoryEntry {
 export type AppRoute =
   | { view: 'home' }
   | { view: 'tracks' }
+  | { view: 'cluster-programs'; clusterId: ClusterId }
   | { view: 'strands' }
   | { view: 'strand-programs'; strandId: StrandId }
   | { view: 'program-detail'; programId: string }
@@ -100,7 +106,7 @@ export type AppRoute =
       programId?: string;
       strandId?: StrandId;
       institutionId?: string;
-      tab?: 'offerings' | 'institutions';
+      tab?: 'offerings' | 'institutions' | 'school-detail';
     }
   | { view: 'tesda'; strandId?: StrandId }
   | { view: 'about' };

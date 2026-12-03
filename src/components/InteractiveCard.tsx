@@ -59,7 +59,7 @@ export function InteractiveCard({
       }}
       whileHover={{ y: -4, scale: 1.01, transition: IOS_SPRING }}
       whileTap={{ scale: 0.97, transition: IOS_SPRING }}
-      className={`group relative overflow-hidden rounded-[24px] ios-card transform-gpu transition-shadow hover:border-[#D99B00]/50 hover:shadow-[0_16px_32px_-12px_rgba(92,58,33,0.16),0_0_0_1px_rgba(229,164,0,0.2)] ${className}`}
+      className={`group relative overflow-hidden rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_10px_24px_-14px_rgba(35,23,16,0.18)] transform-gpu transition-all hover:border-[#D99B00] hover:shadow-[0_4px_0_#D99B00,0_16px_32px_-14px_rgba(92,58,33,0.2)] ${className}`}
     >
       {/* Warm MMDBCSI gold specular pointer sheen */}
       <span

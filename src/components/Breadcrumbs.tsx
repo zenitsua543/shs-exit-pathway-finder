@@ -67,7 +67,7 @@ export function Breadcrumbs({
         whileTap={{ scale: 0.94 }}
         transition={{ type: 'spring', stiffness: 520, damping: 28 }}
         onClick={() => onNavigate(backRoute)}
-        className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl ios-card px-4 py-2 text-sm font-medium text-[#231710] whitespace-nowrap shrink-0 transition-colors hover:border-[#D99B00]/50"
+        className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap shadow-[0_2px_0_#D8C8B4] shrink-0 transition-colors hover:border-[#D99B00] hover:bg-white"
       >
         <ArrowLeft className="h-4 w-4 text-[#5C3A21]" aria-hidden="true" />
         <span>{backLabel}</span>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
-import { ArrowRight, BookOpen, Building2, Search, Wrench, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Building2, Compass, Search, Sparkles, Wrench, X } from 'lucide-react';
+import { SHS_CLUSTERS } from '../data/curriculum';
 import type { AppRoute } from '../types/directory';
 import { getInstitutionProgramCount, getProgramAvailabilitySummary } from '../utils/directory';
 import {
@@ -43,11 +44,26 @@ export function QuickFinderModal({
   const { programs, institutions } = searchGlobalDirectory(query);
   const { qualifications: tesdaPrograms, centers: tesdaCenters } =
     searchTesdaDirectory(query);
+  const normalizedQ = query.trim().toLowerCase();
+  const matchingClusters = normalizedQ
+    ? SHS_CLUSTERS.filter((cluster) =>
+        `${cluster.name} ${cluster.nameFil} ${cluster.summary} ${cluster.trackId}`
+          .toLowerCase()
+          .includes(normalizedQ),
+      ).slice(0, 5)
+    : [];
+  const matchesPeac =
+    normalizedQ.length >= 2 &&
+    ('peac voucher shs vp esc gastepe private education'.includes(normalizedQ) ||
+      normalizedQ.includes('peac') ||
+      normalizedQ.includes('voucher'));
   const hasAnyResults =
     programs.length > 0 ||
     institutions.length > 0 ||
     tesdaPrograms.length > 0 ||
-    tesdaCenters.length > 0;
+    tesdaCenters.length > 0 ||
+    matchingClusters.length > 0 ||
+    matchesPeac;
 
   return (
     <AnimatePresence>
@@ -87,7 +103,7 @@ export function QuickFinderModal({
                 whileTap={{ scale: 0.92 }}
                 onClick={onClose}
                 aria-label="Close quick search"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>
@@ -107,7 +123,7 @@ export function QuickFinderModal({
                       'Nursing',
                       'Accountancy',
                       'Cookery',
-                      'Solar',
+                      'PEAC',
                       'TESDA',
                       'BPSU',
                     ].map((term) => (
@@ -115,7 +131,7 @@ export function QuickFinderModal({
                         key={term}
                         type="button"
                         onClick={() => setQuery(term)}
-                        className="rounded-xl border border-[#5C3A21]/12 bg-white px-3 py-1.5 text-xs font-medium text-[#433227] hover:border-[#D99B00] hover:text-[#5C3A21]"
+                        className="rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-1.5 text-xs font-bold text-[#433227] hover:border-[#D99B00] hover:bg-[#FEF7E0] hover:text-[#5C3A21]"
                       >
                         {term}
                       </button>
@@ -133,6 +149,68 @@ export function QuickFinderModal({
                 </div>
               ) : (
                 <div className="space-y-6">
+                  {matchesPeac && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>PEAC &amp; Student Assistance</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onNavigate({ view: 'about' });
+                        }}
+                        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D99B00]/50 bg-[#FEF7E0] px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/25"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-[#231710]">
+                            PEAC SHS Voucher &amp; ESC Guide (with Grade 12 RA 10931 / TES distinction)
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#5C4738]">
+                            Open official PEAC resources, OVAP voucher details, and DepEd Order No. 011, s. 2026 notes.
+                          </p>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {matchingClusters.length > 0 && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <Compass className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>Strengthened SHS Elective Clusters ({matchingClusters.length})</span>
+                      </p>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/14 bg-white">
+                        {matchingClusters.map((cluster) => (
+                          <button
+                            key={cluster.id}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate({
+                                view: 'cluster-programs',
+                                clusterId: cluster.id,
+                              });
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FEF7E0]"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#231710]">
+                                {cluster.name}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5C4738]">
+                                {cluster.trackId === 'academic' ? 'Academic Track' : 'TechPro Track'} · {cluster.alignedProgramIds.length} aligned courses
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {programs.length > 0 && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
@@ -242,11 +320,11 @@ export function QuickFinderModal({
                               type="button"
                               onClick={() => {
                                 onClose();
-                                onNavigate(
-                                  courseCount > 0
-                                    ? { view: 'universities', institutionId: inst.id }
-                                    : { view: 'universities', tab: 'institutions' },
-                                );
+                                onNavigate({
+                                  view: 'universities',
+                                  institutionId: inst.id,
+                                  tab: 'school-detail',
+                                });
                               }}
                               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
                             >

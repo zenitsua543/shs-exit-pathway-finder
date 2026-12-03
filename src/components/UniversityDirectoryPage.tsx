@@ -2,17 +2,25 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Building2,
   Bus,
   Calendar,
+  CheckCircle2,
+  Clock,
   ExternalLink,
   FileText,
   Globe,
+  GraduationCap,
+  Mail,
   MapPin,
+  Navigation,
+  Phone,
   RotateCcw,
   Search,
   Sparkles,
+  Wallet,
   X,
 } from 'lucide-react';
 import type {
@@ -25,6 +33,7 @@ import type {
 import {
   filterInstitutions,
   filterUniversityEntries,
+  getAllInstitutions,
   getAllPrograms,
   getAllStrands,
   getInstitutionById,
@@ -33,14 +42,19 @@ import {
   getProgramAvailabilitySummary,
   getProgramsByStrand,
 } from '../utils/directory';
-import { getInstitutionSupportProfile } from '../utils/pathwaysExtras';
+import {
+  buildCommutePlan,
+  getInstitutionSupportProfile,
+} from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
 
 interface UniversityDirectoryPageProps {
   initialProgramId?: string;
   initialStrandId?: StrandId;
   initialInstitutionId?: string;
-  initialTab?: 'offerings' | 'institutions';
+  initialTab?: 'offerings' | 'institutions' | 'school-detail';
+  selectedPresetId?: string;
+  customOrigin?: string;
   onNavigate: (route: AppRoute) => void;
   onOpenCommute: (institutionId: string) => void;
   onOpenAdmissionGuide: (opts: { schoolName?: string }) => void;
@@ -53,13 +67,15 @@ export function UniversityDirectoryPage({
   initialStrandId,
   initialInstitutionId,
   initialTab,
+  selectedPresetId = 'dinalupihan',
+  customOrigin = '',
   onNavigate,
   onOpenCommute,
   onOpenAdmissionGuide,
 }: UniversityDirectoryPageProps) {
-  const [activeTab, setActiveTab] = useState<'offerings' | 'institutions'>(
-    initialTab ?? 'offerings',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'offerings' | 'institutions' | 'school-detail'
+  >(initialTab ?? 'offerings');
   const [selectedStrand, setSelectedStrand] = useState<StrandId | ''>(
     initialStrandId ?? '',
   );
@@ -100,6 +116,7 @@ export function UniversityDirectoryPage({
   ]);
 
   const strands = getAllStrands();
+  const allActiveInstitutions = getAllInstitutions();
   const availablePrograms = selectedStrand
     ? getProgramsByStrand(selectedStrand)
     : getAllPrograms();
@@ -129,6 +146,19 @@ export function UniversityDirectoryPage({
     ? getInstitutionById(selectedInstitution)
     : undefined;
 
+  const detailInstitution =
+    activeInstitutionObj ?? getInstitutionById('bpsu') ?? allActiveInstitutions[0];
+
+  const handleOpenSchoolDetail = (institutionId: string) => {
+    setSelectedInstitution(institutionId);
+    setActiveTab('school-detail');
+    onNavigate({
+      view: 'universities',
+      institutionId,
+      tab: 'school-detail',
+    });
+  };
+
   const handleStrandChange = (value: string) => {
     const nextStrand = (value as StrandId) || '';
     setSelectedStrand(nextStrand);
@@ -140,8 +170,21 @@ export function UniversityDirectoryPage({
     }
   };
 
-  const handleTabSwitch = (nextTab: 'offerings' | 'institutions') => {
+  const handleTabSwitch = (
+    nextTab: 'offerings' | 'institutions' | 'school-detail',
+  ) => {
     setActiveTab(nextTab);
+    if (nextTab === 'school-detail') {
+      const targetInstId = selectedInstitution || detailInstitution?.id || 'bpsu';
+      setSelectedInstitution(targetInstId);
+      onNavigate({
+        view: 'universities',
+        institutionId: targetInstId,
+        tab: 'school-detail',
+      });
+      return;
+    }
+
     onNavigate({
       view: 'universities',
       programId: nextTab === 'offerings' ? selectedProgram || undefined : undefined,
@@ -167,6 +210,18 @@ export function UniversityDirectoryPage({
     });
   };
 
+  const detailSupport = detailInstitution
+    ? getInstitutionSupportProfile(detailInstitution)
+    : undefined;
+  const detailCommute = detailInstitution
+    ? buildCommutePlan(customOrigin, detailInstitution, selectedPresetId)
+    : undefined;
+  const detailCourses = detailInstitution
+    ? filterUniversityEntries({ institutionId: detailInstitution.id })
+    : [];
+  const isDetailClosed =
+    detailInstitution?.verificationStatus === 'Reported Closed / Unverified';
+
   return (
     <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
       <Breadcrumbs
@@ -188,14 +243,14 @@ export function UniversityDirectoryPage({
           Nearby University Directory
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
-          Filter college offerings by previous SHS pathway, course, province, or sector, or browse all Bataan &amp; Pampanga schools.
+          Select any school to open its dedicated School Profile tab with direct links, admissions requirements, fare estimates, and courses offered.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={() => onOpenCommute(selectedInstitution || 'bpsu')}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0] px-4 py-2 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
           >
             <Bus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Commute &amp; Fare Planner</span>
@@ -208,7 +263,7 @@ export function UniversityDirectoryPage({
                 schoolName: activeInstitutionObj?.name,
               })
             }
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl ios-card px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
             <FileText className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
             <span>How to Apply &amp; Letter</span>
@@ -222,7 +277,7 @@ export function UniversityDirectoryPage({
                 strandId: selectedStrand || undefined,
               })
             }
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl ios-card px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
             <span>TESDA NC II / III Directory</span>
             <ArrowRight className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
@@ -230,7 +285,7 @@ export function UniversityDirectoryPage({
         </div>
       </div>
 
-      {/* Centered Segmented View Switcher */}
+      {/* Centered Segmented View Switcher (keeps sliding glass track) */}
       <div className="mt-7 flex justify-center">
         <div
           role="tablist"
@@ -244,8 +299,8 @@ export function UniversityDirectoryPage({
             onClick={() => handleTabSwitch('offerings')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'offerings'
-                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
-                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
             Course Offerings
@@ -258,661 +313,1196 @@ export function UniversityDirectoryPage({
             onClick={() => handleTabSwitch('institutions')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'institutions'
-                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
-                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
             Bataan &amp; Pampanga Institutions
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'school-detail'}
+            onClick={() => handleTabSwitch('school-detail')}
+            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'school-detail'
+                ? 'bg-[#5C3A21] border border-[#3A2312] text-[#F4B400] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+            }`}
+          >
+            {activeInstitutionObj
+              ? `School Profile: ${activeInstitutionObj.name.split('(')[0].trim().slice(0, 22)}${activeInstitutionObj.name.length > 22 ? '…' : ''}`
+              : 'School Profile & Apply'}
+          </button>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="mt-6 rounded-[26px] ios-glass p-5">
-        <div className="grid gap-4 md:grid-cols-12 md:items-end">
-          {activeTab === 'offerings' ? (
-            <>
-              <div className="md:col-span-3">
-                <label
-                  htmlFor="filter-strand"
-                  className="block text-xs font-medium text-[#5C4738]"
-                >
-                  Previous SHS Pathway
-                </label>
-                <select
-                  id="filter-strand"
-                  value={selectedStrand}
-                  onChange={(e) => handleStrandChange(e.target.value)}
-                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
-                >
-                  <option value="">All Previous SHS Pathways</option>
-                  {strands.map((strand) => (
-                    <option key={strand.id} value={strand.id}>
-                      {strand.code} — {strand.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+      {/* TAB 3: DEDICATED SCHOOL PROFILE, CONTACTS, REQUIREMENTS & FARES */}
+      {activeTab === 'school-detail' && detailInstitution && detailSupport && detailCommute ? (
+        <div className="mt-6 space-y-6">
+          {/* Top Bar: Back + School Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FFFDF9] p-4 shadow-[0_6px_18px_-12px_rgba(35,23,16,0.14)]">
+            <button
+              type="button"
+              onClick={() => handleTabSwitch('institutions')}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#231710] hover:border-[#D99B00]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#5C3A21]" aria-hidden="true" />
+              <span>All Institutions</span>
+            </button>
 
-              <div className="md:col-span-4">
-                <label
-                  htmlFor="filter-program"
-                  className="block text-xs font-medium text-[#5C4738]"
-                >
-                  College Course
-                </label>
-                <select
-                  id="filter-program"
-                  value={selectedProgram}
-                  onChange={(e) => setSelectedProgram(e.target.value)}
-                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
-                >
-                  <option value="">All College Courses</option>
-                  {availablePrograms.map((program) => (
-                    <option key={program.id} value={program.id}>
-                      {program.name} (Previous {program.strandId.toUpperCase()} pathway)
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </>
-          ) : (
-            <div className="md:col-span-7">
+            <div className="flex flex-1 min-w-[220px] max-w-md items-center gap-2">
               <label
-                htmlFor="filter-status"
-                className="block text-xs font-medium text-[#5C4738]"
+                htmlFor="school-detail-switcher"
+                className="shrink-0 text-xs font-bold text-[#5C4738]"
               >
-                Verification Status
+                Switch School:
               </label>
               <select
-                id="filter-status"
-                value={selectedStatus}
-                onChange={(e) =>
-                  setSelectedStatus(
-                    (e.target.value as VerificationStatus) || '',
-                  )
-                }
-                className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
+                id="school-detail-switcher"
+                value={detailInstitution.id}
+                onChange={(e) => handleOpenSchoolDetail(e.target.value)}
+                className="block min-h-[40px] w-full rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-1.5 text-xs font-semibold text-[#231710]"
               >
-                <option value="">All Institutional Records</option>
-                <option value="Collected Program Listing">
-                  Collected Program Listing (course listing collected)
-                </option>
-                <option value="Official Program Page Verified">Official Program Page Verified</option>
-                <option value="CHED Region III Registry Listed">
-                  CHED Region III Registry Listed (institutional listing confirmed; course details may still need checking)
-                </option>
-                <option value="CHED HEI Directory Listed">
-                  CHED HEI Directory Listed (institution listed; degree programs not yet confirmed)
-                </option>
-                <option value="Supplemental Lead (Verify Before Publishing)">
-                  Supplemental Lead (Verify Before Publishing)
-                </option>
-                <option value="Reported Closed / Unverified">
-                  Reported Closed / Unverified (Caution)
-                </option>
+                <optgroup label="Bataan Schools">
+                  {allActiveInstitutions
+                    .filter((i) => i.province === 'Bataan')
+                    .map((inst) => (
+                      <option key={inst.id} value={inst.id}>
+                        {inst.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Pampanga Schools">
+                  {allActiveInstitutions
+                    .filter((i) => i.province === 'Pampanga')
+                    .map((inst) => (
+                      <option key={inst.id} value={inst.id}>
+                        {inst.name}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
+            </div>
+          </div>
+
+          {/* 1. IMPORTANT INFO AT THE VERY TOP: School Header + Direct Action Buttons */}
+          <div className="rounded-[26px] border-2 border-[#D99B00]/65 bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_14px_30px_-16px_rgba(92,58,33,0.2)]">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span
+                className={`inline-flex items-center rounded-lg px-2.5 py-1 font-bold border ${
+                  detailInstitution.sector === 'Public'
+                    ? 'border-[#D99B00]/50 bg-[#FEF7E0] text-[#8A5300]'
+                    : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21]'
+                }`}
+              >
+                {detailInstitution.province} · {detailInstitution.sector}
+              </span>
+
+              <span
+                className={`inline-flex items-center rounded-lg px-2.5 py-1 font-bold border ${
+                  detailSupport.isFreeTuitionEligible
+                    ? 'border-[#15803D]/30 bg-[#F0FDF4] text-[#166534]'
+                    : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21]'
+                }`}
+              >
+                {detailSupport.tuitionBadge}
+              </span>
+
+              <span
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold border ${
+                  isDetailClosed
+                    ? 'border-[#B45309]/30 bg-[#FFF7ED] text-[#B45309]'
+                    : 'border-[#5C3A21]/12 bg-[#FAF7F2] text-[#5C4738]'
+                }`}
+              >
+                {isDetailClosed && (
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{detailInstitution.verificationStatus}</span>
+              </span>
+            </div>
+
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.025em] text-[#231710] sm:text-3xl">
+              {detailInstitution.name}
+            </h2>
+
+            <p className="mt-2 flex items-start gap-2 text-sm text-[#433227]">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                aria-hidden="true"
+              />
+              <span>{detailInstitution.location}</span>
+            </p>
+
+            {/* Primary Action Buttons right at the top */}
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              {detailInstitution.websiteUrl ? (
+                <a
+                  href={detailInstitution.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#3A2312] hover:bg-[#4A2E1A]"
+                >
+                  <Globe className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
+                  <span>Official Website</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-4 py-2.5 text-xs font-semibold text-[#5C4738]">
+                  <Globe className="h-4 w-4" aria-hidden="true" />
+                  <span>{detailInstitution.websiteLabel}</span>
+                </span>
+              )}
+
+              {detailInstitution.facebookUrl && (
+                <a
+                  href={detailInstitution.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#0F54B5] bg-[#1877F2] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#0F54B5] hover:bg-[#1466D1]"
+                >
+                  <span>Official Facebook Page</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenAdmissionGuide({ schoolName: detailInstitution.name })
+                }
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#231710] shadow-[0_3px_0_#B88200] hover:bg-[#FFC21A]"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>How to Apply &amp; Intent Letter</span>
+              </button>
+
+              {!isDetailClosed && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCommute(detailInstitution.id)}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]/35"
+                >
+                  <Bus className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                  <span>Plan Commute &amp; Fares</span>
+                </button>
+              )}
+            </div>
+
+            {detailInstitution.summary && (
+              <p className="mt-4 rounded-2xl border border-[#5C3A21]/10 bg-[#FAF4E8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#433227]">
+                {detailInstitution.summary}
+              </p>
+            )}
+          </div>
+
+          {/* 2. Contacts + How to Get In & Requirements */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Contacts & Direct Links */}
+            <div className="lg:col-span-5 rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+              <div className="flex items-center gap-2 border-b border-[#5C3A21]/10 pb-3.5">
+                <Phone className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <h3 className="font-display text-lg font-bold text-[#231710]">
+                  School Contacts &amp; Campus Access
+                </h3>
+              </div>
+
+              <dl className="mt-4 space-y-3 text-xs">
+                <div className="rounded-xl bg-[#FAF4E8] p-3">
+                  <dt className="font-bold text-[#756153]">Phone / Hotline</dt>
+                  <dd className="mt-1 font-semibold text-[#231710]">
+                    {detailInstitution.contactInfo?.phone ? (
+                      <a
+                        href={`tel:${detailInstitution.contactInfo.phone.replace(/[^+\d]/g, '')}`}
+                        className="inline-flex items-center gap-1.5 text-[#5C3A21] hover:underline"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>{detailInstitution.contactInfo.phone}</span>
+                      </a>
+                    ) : (
+                      <span className="font-normal text-[#5C4738]">
+                        No direct campus phone verified in local notes—reach the Admissions / Registrar office through the official website or Facebook links above.
+                      </span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl bg-[#FAF4E8] p-3">
+                  <dt className="font-bold text-[#756153]">Admissions Email</dt>
+                  <dd className="mt-1 font-semibold text-[#231710]">
+                    {detailInstitution.contactInfo?.email ? (
+                      <a
+                        href={`mailto:${detailInstitution.contactInfo.email}`}
+                        className="inline-flex items-center gap-1.5 text-[#5C3A21] hover:underline break-all"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[#8A5300] shrink-0" aria-hidden="true" />
+                        <span>{detailInstitution.contactInfo.email}</span>
+                      </a>
+                    ) : (
+                      <span className="font-normal text-[#5C4738]">
+                        Verify official registrar email on the school&apos;s website or Facebook page before sending personal documents.
+                      </span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl bg-[#FAF4E8] p-3">
+                  <dt className="font-bold text-[#756153]">Campus Location</dt>
+                  <dd className="mt-1 text-[#231710] leading-relaxed">
+                    {detailInstitution.location} ({detailInstitution.province})
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* How to Get In & Requirements */}
+            <div className="lg:col-span-7 rounded-[24px] border border-[#D99B00]/45 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+              <div className="flex items-center gap-2 border-b border-[#5C3A21]/10 pb-3.5">
+                <GraduationCap className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <h3 className="font-display text-lg font-bold text-[#231710]">
+                  How to Get In &amp; Requirements
+                </h3>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs">
+                <div className="rounded-xl border border-[#D99B00]/35 bg-[#FEF7E0] p-3.5">
+                  <p className="flex items-center gap-1.5 font-bold text-[#8A5300]">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Typical Admissions Window</span>
+                  </p>
+                  <p className="mt-1 font-semibold text-[#231710]">
+                    {detailSupport.applicationWindow}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-3.5">
+                  <p className="font-bold text-[#5C3A21]">Entrance &amp; Screening</p>
+                  <p className="mt-1 leading-relaxed text-[#433227]">
+                    {detailSupport.entranceRequirement}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <p className="text-xs font-bold text-[#5C3A21]">
+                  Standard Grade 12 Documentary Requirements
+                </p>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2 text-xs text-[#231710]">
+                  {[
+                    'Form 138 (Grade 11–12 Report Card) / Certified True Copy of Grades',
+                    'Certificate of Good Moral Character from MMDBCSI',
+                    'PSA Birth Certificate (clear photocopy + original for checking)',
+                    '2x2 / 1x1 ID Photos (white background) & Valid School ID',
+                  ].map((req) => (
+                    <li
+                      key={req}
+                      className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-2.5"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-3.5 text-xs">
+                <p className="font-bold text-[#5C3A21]">
+                  Tuition &amp; Financial Assistance ({detailSupport.tuitionBadge})
+                </p>
+                <p className="mt-1 leading-relaxed text-[#433227]">
+                  {detailSupport.tuitionNote}
+                </p>
+                {detailSupport.scholarshipTags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {detailSupport.scholarshipTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2 py-0.5 text-[11px] font-bold text-[#8A5300]"
+                      >
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        <span>{tag}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Live Commute & Fare Summary */}
+          {!isDetailClosed && (
+            <div className="rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <Bus className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#231710]">
+                      Estimated Commute &amp; Student Fare Prices
+                    </h3>
+                    <p className="text-xs text-[#5C4738]">
+                      Calculated from <strong>{detailCommute.originLabel}</strong> to{' '}
+                      <strong>{detailInstitution.name}</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenCommute(detailInstitution.id)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                  >
+                    <span>Change Starting Town / GPS</span>
+                  </button>
+
+                  <a
+                    href={detailCommute.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#432815]"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                    <span>Google Maps Transit</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#756153]">
+                    <Wallet className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                    <span>One-Way Student Fare (20% Off)</span>
+                  </p>
+                  <p className="mt-1 font-display text-xl font-bold text-[#231710] tabular-nums">
+                    {detailCommute.studentFareRange}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#8A5300] tabular-nums">
+                    Round-Trip: {detailCommute.roundTripStudentFareRange}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#5C4738] tabular-nums">
+                    Regular One-Way: {detailCommute.regularFareRange}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#756153]">
+                    <Clock className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                    <span>Travel Time &amp; Monthly Budget</span>
+                  </p>
+                  <p className="mt-1 font-display text-xl font-bold text-[#231710] tabular-nums">
+                    {detailCommute.estimatedTime}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#5C3A21] tabular-nums">
+                    20-Day School Month: {detailCommute.monthlyStudentFareRange}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#5C4738]">
+                    Nearby Dorm / Bedspace: {detailCommute.nearbyDormEstimate}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4 flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-[#756153]">
+                      Transit Route Summary
+                    </p>
+                    <span className="mt-1.5 inline-flex rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-0.5 text-xs font-bold text-[#8A5300]">
+                      {detailCommute.commuteVerdict}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#433227]">
+                    {detailCommute.steps[0]}
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 
-          <div className="md:col-span-2">
-            <label
-              htmlFor="filter-province"
-              className="block text-xs font-medium text-[#5C4738]"
-            >
-              Province
-            </label>
-            <select
-              id="filter-province"
-              value={selectedProvince}
-              onChange={(e) =>
-                setSelectedProvince((e.target.value as Province) || '')
-              }
-              className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
-            >
-              <option value="">All Provinces</option>
-              <option value="Bataan">Bataan</option>
-              <option value="Pampanga">Pampanga</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-3">
-            <label
-              htmlFor="filter-sector"
-              className="block text-xs font-medium text-[#5C4738]"
-            >
-              Institution Sector
-            </label>
-            <select
-              id="filter-sector"
-              value={selectedSector}
-              onChange={(e) =>
-                setSelectedSector((e.target.value as InstitutionSector) || '')
-              }
-              className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
-            >
-              <option value="">All Sectors</option>
-              <option value="Public">Public (State / Local)</option>
-              <option value="Private">Private</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-9">
-            <label
-              htmlFor="search-directory"
-              className="block text-xs font-medium text-[#5C4738]"
-            >
-              Search Directory
-            </label>
-            <div className="relative mt-1.5">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756153]"
-                aria-hidden="true"
-              />
-              <input
-                id="search-directory"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  activeTab === 'offerings'
-                    ? 'Search university, city/campus, course, or previous pathway...'
-                    : 'Search school name, city/municipality, or note...'
-                }
-                className="block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
-              />
+          {/* 4. Listed Courses Offered Here */}
+          <div className="rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5C3A21]/10 pb-3.5">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <h3 className="font-display text-lg font-bold text-[#231710]">
+                  Listed Directory Courses at {detailInstitution.name}
+                </h3>
+              </div>
+              <span className="font-sans text-xs font-bold tabular-nums text-[#5C3A21]">
+                {detailCourses.length}{' '}
+                {detailCourses.length === 1 ? 'course' : 'courses'}
+              </span>
             </div>
-          </div>
 
-          <div className="md:col-span-3">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={handleReset}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#FAF7F2]"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Reset Filters</span>
-            </motion.button>
+            {detailCourses.length === 0 ? (
+              <p className="mt-4 rounded-xl bg-[#FAF4E8] p-4 text-xs leading-relaxed text-[#433227]">
+                This institution is listed from regional CHED registries, and individual degree listings are still being confirmed. Check the Official Website or Facebook Page buttons at the top for current course openings.
+              </p>
+            ) : (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {detailCourses.map(({ entry, program, strand }) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() =>
+                      onNavigate({
+                        view: 'program-detail',
+                        programId: program.id,
+                      })
+                    }
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4 text-left transition-colors hover:border-[#D99B00] hover:bg-white"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-[#8A5300]">
+                        {program.category} · Ref {strand.code}
+                      </p>
+                      <p className="mt-1 font-display text-sm font-bold text-[#231710]">
+                        {program.name}
+                      </p>
+                      {entry.isPendingVerification && (
+                        <p className="mt-1 text-[11px] text-[#9A3412]">
+                          Confirm campus offering directly
+                        </p>
+                      )}
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-[#5C3A21]"
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </div>
-
-      {activeTab === 'offerings' && activeInstitutionObj && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] px-4 py-3">
-          <div className="flex items-center gap-2 text-xs text-[#231710]">
-            <Building2 className="h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
-            <span>
-              Filtered by school:{' '}
-              <strong>{activeInstitutionObj.name}</strong> ({activeInstitutionObj.province} · {activeInstitutionObj.sector})
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedInstitution('');
-              onNavigate({
-                view: 'universities',
-                programId: selectedProgram || undefined,
-                strandId: selectedStrand || undefined,
-              });
-            }}
-            className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-[#5C3A21] border border-[#5C3A21]/12 hover:bg-[#FAF7F2]"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Show All Schools</span>
-          </button>
-        </div>
-      )}
-
-      {activeTab === 'offerings' ? (
+      ) : (
         <>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
-            <span>
-              {activeInstitutionObj
-                ? `Courses offered by ${activeInstitutionObj.name}`
-                : activeProgramObj
-                  ? `Offerings for: ${activeProgramObj.name}`
-                  : 'Bataan & Pampanga course offerings'}
-            </span>
-            <span
-              className="font-sans font-semibold tabular-nums text-[#231710]"
-              data-testid="directory-result-count"
-            >
-              {filteredEntries.length}{' '}
-              {filteredEntries.length === 1 ? 'offering' : 'offerings'}
-            </span>
+          {/* Filter & Search Bar */}
+          <div className="mt-6 rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.16)]">
+            <div className="grid gap-4 md:grid-cols-12 md:items-end">
+              {activeTab === 'offerings' ? (
+                <>
+                  <div className="md:col-span-3">
+                    <label
+                      htmlFor="filter-strand"
+                      className="block text-xs font-medium text-[#5C4738]"
+                    >
+                      Previous SHS Pathway
+                    </label>
+                    <select
+                      id="filter-strand"
+                      value={selectedStrand}
+                      onChange={(e) => handleStrandChange(e.target.value)}
+                      className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-3 py-2 text-sm text-[#231710]"
+                    >
+                      <option value="">All Previous SHS Pathways</option>
+                      {strands.map((strand) => (
+                        <option key={strand.id} value={strand.id}>
+                          {strand.code} — {strand.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <label
+                      htmlFor="filter-program"
+                      className="block text-xs font-medium text-[#5C4738]"
+                    >
+                      College Course
+                    </label>
+                    <select
+                      id="filter-program"
+                      value={selectedProgram}
+                      onChange={(e) => setSelectedProgram(e.target.value)}
+                      className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-3 py-2 text-sm text-[#231710]"
+                    >
+                      <option value="">All College Courses</option>
+                      {availablePrograms.map((program) => (
+                        <option key={program.id} value={program.id}>
+                          {program.name} (Previous {program.strandId.toUpperCase()} pathway)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              ) : (
+                <div className="md:col-span-7">
+                  <label
+                    htmlFor="filter-status"
+                    className="block text-xs font-medium text-[#5C4738]"
+                  >
+                    Verification Status
+                  </label>
+                  <select
+                    id="filter-status"
+                    value={selectedStatus}
+                    onChange={(e) =>
+                      setSelectedStatus(
+                        (e.target.value as VerificationStatus) || '',
+                      )
+                    }
+                    className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-3 py-2 text-sm text-[#231710]"
+                  >
+                    <option value="">All Institutional Records</option>
+                    <option value="Collected Program Listing">
+                      Collected Program Listing (course listing collected)
+                    </option>
+                    <option value="Official Program Page Verified">
+                      Official Program Page Verified
+                    </option>
+                    <option value="CHED Region III Registry Listed">
+                      CHED Region III Registry Listed (institutional listing confirmed; course details may still need checking)
+                    </option>
+                    <option value="CHED HEI Directory Listed">
+                      CHED HEI Directory Listed (institution listed; degree programs not yet confirmed)
+                    </option>
+                    <option value="Supplemental Lead (Verify Before Publishing)">
+                      Supplemental Lead (Verify Before Publishing)
+                    </option>
+                    <option value="Reported Closed / Unverified">
+                      Reported Closed / Unverified (Caution)
+                    </option>
+                  </select>
+                </div>
+              )}
+
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="filter-province"
+                  className="block text-xs font-medium text-[#5C4738]"
+                >
+                  Province
+                </label>
+                <select
+                  id="filter-province"
+                  value={selectedProvince}
+                  onChange={(e) =>
+                    setSelectedProvince((e.target.value as Province) || '')
+                  }
+                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-3 py-2 text-sm text-[#231710]"
+                >
+                  <option value="">All Provinces</option>
+                  <option value="Bataan">Bataan</option>
+                  <option value="Pampanga">Pampanga</option>
+                </select>
+              </div>
+
+              <div className="md:col-span-3">
+                <label
+                  htmlFor="filter-sector"
+                  className="block text-xs font-medium text-[#5C4738]"
+                >
+                  Institution Sector
+                </label>
+                <select
+                  id="filter-sector"
+                  value={selectedSector}
+                  onChange={(e) =>
+                    setSelectedSector((e.target.value as InstitutionSector) || '')
+                  }
+                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-3 py-2 text-sm text-[#231710]"
+                >
+                  <option value="">All Sectors</option>
+                  <option value="Public">Public (State / Local)</option>
+                  <option value="Private">Private</option>
+                </select>
+              </div>
+
+              <div className="md:col-span-9">
+                <label
+                  htmlFor="search-directory"
+                  className="block text-xs font-medium text-[#5C4738]"
+                >
+                  Search Directory
+                </label>
+                <div className="relative mt-1.5">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756153]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="search-directory"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      activeTab === 'offerings'
+                        ? 'Search university, city/campus, course, or previous pathway...'
+                        : 'Search school name, city/municipality, or note...'
+                    }
+                    className="block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-3">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={handleReset}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-2 text-sm font-bold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#EFE4D2]"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Reset Filters</span>
+                </motion.button>
+              </div>
+            </div>
           </div>
 
-          {filteredEntries.length === 0 ? (
-            <div className="mt-6 rounded-[26px] ios-glass p-10 text-center">
-              <p className="font-display text-lg font-semibold text-[#231710]">
-                No matching course offerings found
-              </p>
-              <p className="mt-2 max-w-xl mx-auto text-sm text-[#5C4738]">
-                {activeProgramObj && activeProgramObj.offerings.length === 0
-                  ? getProgramAvailabilitySummary(activeProgramObj)
-                  : 'Try clearing your search keyword or adjusting the previous pathway, province, or sector filters.'}
-              </p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
-              >
-                Reset Directory Filters
-              </button>
+          {activeTab === 'offerings' && activeInstitutionObj && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0] px-4 py-3">
+              <div className="flex items-center gap-2 text-xs text-[#231710]">
+                <Building2 className="h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
+                <span>
+                  Filtered by school:{' '}
+                  <strong>{activeInstitutionObj.name}</strong> ({activeInstitutionObj.province} · {activeInstitutionObj.sector})
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenSchoolDetail(activeInstitutionObj.id)}
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815]"
+                >
+                  <span>Open School Profile</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedInstitution('');
+                    onNavigate({
+                      view: 'universities',
+                      programId: selectedProgram || undefined,
+                      strandId: selectedStrand || undefined,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-[#5C3A21] border border-[#5C3A21]/15 hover:bg-[#FAF7F2]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Show All Schools</span>
+                </button>
+              </div>
             </div>
+          )}
+
+          {activeTab === 'offerings' ? (
+            <>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+                <span>
+                  {activeInstitutionObj
+                    ? `Courses offered by ${activeInstitutionObj.name}`
+                    : activeProgramObj
+                      ? `Offerings for: ${activeProgramObj.name}`
+                      : 'Bataan & Pampanga course offerings'}
+                </span>
+                <span
+                  className="font-sans font-semibold tabular-nums text-[#231710]"
+                  data-testid="directory-result-count"
+                >
+                  {filteredEntries.length}{' '}
+                  {filteredEntries.length === 1 ? 'offering' : 'offerings'}
+                </span>
+              </div>
+
+              {filteredEntries.length === 0 ? (
+                <div className="mt-6 rounded-[26px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-10 text-center">
+                  <p className="font-display text-lg font-semibold text-[#231710]">
+                    No matching course offerings found
+                  </p>
+                  <p className="mt-2 max-w-xl mx-auto text-sm text-[#5C4738]">
+                    {activeProgramObj && activeProgramObj.offerings.length === 0
+                      ? getProgramAvailabilitySummary(activeProgramObj)
+                      : 'Try clearing your search keyword or adjusting the previous pathway, province, or sector filters.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+                  >
+                    Reset Directory Filters
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-4 grid gap-6 md:grid-cols-2">
+                    {visibleEntries.map(({ entry, program, strand }) => {
+                      const isPublic = entry.sector === 'Public';
+                      const instObj = getInstitutionById(entry.institutionId);
+                      const support = instObj
+                        ? getInstitutionSupportProfile(instObj, program)
+                        : undefined;
+                      const isClosed =
+                        instObj?.verificationStatus ===
+                        'Reported Closed / Unverified';
+
+                      return (
+                        <article
+                          key={entry.id}
+                          className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]"
+                        >
+                          <div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="font-sans font-semibold text-[#8A5300]">
+                                {strand.code} · {program.name}
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {support && (
+                                  <span
+                                    className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
+                                      support.isFreeTuitionEligible
+                                        ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
+                                        : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
+                                    }`}
+                                  >
+                                    {support.isFreeTuitionEligible
+                                      ? 'Potential RA 10931 Coverage — Verify'
+                                      : 'Scholarships'}
+                                  </span>
+                                )}
+                                <span
+                                  className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
+                                    isPublic
+                                      ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
+                                      : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
+                                  }`}
+                                >
+                                  {entry.province} · {entry.sector}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[10px] font-semibold border ${
+                                    entry.isPendingVerification
+                                      ? 'border-[#B45309]/20 bg-[#FFF7ED] text-[#9A3412]'
+                                      : 'border-[#15803D]/20 bg-[#F0FDF4] text-[#166534]'
+                                  }`}
+                                >
+                                  {entry.isPendingVerification
+                                    ? 'Confirm campus offering'
+                                    : 'Official program page checked'}
+                                </span>
+                              </div>
+                            </div>
+
+                            <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenSchoolDetail(entry.institutionId)
+                                }
+                                className="text-left hover:text-[#8A5300] hover:underline"
+                              >
+                                {entry.universityName}
+                              </button>
+                            </h2>
+
+                            <dl className="mt-4 space-y-3 text-sm">
+                              <div className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-3">
+                                <MapPin
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                                  aria-hidden="true"
+                                />
+                                <div>
+                                  <dt className="text-xs font-semibold text-[#756153]">
+                                    Campus / Location
+                                  </dt>
+                                  <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
+                                    {entry.location}
+                                  </dd>
+                                </div>
+                              </div>
+
+                              {support && (
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <Calendar
+                                      className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      Admissions: {support.applicationWindow}
+                                    </span>
+                                  </span>
+                                </div>
+                              )}
+
+                              <div className="pt-1">
+                                <dt className="text-xs font-semibold text-[#756153]">
+                                  Institution Notes
+                                </dt>
+                                <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
+                                  {entry.universityInfo}
+                                </dd>
+                              </div>
+
+                              <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
+                                <Globe
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
+                                  aria-hidden="true"
+                                />
+                                <div>
+                                  <dt className="text-xs font-semibold text-[#756153]">
+                                    Official Links &amp; Commute
+                                  </dt>
+                                  <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                                    {entry.officialWebsiteUrl ? (
+                                      <a
+                                        href={entry.officialWebsiteUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/18 bg-[#FAF4E8] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white"
+                                      >
+                                        <span>{entry.officialWebsiteLabel}</span>
+                                        <ExternalLink
+                                          className="h-3 w-3"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    ) : (
+                                      <span className="font-sans text-xs text-[#5C4738]">
+                                        {entry.officialWebsiteLabel}
+                                      </span>
+                                    )}
+
+                                    {instObj?.facebookUrl &&
+                                      instObj.facebookUrl !==
+                                        entry.officialWebsiteUrl && (
+                                        <a
+                                          href={instObj.facebookUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          aria-label={`${instObj.name} on Facebook`}
+                                          className="inline-flex items-center gap-1 rounded-lg border border-[#0F54B5] bg-[#1877F2] px-2.5 py-1 font-bold text-white transition-colors hover:bg-[#1466D1]"
+                                        >
+                                          <span>Facebook</span>
+                                          <ExternalLink
+                                            className="h-3 w-3"
+                                            aria-hidden="true"
+                                          />
+                                        </a>
+                                      )}
+
+                                    {!isClosed && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onOpenCommute(entry.institutionId)
+                                        }
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                                      >
+                                        <Bus
+                                          className="h-3 w-3"
+                                          aria-hidden="true"
+                                        />
+                                        <span>Commute &amp; Fare</span>
+                                      </button>
+                                    )}
+                                  </dd>
+                                </div>
+                              </div>
+                            </dl>
+                          </div>
+
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#5C3A21]/[0.1] pt-4">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleOpenSchoolDetail(entry.institutionId)
+                              }
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+                            >
+                              <span>School Details &amp; Apply</span>
+                              <ArrowRight
+                                className="h-3.5 w-3.5 text-[#F4B400]"
+                                aria-hidden="true"
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate({
+                                  view: 'program-detail',
+                                  programId: program.id,
+                                })
+                              }
+                              className="inline-flex min-h-[38px] items-center gap-1 text-xs font-bold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
+                            >
+                              <span>Course Guide</span>
+                              <ArrowRight
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {visibleEntries.length < filteredEntries.length && (
+                    <div className="mt-8 flex justify-center">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() =>
+                          setVisibleOfferingsCount(
+                            (prev) => prev + OFFERINGS_PAGE_SIZE,
+                          )
+                        }
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border-2 border-[#5C3A21]/20 bg-[#FFFDF9] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]"
+                      >
+                        Show More Offerings (
+                        {filteredEntries.length - visibleEntries.length}{' '}
+                        remaining)
+                      </motion.button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
           ) : (
             <>
-              <div className="mt-4 grid gap-6 md:grid-cols-2">
-                {visibleEntries.map(({ entry, program, strand }) => {
-                  const isPublic = entry.sector === 'Public';
-                  const instObj = getInstitutionById(entry.institutionId);
-                  const support = instObj
-                    ? getInstitutionSupportProfile(instObj, program)
-                    : undefined;
-                  const isClosed =
-                    instObj?.verificationStatus === 'Reported Closed / Unverified';
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+                <span>
+                  Tap any school to open its School Profile tab (contacts, admissions requirements, fares &amp; courses)
+                </span>
+                <span
+                  className="font-sans font-semibold tabular-nums text-[#231710]"
+                  data-testid="institutions-result-count"
+                >
+                  {filteredInstitutions.length}{' '}
+                  {filteredInstitutions.length === 1
+                    ? 'institution'
+                    : 'institutions'}
+                </span>
+              </div>
 
-                  return (
-                    <article
-                      key={entry.id}
-                      className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="font-sans font-semibold text-[#8A5300]">
-                            {strand.code} · {program.name}
-                          </span>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {support && (
+              {filteredInstitutions.length === 0 ? (
+                <div className="mt-6 rounded-[26px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-10 text-center">
+                  <p className="font-display text-lg font-semibold text-[#231710]">
+                    No matching institutions found
+                  </p>
+                  <p className="mt-2 text-sm text-[#5C4738]">
+                    Try clearing your search keyword or resetting the filters.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+                  >
+                    Reset Directory Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-4 grid gap-6 md:grid-cols-2">
+                  {filteredInstitutions.map((inst) => {
+                    const isClosedFlag =
+                      inst.verificationStatus ===
+                      'Reported Closed / Unverified';
+                    const offeredCount = getInstitutionProgramCount(inst.id);
+                    const isPublic = inst.sector === 'Public';
+                    const support = getInstitutionSupportProfile(inst);
+
+                    return (
+                      <article
+                        key={inst.id}
+                        className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
+                                  isPublic
+                                    ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
+                                    : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
+                                }`}
+                              >
+                                {inst.province} · {inst.sector}
+                              </span>
                               <span
                                 className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
                                   support.isFreeTuitionEligible
                                     ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                                    : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
+                                    : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
                                 }`}
                               >
                                 {support.isFreeTuitionEligible
                                   ? 'Potential RA 10931 Coverage — Verify'
-                                  : 'Scholarships'}
+                                  : support.tuitionBadge}
                               </span>
-                            )}
+                            </div>
                             <span
-                              className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
-                                isPublic
-                                  ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
-                                  : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
+                              className={`inline-flex items-center gap-1 font-medium ${
+                                isClosedFlag
+                                  ? 'text-[#B45309]'
+                                  : 'text-[#5C4738]'
                               }`}
                             >
-                              {entry.province} · {entry.sector}
-                            </span>
-                            <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[10px] font-semibold border ${entry.isPendingVerification ? 'border-[#B45309]/20 bg-[#FFF7ED] text-[#9A3412]' : 'border-[#15803D]/20 bg-[#F0FDF4] text-[#166534]'}`}>
-                              {entry.isPendingVerification ? 'Confirm campus offering' : 'Official program page checked'}
+                              {isClosedFlag && (
+                                <AlertTriangle
+                                  className="h-3.5 w-3.5 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span>{inst.verificationStatus}</span>
                             </span>
                           </div>
-                        </div>
 
-                        <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
-                          {entry.universityName}
-                        </h2>
+                          <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenSchoolDetail(inst.id)}
+                              className="text-left hover:text-[#8A5300] hover:underline"
+                            >
+                              {inst.name}
+                            </button>
+                          </h2>
 
-                        <dl className="mt-4 space-y-3 text-sm">
-                          <div className="flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3">
-                            <MapPin
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <dt className="text-xs font-semibold text-[#756153]">
-                                Campus / Location
-                              </dt>
-                              <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
-                                {entry.location}
-                              </dd>
+                          <dl className="mt-4 space-y-3 text-sm">
+                            <div className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-3">
+                              <MapPin
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                                aria-hidden="true"
+                              />
+                              <div>
+                                <dt className="text-xs font-semibold text-[#756153]">
+                                  Location
+                                </dt>
+                                <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
+                                  {inst.location}
+                                </dd>
+                              </div>
                             </div>
-                          </div>
 
-                          {support && (
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
                               <span className="inline-flex items-center gap-1.5">
                                 <Calendar
                                   className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
                                   aria-hidden="true"
                                 />
-                                <span>Admissions: {support.applicationWindow}</span>
+                                <span>
+                                  Admissions: {support.applicationWindow}
+                                </span>
                               </span>
+                              {support.scholarshipTags.length > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[#8A5300] font-medium">
+                                  <Sparkles
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{support.scholarshipTags[0]}</span>
+                                </span>
+                              )}
                             </div>
-                          )}
 
-                          <div className="pt-1">
-                            <dt className="text-xs font-semibold text-[#756153]">
-                              Institution Notes
-                            </dt>
-                            <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
-                              {entry.universityInfo}
-                            </dd>
-                          </div>
+                            {inst.summary && (
+                              <div className="pt-1">
+                                <dt className="text-xs font-semibold text-[#756153]">
+                                  School Overview &amp; Verified Notes
+                                </dt>
+                                <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
+                                  {inst.summary}
+                                </dd>
+                              </div>
+                            )}
 
-                          <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
-                            <Globe
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <dt className="text-xs font-semibold text-[#756153]">
-                                Official Website &amp; Commute
-                              </dt>
-                              <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                                {entry.officialWebsiteUrl ? (
-                                  <a
-                                    href={entry.officialWebsiteUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/14 bg-[#FAF7F2] px-2.5 py-1 font-semibold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white hover:text-[#8A5300]"
-                                  >
-                                    <span>{entry.officialWebsiteLabel}</span>
-                                    <ExternalLink
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                  </a>
-                                ) : (
-                                  <span className="font-sans text-xs text-[#5C4738]">
-                                    {entry.officialWebsiteLabel}
-                                  </span>
-                                )}
-
-                                {(() => {
-                                  const owner = getInstitutionById(entry.institutionId);
-                                  const fb = owner?.facebookUrl;
-                                  if (!fb || fb === entry.officialWebsiteUrl) return null;
-                                  return (
-                                    <a
-                                      href={fb}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      aria-label={`${owner.name} on Facebook`}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-[#1877F2]/25 bg-[#1877F2]/[0.08] px-2.5 py-1 font-semibold text-[#1458B8] transition-colors hover:bg-[#1877F2]/15"
-                                    >
-                                      <span>Facebook</span>
-                                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                    </a>
-                                  );
-                                })()}
-
-                                {!isClosed && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenCommute(entry.institutionId)}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1 font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
-                                  >
-                                    <Bus className="h-3 w-3" aria-hidden="true" />
-                                    <span>Commute &amp; Fare</span>
-                                  </button>
-                                )}
-                              </dd>
-                            </div>
-                          </div>
-                        </dl>
-                      </div>
-
-                      <div className="mt-5 border-t border-[#5C3A21]/[0.1] pt-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate({
-                              view: 'program-detail',
-                              programId: program.id,
-                            })
-                          }
-                          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
-                        >
-                          <span>View {program.name} Course Guide</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              {visibleEntries.length < filteredEntries.length && (
-                <div className="mt-8 flex justify-center">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() =>
-                      setVisibleOfferingsCount((prev) => prev + OFFERINGS_PAGE_SIZE)
-                    }
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-2xl ios-card px-5 py-2.5 text-sm font-semibold text-[#231710] hover:border-[#D99B00]"
-                  >
-                    Show More Offerings (
-                    {filteredEntries.length - visibleEntries.length} remaining)
-                  </motion.button>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
-            <span>
-              Institutions in Bataan &amp; Pampanga (collected listings &amp; supplemental leads)
-            </span>
-            <span
-              className="font-sans font-semibold tabular-nums text-[#231710]"
-              data-testid="institutions-result-count"
-            >
-              {filteredInstitutions.length}{' '}
-              {filteredInstitutions.length === 1
-                ? 'institution'
-                : 'institutions'}
-            </span>
-          </div>
-
-          {filteredInstitutions.length === 0 ? (
-            <div className="mt-6 rounded-[26px] ios-glass p-10 text-center">
-              <p className="font-display text-lg font-semibold text-[#231710]">
-                No matching institutions found
-              </p>
-              <p className="mt-2 text-sm text-[#5C4738]">
-                Try clearing your search keyword or resetting the filters.
-              </p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
-              >
-                Reset Directory Filters
-              </button>
-            </div>
-          ) : (
-            <div className="mt-4 grid gap-6 md:grid-cols-2">
-              {filteredInstitutions.map((inst) => {
-                const isClosedFlag =
-                  inst.verificationStatus === 'Reported Closed / Unverified';
-                const offeredCount = getInstitutionProgramCount(inst.id);
-                const isPublic = inst.sector === 'Public';
-                const support = getInstitutionSupportProfile(inst);
-
-                return (
-                  <article
-                    key={inst.id}
-                    className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
-                              isPublic
-                                ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
-                                : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
-                            }`}
-                          >
-                            {inst.province} · {inst.sector}
-                          </span>
-                          <span
-                            className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
-                              support.isFreeTuitionEligible
-                                ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                                : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
-                            }`}
-                          >
-                            {support.isFreeTuitionEligible
-                              ? 'Potential RA 10931 Coverage — Verify'
-                              : support.tuitionBadge}
-                          </span>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 font-medium ${
-                            isClosedFlag ? 'text-[#B45309]' : 'text-[#5C4738]'
-                          }`}
-                        >
-                          {isClosedFlag && (
-                            <AlertTriangle
-                              className="h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{inst.verificationStatus}</span>
-                        </span>
-                      </div>
-
-                      <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
-                        {inst.name}
-                      </h2>
-
-                      <dl className="mt-4 space-y-3 text-sm">
-                        <div className="flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3">
-                          <MapPin
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <dt className="text-xs font-semibold text-[#756153]">
-                              Location
-                            </dt>
-                            <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
-                              {inst.location}
-                            </dd>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Calendar
-                              className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
-                              aria-hidden="true"
-                            />
-                            <span>Admissions: {support.applicationWindow}</span>
-                          </span>
-                          {support.scholarshipTags.length > 0 && (
-                            <span className="inline-flex items-center gap-1 text-[#8A5300] font-medium">
-                              <Sparkles
-                                className="h-3.5 w-3.5 shrink-0"
+                            <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
+                              <Globe
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
                                 aria-hidden="true"
                               />
-                              <span>{support.scholarshipTags[0]}</span>
+                              <div>
+                                <dt className="text-xs font-semibold text-[#756153]">
+                                  Official Links &amp; Commute
+                                </dt>
+                                <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                                  {inst.websiteUrl ? (
+                                    <a
+                                      href={inst.websiteUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/18 bg-[#FAF4E8] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white"
+                                    >
+                                      <span>{inst.websiteLabel}</span>
+                                      <ExternalLink
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                      />
+                                    </a>
+                                  ) : (
+                                    <span className="font-sans text-xs text-[#5C4738]">
+                                      {inst.websiteLabel}
+                                    </span>
+                                  )}
+
+                                  {inst.facebookUrl &&
+                                    inst.facebookUrl !== inst.websiteUrl && (
+                                      <a
+                                        href={inst.facebookUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`${inst.name} on Facebook`}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#0F54B5] bg-[#1877F2] px-2.5 py-1 font-bold text-white transition-colors hover:bg-[#1466D1]"
+                                      >
+                                        <span>Facebook</span>
+                                        <ExternalLink
+                                          className="h-3 w-3"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    )}
+
+                                  {!isClosedFlag && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenCommute(inst.id)}
+                                      className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                                    >
+                                      <Bus
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Commute &amp; Fare</span>
+                                    </button>
+                                  )}
+                                </dd>
+                              </div>
+                            </div>
+                          </dl>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#5C3A21]/[0.1] pt-4">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenSchoolDetail(inst.id)}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+                          >
+                            <span>Open School Profile, Contacts &amp; Apply</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 text-[#F4B400]"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          {offeredCount > 0 && (
+                            <span className="font-sans text-xs font-semibold text-[#5C4738] tabular-nums">
+                              {offeredCount}{' '}
+                              {offeredCount === 1 ? 'course' : 'courses'}
                             </span>
                           )}
                         </div>
-
-                        {inst.summary && (
-                          <div className="pt-1">
-                            <dt className="text-xs font-semibold text-[#756153]">
-                              School Overview &amp; Verified Notes
-                            </dt>
-                            <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
-                              {inst.summary}
-                            </dd>
-                          </div>
-                        )}
-
-                        <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
-                          <Globe
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <dt className="text-xs font-semibold text-[#756153]">
-                              Official Website &amp; Commute
-                            </dt>
-                            <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                              {inst.websiteUrl ? (
-                                <a
-                                  href={inst.websiteUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/14 bg-[#FAF7F2] px-2.5 py-1 font-semibold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white hover:text-[#8A5300]"
-                                >
-                                  <span>{inst.websiteLabel}</span>
-                                  <ExternalLink
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
-                                </a>
-                              ) : (
-                                <span className="font-sans text-xs text-[#5C4738]">
-                                  {inst.websiteLabel}
-                                </span>
-                              )}
-
-                              {inst.facebookUrl && inst.facebookUrl !== inst.websiteUrl && (
-                                <a
-                                  href={inst.facebookUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={`${inst.name} on Facebook`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#1877F2]/25 bg-[#1877F2]/[0.08] px-2.5 py-1 font-semibold text-[#1458B8] transition-colors hover:bg-[#1877F2]/15"
-                                >
-                                  <span>Facebook</span>
-                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                </a>
-                              )}
-
-                              {!isClosedFlag && (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenCommute(inst.id)}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1 font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
-                                >
-                                  <Bus className="h-3 w-3" aria-hidden="true" />
-                                  <span>Commute &amp; Fare</span>
-                                </button>
-                              )}
-                            </dd>
-                          </div>
-                        </div>
-                      </dl>
-                    </div>
-
-                    {offeredCount > 0 && (
-                      <div className="mt-5 flex items-center justify-between border-t border-[#5C3A21]/[0.1] pt-4">
-                        <span className="font-sans text-xs font-semibold text-[#5C4738] tabular-nums">
-                          Offers {offeredCount} listed {offeredCount === 1 ? 'course' : 'courses'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate({
-                              view: 'universities',
-                              institutionId: inst.id,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
-                        >
-                          <span>View Courses Offered Here</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </>
       )}

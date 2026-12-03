@@ -137,7 +137,7 @@ export function AdmissionGuideModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close admission guide"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -171,6 +171,19 @@ export function AdmissionGuideModal({
                       </div>
                     </div>
                   ))}
+                </div>
+
+                <div className="mt-3 rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-3.5 text-xs leading-relaxed text-[#433227]">
+                  <strong className="text-[#231710]">PEAC SHS Voucher vs. College Assistance:</strong>{' '}
+                  PEAC’s Senior High School Voucher Program (SHS VP) supports incoming Grade 11 learners at participating private SHSs (not college degrees). For Grade 12 graduates entering college, check RA 10931 Free Higher Education in SUCs/LUCs and CHED–UniFAST Tertiary Education Subsidy (TES).{' '}
+                  <a
+                    href="https://peac.org.ph/shsvp/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#8A5300] underline underline-offset-2"
+                  >
+                    Visit PEAC SHS VP Portal
+                  </a>
                 </div>
               </div>
 

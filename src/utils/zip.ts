@@ -27,10 +27,20 @@ export function buildZipArchive(entries: ZipFileEntry[]): Uint8Array {
   const encoder = new TextEncoder();
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
-  let offset = 0;
+  const seenPaths = new Set<string>();
+  const uniqueEntries: ZipFileEntry[] = [];
 
   for (const entry of entries) {
-    const cleanPath = entry.path.replace(/^\/+/, '');
+    const normalized = entry.path.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!normalized || seenPaths.has(normalized)) continue;
+    seenPaths.add(normalized);
+    uniqueEntries.push({ path: normalized, data: entry.data });
+  }
+
+  let offset = 0;
+
+  for (const entry of uniqueEntries) {
+    const cleanPath = entry.path;
     const nameBytes = encoder.encode(cleanPath);
     const dataBytes = entry.data;
     const checksum = crc32(dataBytes);
@@ -88,8 +98,8 @@ export function buildZipArchive(entries: ZipFileEntry[]): Uint8Array {
   ev.setUint32(0, 0x06054b50, true);
   ev.setUint16(4, 0, true);
   ev.setUint16(6, 0, true);
-  ev.setUint16(8, entries.length, true);
-  ev.setUint16(10, entries.length, true);
+  ev.setUint16(8, uniqueEntries.length, true);
+  ev.setUint16(10, uniqueEntries.length, true);
   ev.setUint32(12, centralSize, true);
   ev.setUint32(16, offset, true);
   ev.setUint16(20, 0, true);

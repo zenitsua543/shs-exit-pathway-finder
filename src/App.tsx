@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Bookmark } from 'lucide-react';
+import QRCode from 'qrcode';
 import { BottomNavBar } from './components/BottomNavBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { QrPosterSheet } from './components/QrPosterModal';
 import { LanguageProvider } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
 import {
@@ -21,6 +23,8 @@ const loadAdmissionGuideModal = () =>
   import('./components/AdmissionGuideModal').then((m) => ({ default: m.AdmissionGuideModal }));
 const loadCommutePlannerModal = () =>
   import('./components/CommutePlannerModal').then((m) => ({ default: m.CommutePlannerModal }));
+const loadClusterDirectoryPage = () =>
+  import('./components/ClusterDirectoryPage').then((m) => ({ default: m.ClusterDirectoryPage }));
 const loadPrintableFamilySummary = () =>
   import('./components/PrintableFamilySummary').then((m) => ({ default: m.PrintableFamilySummary }));
 const loadProgramDetailPage = () =>
@@ -41,12 +45,15 @@ const loadTutorialModal = () =>
   import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
 const loadUniversityDirectoryPage = () =>
   import('./components/UniversityDirectoryPage').then((m) => ({ default: m.UniversityDirectoryPage }));
+const loadQrPosterModal = () =>
+  import('./components/QrPosterModal').then((m) => ({ default: m.QrPosterModal }));
 
 
 
 const AboutProjectPage = lazy(loadAboutProjectPage);
 const AdmissionGuideModal = lazy(loadAdmissionGuideModal);
 const CommutePlannerModal = lazy(loadCommutePlannerModal);
+const ClusterDirectoryPage = lazy(loadClusterDirectoryPage);
 const PrintableFamilySummary = lazy(loadPrintableFamilySummary);
 const ProgramDetailPage = lazy(loadProgramDetailPage);
 const ProgramDirectoryPage = lazy(loadProgramDirectoryPage);
@@ -57,6 +64,7 @@ const StrandSelectionPage = lazy(loadStrandSelectionPage);
 const TesdaDirectoryPage = lazy(loadTesdaDirectoryPage);
 const TutorialModal = lazy(loadTutorialModal);
 const UniversityDirectoryPage = lazy(loadUniversityDirectoryPage);
+const QrPosterModal = lazy(loadQrPosterModal);
 
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
@@ -136,6 +144,19 @@ export default function App() {
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [shortlistOpen, setShortlistOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [qrPosterOpen, setQrPosterOpen] = useState(false);
+  const [qrTargetUrl, setQrTargetUrl] = useState<string>(() =>
+    typeof window !== 'undefined'
+      ? window.location.origin + window.location.pathname
+      : 'https://shs-exit.vercel.app/',
+  );
+  const [qrTagline, setQrTagline] = useState(
+    'Scan to Plan Your Post-SHS Track, College Course & Commute',
+  );
+  const [printQrDataUrl, setPrintQrDataUrl] = useState('');
+  const [printMode, setPrintMode] = useState<'family-summary' | 'qr-poster'>(
+    'family-summary',
+  );
 
   const [commuteOpen, setCommuteOpen] = useState(false);
   const [commuteInstitutionId, setCommuteInstitutionId] = useState<string>('bpsu');
@@ -146,6 +167,41 @@ export default function App() {
     programName?: string;
     schoolName?: string;
   }>({});
+
+  useEffect(() => {
+    if (!qrPosterOpen && printMode !== 'qr-poster') return;
+    let active = true;
+    QRCode.toDataURL(qrTargetUrl || 'https://shs-exit.vercel.app/', {
+      width: 640,
+      margin: 2,
+      color: { dark: '#231710', light: '#FFFDF9' },
+      errorCorrectionLevel: 'H',
+    })
+      .then((url) => {
+        if (active) setPrintQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setPrintQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [qrPosterOpen, printMode, qrTargetUrl]);
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      setPrintMode('family-summary');
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
+  const handlePrintQrPoster = () => {
+    setPrintMode('qr-poster');
+    window.setTimeout(() => {
+      window.print();
+    }, 120);
+  };
 
   useEffect(() => {
     try {
@@ -196,6 +252,8 @@ export default function App() {
     const prevRoute = prevRouteRef.current;
     const isSamePageSwitch =
       (prevRoute.view === 'universities' && nextRoute.view === 'universities') ||
+      (prevRoute.view === 'cluster-programs' &&
+        nextRoute.view === 'cluster-programs') ||
       (prevRoute.view === 'strand-programs' &&
         nextRoute.view === 'strand-programs') ||
       (prevRoute.view === 'tesda' && nextRoute.view === 'tesda');
@@ -226,7 +284,9 @@ export default function App() {
   const scrollViewKey =
     route.view === 'program-detail'
       ? `program-detail:${route.programId}`
-      : route.view;
+      : route.view === 'cluster-programs'
+        ? `cluster-programs:${route.clusterId}`
+        : route.view;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -282,24 +342,39 @@ export default function App() {
   const routeKey =
     route.view === 'universities'
       ? 'universities'
-      : route.view === 'strand-programs'
-        ? 'strand-programs'
-        : route.view === 'tesda'
-          ? 'tesda'
-          : buildRouteHash(route);
+      : route.view === 'cluster-programs'
+        ? 'cluster-programs'
+        : route.view === 'strand-programs'
+          ? 'strand-programs'
+          : route.view === 'tesda'
+            ? 'tesda'
+            : buildRouteHash(route);
 
   return (
     <LanguageProvider>
       <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.9 }}>
         <Suspense fallback={null}>
-          <PrintableFamilySummary
-            programs={savedPrograms}
-            studentTrack={prefs.studentTrack}
-            selectedPresetId={prefs.originPresetId}
-            customOrigin={prefs.customOrigin}
-            selectedSchoolByProgram={prefs.selectedSchoolByProgram}
-          />
+          {printMode === 'family-summary' && (
+            <PrintableFamilySummary
+              programs={savedPrograms}
+              studentTrack={prefs.studentTrack}
+              selectedPresetId={prefs.originPresetId}
+              customOrigin={prefs.customOrigin}
+              selectedSchoolByProgram={prefs.selectedSchoolByProgram}
+            />
+          )}
         </Suspense>
+
+        {printMode === 'qr-poster' && (
+          <div className="hidden print:block bg-white p-4">
+            <QrPosterSheet
+              targetUrl={qrTargetUrl}
+              tagline={qrTagline}
+              qrDataUrl={printQrDataUrl}
+              forPrint
+            />
+          </div>
+        )}
 
         <div className="flex min-h-screen flex-col text-[#231710] print:hidden">
           <Header
@@ -327,6 +402,8 @@ export default function App() {
                     onOpenTutorial={() => setTutorialOpen(true)}
                     onOpenCommute={() => handleOpenCommute('bpsu')}
                     onOpenShortlist={() => setShortlistOpen(true)}
+                    onOpenQrPoster={() => setQrPosterOpen(true)}
+                    onOpenAbout={() => navigateTo({ view: 'about' })}
                     savedCount={savedProgramIds.length}
                   />
                 )}
@@ -335,6 +412,15 @@ export default function App() {
                     onNavigate={navigateTo}
                     onOpenQuickSearch={() => setQuickSearchOpen(true)}
                     onOpenTutorial={() => setTutorialOpen(true)}
+                  />
+                )}
+                {route.view === 'cluster-programs' && (
+                  <ClusterDirectoryPage
+                    clusterId={route.clusterId}
+                    savedProgramIds={savedProgramIds}
+                    onToggleSaved={handleToggleSaved}
+                    onNavigate={navigateTo}
+                    onOpenCommute={handleOpenCommute}
                   />
                 )}
                 {route.view === 'strands' && (
@@ -368,6 +454,8 @@ export default function App() {
                     initialStrandId={route.strandId}
                     initialInstitutionId={route.institutionId}
                     initialTab={route.tab}
+                    selectedPresetId={prefs.originPresetId}
+                    customOrigin={prefs.customOrigin}
                     onNavigate={navigateTo}
                     onOpenCommute={handleOpenCommute}
                     onOpenAdmissionGuide={handleOpenAdmissionGuide}
@@ -384,6 +472,7 @@ export default function App() {
                   <AboutProjectPage
                     onNavigate={navigateTo}
                     onOpenTutorial={() => setTutorialOpen(true)}
+                    onOpenQrPoster={() => setQrPosterOpen(true)}
                   />
                 )}
                 </Suspense>
@@ -421,7 +510,7 @@ export default function App() {
                   type="button"
                   {...PRESS}
                   onClick={() => setShortlistOpen(true)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full ios-glass px-4 py-2 text-xs font-semibold text-[#231710]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#B88200,0_10px_24px_rgba(35,23,16,0.28)] transition-colors hover:bg-[#FFC21A]"
                 >
                   <Bookmark
                     className="h-3.5 w-3.5 text-[#8A5300]"
@@ -490,6 +579,16 @@ export default function App() {
             isOpen={tutorialOpen}
             onClose={() => setTutorialOpen(false)}
             onNavigate={navigateTo}
+          />
+
+          <QrPosterModal
+            isOpen={qrPosterOpen}
+            onClose={() => setQrPosterOpen(false)}
+            targetUrl={qrTargetUrl}
+            tagline={qrTagline}
+            onChangeTargetUrl={setQrTargetUrl}
+            onChangeTagline={setQrTagline}
+            onPrintPoster={handlePrintQrPoster}
           />
           </Suspense>
         </div>

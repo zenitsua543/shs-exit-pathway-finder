@@ -70,7 +70,7 @@ export function StrandSelectionPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={onOpenQuickSearch}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl ios-card px-4 py-2 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap hover:border-[#D99B00]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
             >
               <Search className="h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
               <span>{t.strands.searchBtn}</span>
@@ -82,7 +82,7 @@ export function StrandSelectionPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={onOpenTutorial}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#F4B400] px-4 py-2 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shadow-[0_4px_14px_rgba(217,155,0,0.22)] hover:bg-[#E0A300]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs sm:text-sm font-bold text-[#231710] whitespace-nowrap shadow-[0_3px_0_#B88200] hover:bg-[#FFC21A]"
             >
               <HelpCircle className="h-4 w-4 shrink-0 text-[#231710]" aria-hidden="true" />
               <span>{t.strands.tutorialBtn}</span>

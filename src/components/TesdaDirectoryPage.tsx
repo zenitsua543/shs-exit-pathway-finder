@@ -119,7 +119,7 @@ export function TesdaDirectoryPage({
           <button
             type="button"
             onClick={() => onOpenCommute('ptc-orion')}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0] px-4 py-2 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
           >
             <Bus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Commute to TESDA Centers</span>
@@ -129,7 +129,7 @@ export function TesdaDirectoryPage({
             href="https://e-tesda.gov.ph/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl ios-card px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
             <Laptop className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
             <span>e-TESDA Free Online Courses</span>
@@ -152,8 +152,8 @@ export function TesdaDirectoryPage({
             onClick={() => setActiveTab('courses')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'courses'
-                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
-                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
             TESDA Courses ({TESDA_PROGRAMS.length})
@@ -166,8 +166,8 @@ export function TesdaDirectoryPage({
             onClick={() => setActiveTab('centers')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'centers'
-                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
-                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
             Bataan &amp; Pampanga Centers ({TESDA_CENTERS.length})
@@ -180,8 +180,8 @@ export function TesdaDirectoryPage({
             onClick={() => setActiveTab('guide')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'guide'
-                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
-                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
             Scholarships &amp; Requirements
@@ -389,7 +389,7 @@ export function TesdaDirectoryPage({
                             key={center.id}
                             type="button"
                             onClick={() => onOpenCommute(center.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1.5 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                           >
                             <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
                             <span>
@@ -523,7 +523,7 @@ export function TesdaDirectoryPage({
                     <button
                       type="button"
                       onClick={() => onOpenCommute(center.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1.5 font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1.5 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                     >
                       <Bus className="h-3 w-3" aria-hidden="true" />
                       <span>Plan Commute &amp; Fare</span>

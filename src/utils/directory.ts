@@ -3,9 +3,12 @@ import {
   SHS_STRANDS,
   UNIVERSITY_DIRECTORY,
 } from '../data/directory';
+import { SHS_CLUSTERS, getClusterById } from '../data/curriculum';
 import { INSTITUTIONS } from '../data/institutions';
+import { TESDA_PROGRAMS, type TesdaQualification } from '../data/tesda';
 import type {
   AppRoute,
+  ClusterId,
   CollegeProgram,
   InstitutionProfile,
   InstitutionSector,
@@ -25,8 +28,74 @@ const VALID_STRAND_IDS = new Set<StrandId>([
   'sports',
 ]);
 
+const VALID_CLUSTER_IDS = new Set<ClusterId>(
+  SHS_CLUSTERS.map((cluster) => cluster.id),
+);
+
 export function isValidStrandId(value: string): value is StrandId {
   return VALID_STRAND_IDS.has(value as StrandId);
+}
+
+export function isValidClusterId(value: string): value is ClusterId {
+  return VALID_CLUSTER_IDS.has(value as ClusterId);
+}
+
+export function getProgramsByCluster(clusterId: ClusterId): CollegeProgram[] {
+  const cluster = getClusterById(clusterId);
+  if (!cluster) return [];
+  const programMap = new Map(COLLEGE_PROGRAMS.map((p) => [p.id, p]));
+  return cluster.alignedProgramIds
+    .map((id) => programMap.get(id))
+    .filter((p): p is CollegeProgram => Boolean(p));
+}
+
+export function getCategoriesByCluster(clusterId: ClusterId): string[] {
+  const categories: string[] = [];
+  const seen = new Set<string>();
+  for (const program of getProgramsByCluster(clusterId)) {
+    if (!seen.has(program.category)) {
+      seen.add(program.category);
+      categories.push(program.category);
+    }
+  }
+  return categories;
+}
+
+export function getProgramsByClusterAndCategory(
+  clusterId: ClusterId,
+  category = '',
+  query = '',
+): CollegeProgram[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return getProgramsByCluster(clusterId).filter((program) => {
+    if (category && program.category !== category) {
+      return false;
+    }
+    if (normalizedQuery) {
+      const haystack = [
+        program.name,
+        program.category,
+        program.shortDescription,
+        program.generalOverview,
+        program.availabilitySummary,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(normalizedQuery)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+export function getTesdaByCluster(clusterId: ClusterId): TesdaQualification[] {
+  const cluster = getClusterById(clusterId);
+  if (!cluster) return [];
+  const tesdaMap = new Map(TESDA_PROGRAMS.map((t) => [t.id, t]));
+  return cluster.alignedTesdaIds
+    .map((id) => tesdaMap.get(id))
+    .filter((t): t is TesdaQualification => Boolean(t));
 }
 
 export function getAllStrands(): readonly ShsStrand[] {
@@ -371,6 +440,9 @@ export function parseRouteHash(rawHash: string): AppRoute {
   const head = parts[0];
 
   if (head === 'tracks') {
+    if (parts[1] && isValidClusterId(parts[1])) {
+      return { view: 'cluster-programs', clusterId: parts[1] };
+    }
     return { view: 'tracks' };
   }
 
@@ -409,7 +481,9 @@ export function parseRouteHash(rawHash: string): AppRoute {
             ? institutionParam
             : undefined,
         tab:
-          tabParam === 'institutions' || tabParam === 'offerings'
+          tabParam === 'institutions' ||
+          tabParam === 'offerings' ||
+          tabParam === 'school-detail'
             ? tabParam
             : undefined,
       };
@@ -443,6 +517,8 @@ export function buildRouteHash(route: AppRoute): string {
       return '#/';
     case 'tracks':
       return '#/tracks';
+    case 'cluster-programs':
+      return `#/tracks/${route.clusterId}`;
     case 'strands':
       return '#/strands';
     case 'strand-programs':
@@ -460,8 +536,8 @@ export function buildRouteHash(route: AppRoute): string {
       if (route.institutionId) {
         params.set('institution', route.institutionId);
       }
-      if (route.tab === 'institutions') {
-        params.set('tab', 'institutions');
+      if (route.tab === 'institutions' || route.tab === 'school-detail') {
+        params.set('tab', route.tab);
       }
       const query = params.toString();
       return query ? `#/universities?${query}` : '#/universities';

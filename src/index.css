@@ -8,7 +8,7 @@
 
 @layer base {
   html {
-    background-color: #faf7f2;
+    background-color: #f4ece0;
     color: #231710;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -16,7 +16,7 @@
   }
 
   body {
-    background-color: #faf7f2;
+    background-color: #f4ece0;
     color: #231710;
     font-family: var(--font-sans);
     margin: 0;
@@ -24,19 +24,33 @@
     overflow-x: hidden;
   }
 
-  /* Ambient light the glass refracts. A fixed, composited layer instead of
-     background-attachment: fixed, which forces a full repaint on every scroll frame. */
+  /* Rich warm editorial parchment backdrop with a slightly opaque architectural
+     square grid and warm gold/brown ambient shading so pages feel structured. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    background-color: #f5ede0;
     background-image:
-      radial-gradient(920px 520px at 50% -8%, rgba(229, 164, 0, 0.18), transparent 68%),
-      radial-gradient(640px 440px at 92% 26%, rgba(92, 58, 33, 0.08), transparent 65%),
-      radial-gradient(620px 420px at 8% 52%, rgba(244, 180, 0, 0.1), transparent 65%),
-      radial-gradient(700px 480px at 70% 100%, rgba(217, 155, 0, 0.08), transparent 70%);
+      linear-gradient(to right, rgba(92, 58, 33, 0.095) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(92, 58, 33, 0.095) 1px, transparent 1px),
+      linear-gradient(to right, rgba(92, 58, 33, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(92, 58, 33, 0.05) 1px, transparent 1px),
+      radial-gradient(1050px 560px at 50% -6%, rgba(244, 180, 0, 0.22), transparent 66%),
+      radial-gradient(720px 520px at 94% 22%, rgba(92, 58, 33, 0.12), transparent 62%),
+      radial-gradient(680px 480px at 6% 56%, rgba(217, 155, 0, 0.14), transparent 64%),
+      linear-gradient(180deg, #faf4ea 0%, #f3e8d8 55%, #f7f0e4 100%);
+    background-size:
+      32px 32px,
+      32px 32px,
+      160px 160px,
+      160px 160px,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%;
     transform: translateZ(0);
   }
 
@@ -253,31 +267,39 @@
   }
 }
 
-/* Raised glass "button" surface: a lifted bottom edge and bright top rim make
-   home-page choices read as pressable tabs rather than decoration. */
+/* Solid tactile button surface: solid opacity, clear border, and lifted bottom edge.
+   Glass effects are reserved strictly for sliding navigation bars and tablist tracks. */
 .tap-card {
-  background: linear-gradient(180deg, #ffffff 0%, #fff8ea 100%);
-  border: 1px solid rgba(92, 58, 33, 0.16);
+  background-color: #fffaf0;
+  border: 1.5px solid #d9cbb8;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 3px 0 rgba(92, 58, 33, 0.18),
-    0 10px 22px -12px rgba(35, 23, 16, 0.3);
+    0 3px 0 #cbb89d,
+    0 8px 18px -10px rgba(35, 23, 16, 0.22);
   transition:
     transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
     box-shadow 220ms ease,
-    border-color 200ms ease;
+    border-color 200ms ease,
+    background-color 180ms ease;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tap-card-primary {
-  background: linear-gradient(180deg, #74492a 0%, #5c3a21 100%);
-  border-color: rgba(35, 23, 16, 0.5);
+  background-color: #5c3a21;
+  border-color: #3a2312;
   color: #fdf6ec;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 3px 0 #3a2312,
-    0 12px 24px -12px rgba(92, 58, 33, 0.6);
+    0 10px 22px -10px rgba(92, 58, 33, 0.48);
+}
+
+.tap-card-yellow {
+  background-color: #f4b400;
+  border-color: #b88200;
+  color: #231710;
+  box-shadow:
+    0 3px 0 #b88200,
+    0 8px 18px -10px rgba(184, 130, 0, 0.36);
 }
 
 .tap-card .tap-chip {
@@ -292,7 +314,16 @@
 @media (hover: hover) {
   .tap-card:hover {
     transform: translate3d(0, -2px, 0);
-    border-color: rgba(217, 155, 0, 0.6);
+    background-color: #ffffff;
+    border-color: #d99b00;
+  }
+  .tap-card-primary:hover {
+    background-color: #4a2e1a;
+    border-color: #2c1a0e;
+  }
+  .tap-card-yellow:hover {
+    background-color: #ffc21a;
+    border-color: #966a00;
   }
   .tap-card:hover .tap-chip {
     transform: translate3d(3px, 0, 0);
@@ -302,9 +333,8 @@
 .tap-card:active {
   transform: translate3d(0, 2px, 0);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 1px 0 rgba(92, 58, 33, 0.2),
-    0 4px 10px -8px rgba(35, 23, 16, 0.3);
+    0 1px 0 rgba(92, 58, 33, 0.28),
+    0 3px 8px -6px rgba(35, 23, 16, 0.25);
 }
 
 @keyframes scroll-cue {

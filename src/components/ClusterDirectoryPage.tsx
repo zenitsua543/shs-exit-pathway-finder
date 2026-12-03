@@ -1,0 +1,451 @@
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  Bus,
+  Compass,
+  RotateCcw,
+  Search,
+  Wrench,
+} from 'lucide-react';
+import { SHS_CLUSTERS, SHS_TRACKS, getClusterById } from '../data/curriculum';
+import { getTesdaCenterById, type TesdaCenter } from '../data/tesda';
+import { useLanguage } from '../i18n/LanguageContext';
+import type { AppRoute, ClusterId } from '../types/directory';
+import {
+  getCategoriesByCluster,
+  getProgramAvailabilitySummary,
+  getProgramOfferingCounts,
+  getProgramsByCluster,
+  getProgramsByClusterAndCategory,
+  getTesdaByCluster,
+} from '../utils/directory';
+import { Breadcrumbs } from './Breadcrumbs';
+import { InteractiveCard } from './InteractiveCard';
+
+interface ClusterDirectoryPageProps {
+  clusterId: ClusterId;
+  savedProgramIds: string[];
+  onToggleSaved: (programId: string) => void;
+  onNavigate: (route: AppRoute) => void;
+  onOpenCommute: (targetId: string) => void;
+}
+
+export function ClusterDirectoryPage({
+  clusterId,
+  savedProgramIds,
+  onToggleSaved,
+  onNavigate,
+  onOpenCommute,
+}: ClusterDirectoryPageProps) {
+  const { lang } = useLanguage();
+  const fil = lang === 'fil';
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    setSelectedCategory('');
+    setSearchQuery('');
+  }, [clusterId]);
+
+  const cluster = getClusterById(clusterId);
+
+  if (!cluster) {
+    return (
+      <section className="mx-auto max-w-5xl px-4 py-12 text-center sm:px-6 lg:px-8">
+        <p className="text-base text-[#231710]">
+          {fil
+            ? 'Hindi nahanap ang napiling elective cluster.'
+            : 'Selected elective cluster was not found.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => onNavigate({ view: 'tracks' })}
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+        >
+          {fil ? 'Bumalik sa Mga Track' : 'Return to SHS Tracks'}
+        </button>
+      </section>
+    );
+  }
+
+  const track = SHS_TRACKS.find((t) => t.id === cluster.trackId);
+  const trackClusters = SHS_CLUSTERS.filter(
+    (item) => item.trackId === cluster.trackId,
+  );
+  const allAlignedPrograms = getProgramsByCluster(cluster.id);
+  const categories = getCategoriesByCluster(cluster.id);
+  const filteredPrograms = getProgramsByClusterAndCategory(
+    cluster.id,
+    selectedCategory,
+    searchQuery,
+  );
+  const alignedTesda = getTesdaByCluster(cluster.id);
+
+  return (
+    <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: fil ? 'Home' : 'Home', route: { view: 'home' } },
+          {
+            label: fil ? 'Mga SHS Track at Cluster' : 'SHS Tracks & Clusters',
+            route: { view: 'tracks' },
+          },
+          { label: fil ? cluster.nameFil : cluster.name },
+        ]}
+        backLabel={fil ? 'Balik sa Mga Cluster' : 'Back to SHS Clusters'}
+        backRoute={{ view: 'tracks' }}
+        onNavigate={onNavigate}
+      />
+
+      {/* Centered Cluster Header */}
+      <div className="mx-auto max-w-2xl text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#5C3A21] px-3 py-1 text-xs font-bold text-[#F4B400]">
+          <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{track?.name ?? 'Strengthened SHS'} · Aligned Pathways</span>
+        </span>
+        <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
+          {fil ? cluster.nameFil : cluster.name}
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
+          {fil ? cluster.summaryFil : cluster.summary}{' '}
+          {fil
+            ? 'Ang mga kursong nakalista rito ay direktang pinili para sa cluster na ito.'
+            : 'Courses listed below are directly aligned with this elective cluster—not mixed from unrelated tracks.'}
+        </p>
+      </div>
+
+      {/* Switcher across clusters in the same track */}
+      <div className="mt-6 flex flex-col items-center gap-2">
+        <p className="text-xs font-medium text-[#756153]">
+          {fil
+            ? `Iba pang cluster sa ${track?.shortName ?? 'Track'}`
+            : `Switch ${track?.shortName ?? 'Track'} cluster`}
+        </p>
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5">
+          {trackClusters.map((item) => {
+            const isCurrent = item.id === cluster.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  onNavigate({ view: 'cluster-programs', clusterId: item.id })
+                }
+                aria-pressed={isCurrent}
+                className={`min-h-[36px] rounded-xl px-3 py-1.5 font-sans text-xs font-semibold transition-colors ${
+                  isCurrent
+                    ? 'bg-[#5C3A21] text-white shadow-sm'
+                    : 'bg-[#FFFDF9] text-[#433227] border border-[#5C3A21]/12 hover:border-[#D99B00]'
+                }`}
+              >
+                {fil ? item.nameFil : item.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Search & Category Filter Controls */}
+      <div className="mt-6 rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.16)]">
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="relative w-full max-w-md">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756153]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                fil
+                  ? `Maghanap sa ${cluster.nameFil}...`
+                  : `Search aligned courses in ${cluster.name}...`
+              }
+              aria-label={`Search aligned courses in ${cluster.name}`}
+              className="block min-h-[42px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+            />
+          </div>
+
+          {(selectedCategory || searchQuery) && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                setSelectedCategory('');
+                setSearchQuery('');
+              }}
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Clear Filters</span>
+            </motion.button>
+          )}
+        </div>
+
+        {categories.length > 1 && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-3.5">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('')}
+              aria-pressed={selectedCategory === ''}
+              className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                selectedCategory === ''
+                  ? 'bg-[#5C3A21] text-white'
+                  : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
+              }`}
+            >
+              All ({allAlignedPrograms.length})
+            </button>
+            {categories.map((category) => {
+              const isSelected = selectedCategory === category;
+              const categoryCount = allAlignedPrograms.filter(
+                (p) => p.category === category,
+              ).length;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() =>
+                    setSelectedCategory(isSelected ? '' : category)
+                  }
+                  aria-pressed={isSelected}
+                  className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? 'bg-[#5C3A21] text-white'
+                      : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
+                  }`}
+                >
+                  {category} ({categoryCount})
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Aligned College Courses List */}
+      <div className="mt-7">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+          <span>
+            {fil ? 'Mga nakaayon na kurso para sa ' : 'Aligned college courses for '}
+            <strong className="text-[#231710]">
+              {fil ? cluster.nameFil : cluster.name}
+            </strong>
+            {selectedCategory ? ` · ${selectedCategory}` : ''}
+          </span>
+          <span className="font-sans font-semibold tabular-nums text-[#231710]">
+            {filteredPrograms.length} of {allAlignedPrograms.length}{' '}
+            {allAlignedPrograms.length === 1 ? 'course' : 'courses'}
+          </span>
+        </div>
+
+        {filteredPrograms.length === 0 ? (
+          <div className="rounded-[26px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-10 text-center">
+            <p className="font-sans text-lg font-semibold text-[#231710]">
+              No matching aligned courses found
+            </p>
+            <p className="mt-2 text-sm text-[#5C4738]">
+              Try clearing your search keyword or switching back to all focus areas in this cluster.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('');
+                setSearchQuery('');
+              }}
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white hover:bg-[#432815]"
+            >
+              Show All Aligned Courses
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {filteredPrograms.map((program, idx) => {
+              const counts = getProgramOfferingCounts(program);
+              const isSaved = savedProgramIds.includes(program.id);
+              const totalPublic = counts.bataanPublic + counts.pampangaPublic;
+              return (
+                <InteractiveCard
+                  key={program.id}
+                  index={idx}
+                  onClick={() =>
+                    onNavigate({ view: 'program-detail', programId: program.id })
+                  }
+                  topRightAction={
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.85 }}
+                      onClick={() => onToggleSaved(program.id)}
+                      aria-label={
+                        isSaved
+                          ? `Remove ${program.name} from saved`
+                          : `Save ${program.name} to shortlist`
+                      }
+                      aria-pressed={isSaved}
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                        isSaved
+                          ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                          : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C4738] hover:border-[#D99B00] hover:text-[#231710]'
+                      }`}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+                  }
+                >
+                  <div className="pr-10">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C4738]">
+                      <span className="font-sans font-bold text-[#8A5300]">
+                        {program.category}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-2 font-display text-xl font-semibold tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
+                      {program.name}
+                    </h2>
+
+                    <p
+                      className={`mt-2.5 text-sm text-[#433227] leading-relaxed ${
+                        program.isDescriptionPending ? 'italic' : ''
+                      }`}
+                    >
+                      {program.shortDescription}
+                    </p>
+
+                    <p className="mt-3 text-xs text-[#5C4738]">
+                      {counts.total > 0 ? (
+                        <span className="font-sans font-medium tabular-nums text-[#231710]">
+                          Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
+                          {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
+                        </span>
+                      ) : (
+                        <span>{getProgramAvailabilitySummary(program)}</span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-[#5C3A21]/[0.08] pt-4 text-sm font-semibold text-[#5C3A21]">
+                    <span>View Course &amp; Schools</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </InteractiveCard>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Aligned TESDA Qualifications Section */}
+      {alignedTesda.length > 0 && (
+        <div className="mt-10 rounded-[26px] border border-[#D99B00]/45 bg-[#FFFDF9] p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5C3A21]/10 pb-3.5">
+            <div className="flex items-center gap-2">
+              <Wrench className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#231710]">
+                {fil
+                  ? 'Mga Kaugnay na TESDA Qualification'
+                  : 'Aligned TESDA NC II / III Qualifications'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'tesda' })}
+              className="inline-flex items-center gap-1 rounded-xl bg-[#FAF4E8] border border-[#5C3A21]/15 px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
+            >
+              <span>Full TESDA Directory</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {alignedTesda.map((tesda) => {
+              const centers = tesda.centerIds
+                .map((cid) => getTesdaCenterById(cid))
+                .filter((c): c is TesdaCenter => Boolean(c));
+
+              return (
+                <article
+                  key={tesda.id}
+                  className="flex flex-col justify-between rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-lg bg-[#5C3A21] px-2.5 py-0.5 text-[11px] font-bold text-[#F4B400]">
+                        {tesda.level}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#5C4738]">
+                        {tesda.durationHours}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-display text-base font-bold text-[#231710]">
+                      {tesda.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#433227]">
+                      {tesda.summary}
+                    </p>
+                  </div>
+
+                  {centers.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#5C3A21]/10 pt-3">
+                      {centers.map((center) => (
+                        <button
+                          key={center.id}
+                          type="button"
+                          onClick={() => onOpenCommute(center.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-[11px] font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                        >
+                          <Bus className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {center.shortName} ({center.province})
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Optional Reference Link to Old 6-Strand Directory */}
+      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#5C3A21]/15 bg-[#EFE6D7] p-5">
+        <div className="flex items-start gap-3 text-left">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#5C3A21] text-[#F4B400]">
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="font-display text-base font-bold text-[#231710]">
+              {fil
+                ? 'Naghahanap ng lumang 6-strand curriculum directory?'
+                : 'Looking for the previous 6-strand curriculum directory?'}
+            </p>
+            <p className="mt-1 text-xs text-[#433227]">
+              {fil
+                ? 'Kung ang iyong batch ay nasa ABM, HUMSS, STEM, HE, ICT, o Sports pa, maaari mo pa ring buksan ang hiwalay na dating pathway directory.'
+                : 'If your school year still follows ABM, HUMSS, STEM, HE, ICT, or Sports, you can still browse the separate previous-curriculum directory anytime.'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate({ view: 'strands' })}
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+        >
+          <span>Browse Previous Pathways</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+  );
+}

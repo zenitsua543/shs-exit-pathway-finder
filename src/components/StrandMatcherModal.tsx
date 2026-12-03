@@ -85,7 +85,7 @@ export function StrandMatcherModal({
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
                 aria-label="Close pathway matcher"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>

@@ -37,6 +37,7 @@ export function Header({
     if (target === 'tracks') {
       return (
         currentRoute.view === 'tracks' ||
+        currentRoute.view === 'cluster-programs' ||
         currentRoute.view === 'strands' ||
         currentRoute.view === 'strand-programs' ||
         currentRoute.view === 'program-detail'
@@ -74,23 +75,39 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-[#5C3A21] text-white shadow-[0_1px_0_rgba(0,0,0,0.12)] print:hidden">
+    <header className="sticky top-0 z-30 bg-[#5C3A21] text-white shadow-[0_2px_0_rgba(35,23,16,0.2)] print:hidden">
       <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2.5 sm:gap-5 px-3 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Wordmark */}
-        <a
-          href={buildRouteHash({ view: 'home' })}
-          onClick={(e) => handleLinkClick(e, { view: 'home' })}
-          className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#F4B400]"
-        >
-          SHS Exit
-        </a>
+        {/* Zone 1: MMDBCSI Seal (links to School Facebook) + SHS Exit Brand Wordmark */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="https://www.facebook.com/share/1EWYbU6Aw7/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit Mother Margherita De Brincat Catholic School, Inc. on Facebook"
+            title="MMDBCSI Official Facebook Page"
+            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-2 ring-[#F4B400] transition-transform hover:scale-105 active:scale-95"
+          >
+            <img
+              src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
+              alt="Mother Margherita De Brincat Catholic School, Inc. seal"
+              className="h-full w-full rounded-full object-cover"
+            />
+          </a>
+          <a
+            href={buildRouteHash({ view: 'home' })}
+            onClick={(e) => handleLinkClick(e, { view: 'home' })}
+            className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#F4B400]"
+          >
+            SHS Exit
+          </a>
+        </div>
 
-        {/* Inline Top Search Bar inside Brown Header (both Mobile & Desktop) */}
+        {/* Inline Top Search Bar inside Solid Brown Header (both Mobile & Desktop) */}
         <button
           type="button"
           onClick={onOpenQuickSearch}
           aria-label={t.nav.searchPlaceholder}
-          className="flex min-h-[36px] bg-[#FDF6EC] hover:bg-white flex-1 min-w-0 max-w-[230px] sm:max-w-xs lg:max-w-[230px] items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
+          className="flex min-h-[36px] bg-[#FDF6EC] hover:bg-white flex-1 min-w-0 max-w-[210px] sm:max-w-xs lg:max-w-[230px] items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
         >
           <Search
             className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
@@ -105,7 +122,7 @@ export function Header({
         {/* Zone 2: Clean Desktop Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#FDF6EC]/85"
+          className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#FDF6EC]"
         >
           {navItems.map((item) => {
             const active = isActive(item.key);
@@ -118,7 +135,7 @@ export function Header({
                 className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? 'text-white font-semibold'
-                    : 'hover:text-[#F4B400]'
+                    : 'text-[#FDF6EC]/85 hover:text-[#F4B400]'
                 }`}
               >
                 {item.label}
@@ -139,7 +156,7 @@ export function Header({
           <div
             role="group"
             aria-label={t.nav.langToggleAria}
-            className="inline-flex h-8 items-center rounded-full bg-[#231710]/35 p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)] shrink-0"
+            className="inline-flex h-8 items-center rounded-full bg-[#3A2312] p-0.5 shrink-0"
           >
             {(['en', 'fil'] as const).map((code) => (
               <button
@@ -150,14 +167,14 @@ export function Header({
                 className={`relative rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
                   lang === code
                     ? 'text-[#231710]'
-                    : 'text-[#FDF6EC]/80 hover:text-white'
+                    : 'text-[#FDF6EC] hover:text-[#F4B400]'
                 }`}
               >
                 {lang === code && (
                   <motion.span
                     layoutId="lang-toggle-pill"
                     transition={SPRING.bouncy}
-                    className="absolute inset-0 rounded-full bg-[#F4B400] shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_2px_6px_rgba(0,0,0,0.25)]"
+                    className="absolute inset-0 rounded-full bg-[#F4B400]"
                     aria-hidden="true"
                   />
                 )}
@@ -175,7 +192,7 @@ export function Header({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={IOS_TAP}
-            className="hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#F4B400] px-4 py-1.5 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-2px_4px_rgba(138,83,0,0.25),0_4px_14px_rgba(244,180,0,0.35)] transition-colors hover:bg-[#FFC21A]"
+            className="hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#F4B400] px-4 py-1.5 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 transition-colors hover:bg-[#FFC21A]"
           >
             {t.nav.explore}
           </motion.button>
@@ -188,7 +205,7 @@ export function Header({
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-white/12 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] lg:hidden hover:bg-white/20 transition-colors"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#432815] border border-[#74492A] text-white lg:hidden hover:bg-[#3A2312] transition-colors"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span

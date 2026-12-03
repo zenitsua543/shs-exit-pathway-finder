@@ -159,7 +159,7 @@ export function CommutePlannerModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close commute planner"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -179,7 +179,7 @@ export function CommutePlannerModal({
                     type="button"
                     onClick={handleUseMyGps}
                     disabled={gpsStatus === 'locating'}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D99B00]/50 bg-[#FEF7E0] px-2.5 py-1 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400] disabled:opacity-60"
                   >
                     <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>

@@ -30,6 +30,7 @@ export function getRouteDepth(route: AppRoute): number {
     case 'tracks':
     case 'strands':
       return 1;
+    case 'cluster-programs':
     case 'strand-programs':
       return 2;
     case 'program-detail':

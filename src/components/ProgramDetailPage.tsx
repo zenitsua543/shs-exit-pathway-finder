@@ -109,7 +109,13 @@ function OfferingList({
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h4 className="font-display text-base font-bold leading-snug text-[#231710]">
-                    {item.institution.name}
+                    <button
+                      type="button"
+                      onClick={() => onSelectInstitution(item.institution.id)}
+                      className="text-left hover:text-[#8A5300] hover:underline"
+                    >
+                      {item.institution.name}
+                    </button>
                   </h4>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
@@ -199,7 +205,7 @@ function OfferingList({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${item.institution.name} on Facebook`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#1877F2]/25 bg-[#1877F2]/[0.08] px-2.5 py-1 font-semibold text-[#1458B8] transition-colors hover:bg-[#1877F2]/15"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#0F54B5] bg-[#1877F2] px-2.5 py-1 font-bold text-white transition-colors hover:bg-[#1466D1]"
                         >
                           <span>Facebook</span>
                           <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -210,7 +216,7 @@ function OfferingList({
                       <button
                         type="button"
                         onClick={() => onOpenCommute(item.institution.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1 font-semibold text-[#8A5300] transition-colors hover:bg-[#F4B400]/25"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:bg-[#F4B400]"
                       >
                         <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span>Commute &amp; Fare</span>
@@ -221,9 +227,9 @@ function OfferingList({
                   <button
                     type="button"
                     onClick={() => onSelectInstitution(item.institution.id)}
-                    className="text-xs font-semibold text-[#8A5300] hover:underline whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815] whitespace-nowrap"
                   >
-                    See all courses at this school →
+                    School Profile &amp; Apply →
                   </button>
                 </div>
               </article>
@@ -319,10 +325,10 @@ export function ProgramDetailPage({
             transition={IOS_SPRING}
             onClick={onToggleSaved}
             aria-pressed={isSaved}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-colors ${
               isSaved
-                ? 'bg-[#5C3A21] text-white shadow-[0_6px_16px_rgba(92,58,33,0.28)]'
-                : 'ios-card text-[#231710] hover:border-[#D99B00]'
+                ? 'border border-[#3A2312] bg-[#5C3A21] text-white shadow-[0_3px_0_#3A2312]'
+                : 'border border-[#5C3A21]/18 bg-[#FFFDF9] text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]'
             }`}
           >
             <Bookmark
@@ -346,7 +352,7 @@ export function ProgramDetailPage({
                   pampangaItems[0]?.institution.name,
               })
             }
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl bg-[#F4B400] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#E0A300]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#B88200] hover:bg-[#FFC21A]"
           >
             <FileText className="h-3.5 w-3.5 text-[#231710]" aria-hidden="true" />
             <span>{t.programDetail.applyAndLetter}</span>
@@ -364,7 +370,7 @@ export function ProgramDetailPage({
                 strandId: program.strandId,
               })
             }
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl ios-card px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]"
           >
             <Building2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
             <span>{t.programDetail.fullDirectory}</span>
@@ -682,7 +688,11 @@ export function ProgramDetailPage({
                     items={bataanItems}
                     emptyMessage={`No matching Bataan institution reported offering ${program.name}.`}
                     onSelectInstitution={(institutionId) =>
-                      onNavigate({ view: 'universities', institutionId })
+                      onNavigate({
+                        view: 'universities',
+                        institutionId,
+                        tab: 'school-detail',
+                      })
                     }
                     onOpenCommute={onOpenCommute}
                   />
@@ -695,7 +705,11 @@ export function ProgramDetailPage({
                     items={pampangaItems}
                     emptyMessage={`No matching Pampanga institution reported offering ${program.name}.`}
                     onSelectInstitution={(institutionId) =>
-                      onNavigate({ view: 'universities', institutionId })
+                      onNavigate({
+                        view: 'universities',
+                        institutionId,
+                        tab: 'school-detail',
+                      })
                     }
                     onOpenCommute={onOpenCommute}
                   />
@@ -748,7 +762,7 @@ export function ProgramDetailPage({
                   onClick={() =>
                     onNavigate({ view: 'program-detail', programId: rel.id })
                   }
-                  className="flex flex-col justify-between rounded-[22px] ios-card p-5 text-left transition-all hover:border-[#D99B00]"
+                  className="flex flex-col justify-between rounded-[22px] border border-[#5C3A21]/16 bg-[#FFFDF9] p-5 text-left shadow-[0_3px_0_#D8C8B4,0_10px_22px_-14px_rgba(35,23,16,0.16)] transition-all hover:-translate-y-0.5 hover:border-[#D99B00]"
                 >
                   <div>
                     <p className="font-sans text-xs font-semibold text-[#8A5300]">

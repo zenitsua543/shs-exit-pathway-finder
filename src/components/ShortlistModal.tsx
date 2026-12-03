@@ -218,7 +218,7 @@ export function ShortlistModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close saved shortlist"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -336,7 +336,7 @@ export function ShortlistModal({
                                 onClose();
                                 onOpenCommute(preferredSchool.id);
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#FEF7E0] border border-[#D99B00]/40 px-2.5 py-1 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                             >
                               <Bus className="h-3 w-3" aria-hidden="true" />
                               <span>Commute</span>

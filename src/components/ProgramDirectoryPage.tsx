@@ -116,7 +116,7 @@ export function ProgramDirectoryPage({
       </div>
 
       {/* Centered Search and Category Filter Controls */}
-      <div className="mt-6 rounded-[26px] ios-glass p-4 sm:p-5">
+      <div className="mt-6 rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.16)]">
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <div className="relative w-full max-w-md">
             <Search
@@ -129,7 +129,7 @@ export function ProgramDirectoryPage({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${strand.code} courses or focus areas...`}
               aria-label={`Search ${strand.code} courses`}
-              className="block min-h-[42px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+              className="block min-h-[42px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
             />
           </div>
 
@@ -141,7 +141,7 @@ export function ProgramDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#FAF7F2] shrink-0"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
@@ -155,10 +155,10 @@ export function ProgramDirectoryPage({
               type="button"
               onClick={() => setSelectedCategory('')}
               aria-pressed={selectedCategory === ''}
-              className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                 selectedCategory === ''
-                  ? 'bg-[#5C3A21] text-white shadow-sm'
-                  : 'bg-white/85 text-[#433227] border border-[#5C3A21]/10 hover:bg-white'
+                  ? 'bg-[#5C3A21] text-white'
+                  : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
               }`}
             >
               All ({allStrandPrograms.length})
@@ -176,10 +176,10 @@ export function ProgramDirectoryPage({
                     setSelectedCategory(isSelected ? '' : category)
                   }
                   aria-pressed={isSelected}
-                  className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'bg-[#5C3A21] text-white shadow-sm'
-                      : 'bg-white/85 text-[#433227] border border-[#5C3A21]/10 hover:bg-white'
+                      ? 'bg-[#5C3A21] text-white'
+                      : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
                   }`}
                 >
                   {category} ({categoryCount})
@@ -248,12 +248,12 @@ export function ProgramDirectoryPage({
                       aria-pressed={isSaved}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
                         isSaved
-                          ? 'border-[#D99B00] bg-[#F4B400]/25 text-[#5C3A21]'
-                          : 'border-[#5C3A21]/12 bg-white text-[#5C4738] hover:text-[#231710]'
+                          ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                          : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C4738] hover:border-[#D99B00] hover:text-[#231710]'
                       }`}
                     >
                       <Bookmark
-                        className={`h-4 w-4 ${isSaved ? 'fill-[#5C3A21]' : ''}`}
+                        className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
                         aria-hidden="true"
                       />
                     </motion.button>

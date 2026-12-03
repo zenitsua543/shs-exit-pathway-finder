@@ -552,6 +552,9 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Dau, Mabalacat City, Pampanga',
     websiteUrl: null,
     websiteLabel: 'No standalone website (Mabalacat: (045) 624-0215)',
+    contactInfo: {
+      phone: '(045) 624-0215',
+    },
     verificationStatus: 'CHED Region III Registry Listed',
     summary:
       'CHED Region III lists this Mabalacat institution with three registered programme entries. No standalone official website was verified; confirm its current address, contact details, exact degree titles, and admissions status directly.',
@@ -707,6 +710,10 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Jose Abad Santos Avenue, San Pedro, Santa Ana, Pampanga 2021',
     websiteUrl: 'https://smacpcollege.ph/',
     websiteLabel: 'smacpcollege.ph (official website and contact page)',
+    contactInfo: {
+      phone: '0917 708 3425',
+      email: 'info@smacpcollege.ph',
+    },
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'CHED Region III lists 13 registered program entries. The college website confirms its Santa Ana campus, college department, and current enrollment information, but its publicly accessible pages do not expose a complete current degree list. Contact info@smacpcollege.ph or 0917 708 3425 for the latest prospectus and campus-specific offerings.',
   },
@@ -784,6 +791,9 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Barangay Dolores, Alviera, Porac, Pampanga',
     websiteUrl: 'https://mc.edu.ph/alviera/programs/higher-education/',
     websiteLabel: 'mc.edu.ph/alviera/programs/higher-education (official current degree list)',
+    contactInfo: {
+      email: 'admissions.alviera@mc.edu.ph',
+    },
     verificationStatus: 'Official Program Page Verified',
     summary: 'Miriam College’s official MC Alviera Higher Education page lists Bachelor of Early Childhood Education, Bachelor of Science in Entrepreneurship and Innovation, and Bachelor of Arts in Psychology. Its international stream also publishes several Miriam–Camosun pathways; those are not mixed into the local degree list here. Contact admissions.alviera@mc.edu.ph for the current intake and detailed requirements.',
   },
@@ -830,6 +840,10 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Ramon Magsaysay Highway Extension, Clark Freeport Zone, Pampanga',
     websiteUrl: 'https://upepp.upd.edu.ph/academics/undergraduate-programs/',
     websiteLabel: 'upepp.upd.edu.ph/academics/undergraduate-programs (official undergraduate programs)',
+    contactInfo: {
+      phone: '(045) 499-9970',
+      email: 'epp.upd@up.edu.ph',
+    },
     verificationStatus: 'Official Program Page Verified',
     summary: 'UP Diliman’s official Pampanga extension campus. Its current undergraduate page lists BS Business Management, BA Business Economics, and BA Applied Psychology. Contact: epp.upd@up.edu.ph; (045) 499-9970. Do not confuse the Pampanga campus with UPDEPO in Olongapo, Zambales.',
   },

@@ -21,6 +21,7 @@ export function BottomNavBar({
 
   const isTracksActive =
     currentRoute.view === 'tracks' ||
+    currentRoute.view === 'cluster-programs' ||
     currentRoute.view === 'strands' ||
     currentRoute.view === 'strand-programs' ||
     currentRoute.view === 'program-detail';
