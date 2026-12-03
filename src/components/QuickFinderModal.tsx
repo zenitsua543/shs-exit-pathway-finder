@@ -1,0 +1,277 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
+import { ArrowRight, BookOpen, Building2, Search, Wrench, X } from 'lucide-react';
+import type { AppRoute } from '../types/directory';
+import { getInstitutionProgramCount, getProgramAvailabilitySummary } from '../utils/directory';
+import {
+  searchGlobalDirectory,
+  searchTesdaDirectory,
+} from '../utils/features';
+
+interface QuickFinderModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onNavigate: (route: AppRoute) => void;
+}
+
+export function QuickFinderModal({
+  isOpen,
+  onClose,
+  onNavigate,
+}: QuickFinderModalProps) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setQuery('');
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  const { programs, institutions } = searchGlobalDirectory(query);
+  const { qualifications: tesdaPrograms, centers: tesdaCenters } =
+    searchTesdaDirectory(query);
+  const hasAnyResults =
+    programs.length > 0 ||
+    institutions.length > 0 ||
+    tesdaPrograms.length > 0 ||
+    tesdaCenters.length > 0;
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick search college programs, TESDA courses, and schools"
+          variants={BACKDROP_VARIANTS}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#231710]/40 px-4 pt-16 sm:pt-24"
+        >
+          <motion.div
+            variants={SHEET_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl overflow-hidden rounded-[32px] ios-glass-strong"
+          >
+            <div className="flex items-center gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4">
+              <Search className="h-5 w-5 text-[#8A5300] shrink-0" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search any course (Nursing, Cookery, CSS), TESDA, or school (BPSU, PTC-Orion)..."
+                aria-label="Search college courses, TESDA programs, and schools"
+                className="w-full bg-transparent text-base text-[#231710] placeholder:text-[#756153] focus:outline-none"
+              />
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={onClose}
+                aria-label="Close quick search"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#5C3A21]/[0.06] text-[#231710] hover:bg-[#5C3A21]/[0.12]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </motion.button>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto p-5">
+              {!query.trim() ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm font-semibold text-[#231710]">
+                    Instant MMDBCSI Pathway Search
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C4738]">
+                    Type a college course, TESDA NC II/III skill, previous SHS pathway label, or school in Bataan or Pampanga.
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {[
+                      'Nursing',
+                      'Accountancy',
+                      'Cookery',
+                      'Solar',
+                      'TESDA',
+                      'BPSU',
+                    ].map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => setQuery(term)}
+                        className="rounded-xl border border-[#5C3A21]/12 bg-white px-3 py-1.5 text-xs font-medium text-[#433227] hover:border-[#D99B00] hover:text-[#5C3A21]"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : !hasAnyResults ? (
+                <div className="py-8 text-center">
+                  <p className="text-sm font-semibold text-[#231710]">
+                    No matches for &ldquo;{query}&rdquo;
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C4738]">
+                    Try another college course, TESDA skill (e.g., Cookery, SMAW, CSS), or school name.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {programs.length > 0 && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <BookOpen className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>College Courses ({programs.length})</span>
+                      </p>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
+                        {programs.map((program) => (
+                          <button
+                            key={program.id}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate({
+                                view: 'program-detail',
+                                programId: program.id,
+                              });
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#231710]">
+                                {program.name}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5C4738]">
+                                Previous {program.strandId.toUpperCase()} pathway · {getProgramAvailabilitySummary(program)}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(tesdaPrograms.length > 0 || tesdaCenters.length > 0) && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <Wrench className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>
+                          TESDA Courses &amp; Centers ({tesdaPrograms.length + tesdaCenters.length})
+                        </span>
+                      </p>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
+                        {tesdaPrograms.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate({
+                                view: 'tesda',
+                                strandId: item.alignedTracks[0],
+                              });
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#231710]">
+                                {item.title}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5C4738]">
+                                TESDA {item.level} · {item.durationHours} · Previous pathway: {' '}
+                                {item.alignedTracks.map((t) => t.toUpperCase()).join(' / ')}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                          </button>
+                        ))}
+                        {tesdaCenters.map((center) => (
+                          <button
+                            key={`tesda-center-${center.id}`}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate({ view: 'tesda' });
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#231710]">
+                                {center.name}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5C4738]">
+                                {center.province} · {center.type}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {institutions.length > 0 && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <Building2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>Bataan &amp; Pampanga Institutions ({institutions.length})</span>
+                      </p>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
+                        {institutions.map((inst) => {
+                          const courseCount = getInstitutionProgramCount(inst.id);
+                          return (
+                            <button
+                              key={inst.id}
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onNavigate(
+                                  courseCount > 0
+                                    ? { view: 'universities', institutionId: inst.id }
+                                    : { view: 'universities', tab: 'institutions' },
+                                );
+                              }}
+                              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                            >
+                              <div>
+                                <p className="text-sm font-semibold text-[#231710]">
+                                  {inst.name}
+                                </p>
+                                <p className="mt-0.5 text-xs text-[#5C4738]">
+                                  {inst.province} · {inst.sector}
+                                  {courseCount > 0 ? ` · ${courseCount} listed courses` : ` · ${inst.location}`}
+                                </p>
+                              </div>
+                              <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

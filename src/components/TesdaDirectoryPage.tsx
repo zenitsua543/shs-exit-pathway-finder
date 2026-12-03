@@ -1,0 +1,679 @@
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { SPRING } from '../utils/motion';
+import {
+  Award,
+  BookOpen,
+  Building2,
+  Bus,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileCheck2,
+  Globe,
+  Laptop,
+  MapPin,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
+import {
+  TESDA_CENTERS,
+  TESDA_OVERVIEW_NOTES,
+  TESDA_PROGRAMS,
+  TESDA_SCHOLARSHIPS,
+  filterTesdaQualifications,
+  getTesdaCenterById,
+  getTesdaCentersByProvince,
+  isPotentialFreeTvetProvider,
+  type TesdaCenter,
+} from '../data/tesda';
+import type { AppRoute, Province, StrandId } from '../types/directory';
+import { getAllStrands, getStrandById } from '../utils/directory';
+import { Breadcrumbs } from './Breadcrumbs';
+
+interface TesdaDirectoryPageProps {
+  initialTrackId?: StrandId;
+  onNavigate: (route: AppRoute) => void;
+  onOpenCommute: (targetId: string) => void;
+}
+
+type TesdaTab = 'courses' | 'centers' | 'guide';
+
+const IOS_SPRING = SPRING.snappy;
+
+export function TesdaDirectoryPage({
+  initialTrackId,
+  onNavigate,
+  onOpenCommute,
+}: TesdaDirectoryPageProps) {
+  const [activeTab, setActiveTab] = useState<TesdaTab>('courses');
+  const [selectedTrack, setSelectedTrack] = useState<StrandId | ''>(
+    initialTrackId ?? '',
+  );
+  const [selectedProvince, setSelectedProvince] = useState<Province | ''>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    setSelectedTrack(initialTrackId ?? '');
+  }, [initialTrackId]);
+
+  const strands = getAllStrands();
+  const filteredPrograms = filterTesdaQualifications({
+    trackId: selectedTrack,
+    province: selectedProvince,
+    query: searchQuery,
+  });
+  const filteredCenters = getTesdaCentersByProvince(selectedProvince).filter(
+    (center) => {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return [
+        center.name,
+        center.shortName,
+        center.location,
+        center.province,
+        center.type,
+        center.summary,
+        center.featuredPrograms.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    },
+  );
+
+  const handleReset = () => {
+    setSelectedTrack('');
+    setSelectedProvince('');
+    setSearchQuery('');
+    onNavigate({ view: 'tesda' });
+  };
+
+  return (
+    <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', route: { view: 'home' } },
+          { label: 'TESDA Courses & Centers' },
+        ]}
+        backLabel="Back to Home"
+        backRoute={{ view: 'home' }}
+        onNavigate={onNavigate}
+      />
+
+      {/* Centered Hero Header */}
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+          TESDA Pathways · Bataan &amp; Pampanga
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
+          TESDA NC II / NC III &amp; Skills Training
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
+          Explore hands-on qualifications and technical training options after Grade 12. Scholarship funding, fees, eligibility, training duration, and available slots vary by qualification and provider—confirm details with the training center.
+        </p>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onOpenCommute('ptc-orion')}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0] px-4 py-2 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+          >
+            <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Commute to TESDA Centers</span>
+          </button>
+
+          <a
+            href="https://e-tesda.gov.ph/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl ios-card px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+          >
+            <Laptop className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+            <span>e-TESDA Free Online Courses</span>
+            <ExternalLink className="h-3 w-3 text-[#756153]" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      {/* Segmented View Switcher */}
+      <div className="mt-7 flex justify-center">
+        <div
+          role="tablist"
+          aria-label="TESDA directory sections"
+          className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl ios-glass-soft p-1.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'courses'}
+            onClick={() => setActiveTab('courses')}
+            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'courses'
+                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
+                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+            }`}
+          >
+            TESDA Courses ({TESDA_PROGRAMS.length})
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'centers'}
+            onClick={() => setActiveTab('centers')}
+            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'centers'
+                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
+                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+            }`}
+          >
+            Bataan &amp; Pampanga Centers ({TESDA_CENTERS.length})
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'guide'}
+            onClick={() => setActiveTab('guide')}
+            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'guide'
+                ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
+                : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
+            }`}
+          >
+            Scholarships &amp; Requirements
+          </button>
+        </div>
+      </div>
+
+      {/* Filters for Courses & Centers */}
+      {activeTab !== 'guide' && (
+        <div className="mt-6 rounded-[26px] ios-glass p-5">
+          <div className="grid gap-4 md:grid-cols-12 md:items-end">
+            {activeTab === 'courses' && (
+              <div className="md:col-span-3">
+                <label
+                  htmlFor="tesda-track-filter"
+                  className="block text-xs font-medium text-[#5C4738]"
+                >
+                  Related Previous SHS Pathway
+                </label>
+                <select
+                  id="tesda-track-filter"
+                  value={selectedTrack}
+                  onChange={(e) =>
+                    setSelectedTrack((e.target.value as StrandId) || '')
+                  }
+                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
+                >
+                  <option value="">All Previous Pathway Labels</option>
+                  {strands.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.code} — {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className={activeTab === 'courses' ? 'md:col-span-3' : 'md:col-span-4'}>
+              <label
+                htmlFor="tesda-province-filter"
+                className="block text-xs font-medium text-[#5C4738]"
+              >
+                Province
+              </label>
+              <select
+                id="tesda-province-filter"
+                value={selectedProvince}
+                onChange={(e) =>
+                  setSelectedProvince((e.target.value as Province) || '')
+                }
+                className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm text-[#231710]"
+              >
+                <option value="">Bataan &amp; Pampanga</option>
+                <option value="Bataan">Bataan Centers Only</option>
+                <option value="Pampanga">Pampanga Centers Only</option>
+              </select>
+            </div>
+
+            <div className={activeTab === 'courses' ? 'md:col-span-4' : 'md:col-span-6'}>
+              <label
+                htmlFor="tesda-search-input"
+                className="block text-xs font-medium text-[#5C4738]"
+              >
+                Search TESDA Courses or Centers
+              </label>
+              <div className="relative mt-1.5">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756153]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="tesda-search-input"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="e.g. Cookery, CSS, Welding, Solar, Orion, Mariveles..."
+                  className="block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/14 bg-white py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                transition={IOS_SPRING}
+                onClick={handleReset}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#FAF7F2]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reset</span>
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 1: TESDA COURSES */}
+      {activeTab === 'courses' && (
+        <div className="mt-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+            <span>
+              {selectedTrack
+                ? `TESDA courses matched for the previous ${getStrandById(selectedTrack)?.code ?? selectedTrack.toUpperCase()} pathway`
+                : 'Verified TESDA NC II, NC III & Diploma courses in Bataan & Pampanga'}
+            </span>
+            <span
+              className="font-sans font-semibold tabular-nums text-[#231710]"
+              data-testid="tesda-courses-count"
+            >
+              {filteredPrograms.length}{' '}
+              {filteredPrograms.length === 1 ? 'qualification' : 'qualifications'}
+            </span>
+          </div>
+
+          {filteredPrograms.length === 0 ? (
+            <div className="rounded-[26px] ios-glass p-10 text-center">
+              <p className="font-display text-lg font-semibold text-[#231710]">
+                No matching TESDA qualifications found
+              </p>
+              <p className="mt-2 text-sm text-[#5C4738]">
+                Try clearing your search or switching back to all previous-curriculum pathway labels and both provinces.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+              >
+                Show All TESDA Courses
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              {filteredPrograms.map((course) => {
+                const centers = course.centerIds
+                  .map((cid) => getTesdaCenterById(cid))
+                  .filter((c): c is TesdaCenter => Boolean(c))
+                  .filter((c) => !selectedProvince || c.province === selectedProvince);
+
+                return (
+                  <article
+                    key={course.id}
+                    className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-sans font-semibold text-[#8A5300]">
+                          {course.sector}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-0.5 font-sans text-xs font-bold text-[#8A5300]">
+                            {course.level}
+                          </span>
+                          {course.eTesdaAvailable && (
+                            <span className="inline-flex items-center rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 font-sans text-xs font-semibold text-[#166534]">
+                              e-TESDA Theory
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                        {course.title}
+                      </h2>
+
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#231710]">
+                          <Clock className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                          <span>
+                            {course.durationHours} ({course.typicalDurationNote})
+                          </span>
+                        </span>
+                        <span className="font-semibold text-[#8A5300]">
+                          Related previous pathways:{' '}
+                          {course.alignedTracks
+                            .map((t) => t.toUpperCase())
+                            .join(' / ')}
+                        </span>
+                      </div>
+
+                      <p className="mt-3 text-sm leading-relaxed text-[#433227]">
+                        {course.summary}
+                      </p>
+
+                      <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
+                        <p className="font-semibold text-[#5C3A21]">
+                          Jobs &amp; Next Step:
+                        </p>
+                        <p className="mt-0.5 leading-relaxed">
+                          {course.careerPaths.join(' · ')}
+                        </p>
+                        <p className="mt-1 text-[11px] text-[#5C4738]">
+                          Assessment: {course.assessmentNote}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 border-t border-[#5C3A21]/[0.08] pt-4">
+                      <p className="text-xs font-semibold text-[#756153]">
+                        Offered At (Tap for Commute &amp; Fare):
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {centers.map((center) => (
+                          <button
+                            key={center.id}
+                            type="button"
+                            onClick={() => onOpenCommute(center.id)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1.5 text-xs font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+                          >
+                            <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span>
+                              {center.shortName} ({center.province})
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Bottom Banner linking to Scholarships & Requirements */}
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-5">
+            <div className="text-center sm:text-left">
+              <p className="font-display text-base font-bold text-[#231710]">
+                Want to know if you can study TESDA for FREE?
+              </p>
+              <p className="mt-1 text-xs text-[#433227]">
+                Check UAQTEA (RA 10931), TWSP, STEP starter toolkits, PESFA, and the exact Grade 12 documents to bring.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('guide')}
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+            >
+              <Award className="h-4 w-4" aria-hidden="true" />
+              <span>View Scholarships &amp; Requirements</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: TRAINING CENTERS */}
+      {activeTab === 'centers' && (
+        <div className="mt-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+            <span>
+              State-run TESDA providers (potential RA 10931 Free TVET, subject to eligibility/funds) &amp; accredited private TVIs
+            </span>
+            <span
+              className="font-sans font-semibold tabular-nums text-[#231710]"
+              data-testid="tesda-centers-count"
+            >
+              {filteredCenters.length}{' '}
+              {filteredCenters.length === 1 ? 'center' : 'centers'}
+            </span>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {filteredCenters.map((center) => {
+              const isPublicCenter = isPotentialFreeTvetProvider(center);
+              return (
+                <article
+                  key={center.id}
+                  className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span
+                        className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 font-semibold ${
+                          isPublicCenter
+                            ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
+                            : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
+                        }`}
+                      >
+                        {isPublicCenter
+                          ? 'Potential Free TVET under RA 10931 — check eligibility, registration, and funds'
+                          : center.id === 'tesda-bataan-office'
+                            ? 'Scholarship / assessment information desk'
+                            : 'Private TVI — ask about current TWSP / PESFA slots'}
+                      </span>
+                      <span className="inline-flex items-center rounded-lg border border-[#D99B00]/40 bg-[#FEF7E0] px-2.5 py-0.5 font-semibold text-[#8A5300]">
+                        {center.province}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                      {center.name}
+                    </h2>
+
+                    <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#231710]">
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-semibold">{center.location}</p>
+                        <p className="mt-0.5 text-[#5C4738]">{center.contactNote}</p>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-relaxed text-[#433227]">
+                      {center.summary}
+                    </p>
+
+                    <div className="mt-3">
+                      <p className="text-xs font-semibold text-[#756153]">
+                        Featured Qualifications:
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {center.featuredPrograms.map((fp) => (
+                          <span
+                            key={fp}
+                            className="rounded-lg border border-[#5C3A21]/10 bg-[#FAF7F2] px-2 py-1 text-[11px] font-medium text-[#231710]"
+                          >
+                            {fp}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#5C3A21]/[0.08] pt-4 text-xs">
+                    {center.websiteUrl && (
+                      <a
+                        href={center.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/14 bg-[#FAF7F2] px-2.5 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00] hover:bg-white hover:text-[#8A5300]"
+                      >
+                        <Globe className="h-3 w-3" aria-hidden="true" />
+                        <span>{center.websiteLabel}</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onOpenCommute(center.id)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-1.5 font-semibold text-[#8A5300] hover:bg-[#F4B400]/25"
+                    >
+                      <Bus className="h-3 w-3" aria-hidden="true" />
+                      <span>Plan Commute &amp; Fare</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: SCHOLARSHIPS, REQUIREMENTS & HOW TO APPLY */}
+      {activeTab === 'guide' && (
+        <div className="mt-7 space-y-8">
+          {/* NC Levels Guide */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Wrench className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <h2 className="font-display text-2xl font-bold text-[#231710]">
+                What Do NC II, NC III, and Technical Diplomas Mean?
+              </h2>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {TESDA_OVERVIEW_NOTES.ncGuide.map((item) => (
+                <div
+                  key={item.level}
+                  className="rounded-[24px] border border-[#5C3A21]/14 bg-white p-5 shadow-sm"
+                >
+                  <span className="inline-flex rounded-lg border border-[#D99B00]/40 bg-[#FEF7E0] px-2.5 py-0.5 text-xs font-bold text-[#8A5300]">
+                    {item.level}
+                  </span>
+                  <h3 className="mt-2.5 font-display text-base font-bold text-[#231710]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#433227]">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* TESDA Scholarships */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <h2 className="font-display text-2xl font-bold text-[#231710]">
+                TESDA Scholarships &amp; Free Training Programs
+              </h2>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {TESDA_SCHOLARSHIPS.map((sch) => (
+                <article
+                  key={sch.id}
+                  className="rounded-[24px] border border-[#5C3A21]/14 bg-white p-5 shadow-sm"
+                >
+                  <span className="inline-flex rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#166534]">
+                    {sch.code}
+                  </span>
+                  <h3 className="mt-2 font-display text-base font-bold text-[#231710]">
+                    {sch.fullName}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#231710]">
+                    <strong>Benefits:</strong> {sch.benefitSummary}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#5C4738]">
+                    <strong>Who Qualifies:</strong> {sch.whoQualifies}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Documentary Requirements + Step-by-step Enrollment */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-5 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-6">
+              <div className="flex items-center gap-2">
+                <FileCheck2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <h2 className="font-display text-lg font-bold text-[#231710]">
+                  Grade 12 Requirements Checklist
+                </h2>
+              </div>
+              <p className="mt-1.5 text-xs text-[#5C4738]">
+                Prepare these documents before visiting a TESDA center or accredited TVI:
+              </p>
+              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#231710]">
+                {TESDA_OVERVIEW_NOTES.requirementsChecklist.map((req) => (
+                  <li key={req} className="flex items-start gap-2">
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                      aria-hidden="true"
+                    />
+                    <span>{req}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-7 rounded-[24px] border border-[#5C3A21]/14 bg-white p-6">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <h2 className="font-display text-lg font-bold text-[#231710]">
+                  How to Enroll &amp; Get Your National Certificate
+                </h2>
+              </div>
+              <ol className="mt-4 space-y-3.5">
+                {TESDA_OVERVIEW_NOTES.enrollmentSteps.map((s) => (
+                  <li key={s.step} className="flex items-start gap-3">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FEF7E0] border border-[#D99B00]/45 font-sans text-xs font-bold text-[#8A5300]">
+                      {s.step}
+                    </span>
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#231710]">
+                        {s.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#433227]">
+                        {s.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#5C3A21]/[0.08] pt-4">
+                <a
+                  href="https://www.tesda.gov.ph/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+                >
+                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Official TESDA Portal</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://e-tesda.gov.ph/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#5C3A21]/15 bg-[#FAF7F2] px-3.5 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+                >
+                  <Laptop className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                  <span>Start Free at e-tesda.gov.ph</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

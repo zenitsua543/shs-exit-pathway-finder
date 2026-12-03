@@ -1,0 +1,106 @@
+export type StrandId = 'abm' | 'humss' | 'stem' | 'he' | 'ict' | 'sports';
+
+export type TrackId = 'academic' | 'techpro';
+
+export type ClusterId =
+  | 'arts-social-sciences-humanities'
+  | 'business-entrepreneurship'
+  | 'stem'
+  | 'sports-health-wellness'
+  | 'field-experience'
+  | 'aesthetic-wellness-human-care'
+  | 'agri-fishery-business-food-innovation'
+  | 'artisanry-creative-enterprise'
+  | 'automotive-small-engine-technologies'
+  | 'construction-building-technologies'
+  | 'creative-arts-design-technologies'
+  | 'hospitality-tourism'
+  | 'ict-support-computer-programming-technologies'
+  | 'industrial-technologies'
+  | 'maritime';
+
+export type Province = 'Bataan' | 'Pampanga';
+
+export type InstitutionSector = 'Public' | 'Private' | 'Unspecified';
+
+export type VerificationStatus =
+  | 'Collected Program Listing'
+  | 'Official Program Page Verified'
+  | 'CHED Region III Registry Listed'
+  | 'CHED HEI Directory Listed'
+  | 'Supplemental Lead (Verify Before Publishing)'
+  | 'Reported Closed / Unverified';
+
+export interface ShsStrand {
+  id: StrandId;
+  code: string;
+  name: string;
+  trackLabel: string;
+  summary: string;
+}
+
+export interface InstitutionProfile {
+  id: string;
+  name: string;
+  province: Province;
+  sector: InstitutionSector;
+  location: string;
+  websiteUrl: string | null;
+  websiteLabel: string;
+  facebookUrl?: string;
+  verificationStatus: VerificationStatus;
+  summary?: string;
+}
+
+export interface ProgramOffering {
+  institutionId: string;
+  province: Province;
+  sector: InstitutionSector;
+  campusNote?: string;
+}
+
+export interface CollegeProgram {
+  id: string;
+  strandId: StrandId;
+  order: number;
+  category: string;
+  name: string;
+  isPlaceholderEntry: boolean;
+  shortDescription: string;
+  generalOverview: string;
+  isDescriptionPending: boolean;
+  preliminaryNote: string;
+  offerings: ProgramOffering[];
+  availabilitySummary: string;
+}
+
+export interface UniversityDirectoryEntry {
+  id: string;
+  programId: string;
+  institutionId: string;
+  universityName: string;
+  province: Province;
+  sector: InstitutionSector;
+  location: string;
+  programOfferedLabel: string;
+  universityInfo: string;
+  officialWebsiteLabel: string;
+  officialWebsiteUrl: string | null;
+  isPendingVerification: boolean;
+}
+
+export type AppRoute =
+  | { view: 'home' }
+  | { view: 'tracks' }
+  | { view: 'strands' }
+  | { view: 'strand-programs'; strandId: StrandId }
+  | { view: 'program-detail'; programId: string }
+  | {
+      view: 'universities';
+      programId?: string;
+      strandId?: StrandId;
+      institutionId?: string;
+      tab?: 'offerings' | 'institutions';
+    }
+  | { view: 'tesda'; strandId?: StrandId }
+  | { view: 'about' };

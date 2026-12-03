@@ -1,0 +1,275 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Menu, Search, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import type { AppRoute } from '../types/directory';
+import { buildRouteHash } from '../utils/directory';
+import {
+  DROPDOWN_VARIANTS,
+  PRESS,
+  SPRING,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from '../utils/motion';
+
+interface HeaderProps {
+  currentRoute: AppRoute;
+  onNavigate: (route: AppRoute) => void;
+  onOpenQuickSearch: () => void;
+  onStartExplore: () => void;
+}
+
+const IOS_TAP = SPRING.snappy;
+
+export function Header({
+  currentRoute,
+  onNavigate,
+  onOpenQuickSearch,
+  onStartExplore,
+}: HeaderProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { lang, setLang, t } = useLanguage();
+
+  const isActive = (
+    target: 'home' | 'tracks' | 'universities' | 'tesda' | 'about',
+  ) => {
+    if (target === 'home') return currentRoute.view === 'home';
+    if (target === 'tracks') {
+      return (
+        currentRoute.view === 'tracks' ||
+        currentRoute.view === 'strands' ||
+        currentRoute.view === 'strand-programs' ||
+        currentRoute.view === 'program-detail'
+      );
+    }
+    if (target === 'universities') return currentRoute.view === 'universities';
+    if (target === 'tesda') return currentRoute.view === 'tesda';
+    if (target === 'about') return currentRoute.view === 'about';
+    return false;
+  };
+
+  const handleLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    route: AppRoute,
+  ) => {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    onNavigate(route);
+  };
+
+  const navItems: Array<{
+    key: 'home' | 'tracks' | 'universities' | 'tesda' | 'about';
+    label: string;
+    route: AppRoute;
+  }> = [
+    { key: 'home', label: t.nav.home, route: { view: 'home' } },
+    { key: 'tracks', label: t.nav.tracks, route: { view: 'tracks' } },
+    {
+      key: 'universities',
+      label: t.nav.schools,
+      route: { view: 'universities' },
+    },
+    { key: 'tesda', label: t.nav.tesda, route: { view: 'tesda' } },
+    { key: 'about', label: t.nav.about, route: { view: 'about' } },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 bg-[#5C3A21] text-white shadow-[0_1px_0_rgba(0,0,0,0.12)] print:hidden">
+      <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2.5 sm:gap-5 px-3 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand Wordmark */}
+        <a
+          href={buildRouteHash({ view: 'home' })}
+          onClick={(e) => handleLinkClick(e, { view: 'home' })}
+          className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#F4B400]"
+        >
+          SHS Exit
+        </a>
+
+        {/* Inline Top Search Bar inside Brown Header (both Mobile & Desktop) */}
+        <button
+          type="button"
+          onClick={onOpenQuickSearch}
+          aria-label={t.nav.searchPlaceholder}
+          className="flex min-h-[36px] bg-[#FDF6EC] hover:bg-white flex-1 min-w-0 max-w-[230px] sm:max-w-xs lg:max-w-[230px] items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
+        >
+          <Search
+            className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+            aria-hidden="true"
+          />
+          <span className="truncate font-sans font-medium">
+            <span className="sm:hidden">{t.nav.searchShortPlaceholder}</span>
+            <span className="hidden sm:inline">{t.nav.searchPlaceholder}</span>
+          </span>
+        </button>
+
+        {/* Zone 2: Clean Desktop Navigation Links */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#FDF6EC]/85"
+        >
+          {navItems.map((item) => {
+            const active = isActive(item.key);
+            return (
+              <a
+                key={item.key}
+                href={buildRouteHash(item.route)}
+                onClick={(e) => handleLinkClick(e, item.route)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
+                  active
+                    ? 'text-white font-semibold'
+                    : 'hover:text-[#F4B400]'
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="header-nav-underline"
+                    transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#F4B400]"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Language Switcher (EN | FIL) + Desktop CTA / Mobile Hamburger */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label={t.nav.langToggleAria}
+            className="inline-flex h-8 items-center rounded-full bg-[#231710]/35 p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)] shrink-0"
+          >
+            {(['en', 'fil'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                aria-pressed={lang === code}
+                className={`relative rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                  lang === code
+                    ? 'text-[#231710]'
+                    : 'text-[#FDF6EC]/80 hover:text-white'
+                }`}
+              >
+                {lang === code && (
+                  <motion.span
+                    layoutId="lang-toggle-pill"
+                    transition={SPRING.bouncy}
+                    className="absolute inset-0 rounded-full bg-[#F4B400] shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_2px_6px_rgba(0,0,0,0.25)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative">{code.toUpperCase()}</span>
+              </button>
+            ))}
+          </div>
+
+          <motion.button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onStartExplore();
+            }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.94 }}
+            transition={IOS_TAP}
+            className="hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#F4B400] px-4 py-1.5 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-2px_4px_rgba(138,83,0,0.25),0_4px_14px_rgba(244,180,0,0.35)] transition-colors hover:bg-[#FFC21A]"
+          >
+            {t.nav.explore}
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            transition={IOS_TAP}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-white/12 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] lg:hidden hover:bg-white/20 transition-colors"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={mobileMenuOpen ? 'close' : 'open'}
+                initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+                transition={SPRING.snappy}
+                className="inline-flex"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Animated Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.nav
+            id="mobile-navigation-drawer"
+            aria-label="Mobile navigation"
+            variants={DROPDOWN_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            style={{ transformOrigin: 'top center' }}
+            className="border-t border-white/10 bg-[#5C3A21] px-3 py-3 lg:hidden"
+          >
+            <motion.div
+              className="flex flex-col gap-1"
+              variants={STAGGER_CONTAINER}
+              initial="hidden"
+              animate="visible"
+            >
+              {navItems.map((item) => {
+                const active = isActive(item.key);
+                return (
+                  <motion.a
+                    variants={STAGGER_ITEM}
+                    whileTap={{ scale: 0.96 }}
+                    key={item.key}
+                    href={buildRouteHash(item.route)}
+                    onClick={(e) => handleLinkClick(e, item.route)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-[44px] items-center justify-center rounded-2xl px-4 text-base font-medium transition-colors ${
+                      active
+                        ? 'bg-[#F4B400] text-[#231710] font-semibold'
+                        : 'text-[#FDF6EC] hover:bg-white/10'
+                    }`}
+                  >
+                    {item.label}
+                  </motion.a>
+                );
+              })}
+              <motion.div
+                variants={STAGGER_ITEM}
+                className="pt-3 mt-2 border-t border-white/10"
+              >
+                <motion.button
+                  type="button"
+                  whileTap={PRESS.whileTap}
+                  transition={PRESS.transition}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onStartExplore();
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#E0A300]"
+                >
+                  {t.nav.explore}
+                </motion.button>
+              </motion.div>
+            </motion.div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
