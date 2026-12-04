@@ -16,6 +16,7 @@ import { PEAC_OVERVIEW } from '../data/peac';
 import { getProgramsByCluster, getTesdaByCluster } from '../utils/directory';
 import { SPRING, STAGGER_CONTAINER, STAGGER_ITEM } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
+import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface TrackSelectionPageProps {
@@ -194,10 +195,13 @@ export function TrackSelectionPage({
                       className="tap-card group flex h-full flex-col justify-between rounded-2xl p-4 text-left"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2">
                           <span className="rounded-lg bg-[#F4B400] px-2 py-0.5 text-[10px] font-extrabold text-[#231710] tabular-nums">
                             {alignedCount} {fil ? 'Kurso' : 'Courses'}
                             {tesdaCount > 0 ? ` · ${tesdaCount} TESDA` : ''}
+                          </span>
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-1 transition-transform duration-200 group-hover:scale-110">
+                            <ElectiveAnimeIcon clusterId={cluster.id} className="h-7 w-7" />
                           </span>
                         </div>
 

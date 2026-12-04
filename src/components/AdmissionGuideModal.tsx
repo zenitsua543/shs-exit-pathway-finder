@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { getAllStrands } from '../utils/directory';
+import { copyTextSafely } from '../utils/features';
 import type { StrandId } from '../types/directory';
 import { generateAdmissionLetterTemplate } from '../utils/pathwaysExtras';
 
@@ -87,12 +88,10 @@ export function AdmissionGuideModal({
   });
 
   const handleCopyLetter = async () => {
-    try {
-      await navigator.clipboard.writeText(letterText);
+    const ok = await copyTextSafely(letterText);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard ignored safely
     }
   };
 
@@ -108,7 +107,7 @@ export function AdmissionGuideModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -116,16 +115,18 @@ export function AdmissionGuideModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[90svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
           >
-            <div className="flex items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 py-4">
-              <div className="flex items-center gap-2.5">
-                <GraduationCap
-                  className="h-5 w-5 text-[#8A5300]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h2 className="font-display text-lg font-bold text-[#231710]">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4B400]/20 text-[#8A5300]">
+                  <GraduationCap
+                    className="h-5 w-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-display text-base sm:text-lg font-bold leading-snug text-[#231710]">
                     How to Submit an Admissions Application &amp; Letter
                   </h2>
                   <p className="font-sans text-xs text-[#5C4738]">
@@ -143,7 +144,7 @@ export function AdmissionGuideModal({
               </button>
             </div>
 
-            <div className="max-h-[72vh] overflow-y-auto p-6 space-y-6">
+            <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
               {/* 4-Step Document & Filing Checklist */}
               <div>
                 <h3 className="font-display text-base font-bold text-[#231710]">
@@ -195,7 +196,7 @@ export function AdmissionGuideModal({
                     aria-hidden="true"
                   />
                   <h3 className="font-display text-base font-bold text-[#231710]">
-                    Sample Admissions / Intent Letter Builder
+                    Letter of Intent Builder
                   </h3>
                 </div>
 
@@ -281,7 +282,7 @@ export function AdmissionGuideModal({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-6 py-4">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-6 py-4">
               <p className="font-sans text-xs text-[#5C4738]">
                 Replace bracketed fields before printing or emailing to the admissions office.
               </p>
@@ -293,12 +294,12 @@ export function AdmissionGuideModal({
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copied Letter!</span>
+                    <span>Letter Copied!</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy Admissions Letter</span>
+                    <span>Copy Letter of Intent</span>
                   </>
                 )}
               </button>

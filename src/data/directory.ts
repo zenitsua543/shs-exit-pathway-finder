@@ -6,7 +6,7 @@ import type {
   ShsStrand,
   UniversityDirectoryEntry,
 } from '../types/directory';
-import { INSTITUTIONS } from './institutions';
+import { INSTITUTIONS, resolveInstitutionRef } from './institutions';
 
 /**
  * CENTRALIZED RESEARCH PROJECT DATA
@@ -87,17 +87,171 @@ function o(
   province: Province,
   sector: InstitutionSector = 'Unspecified',
   campusNote?: string,
+  branchIds?: readonly string[],
+  needsCampusConfirmation?: boolean,
 ): ProgramOffering {
-  const inst = INSTITUTIONS[institutionId];
+  const { institution, branch } = resolveInstitutionRef(institutionId);
+  const resolvedId = institution?.id ?? institutionId;
+  const inferredBranches =
+    branchIds && branchIds.length > 0
+      ? [...branchIds]
+      : branch && resolvedId !== institutionId
+        ? [branch.id]
+        : undefined;
+
   return {
-    institutionId,
-    province,
-    sector: sector === 'Unspecified' && inst ? inst.sector : sector,
+    institutionId: resolvedId,
+    province: branch?.province ?? province,
+    sector: sector === 'Unspecified' && institution ? institution.sector : sector,
     campusNote,
+    ...(inferredBranches ? { branchIds: inferredBranches } : {}),
+    ...(needsCampusConfirmation !== undefined ? { needsCampusConfirmation } : {}),
   };
 }
 
-export const COLLEGE_PROGRAMS: readonly CollegeProgram[] = [
+const PSU_LUBAO_PROGRAM_IDS = new Set([
+  'stem-bs-civil-engineering',
+  'humss-beed',
+  'abm-bs-business-administration',
+  'abm-bs-entrepreneurship',
+  'stem-bs-information-technology',
+  'ict-bsit',
+  'humss-psychology',
+  'abm-bs-tourism-management',
+  'he-bs-tourism-management',
+]);
+
+const PSU_SAN_FERNANDO_PROGRAM_IDS = new Set([
+  'abm-bs-business-administration',
+  'abm-bs-tourism-management',
+  'he-bs-tourism-management',
+  'stem-bs-information-technology',
+  'ict-bsit',
+  'abm-bs-legal-management',
+  'humss-legal-management',
+  'humss-public-administration',
+]);
+
+function inferBpsuBranches(campusNote?: string): string[] {
+  const note = (campusNote ?? '').toLowerCase();
+  const matched: string[] = [];
+  if (note.includes('balanga') || note.includes('main')) matched.push('bpsu-balanga');
+  if (note.includes('dinalupihan')) matched.push('bpsu-dinalupihan');
+  if (note.includes('orani')) matched.push('bpsu-orani');
+  if (note.includes('abucay')) matched.push('bpsu-abucay');
+  if (note.includes('bagac')) matched.push('bpsu-bagac');
+  return matched.length > 0 ? matched : ['bpsu-balanga'];
+}
+
+function enrichOfferingBranches(
+  programId: string,
+  offering: ProgramOffering,
+): ProgramOffering {
+  const inst = INSTITUTIONS[offering.institutionId];
+  const campuses = inst?.campuses;
+  if (!campuses || campuses.length <= 1) {
+    return offering;
+  }
+
+  let branchIds = offering.branchIds ? [...offering.branchIds] : [];
+  let needsCampusConfirmation = offering.needsCampusConfirmation;
+
+  if (offering.institutionId === 'bpsu') {
+    if (branchIds.length === 0) {
+      branchIds = inferBpsuBranches(offering.campusNote);
+    }
+    needsCampusConfirmation = true;
+  } else if (offering.institutionId === 'psu') {
+    if (branchIds.length === 0) {
+      branchIds = ['psu-bacolor'];
+      if (PSU_LUBAO_PROGRAM_IDS.has(programId)) {
+        branchIds.push('psu-lubao');
+      }
+      if (PSU_SAN_FERNANDO_PROGRAM_IDS.has(programId)) {
+        branchIds.push('psu-san-fernando');
+      }
+    }
+    needsCampusConfirmation = true;
+  } else if (offering.institutionId === 'naap-basa') {
+    if (branchIds.length === 0) {
+      branchIds = ['naap-basa-main'];
+    }
+    needsCampusConfirmation = true;
+  } else if (offering.institutionId === 'sti') {
+    needsCampusConfirmation = false;
+  } else if (
+    offering.institutionId === 'aclc' ||
+    offering.institutionId === 'eastwoods' ||
+    offering.institutionId === 'ama'
+  ) {
+    if (branchIds.length === 0) {
+      const mainBranch = campuses.find((c) => c.isMain) ?? campuses[0];
+      if (mainBranch) branchIds = [mainBranch.id];
+    }
+    needsCampusConfirmation = true;
+  }
+
+  const orderMap = new Map(campuses.map((c, idx) => [c.id, idx]));
+  const uniqueSorted = Array.from(new Set(branchIds)).sort(
+    (a, b) => (orderMap.get(a) ?? 99) - (orderMap.get(b) ?? 99),
+  );
+
+  return {
+    ...offering,
+    branchIds: uniqueSorted,
+    needsCampusConfirmation,
+  };
+}
+
+function enrichProgramsWithBranchMetadata(
+  rawPrograms: readonly CollegeProgram[],
+): readonly CollegeProgram[] {
+  return rawPrograms.map((program) => {
+    const mergedByInstProvince = new Map<string, ProgramOffering>();
+
+    for (const rawOffering of program.offerings) {
+      const enriched = enrichOfferingBranches(program.id, rawOffering);
+      const mergeKey = `${enriched.institutionId}::${enriched.province}`;
+      const existing = mergedByInstProvince.get(mergeKey);
+
+      if (!existing) {
+        mergedByInstProvince.set(mergeKey, enriched);
+      } else {
+        const inst = INSTITUTIONS[enriched.institutionId];
+        const campuses = inst?.campuses ?? [];
+        const orderMap = new Map(campuses.map((c, idx) => [c.id, idx]));
+        const combinedBranchIds = Array.from(
+          new Set([
+            ...(existing.branchIds ?? []),
+            ...(enriched.branchIds ?? []),
+          ]),
+        ).sort((a, b) => (orderMap.get(a) ?? 99) - (orderMap.get(b) ?? 99));
+
+        const combinedNotes = [existing.campusNote, enriched.campusNote]
+          .filter((n): n is string => Boolean(n && n.trim()))
+          .filter((n, i, arr) => arr.indexOf(n) === i);
+
+        mergedByInstProvince.set(mergeKey, {
+          ...existing,
+          branchIds:
+            combinedBranchIds.length > 0 ? combinedBranchIds : existing.branchIds,
+          campusNote:
+            combinedNotes.length > 0 ? combinedNotes.join(' · ') : undefined,
+          needsCampusConfirmation:
+            Boolean(existing.needsCampusConfirmation) ||
+            Boolean(enriched.needsCampusConfirmation),
+        });
+      }
+    }
+
+    return {
+      ...program,
+      offerings: Array.from(mergedByInstProvince.values()),
+    };
+  });
+}
+
+const RAW_COLLEGE_PROGRAMS: readonly CollegeProgram[] = [
   // =========================================================================
   // STEM – Science, Technology, Engineering, and Mathematics
   // =========================================================================
@@ -2434,10 +2588,32 @@ o('naap-basa', 'Pampanga', 'Public', 'Basa Air Base Campus')
   },
 ] as const;
 
+export const COLLEGE_PROGRAMS: readonly CollegeProgram[] =
+  enrichProgramsWithBranchMetadata(RAW_COLLEGE_PROGRAMS);
+
 export const UNIVERSITY_DIRECTORY: readonly UniversityDirectoryEntry[] =
   COLLEGE_PROGRAMS.flatMap((program) =>
     program.offerings.map((offering, idx) => {
-      const inst = INSTITUTIONS[offering.institutionId];
+      const inst = resolveInstitutionRef(offering.institutionId).institution;
+      const knownBranchNames =
+        inst?.campuses && offering.branchIds
+          ? offering.branchIds
+              .map(
+                (bid) =>
+                  inst.campuses?.find((c) => c.id === bid)?.shortName ?? null,
+              )
+              .filter((name): name is string => Boolean(name))
+          : [];
+
+      const branchLocationNote =
+        knownBranchNames.length > 0
+          ? `${offering.province} · Confirmed: ${knownBranchNames.join(', ')}${offering.needsCampusConfirmation ? ' (confirm other branches with campus)' : ''}`
+          : offering.campusNote
+            ? `${offering.province} · ${offering.campusNote}`
+            : inst
+              ? inst.location
+              : offering.province;
+
       return {
         id: `${program.id}--${offering.institutionId}--${idx}`,
         programId: program.id,
@@ -2445,11 +2621,7 @@ export const UNIVERSITY_DIRECTORY: readonly UniversityDirectoryEntry[] =
         universityName: inst ? inst.name : offering.institutionId,
         province: offering.province,
         sector: offering.sector,
-        location: offering.campusNote
-          ? `${offering.province} · ${offering.campusNote}`
-          : inst
-            ? inst.location
-            : offering.province,
+        location: branchLocationNote,
         programOfferedLabel: program.name,
         universityInfo:
           inst?.summary ??
@@ -2459,6 +2631,8 @@ export const UNIVERSITY_DIRECTORY: readonly UniversityDirectoryEntry[] =
         officialWebsiteUrl: inst?.websiteUrl ?? null,
         isPendingVerification:
           inst?.verificationStatus !== 'Official Program Page Verified',
+        branchIds: offering.branchIds,
+        needsCampusConfirmation: offering.needsCampusConfirmation,
       };
     }),
   );

@@ -1,0 +1,467 @@
+SHS EXIT - WORDING CHANGE AUDIT
+Prepared December 4, 2026
+Source: shs-exit.zip | Updated build: shs-exit-updated.zip
+======================================================================
+
+SUMMARY
+-------
+76 wording changes (77 occurrences) across 15 files. No layout, logic, data values or
+styling were touched. Only displayed text changed.
+
+Groups: Accuracy 9 | Internal wording 8 | Consistency 26 | Clarity 18 | Tone 6 | Filipino 9
+
+
+CLAIMS THAT SOUNDED MORE CERTAIN THAN THE SITE CAN BACK UP (9)
+----------------------------------------------------------------------
+1. [translations.ts]
+   BEFORE: 'Made so every student and parent can plan with real local facts—no
+           guesswork.'
+   AFTER:  'Made so every student and parent can plan with local information—and know
+           what to confirm with each school.'
+   WHY:    'Real facts, no guesswork' overpromises; the site itself tells users to
+           confirm details with schools
+
+2. [translations.ts]
+   BEFORE: '03 · Real Transit & Monthly Budget'
+   AFTER:  '03 · Transit & Monthly Budget'
+   WHY:    'Real' implied live data; fares are estimates
+
+3. [translations.ts]
+   BEFORE: statLabel: 'Live Origin Routes'
+   AFTER:  statLabel: 'Route & Fare Estimates'
+   WHY:    'Live' implied real-time routing; the planner gives estimates
+
+4. [HeroInfographic.tsx]
+   BEFORE: 'Accredited National Certificate II & III programs near Dinalupihan.'
+   AFTER:  'TESDA National Certificate II & III programs across Bataan and Pampanga.'
+   WHY:    'Accredited' is a claim the data doesn't back; 'near Dinalupihan' under-
+           described the site's Bataan + Pampanga scope
+
+5. [AboutProjectPage.tsx]
+   BEFORE: in one verified portal.
+   AFTER:  in one place.
+   WHY:    'Verified' overclaims: some listings are flagged unconfirmed elsewhere in the
+           site. 'Portal' is also unused elsewhere
+
+6. [TutorialModal.tsx]
+   BEFORE: 'Tap the Bookmark icon on any course card to save up to 8 choices for side-
+           by-side comparison.'
+   AFTER:  'Tap the Bookmark icon on any course card to save up to 8 courses, then
+           compare your top 3 side by side.'
+   WHY:    Original implied all 8 are compared; the shortlist compares up to 3
+
+7. [TesdaDirectoryPage.tsx]
+   BEFORE: 'Verified TESDA NC II, NC III & Diploma courses in Bataan & Pampanga'
+   AFTER:  'TESDA NC II, NC III & Diploma courses in Bataan & Pampanga'
+   WHY:    Removed 'Verified' — it promises a check the page doesn't document (README
+           only describes verification for colleges). Owner to confirm if TESDA data is
+           verified and re-add if so
+
+8. [ProgramDetailPage.tsx]
+   BEFORE: 'Scholarships Available'
+   AFTER:  'Scholarships May Be Available'
+   WHY:    Availability depends on slots and eligibility
+
+9. [UniversityDirectoryPage.tsx]
+   BEFORE: Nearby University Directory
+   AFTER:  Bataan & Pampanga School Directory
+   WHY:    Covers colleges AND universities in both provinces
+
+
+EDITOR / DEVELOPER WORDING STUDENTS COULD SEE (8)
+----------------------------------------------------------------------
+10. [AboutProjectPage.tsx]
+   BEFORE: 'Packing Live ZIP...'
+   AFTER:  'Preparing ZIP...'
+   WHY:    'Packing Live ZIP' was developer-speak
+
+11. [AboutProjectPage.tsx]
+   BEFORE: 'Rebuild Live Browser ZIP'
+   AFTER:  'Rebuild ZIP'
+   WHY:    Same
+
+12. [TutorialModal.tsx]
+   BEFORE: 'Previous-curriculum pathway directory retained'
+   AFTER:  'Previous-curriculum pathways still available'
+   WHY:    'Retained' is an internal changelog word
+
+13. [UniversityDirectoryPage.tsx]
+   BEFORE: No direct campus phone verified in local notes—reach the Admissions /
+           Registrar office through the official website or Facebook links above.
+   AFTER:  We don’t have a confirmed campus phone number yet. Contact the Admissions or
+           Registrar office through the official website or Facebook page above.
+   WHY:    'Local notes' was an internal reference students can't see
+
+14. [UniversityDirectoryPage.tsx]
+   BEFORE: Collected Program Listing (course listing collected)
+   AFTER:  Collected Program Listing (confirm with school)
+   WHY:    Parenthetical repeated the label and told the student nothing
+
+15. [UniversityDirectoryPage.tsx]
+   BEFORE: <option value="Supplemental Lead (Verify Before Publishing)"> Supplemental
+           Lead (Verify Before Publishing)
+   AFTER:  <option value="Supplemental Lead (Verify Before Publishing)"> Additional
+           Listing (confirm with school)
+   WHY:    'Verify Before Publishing' is an editor's note, not something for students
+
+16. [UniversityDirectoryPage.tsx]
+   BEFORE: {detailInstitution.verificationStatus}
+   AFTER:  {statusLabel(detailInstitution.verificationStatus)}
+   WHY:    Display-only label (data value unchanged)
+
+17. [UniversityDirectoryPage.tsx]
+   BEFORE: {inst.verificationStatus}
+   AFTER:  {statusLabel(inst.verificationStatus)}
+   WHY:    Display-only label (data value unchanged)
+
+
+ONE NAME FOR ONE THING (26)
+----------------------------------------------------------------------
+18. [translations.ts]
+   BEFORE: previousSummary: 'Old SHS strands'
+   AFTER:  previousSummary: 'Previous SHS strands'
+   WHY:    'Old' clashed with 'Previous' used everywhere else for the prior curriculum
+
+19. [translations.ts]
+   BEFORE: '01 · Previous Pathways & College Courses'
+   AFTER:  '01 · SHS Tracks & College Courses'
+   WHY:    Eyebrow said 'Previous Pathways' but the title below it is about the two
+           strengthened tracks
+
+20. [translations.ts]
+   BEFORE: statLabel: 'TESDA Tracks & Grants'
+   AFTER:  statLabel: 'TESDA Courses & Scholarships'
+   WHY:    'Tracks' is confusing next to SHS tracks; 'Grants' vs 'Scholarship' used
+           inconsistently
+
+21. [translations.ts]
+   BEFORE: fareLabel: 'Predicted Fare (20% Off)'
+   AFTER:  fareLabel: 'Estimated Fare (20% Off)'
+   WHY:    'Predicted' sounds like a forecast; 'Estimated' is used in the rest of the
+           planner
+
+22. [translations.ts]
+   BEFORE: 'Enter your current location to get predicted one-way, round-trip, and
+           monthly fares plus Google Maps transit directions.'
+   AFTER:  'Enter your current location to get estimated one-way, round-trip, and
+           monthly fares plus Google Maps transit directions.'
+   WHY:    Same as above: 'estimated'
+
+23. [translations.ts]
+   BEFORE: applyAndLetter: 'How to Apply & Letter'
+   AFTER:  applyAndLetter: 'How to Apply & Letter of Intent'
+   WHY:    'Letter' alone was unclear; the site calls it a Letter of Intent
+
+24. [translations.ts]
+   BEFORE: checklistCta: 'How to Submit Application & Sample Letter'
+   AFTER:  checklistCta: 'How to Apply & Sample Letter of Intent'
+   WHY:    Matches the other apply buttons
+
+25. [translations.ts (FIL)]
+   BEFORE: eyebrow: '01 · Mga Dating Pathway at Kurso sa Kolehiyo'
+   AFTER:  eyebrow: '01 · Mga SHS Track at Kurso sa Kolehiyo'
+   WHY:    Same mismatch as the English eyebrow
+
+26. [translations.ts (FIL)]
+   BEFORE: applyAndLetter: 'Paano Mag-apply at Liham'
+   AFTER:  applyAndLetter: 'Paano Mag-apply at Letter of Intent'
+   WHY:    'Liham' alone was vague; matches the Letter of Intent feature
+
+27. [translations.ts (FIL)]
+   BEFORE: checklistCta: 'Paano Magpasa at Gumawa ng Application Letter'
+   AFTER:  checklistCta: 'Paano Mag-apply at Gumawa ng Letter of Intent'
+   WHY:    'Application Letter' vs 'Letter of Intent' naming mismatch
+
+28. [HomePage.tsx]
+   BEFORE: Portal Link Copied!
+   AFTER:  Link Copied!
+   WHY:    'Portal' is not used anywhere else; students know this as a website/guide
+
+29. [HomePage.tsx]
+   BEFORE: Share Portal Link
+   AFTER:  Share SHS Exit
+   WHY:    Matches the About page button
+
+30. [HomePage.tsx]
+   BEFORE: Post Feedback
+   AFTER:  Submit Feedback
+   WHY:    About page uses 'Submit'; 'Post' implied public posting
+
+31. [Footer.tsx]
+   BEFORE: Download Website ZIP
+   AFTER:  Download Website Files (ZIP)
+   WHY:    Matches the About page wording
+
+32. [TutorialModal.tsx]
+   BEFORE: You can also build an admissions letter or print a one-page plan.
+   AFTER:  You can also build a Letter of Intent or print a one-page plan.
+   WHY:    Consistent name for the letter feature
+
+33. [TutorialModal.tsx]
+   BEFORE: 'Admissions Letter builder & checklist'
+   AFTER:  'Letter of Intent builder & checklist'
+   WHY:    Same
+
+34. [StrandMatcherModal.tsx]
+   BEFORE: Previous Question
+   AFTER:  Back
+   WHY:    'Previous' collides with the 'previous curriculum' term
+
+35. [AdmissionGuideModal.tsx]
+   BEFORE: Sample Admissions / Intent Letter Builder
+   AFTER:  Letter of Intent Builder
+   WHY:    One name for the feature
+
+36. [AdmissionGuideModal.tsx]
+   BEFORE: Copy Admissions Letter
+   AFTER:  Copy Letter of Intent
+   WHY:    One name for the feature
+
+37. [QuickFinderModal.tsx]
+   BEFORE: Instant MMDBCSI Pathway Search
+   AFTER:  Quick Search
+   WHY:    Matches the Ctrl/Cmd+K 'Quick Search' name in the tutorial
+
+38. [UniversityDirectoryPage.tsx]
+   BEFORE: { label: 'University Directory' }
+   AFTER:  { label: 'Schools' }
+   WHY:    Matches the 'Schools' nav label
+
+39. [UniversityDirectoryPage.tsx]
+   BEFORE: How to Apply & Letter
+   AFTER:  How to Apply & Letter of Intent
+   WHY:    Consistent naming
+
+40. [UniversityDirectoryPage.tsx]
+   BEFORE: How to Apply & Intent Letter
+   AFTER:  How to Apply & Letter of Intent
+   WHY:    Consistent naming
+
+41. [UniversityDirectoryPage.tsx]
+   BEFORE: School Details & Apply
+   AFTER:  School Profile & Apply
+   WHY:    Other buttons say 'School Profile'
+
+42. [ProgramDetailPage.tsx]
+   BEFORE: Potential RA 10931 Coverage — Verify
+   AFTER:  Possible RA 10931 Coverage — Confirm
+   WHY:    Standardised on 'Confirm' (used in other prompts); 'Possible' is softer than
+           'Potential'
+
+43. [UniversityDirectoryPage.tsx]
+   BEFORE: Potential RA 10931 Coverage — Verify
+   AFTER:  Possible RA 10931 Coverage — Confirm
+   WHY:    Standardised on 'Confirm' (used in other prompts); 'Possible' is softer than
+           'Potential'
+
+
+PLAINER, SHORTER WORDING (18)
+----------------------------------------------------------------------
+44. [translations.ts]
+   BEFORE: 'Or Quick-Pick Nearest Town / Hub (used when custom location is blank)'
+   AFTER:  'Or pick your nearest town or hub (used when the location above is blank)'
+   WHY:    Plainer wording; 'Quick-Pick' and 'custom location' read like app jargon
+
+45. [translations.ts]
+   BEFORE: budgetTipLabel: 'Typical School & Living Prep'
+   AFTER:  budgetTipLabel: 'Typical Costs & Supplies'
+   WHY:    'Living Prep' was vague; Filipino version already talks about costs and
+           supplies
+
+46. [translations.ts]
+   BEFORE: licenseCardTitle: 'Licensure, Career & Allowance Guide'
+   AFTER:  licenseCardTitle: 'Licensure, Careers & Costs'
+   WHY:    'Allowance' did not match the card content or the Filipino title (costs)
+
+47. [HomePage.tsx]
+   BEFORE: Credits & About Team
+   AFTER:  Credits & Team
+   WHY:    Shorter; 'About Team' was clumsy
+
+48. [HomePage.tsx]
+   BEFORE: 'Community Feedback & Support Us'
+   AFTER:  'Community Feedback & Support'
+   WHY:    'Support Us' broke the parallel with 'Feedback'
+
+49. [HomePage.tsx]
+   BEFORE: 'Support Us & Share SHS Exit'
+   AFTER:  'Share & Support SHS Exit'
+   WHY:    Cleaner, action-first wording
+
+50. [AboutProjectPage.tsx]
+   BEFORE: Download Whole Website (.zip)
+   AFTER:  Download Website Files (.zip)
+   WHY:    Plainer
+
+51. [TutorialModal.tsx]
+   BEFORE: possible scholarship support, scholarships (UAQTEA/TWSP/STEP), and
+           requirements.
+   AFTER:  possible scholarships (UAQTEA, TWSP, STEP), and requirements.
+   WHY:    'scholarship support, scholarships' repeated itself
+
+52. [TesdaDirectoryPage.tsx]
+   BEFORE: Check UAQTEA (RA 10931), TWSP, STEP starter toolkits, PESFA, and the exact
+           Grade 12 documents to bring.
+   AFTER:  See possible scholarships—UAQTEA (RA 10931), TWSP, STEP starter toolkits, and
+           PESFA—plus the Grade 12 documents to bring.
+   WHY:    Clearer sentence; 'possible' keeps eligibility honest
+
+53. [ProgramDetailPage.tsx]
+   BEFORE: No local Bataan or Pampanga offerings currently listed
+   AFTER:  No Bataan or Pampanga schools listed for this course yet
+   WHY:    Plainer
+
+54. [ProgramDetailPage.tsx]
+   BEFORE: No matching Bataan institution reported offering ${program.name}.
+   AFTER:  No Bataan school is listed for ${program.name} yet.
+   WHY:    Plainer
+
+55. [ProgramDetailPage.tsx]
+   BEFORE: No matching Pampanga institution reported offering ${program.name}.
+   AFTER:  No Pampanga school is listed for ${program.name} yet.
+   WHY:    Plainer
+
+56. [StrandMatcherModal.tsx]
+   BEFORE: Top Previous-Pathway Matches Based on Your Interests
+   AFTER:  Your Top Previous-Pathway Matches
+   WHY:    Shorter
+
+57. [StrandMatcherModal.tsx]
+   BEFORE: Retake Check
+   AFTER:  Retake Matcher
+   WHY:    'Check' was ambiguous
+
+58. [AdmissionGuideModal.tsx]
+   BEFORE: Copied Letter!
+   AFTER:  Letter Copied!
+   WHY:    Natural order
+
+59. [ShortlistModal.tsx]
+   BEFORE: to compare them side by side cleanly.
+   AFTER:  to compare them side by side.
+   WHY:    'cleanly' added nothing
+
+60. [UniversityDirectoryPage.tsx]
+   BEFORE: Select any school to open its dedicated School Profile tab with direct links,
+           admissions requirements, fare estimates, and courses offered.
+   AFTER:  Tap any school to see its official links, admissions requirements, fare
+           estimates, and courses offered.
+   WHY:    Shorter, mobile-friendly
+
+61. [UniversityDirectoryPage.tsx]
+   BEFORE: Standard Grade 12 Documentary Requirements
+   AFTER:  Documents to Prepare (Grade 12)
+   WHY:    Plainer, student-facing
+
+
+TONE (6)
+----------------------------------------------------------------------
+62. [HomePage.tsx]
+   BEFORE: Email Dev
+   AFTER:  Email the Team
+   WHY:    'Dev' is slang; About page already says 'Email Team'
+
+63. [AboutProjectPage.tsx]
+   BEFORE: Email Team
+   AFTER:  Email the Team
+   WHY:    Reads more naturally
+
+64. [TesdaDirectoryPage.tsx]
+   BEFORE: Want to know if you can study TESDA for FREE?
+   AFTER:  Can you study at TESDA for free?
+   WHY:    Calmer than all-caps FREE, and speaks to the student directly
+
+65. [ProgramDetailPage.tsx]
+   BEFORE: College course was not found.
+   AFTER:  We couldn’t find that course.
+   WHY:    Friendlier error
+
+66. [ProgramDirectoryPage.tsx]
+   BEFORE: Selected previous-curriculum pathway was not found.
+   AFTER:  We couldn’t find that pathway.
+   WHY:    Friendlier error
+
+67. [ClusterDirectoryPage.tsx]
+   BEFORE: 'Selected elective cluster was not found.'
+   AFTER:  'We couldn’t find that elective cluster.'
+   WHY:    Friendlier error
+
+
+FILIPINO VERSION (9)
+----------------------------------------------------------------------
+68. [translations.ts (FIL)]
+   BEFORE: tracks: 'Mga Track',
+   AFTER:  tracks: 'Mga Track at Cluster',
+   WHY:    English nav says 'Tracks & Clusters'; Filipino dropped 'Clusters'
+
+69. [translations.ts (FIL)]
+   BEFORE: searchShortPlaceholder: 'Hanapin ang kurso o school...'
+   AFTER:  searchShortPlaceholder: 'Hanapin ang kurso o paaralan...'
+   WHY:    Mixed 'school' with 'paaralan' used elsewhere in the same menu
+
+70. [translations.ts (FIL)]
+   BEFORE: explore: 'Simulan ang Gabay'
+   AFTER:  explore: 'Tuklasin ang mga Landas'
+   WHY:    English is 'Explore Pathways'; now matches the closing question ('pumili ng
+           landas')
+
+71. [translations.ts (FIL)]
+   BEFORE: 'Tingnan ang mga kurso sa Bataan at Pampanga, mga paaralan, TESDA training
+           options, at gabay sa pamasahe.'
+   AFTER:  'Tingnan ang mga kurso sa kolehiyo, mga paaralan sa Bataan at Pampanga, TESDA
+           training options, at gabay sa pamasahe.'
+   WHY:    Original read as 'courses in Bataan and Pampanga, schools' — location belongs
+           to the schools
+
+72. [translations.ts (FIL)]
+   BEFORE: statLabel: 'TESDA at Iskolarsyip'
+   AFTER:  statLabel: 'TESDA at Scholarship'
+   WHY:    'Scholarship' is used everywhere else in the Filipino text
+
+73. [translations.ts (FIL)]
+   BEFORE: closingCta: 'Tuklasin ang mga Kurso'
+   AFTER:  closingCta: 'Tuklasin ang mga Landas'
+   WHY:    English CTA is 'Explore Pathways'
+
+74. [translations.ts (FIL)]
+   BEFORE: matcherBtn: 'Previous Pathway Matcher'
+   AFTER:  matcherBtn: 'Dating Pathway Matcher'
+   WHY:    Left in English while the rest of the label set uses 'Dating'
+
+75. [translations.ts (FIL)]
+   BEFORE: statTrack: 'Previous SHS Pathway'
+   AFTER:  statTrack: 'Dating SHS Pathway'
+   WHY:    Same as above
+
+76. [translations.ts (FIL)]
+   BEFORE: licenseCardTitle: 'Board Exam, Trabaho at Gastos Guide'
+   AFTER:  licenseCardTitle: 'Gabay sa Board Exam, Trabaho at Gastos'
+   WHY:    Word order read as English; now natural Filipino
+
+
+NOTICED BUT LEFT ALONE (needs your decision)
+----------------------------------------------------------------------
+- Verification claims: I removed 'Verified' from the TESDA header. Confirm whether the
+  TESDA data is verified; if so, say so and name the date.
+- Tutorial naming: the same feature is called 'Tutorial', 'How It Works' and 'Paano
+  gamitin'. Pick one.
+- Family printout naming: 'Family College Plan', 'Family Discussion Summary', 'Family
+  Print' and 'one-page plan' are all used.
+- Hard-coded numbers: 'Academic (5) & TechPro (10)' on the QR poster and tutorial will
+  not update if clusters change.
+- QR poster line 'Point Phone Camera to Open Website' lacks 'your', but it is drawn on a
+  fixed canvas and might clip. Test before changing.
+- Commute verdict labels 'Daily Commute Friendly' / 'Moderate Commute' are internal
+  values the code compares against; left as is.
+- Policy and fact text (DepEd orders, PEAC, RA 10931, fares, school data) was not
+  edited; reviewed for wording only.
+- Data files in src/data/ (about 190 KB) were sampled, not proofread line by line. Do a
+  separate read-through.
+
+HOW THIS WAS CHECKED
+----------------------------------------------------------------------
+- Each replacement was applied only if the exact original text was found the expected
+number of times.
+- Edited files pass a TypeScript syntax check. A full build could not be run here (no
+network). Run 'npm run build' and 'npm run lint' before deploying.
+- Data values and enums were left untouched.

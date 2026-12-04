@@ -19,6 +19,9 @@ export interface QrPosterDesignProps {
   qrDataUrl: string;
 }
 
+const DEFAULT_TAGLINE =
+  'Scan to Visit the SHS Exit Website for Tracks, Courses & Schools';
+
 export function QrPosterSheet({
   targetUrl,
   tagline,
@@ -29,124 +32,107 @@ export function QrPosterSheet({
 
   return (
     <div
-      className={`overflow-hidden border-2 border-[#3A2312] bg-[#FFFDF9] text-[#231710] ${
+      className={`overflow-hidden bg-white text-[#231710] ${
         forPrint
-          ? 'mx-auto max-w-[740px] rounded-none border-[3px] shadow-none'
-          : 'rounded-[24px] shadow-[0_20px_48px_-18px_rgba(35,23,16,0.34)]'
+          ? 'mx-auto max-w-[740px] border-2 border-[#5C3A21] rounded-none shadow-none'
+          : 'rounded-[22px] border-2 border-[#5C3A21] shadow-[0_18px_42px_-18px_rgba(35,23,16,0.22)]'
       }`}
     >
-      {/* Top School Banner Header */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#2B1A0E] via-[#4A2E1A] to-[#5C3A21] px-5 py-5 text-[#FFFDF9] sm:px-7 sm:py-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(244, 180, 0, 0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 180, 0, 0.25) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-        <div className="relative z-10 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
+      {/* Thin Top Accent Stripe (Yellow + Brown Theme, Ink-Saving) */}
+      <div className="h-2.5 w-full bg-[#F4B400]" />
+      <div className="h-1 w-full bg-[#5C3A21]" />
+
+      {/* Clean White Ink-Saving Header with MMDBCSI Seal */}
+      <div className="border-b border-[#5C3A21]/25 bg-white px-6 py-5 sm:px-8">
+        <div className="flex flex-col items-center gap-3.5 text-center sm:flex-row sm:text-left">
           <img
             src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
             alt="MMDBCSI Official Seal"
-            className="h-16 w-16 shrink-0 rounded-full bg-white p-0.5 ring-[3px] ring-[#F4B400] sm:h-20 sm:w-20"
+            className="h-16 w-16 shrink-0 rounded-full border-2 border-[#5C3A21] bg-white p-0.5 sm:h-20 sm:w-20"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#F4B400]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8A5300]">
               Mother Margherita De Brincat Catholic School, Inc.
             </p>
-            <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              SHS EXIT
+            <h2 className="mt-0.5 font-display text-3xl font-extrabold tracking-tight text-[#3A2312] sm:text-4xl">
+              SHS EXIT WEBSITE
             </h2>
-            <p className="mt-1 text-xs font-medium text-[#FAF4E8]/90 sm:text-sm">
-              College Pathways, TESDA Skills &amp; University Directory for Grade 12 Seniors
+            <p className="mt-0.5 text-xs font-semibold text-[#5C4738] sm:text-sm">
+              College Pathways, TESDA &amp; University Guide for Grade 12
             </p>
           </div>
         </div>
       </div>
 
-      {/* Gold Callout Ribbon */}
-      <div className="border-y-2 border-[#3A2312] bg-[#F4B400] px-4 py-2 text-center font-display text-xs font-extrabold uppercase tracking-[0.14em] text-[#231710] sm:text-sm">
-        {tagline || 'Scan to Plan Your Post-SHS Track, College Course & Commute'}
+      {/* Crisp Yellow-Accented Callout Strip (White background to save ink) */}
+      <div className="border-b-2 border-[#F4B400] bg-white px-5 py-2.5 text-center font-display text-xs font-extrabold uppercase tracking-[0.1em] text-[#5C3A21] sm:text-sm">
+        {tagline || DEFAULT_TAGLINE}
       </div>
 
-      {/* Center QR Code Focus Frame */}
-      <div
-        className="px-5 py-6 text-center sm:px-8"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(92, 58, 33, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(92, 58, 33, 0.06) 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      >
-        <div className="mx-auto inline-flex flex-col items-center rounded-[24px] border-[3px] border-[#5C3A21] bg-[#FFFDF9] p-4 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.28)] sm:p-5">
+      {/* Center White Stage with Standard Black QR Code */}
+      <div className="bg-white px-6 py-6 text-center sm:px-8">
+        <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#5C3A21] bg-white p-4 sm:p-5">
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
-              alt="QR code to open SHS Exit MMDBCSI"
-              className="h-44 w-44 sm:h-52 sm:w-52"
+              alt="Black and white QR code linking to the SHS Exit website"
+              className="h-48 w-48 sm:h-56 sm:w-56"
             />
           ) : (
-            <div className="flex h-44 w-44 items-center justify-center bg-[#FAF4E8] text-xs text-[#756153] sm:h-52 sm:w-52">
+            <div className="flex h-48 w-48 items-center justify-center bg-white text-xs text-[#756153] sm:h-56 sm:w-56">
               Generating QR...
             </div>
           )}
-          <span className="mt-2.5 font-display text-xs font-extrabold uppercase tracking-wider text-[#5C3A21]">
-            Point Phone Camera Here
+          <span className="mt-2 font-display text-xs font-extrabold uppercase tracking-wider text-[#231710]">
+            Point Phone Camera to Open Website
           </span>
         </div>
 
-        <p className="mx-auto mt-3 max-w-md break-all rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-3 py-1.5 font-mono text-[11px] font-semibold text-[#5C3A21]">
+        <p className="mx-auto mt-3 max-w-md break-all rounded-lg border border-[#5C3A21]/25 bg-white px-3 py-1.5 font-mono text-[11px] font-semibold text-[#231710]">
           {targetUrl}
         </p>
 
-        {/* 4 Key Features Grid */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 text-left sm:grid-cols-4">
-          <div className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-2.5">
+        {/* Simple 3-Item Highlights Row (White Ink-Saving Outline Cards) */}
+        <div className="mt-5 grid gap-2.5 text-left sm:grid-cols-3">
+          <div className="rounded-xl border border-[#5C3A21]/25 bg-white px-3.5 py-2.5">
             <p className="font-display text-xs font-extrabold text-[#5C3A21]">
-              2 SHS Tracks
+              SHS Tracks &amp; Clusters
             </p>
             <p className="mt-0.5 text-[11px] leading-snug text-[#433227]">
-              Academic (5) &amp; TechPro (10) clusters + legacy guide
+              Academic (5) &amp; TechPro (10) + legacy pathways
             </p>
           </div>
-          <div className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-2.5">
+          <div className="rounded-xl border border-[#5C3A21]/25 bg-white px-3.5 py-2.5">
             <p className="font-display text-xs font-extrabold text-[#5C3A21] tabular-nums">
-              {courseCount}+ Courses
+              {courseCount}+ College Courses
             </p>
             <p className="mt-0.5 text-[11px] leading-snug text-[#433227]">
-              Degree overviews, board exams &amp; school lists
+              Bataan &amp; Pampanga colleges, TESDA &amp; PEAC info
             </p>
           </div>
-          <div className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-2.5">
+          <div className="rounded-xl border border-[#5C3A21]/25 bg-white px-3.5 py-2.5">
             <p className="font-display text-xs font-extrabold text-[#5C3A21]">
-              TESDA &amp; PEAC
+              Commute Fare Planner
             </p>
             <p className="mt-0.5 text-[11px] leading-snug text-[#433227]">
-              Local NC II/III centers &amp; SHS voucher context
-            </p>
-          </div>
-          <div className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-2.5">
-            <p className="font-display text-xs font-extrabold text-[#5C3A21]">
-              Fare Planner
-            </p>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#433227]">
-              Bataan &amp; Pampanga routes with 20% student discount
+              Local jeep &amp; bus estimates with 20% student discount
             </p>
           </div>
         </div>
       </div>
 
-      {/* Bottom About Us & Credits Strip */}
-      <div className="border-t-2 border-[#3A2312] bg-[#FAF4E8] px-5 py-4 text-left sm:px-7">
-        <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#8A5300]">
-          About This MMDBCSI Student Project
+      {/* Simple White Footer Credits */}
+      <div className="border-t-2 border-[#5C3A21]/25 bg-white px-6 py-4 text-left sm:px-8">
+        <p className="font-display text-[11px] font-extrabold uppercase tracking-wider text-[#8A5300]">
+          About This Student Website
         </p>
         <p className="mt-1 text-[11px] leading-relaxed text-[#433227]">
-          Built by <strong className="text-[#231710]">Grade 12 St. Stephen (TVL) &amp; Grade 12 St. Roch (Sports)</strong> under Class Adviser <strong className="text-[#231710]">{DEVELOPER_CREDITS.classAdviser}</strong> to help Brincatian seniors make confident college and career decisions. Team: King Castilla (Development) · Danielle Reyes (Data) · Berny David (Publishing) · Allan Ignacio (Photography) · Cjay Carmesis (Funding).
+          Created by <strong className="text-[#231710]">Grade 12 St. Stephen (TVL) &amp; Grade 12 St. Roch (Sports)</strong> of MMDBCSI · Adviser: <strong className="text-[#231710]">{DEVELOPER_CREDITS.classAdviser}</strong>. Team: King Castilla (Development), Danielle Reyes (Data), Berny David (Publishing), Allan Ignacio (Photography), and Cjay Carmesis (Funding).
         </p>
       </div>
+
+      {/* Thin Bottom Theme Rule */}
+      <div className="h-1.5 w-full bg-[#F4B400]" />
     </div>
   );
 }
@@ -161,13 +147,12 @@ interface QrPosterModalProps {
   onPrintPoster: () => void;
 }
 
-const DEFAULT_TAGLINE = 'Scan to Plan Your Post-SHS Track, College Course & Commute';
-
-async function generateBannerPng(
+async function generateA4WhiteBannerPng(
   targetUrl: string,
   tagline: string,
   courseCount: number,
 ): Promise<string> {
+  // Exact A4 portrait proportion (210mm x 297mm @ 150 DPI)
   const width = 1240;
   const height = 1754;
   const canvas = document.createElement('canvas');
@@ -176,29 +161,22 @@ async function generateBannerPng(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas not supported');
 
-  // Off-white parchment background + grid
-  ctx.fillStyle = '#FFFDF9';
+  // Pure ink-saving white A4 paper background
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(92, 58, 33, 0.08)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < width; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
-  }
-  for (let y = 0; y < height; y += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
 
-  // Top dark brown header banner
-  ctx.fillStyle = '#3E2616';
-  ctx.fillRect(0, 0, width, 310);
+  // Subtle A4 outer border frame (brown + thin yellow accent bar)
+  ctx.strokeStyle = '#5C3A21';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(36, 36, width - 72, height - 72);
 
-  // Try drawing MMDBCSI seal
+  // Thin top yellow + brown accent lines (saves ink)
+  ctx.fillStyle = '#F4B400';
+  ctx.fillRect(36, 36, width - 72, 18);
+  ctx.fillStyle = '#5C3A21';
+  ctx.fillRect(36, 54, width - 72, 6);
+
+  // MMDBCSI seal on white header
   try {
     const logoImg = new Image();
     logoImg.crossOrigin = 'anonymous';
@@ -209,48 +187,51 @@ async function generateBannerPng(
     });
     ctx.save();
     ctx.beginPath();
-    ctx.arc(165, 155, 86, 0, Math.PI * 2);
-    ctx.fillStyle = '#F4B400';
-    ctx.fill();
+    ctx.arc(170, 175, 76, 0, Math.PI * 2);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#5C3A21';
+    ctx.stroke();
     ctx.beginPath();
-    ctx.arc(165, 155, 80, 0, Math.PI * 2);
+    ctx.arc(170, 175, 72, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(logoImg, 85, 75, 160, 160);
+    ctx.drawImage(logoImg, 98, 103, 144, 144);
     ctx.restore();
   } catch {
-    // Continue even if logo fails to load on canvas
+    // Proceed cleanly even if seal image fails
   }
 
-  // Header typography
-  ctx.fillStyle = '#F4B400';
-  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
-  ctx.fillText('MOTHER MARGHERITA DE BRINCAT CATHOLIC SCHOOL, INC.', 285, 102);
+  // Header Typography on white
+  ctx.fillStyle = '#8A5300';
+  ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+  ctx.fillText('MOTHER MARGHERITA DE BRINCAT CATHOLIC SCHOOL, INC.', 276, 128);
 
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 84px system-ui, -apple-system, sans-serif';
-  ctx.fillText('SHS EXIT', 285, 192);
+  ctx.fillStyle = '#3A2312';
+  ctx.font = '800 74px system-ui, -apple-system, sans-serif';
+  ctx.fillText('SHS EXIT WEBSITE', 276, 206);
 
-  ctx.fillStyle = '#FAF4E8';
-  ctx.font = '600 28px system-ui, -apple-system, sans-serif';
-  ctx.fillText('College Pathways, TESDA & University Guide for Grade 12', 285, 245);
+  ctx.fillStyle = '#5C4738';
+  ctx.font = '600 26px system-ui, -apple-system, sans-serif';
+  ctx.fillText('College Pathways, TESDA & University Guide for Grade 12', 276, 250);
 
-  // Gold ribbon
-  ctx.fillStyle = '#F4B400';
-  ctx.fillRect(0, 310, width, 74);
-  ctx.fillStyle = '#231710';
-  ctx.fillRect(0, 310, width, 4);
-  ctx.fillRect(0, 380, width, 4);
-  ctx.font = '800 27px system-ui, -apple-system, sans-serif';
+  // Thin divider + crisp callout bar (white bg, gold underline)
+  ctx.fillStyle = '#5C3A21';
+  ctx.fillRect(72, 290, width - 144, 2);
+
+  ctx.fillStyle = '#5C3A21';
+  ctx.font = '800 25px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText((tagline || DEFAULT_TAGLINE).toUpperCase(), width / 2, 357);
+  ctx.fillText((tagline || DEFAULT_TAGLINE).toUpperCase(), width / 2, 344);
 
-  // QR Box Frame
+  ctx.fillStyle = '#F4B400';
+  ctx.fillRect(72, 368, width - 144, 5);
+
+  // Center QR Box Frame (Pure White + Standard Black QR Code)
   const qrBoxSize = 620;
   const qrBoxX = (width - qrBoxSize) / 2;
-  const qrBoxY = 448;
-  ctx.fillStyle = '#FFFDF9';
+  const qrBoxY = 428;
+  ctx.fillStyle = '#FFFFFF';
   ctx.strokeStyle = '#5C3A21';
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 5;
   ctx.fillRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize + 64);
   ctx.strokeRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize + 64);
 
@@ -258,87 +239,84 @@ async function generateBannerPng(
   await QRCode.toCanvas(qrCanvas, targetUrl, {
     width: 540,
     margin: 2,
-    color: { dark: '#231710', light: '#FFFDF9' },
-    errorCorrectionLevel: 'H',
+    color: { dark: '#000000', light: '#FFFFFF' },
+    errorCorrectionLevel: 'M',
   });
-  ctx.drawImage(qrCanvas, qrBoxX + 40, qrBoxY + 32, 540, 540);
+  ctx.drawImage(qrCanvas, qrBoxX + 40, qrBoxY + 28, 540, 540);
 
-  ctx.fillStyle = '#5C3A21';
-  ctx.font = '800 26px system-ui, -apple-system, sans-serif';
-  ctx.fillText('POINT PHONE CAMERA HERE TO OPEN', width / 2, qrBoxY + qrBoxSize + 36);
+  ctx.fillStyle = '#231710';
+  ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+  ctx.fillText('POINT PHONE CAMERA TO OPEN WEBSITE', width / 2, qrBoxY + qrBoxSize + 36);
 
-  // URL strip
-  ctx.fillStyle = '#FAF4E8';
-  ctx.strokeStyle = '#D9C8B2';
+  // Website URL printed below QR
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#5C3A21';
   ctx.lineWidth = 2;
-  ctx.fillRect(140, 1170, width - 280, 56);
-  ctx.strokeRect(140, 1170, width - 280, 56);
-  ctx.fillStyle = '#5C3A21';
+  ctx.fillRect(140, 1146, width - 280, 56);
+  ctx.strokeRect(140, 1146, width - 280, 56);
+  ctx.fillStyle = '#231710';
   ctx.font = '600 22px monospace';
   const trimmedUrl = targetUrl.length > 64 ? targetUrl.slice(0, 61) + '...' : targetUrl;
-  ctx.fillText(trimmedUrl, width / 2, 1206);
+  ctx.fillText(trimmedUrl, width / 2, 1182);
 
-  // 4 Feature Cards
+  // 3 Simple Feature Outline Cards (White background, brown outline)
   const cards = [
-    ['2 SHS Tracks', 'Academic (5) & TechPro (10)'],
-    [`${courseCount}+ Courses`, 'Degrees & Bataan/Pampanga'],
-    ['TESDA & PEAC', 'NC II/III & voucher context'],
-    ['Fare Planner', 'Routes & 20% student off'],
+    ['SHS Tracks & Clusters', 'Academic (5) & TechPro (10)'],
+    [`${courseCount}+ College Courses`, 'Bataan, Pampanga & TESDA'],
+    ['Commute Fare Planner', 'Routes & 20% student off'],
   ];
-  const cardW = 258;
-  const gap = 22;
-  const startX = (width - (cardW * 4 + gap * 3)) / 2;
+  const cardW = 344;
+  const gap = 30;
+  const startX = (width - (cardW * 3 + gap * 2)) / 2;
   ctx.textAlign = 'left';
   cards.forEach(([title, sub], i) => {
     const cx = startX + i * (cardW + gap);
-    const cy = 1265;
-    ctx.fillStyle = '#FAF4E8';
-    ctx.strokeStyle = '#CBB89D';
-    ctx.lineWidth = 2;
+    const cy = 1244;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#5C3A21';
+    ctx.lineWidth = 2.5;
     ctx.fillRect(cx, cy, cardW, 134);
     ctx.strokeRect(cx, cy, cardW, 134);
     ctx.fillStyle = '#5C3A21';
-    ctx.font = '800 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(title, cx + 20, cy + 48);
+    ctx.font = '800 23px system-ui, -apple-system, sans-serif';
+    ctx.fillText(title, cx + 22, cy + 52);
     ctx.fillStyle = '#433227';
-    ctx.font = '500 18px system-ui, -apple-system, sans-serif';
-    ctx.fillText(sub, cx + 20, cy + 88);
+    ctx.font = '500 19px system-ui, -apple-system, sans-serif';
+    ctx.fillText(sub, cx + 22, cy + 92);
   });
 
-  // Footer About Us banner
-  ctx.fillStyle = '#FAF4E8';
-  ctx.fillRect(0, 1445, width, 309);
-  ctx.fillStyle = '#3A2312';
-  ctx.fillRect(0, 1445, width, 5);
+  // Clean White Footer About Us Section
+  ctx.fillStyle = '#5C3A21';
+  ctx.fillRect(72, 1430, width - 144, 3);
 
   ctx.fillStyle = '#8A5300';
-  ctx.font = '800 22px system-ui, -apple-system, sans-serif';
-  ctx.fillText('ABOUT THIS MMDBCSI STUDENT PROJECT', 72, 1502);
+  ctx.font = '800 21px system-ui, -apple-system, sans-serif';
+  ctx.fillText('ABOUT THIS STUDENT WEBSITE', 72, 1478);
 
   ctx.fillStyle = '#231710';
-  ctx.font = '600 23px system-ui, -apple-system, sans-serif';
+  ctx.font = '600 22px system-ui, -apple-system, sans-serif';
   ctx.fillText(
     'Developed by Grade 12 St. Stephen (TVL) & Grade 12 St. Roch (Sports) of MMDBCSI',
     72,
-    1548,
+    1524,
   );
   ctx.fillStyle = '#433227';
-  ctx.font = '500 21px system-ui, -apple-system, sans-serif';
-  ctx.fillText(
-    `Class Adviser: ${DEVELOPER_CREDITS.classAdviser}`,
-    72,
-    1590,
-  );
+  ctx.font = '500 20px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`Class Adviser: ${DEVELOPER_CREDITS.classAdviser}`, 72, 1564);
   ctx.fillText(
     'Team: King Castilla (Dev) · Danielle Reyes (Data) · Berny David (Publishing)',
     72,
-    1632,
+    1604,
   );
   ctx.fillText(
     'Allan Ignacio (Photography) · Cjay Carmesis (Funding)',
     72,
-    1668,
+    1640,
   );
+
+  // Thin bottom gold stripe
+  ctx.fillStyle = '#F4B400';
+  ctx.fillRect(36, height - 54, width - 72, 18);
 
   return canvas.toDataURL('image/png');
 }
@@ -363,8 +341,8 @@ export function QrPosterModal({
     QRCode.toDataURL(targetUrl || 'https://shs-exit.vercel.app', {
       width: 640,
       margin: 2,
-      color: { dark: '#231710', light: '#FFFDF9' },
-      errorCorrectionLevel: 'H',
+      color: { dark: '#000000', light: '#FFFFFF' },
+      errorCorrectionLevel: 'M',
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -377,17 +355,26 @@ export function QrPosterModal({
     };
   }, [isOpen, targetUrl]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const handleDownloadPng = async () => {
     setPngDownloading(true);
     try {
-      const dataUrl = await generateBannerPng(
+      const dataUrl = await generateA4WhiteBannerPng(
         targetUrl,
         tagline,
         courseCount,
       );
       const link = document.createElement('a');
       link.href = dataUrl;
-      link.download = 'shs-exit-school-qr-poster.png';
+      link.download = 'shs-exit-a4-qr-poster.png';
       document.body.appendChild(link);
       link.click();
       window.setTimeout(() => link.remove(), 300);
@@ -417,7 +404,7 @@ export function QrPosterModal({
           animate="visible"
           exit="exit"
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-5 print:hidden"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 sm:p-5 print:hidden"
           onClick={onClose}
         >
           <motion.div
@@ -440,10 +427,10 @@ export function QrPosterModal({
                     id="qr-poster-modal-title"
                     className="font-display text-lg font-bold text-[#231710]"
                   >
-                    Printable School QR Poster Banner
+                    Printable A4 School QR Poster (Ink-Saving White)
                   </h2>
                   <p className="text-xs text-[#5C4738]">
-                    Print or save as PNG to paste across MMDBCSI hallways and classrooms
+                    Pure white bondpaper design with black QR code and changeable website link
                   </p>
                 </div>
               </div>
@@ -466,14 +453,14 @@ export function QrPosterModal({
                     htmlFor="qr-target-url"
                     className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
                   >
-                    Website URL Encoded in QR
+                    Website Link to Encode in QR
                   </label>
                   <input
                     id="qr-target-url"
                     type="url"
                     value={targetUrl}
                     onChange={(e) => onChangeTargetUrl(e.target.value)}
-                    placeholder="https://your-site.vercel.app/"
+                    placeholder="https://your-website.vercel.app/"
                     className="mt-1 w-full rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-2 font-mono text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
                   />
                 </div>
@@ -482,7 +469,7 @@ export function QrPosterModal({
                     htmlFor="qr-banner-tagline"
                     className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
                   >
-                    Banner Callout Ribbon
+                    Poster Headline Callout
                   </label>
                   <input
                     id="qr-banner-tagline"
@@ -497,8 +484,8 @@ export function QrPosterModal({
                   <button
                     type="button"
                     onClick={resetDefaults}
-                    title="Reset to default URL and tagline"
-                    aria-label="Reset poster URL and tagline"
+                    title="Reset to default website URL and headline"
+                    aria-label="Reset poster URL and headline"
                     className="flex h-[36px] w-full items-center justify-center rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] text-[#5C3A21] hover:bg-[#FEF7E0]"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -506,7 +493,7 @@ export function QrPosterModal({
                 </div>
               </div>
 
-              {/* Live Poster Preview */}
+              {/* Live A4 White Poster Preview */}
               <QrPosterSheet
                 targetUrl={targetUrl}
                 tagline={tagline}
@@ -517,7 +504,7 @@ export function QrPosterModal({
             {/* Footer Action Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/12 bg-[#FFFDF9] px-5 py-3.5">
               <p className="text-xs text-[#5C4738]">
-                Tip: Fits cleanly on 1 A4 / Letter sheet for bulletin boards.
+                Formatted for A4 bondpaper with pure white background to save printer ink.
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -529,12 +516,12 @@ export function QrPosterModal({
                   {pngSaved ? (
                     <>
                       <Check className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
-                      <span>Banner PNG Saved!</span>
+                      <span>A4 Poster PNG Saved!</span>
                     </>
                   ) : (
                     <>
                       <Download className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
-                      <span>{pngDownloading ? 'Rendering PNG...' : 'Download Banner PNG'}</span>
+                      <span>{pngDownloading ? 'Rendering PNG...' : 'Download A4 PNG'}</span>
                     </>
                   )}
                 </button>
@@ -544,7 +531,7 @@ export function QrPosterModal({
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
-                  <span>Print School Poster</span>
+                  <span>Print A4 Poster</span>
                 </button>
               </div>
             </div>

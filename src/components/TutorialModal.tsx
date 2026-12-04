@@ -42,7 +42,7 @@ const TUTORIAL_SLIDES: readonly TutorialSlide[] = [
     highlights: [
       'Academic Track — 5 elective clusters',
       'Technical-Professional (TechPro) — 10 elective clusters',
-      'Previous-curriculum pathway directory retained',
+      'Previous-curriculum pathways still available',
       'Choose courses based on your cohort and interests',
     ],
     icon: 'compass',
@@ -54,7 +54,7 @@ const TUTORIAL_SLIDES: readonly TutorialSlide[] = [
       'Filter courses by focus area or keyword. Open any degree to see what you will study, at-a-glance Bataan & Pampanga school counts, and related courses.',
     tipLabel: 'Shortlist as you browse',
     tipText:
-      'Tap the Bookmark icon on any course card to save up to 8 choices for side-by-side comparison.',
+      'Tap the Bookmark icon on any course card to save up to 8 courses, then compare your top 3 side by side.',
     highlights: [
       'Plain-English course summaries',
       'Public vs. Private school breakdown',
@@ -70,7 +70,7 @@ const TUTORIAL_SLIDES: readonly TutorialSlide[] = [
       'Compare public and private colleges, check possible RA 10931 coverage and scholarship information, and explore TESDA NC II/III options. You can also enter your location for estimated fares and a Google Maps commute link.',
     tipLabel: 'Looking for skills training and possible support?',
     tipText:
-      'Open the TESDA tab anytime for Bataan & Pampanga training centers and possible scholarship support, scholarships (UAQTEA/TWSP/STEP), and requirements.',
+      'Open the TESDA tab anytime for Bataan & Pampanga training centers and possible scholarships (UAQTEA, TWSP, STEP), and requirements.',
     highlights: [
       'Filter by Province (Bataan / Pampanga)',
       'RA 10931 eligibility checks & TESDA tabs',
@@ -83,13 +83,13 @@ const TUTORIAL_SLIDES: readonly TutorialSlide[] = [
     stepLabel: 'Step 04 · Compare & Prepare',
     title: 'Compare side by side & print for family',
     summary:
-      'Save courses to your shortlist to compare course information, listed schools, possible financial support, and commute estimates. You can also build an admissions letter or print a one-page plan.',
+      'Save courses to your shortlist to compare course information, listed schools, possible financial support, and commute estimates. You can also build a Letter of Intent or print a one-page plan.',
     tipLabel: 'Important Grade 12 reminder',
     tipText:
       'Always confirm application deadlines, entrance exams, and scholarship openings directly on each school or TESDA center’s official site.',
     highlights: [
       'Saved courses stay in your browser',
-      'Admissions Letter builder & checklist',
+      'Letter of Intent builder & checklist',
       'Quick Search (Ctrl/Cmd + K) anytime',
       'One-tap Family Print / PDF summary',
     ],
@@ -164,7 +164,7 @@ export function TutorialModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -172,10 +172,10 @@ export function TutorialModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-[32px] ios-glass-strong p-6"
+            className="flex max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#5C3A21]/[0.08] pb-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 pt-5 pb-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#231710]">
                 <HelpCircle className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
                 <span>How to Use SHS Exit (Grade 12 Guide)</span>
@@ -192,7 +192,7 @@ export function TutorialModal({
             </div>
 
             {/* Slide Content */}
-            <div className="mt-5 min-h-[300px] overflow-hidden">
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
               <AnimatePresence mode="wait" custom={direction} initial={false}>
                 <motion.div
                   key={slideIndex}
@@ -242,7 +242,7 @@ export function TutorialModal({
             </div>
 
             {/* Footer Controls */}
-            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] pt-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] px-6 pt-4 pb-5">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.94 }}

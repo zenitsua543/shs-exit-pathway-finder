@@ -58,7 +58,7 @@ export function ClusterDirectoryPage({
         <p className="text-base text-[#231710]">
           {fil
             ? 'Hindi nahanap ang napiling elective cluster.'
-            : 'Selected elective cluster was not found.'}
+            : 'We couldn’t find that elective cluster.'}
         </p>
         <button
           type="button"

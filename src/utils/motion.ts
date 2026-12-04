@@ -126,7 +126,7 @@ export const REVEAL_VARIANTS: Variants = {
 
 export const STAGGER_CONTAINER: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } },
+  visible: { transition: { staggerChildren: 0.035, delayChildren: 0.015 } },
 };
 
 export const STAGGER_ITEM: Variants = {

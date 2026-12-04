@@ -77,7 +77,7 @@ export function QuickFinderModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#231710]/40 px-4 pt-16 sm:pt-24"
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-[#231710]/40 px-4 pt-16 sm:pt-24"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -85,9 +85,9 @@ export function QuickFinderModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[82svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
           >
-            <div className="flex items-center gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4">
+            <div className="flex shrink-0 items-center gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4">
               <Search className="h-5 w-5 text-[#8A5300] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
@@ -109,11 +109,11 @@ export function QuickFinderModal({
               </motion.button>
             </div>
 
-            <div className="max-h-[60vh] overflow-y-auto p-5">
+            <div className="min-h-0 flex-1 overflow-y-auto p-5">
               {!query.trim() ? (
                 <div className="py-6 text-center">
                   <p className="text-sm font-semibold text-[#231710]">
-                    Instant MMDBCSI Pathway Search
+                    Quick Search
                   </p>
                   <p className="mt-1 text-xs text-[#5C4738]">
                     Type a college course, TESDA NC II/III skill, previous SHS pathway label, or school in Bataan or Pampanga.

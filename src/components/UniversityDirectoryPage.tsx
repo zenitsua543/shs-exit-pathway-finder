@@ -36,6 +36,7 @@ import {
   getAllInstitutions,
   getAllPrograms,
   getAllStrands,
+  getDefaultBranch,
   getInstitutionById,
   getInstitutionProgramCount,
   getProgramById,
@@ -43,7 +44,7 @@ import {
   getProgramsByStrand,
 } from '../utils/directory';
 import {
-  buildCommutePlan,
+  buildCommutePlanForBranch,
   getInstitutionSupportProfile,
 } from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -52,20 +53,29 @@ interface UniversityDirectoryPageProps {
   initialProgramId?: string;
   initialStrandId?: StrandId;
   initialInstitutionId?: string;
+  initialBranchId?: string;
   initialTab?: 'offerings' | 'institutions' | 'school-detail';
   selectedPresetId?: string;
   customOrigin?: string;
   onNavigate: (route: AppRoute) => void;
-  onOpenCommute: (institutionId: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
   onOpenAdmissionGuide: (opts: { schoolName?: string }) => void;
 }
 
 const OFFERINGS_PAGE_SIZE = 24;
 
+function statusLabel(status: VerificationStatus): string {
+  if (status === 'Supplemental Lead (Verify Before Publishing)') {
+    return 'Additional Listing (confirm with school)';
+  }
+  return status;
+}
+
 export function UniversityDirectoryPage({
   initialProgramId,
   initialStrandId,
   initialInstitutionId,
+  initialBranchId,
   initialTab,
   selectedPresetId = 'dinalupihan',
   customOrigin = '',
@@ -85,6 +95,12 @@ export function UniversityDirectoryPage({
   const [selectedInstitution, setSelectedInstitution] = useState<string>(
     initialInstitutionId ?? '',
   );
+  const [selectedBranchId, setSelectedBranchId] = useState<string>(
+    initialBranchId ?? '',
+  );
+  const [cardBranchMap, setCardBranchMap] = useState<Record<string, string>>(
+    {},
+  );
   const [selectedProvince, setSelectedProvince] = useState<Province | ''>('');
   const [selectedSector, setSelectedSector] = useState<InstitutionSector | ''>(
     '',
@@ -100,9 +116,16 @@ export function UniversityDirectoryPage({
     setSelectedStrand(initialStrandId ?? '');
     setSelectedProgram(initialProgramId ?? '');
     setSelectedInstitution(initialInstitutionId ?? '');
+    setSelectedBranchId(initialBranchId ?? '');
     setActiveTab(initialTab ?? 'offerings');
     setVisibleOfferingsCount(OFFERINGS_PAGE_SIZE);
-  }, [initialProgramId, initialStrandId, initialInstitutionId, initialTab]);
+  }, [
+    initialProgramId,
+    initialStrandId,
+    initialInstitutionId,
+    initialBranchId,
+    initialTab,
+  ]);
 
   useEffect(() => {
     setVisibleOfferingsCount(OFFERINGS_PAGE_SIZE);
@@ -149,12 +172,21 @@ export function UniversityDirectoryPage({
   const detailInstitution =
     activeInstitutionObj ?? getInstitutionById('bpsu') ?? allActiveInstitutions[0];
 
-  const handleOpenSchoolDetail = (institutionId: string) => {
-    setSelectedInstitution(institutionId);
+  const detailBranch = detailInstitution
+    ? getDefaultBranch(detailInstitution, selectedBranchId || undefined)
+    : undefined;
+
+  const handleOpenSchoolDetail = (institutionId: string, branchId?: string) => {
+    const inst = getInstitutionById(institutionId);
+    const resolvedId = inst?.id ?? institutionId;
+    const defaultBranch = inst ? getDefaultBranch(inst, branchId) : undefined;
+    setSelectedInstitution(resolvedId);
+    setSelectedBranchId(defaultBranch?.id ?? '');
     setActiveTab('school-detail');
     onNavigate({
       view: 'universities',
-      institutionId,
+      institutionId: resolvedId,
+      branchId: defaultBranch?.id,
       tab: 'school-detail',
     });
   };
@@ -214,20 +246,61 @@ export function UniversityDirectoryPage({
     ? getInstitutionSupportProfile(detailInstitution)
     : undefined;
   const detailCommute = detailInstitution
-    ? buildCommutePlan(customOrigin, detailInstitution, selectedPresetId)
+    ? buildCommutePlanForBranch(
+        customOrigin,
+        detailInstitution,
+        detailBranch,
+        selectedPresetId,
+      )
     : undefined;
   const detailCourses = detailInstitution
     ? filterUniversityEntries({ institutionId: detailInstitution.id })
     : [];
+  const detailWebsiteUrl =
+    detailBranch?.websiteUrl ?? detailInstitution?.websiteUrl ?? null;
+  const detailWebsiteLabel =
+    detailBranch?.websiteLabel ?? detailInstitution?.websiteLabel ?? '';
+  const detailPhone =
+    detailBranch?.contactInfo?.phone ?? detailInstitution?.contactInfo?.phone;
+  const detailEmail =
+    detailBranch?.contactInfo?.email ?? detailInstitution?.contactInfo?.email;
+  const detailLocation = detailBranch?.location ?? detailInstitution?.location ?? '';
+  const detailProvince = detailBranch?.province ?? detailInstitution?.province ?? 'Bataan';
+  const detailVerificationStatus =
+    detailBranch?.verificationStatus ?? detailInstitution?.verificationStatus ?? 'Collected Program Listing';
   const isDetailClosed =
-    detailInstitution?.verificationStatus === 'Reported Closed / Unverified';
+    detailVerificationStatus === 'Reported Closed / Unverified';
+
+  const getSmartCardBranch = (inst: NonNullable<typeof detailInstitution>) => {
+    const campuses = inst.campuses ?? [];
+    if (campuses.length === 0) return undefined;
+    const explicit = cardBranchMap[inst.id];
+    if (explicit) {
+      const found = campuses.find((c) => c.id === explicit);
+      if (found) return found;
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const queryMatch = campuses.find((c) =>
+        `${c.name} ${c.shortName} ${c.location} ${c.province}`
+          .toLowerCase()
+          .includes(q),
+      );
+      if (queryMatch) return queryMatch;
+    }
+    if (selectedProvince) {
+      const provMatch = campuses.find((c) => c.province === selectedProvince);
+      if (provMatch) return provMatch;
+    }
+    return getDefaultBranch(inst);
+  };
 
   return (
     <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
       <Breadcrumbs
         items={[
           { label: 'Home', route: { view: 'home' } },
-          { label: 'University Directory' },
+          { label: 'Schools' },
         ]}
         backLabel="Back to Home"
         backRoute={{ view: 'home' }}
@@ -240,16 +313,21 @@ export function UniversityDirectoryPage({
           University Directory · Bataan &amp; Pampanga
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
-          Nearby University Directory
+          Bataan &amp; Pampanga School Directory
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
-          Select any school to open its dedicated School Profile tab with direct links, admissions requirements, fare estimates, and courses offered.
+          Tap any school to see its official links, campus branches, admissions requirements, fare estimates, and courses offered.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
-            onClick={() => onOpenCommute(selectedInstitution || 'bpsu')}
+            onClick={() =>
+              onOpenCommute(
+                selectedInstitution || 'bpsu',
+                detailBranch?.id,
+              )
+            }
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
           >
             <Bus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,7 +344,7 @@ export function UniversityDirectoryPage({
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
             <FileText className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
-            <span>How to Apply &amp; Letter</span>
+            <span>How to Apply &amp; Letter of Intent</span>
           </button>
 
           <button
@@ -387,7 +465,7 @@ export function UniversityDirectoryPage({
             </div>
           </div>
 
-          {/* 1. IMPORTANT INFO AT THE VERY TOP: School Header + Direct Action Buttons */}
+          {/* 1. IMPORTANT INFO AT THE VERY TOP: School Header + Branch Switcher + Direct Action Buttons */}
           <div className="rounded-[26px] border-2 border-[#D99B00]/65 bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_14px_30px_-16px_rgba(92,58,33,0.2)]">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
@@ -397,7 +475,7 @@ export function UniversityDirectoryPage({
                     : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21]'
                 }`}
               >
-                {detailInstitution.province} · {detailInstitution.sector}
+                {detailProvince} · {detailInstitution.sector}
               </span>
 
               <span
@@ -420,12 +498,13 @@ export function UniversityDirectoryPage({
                 {isDetailClosed && (
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{detailInstitution.verificationStatus}</span>
+                <span>{statusLabel(detailVerificationStatus)}</span>
               </span>
             </div>
 
             <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.025em] text-[#231710] sm:text-3xl">
               {detailInstitution.name}
+              {detailBranch ? ` — ${detailBranch.shortName}` : ''}
             </h2>
 
             <p className="mt-2 flex items-start gap-2 text-sm text-[#433227]">
@@ -433,14 +512,66 @@ export function UniversityDirectoryPage({
                 className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
                 aria-hidden="true"
               />
-              <span>{detailInstitution.location}</span>
+              <span>{detailLocation}</span>
             </p>
+
+            {/* Campus / Branch Switcher when institution has multiple campuses */}
+            {detailInstitution.campuses && detailInstitution.campuses.length > 1 && (
+              <div className="mt-4 rounded-2xl border border-[#D99B00]/35 bg-[#FAF4E8] p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#5C3A21] tabular-nums">
+                    Select Campus Branch ({detailInstitution.campuses.length} campuses)
+                  </span>
+                  {detailInstitution.campuses.length > 5 && (
+                    <select
+                      aria-label="Select campus branch"
+                      value={detailBranch?.id ?? ''}
+                      onChange={(e) =>
+                        handleOpenSchoolDetail(
+                          detailInstitution.id,
+                          e.target.value,
+                        )
+                      }
+                      className="min-h-[36px] rounded-xl border border-[#5C3A21]/18 bg-white px-2.5 py-1 text-xs font-semibold text-[#231710]"
+                    >
+                      {detailInstitution.campuses.map((campus) => (
+                        <option key={campus.id} value={campus.id}>
+                          {campus.name} ({campus.province})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {detailInstitution.campuses.map((campus) => {
+                    const isSelected = detailBranch?.id === campus.id;
+                    return (
+                      <button
+                        key={campus.id}
+                        type="button"
+                        onClick={() =>
+                          handleOpenSchoolDetail(detailInstitution.id, campus.id)
+                        }
+                        aria-pressed={isSelected}
+                        className={`min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-[#5C3A21] text-[#F4B400] shadow-sm'
+                            : 'border border-[#5C3A21]/15 bg-white text-[#433227] hover:border-[#D99B00]'
+                        }`}
+                      >
+                        {campus.shortName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Primary Action Buttons right at the top */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              {detailInstitution.websiteUrl ? (
+              {detailWebsiteUrl ? (
                 <a
-                  href={detailInstitution.websiteUrl}
+                  href={detailWebsiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#3A2312] hover:bg-[#4A2E1A]"
@@ -452,7 +583,7 @@ export function UniversityDirectoryPage({
               ) : (
                 <span className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-4 py-2.5 text-xs font-semibold text-[#5C4738]">
                   <Globe className="h-4 w-4" aria-hidden="true" />
-                  <span>{detailInstitution.websiteLabel}</span>
+                  <span>{detailWebsiteLabel}</span>
                 </span>
               )}
 
@@ -471,18 +602,24 @@ export function UniversityDirectoryPage({
               <button
                 type="button"
                 onClick={() =>
-                  onOpenAdmissionGuide({ schoolName: detailInstitution.name })
+                  onOpenAdmissionGuide({
+                    schoolName: detailBranch
+                      ? `${detailInstitution.name} (${detailBranch.shortName})`
+                      : detailInstitution.name,
+                  })
                 }
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#231710] shadow-[0_3px_0_#B88200] hover:bg-[#FFC21A]"
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>How to Apply &amp; Intent Letter</span>
+                <span>How to Apply &amp; Letter of Intent</span>
               </button>
 
               {!isDetailClosed && (
                 <button
                   type="button"
-                  onClick={() => onOpenCommute(detailInstitution.id)}
+                  onClick={() =>
+                    onOpenCommute(detailInstitution.id, detailBranch?.id)
+                  }
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]/35"
                 >
                   <Bus className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
@@ -491,10 +628,22 @@ export function UniversityDirectoryPage({
               )}
             </div>
 
-            {detailInstitution.summary && (
-              <p className="mt-4 rounded-2xl border border-[#5C3A21]/10 bg-[#FAF4E8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#433227]">
-                {detailInstitution.summary}
-              </p>
+            {(detailBranch?.summary || detailInstitution.summary) && (
+              <div className="mt-4 rounded-2xl border border-[#5C3A21]/10 bg-[#FAF4E8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#433227] space-y-1.5">
+                {detailBranch?.summary && (
+                  <p>
+                    <strong className="text-[#231710]">
+                      {detailBranch.name}:
+                    </strong>{' '}
+                    {detailBranch.summary}
+                  </p>
+                )}
+                {detailInstitution.summary && (
+                  <p className="text-xs text-[#5C4738]">
+                    {detailInstitution.summary}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
@@ -513,17 +662,17 @@ export function UniversityDirectoryPage({
                 <div className="rounded-xl bg-[#FAF4E8] p-3">
                   <dt className="font-bold text-[#756153]">Phone / Hotline</dt>
                   <dd className="mt-1 font-semibold text-[#231710]">
-                    {detailInstitution.contactInfo?.phone ? (
+                    {detailPhone ? (
                       <a
-                        href={`tel:${detailInstitution.contactInfo.phone.replace(/[^+\d]/g, '')}`}
+                        href={`tel:${detailPhone.replace(/[^+\d]/g, '')}`}
                         className="inline-flex items-center gap-1.5 text-[#5C3A21] hover:underline"
                       >
                         <Phone className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
-                        <span>{detailInstitution.contactInfo.phone}</span>
+                        <span>{detailPhone}</span>
                       </a>
                     ) : (
                       <span className="font-normal text-[#5C4738]">
-                        No direct campus phone verified in local notes—reach the Admissions / Registrar office through the official website or Facebook links above.
+                        We don’t have a confirmed campus phone number yet. Contact the Admissions or Registrar office through the official website or Facebook page above.
                       </span>
                     )}
                   </dd>
@@ -532,13 +681,13 @@ export function UniversityDirectoryPage({
                 <div className="rounded-xl bg-[#FAF4E8] p-3">
                   <dt className="font-bold text-[#756153]">Admissions Email</dt>
                   <dd className="mt-1 font-semibold text-[#231710]">
-                    {detailInstitution.contactInfo?.email ? (
+                    {detailEmail ? (
                       <a
-                        href={`mailto:${detailInstitution.contactInfo.email}`}
+                        href={`mailto:${detailEmail}`}
                         className="inline-flex items-center gap-1.5 text-[#5C3A21] hover:underline break-all"
                       >
                         <Mail className="h-3.5 w-3.5 text-[#8A5300] shrink-0" aria-hidden="true" />
-                        <span>{detailInstitution.contactInfo.email}</span>
+                        <span>{detailEmail}</span>
                       </a>
                     ) : (
                       <span className="font-normal text-[#5C4738]">
@@ -549,9 +698,11 @@ export function UniversityDirectoryPage({
                 </div>
 
                 <div className="rounded-xl bg-[#FAF4E8] p-3">
-                  <dt className="font-bold text-[#756153]">Campus Location</dt>
+                  <dt className="font-bold text-[#756153]">
+                    {detailBranch ? `Selected Campus (${detailBranch.shortName})` : 'Campus Location'}
+                  </dt>
                   <dd className="mt-1 text-[#231710] leading-relaxed">
-                    {detailInstitution.location} ({detailInstitution.province})
+                    {detailLocation} ({detailProvince})
                   </dd>
                 </div>
               </dl>
@@ -587,7 +738,7 @@ export function UniversityDirectoryPage({
 
               <div className="mt-4">
                 <p className="text-xs font-bold text-[#5C3A21]">
-                  Standard Grade 12 Documentary Requirements
+                  Documents to Prepare (Grade 12)
                 </p>
                 <ul className="mt-2 grid gap-2 sm:grid-cols-2 text-xs text-[#231710]">
                   {[
@@ -646,7 +797,10 @@ export function UniversityDirectoryPage({
                     </h3>
                     <p className="text-xs text-[#5C4738]">
                       Calculated from <strong>{detailCommute.originLabel}</strong> to{' '}
-                      <strong>{detailInstitution.name}</strong>
+                      <strong>
+                        {detailInstitution.name}
+                        {detailBranch ? ` — ${detailBranch.shortName}` : ''}
+                      </strong>
                     </p>
                   </div>
                 </div>
@@ -654,7 +808,9 @@ export function UniversityDirectoryPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onOpenCommute(detailInstitution.id)}
+                    onClick={() =>
+                      onOpenCommute(detailInstitution.id, detailBranch?.id)
+                    }
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                   >
                     <span>Change Starting Town / GPS</span>
@@ -744,37 +900,56 @@ export function UniversityDirectoryPage({
               </p>
             ) : (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {detailCourses.map(({ entry, program, strand }) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() =>
-                      onNavigate({
-                        view: 'program-detail',
-                        programId: program.id,
-                      })
-                    }
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4 text-left transition-colors hover:border-[#D99B00] hover:bg-white"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-[#8A5300]">
-                        {program.category} · Ref {strand.code}
-                      </p>
-                      <p className="mt-1 font-display text-sm font-bold text-[#231710]">
-                        {program.name}
-                      </p>
-                      {entry.isPendingVerification && (
-                        <p className="mt-1 text-[11px] text-[#9A3412]">
-                          Confirm campus offering directly
+                {detailCourses.map(({ entry, program, strand }) => {
+                  const offeredAtSelectedBranch =
+                    detailBranch && entry.branchIds?.length
+                      ? entry.branchIds.includes(detailBranch.id)
+                      : true;
+
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() =>
+                        onNavigate({
+                          view: 'program-detail',
+                          programId: program.id,
+                        })
+                      }
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4 text-left transition-colors hover:border-[#D99B00] hover:bg-white"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold text-[#8A5300]">
+                          {program.category} · Ref {strand.code}
                         </p>
-                      )}
-                    </div>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#5C3A21]"
-                      aria-hidden="true"
-                    />
-                  </button>
-                ))}
+                        <p className="mt-1 font-display text-sm font-bold text-[#231710]">
+                          {program.name}
+                        </p>
+                        {detailBranch && detailInstitution.campuses && detailInstitution.campuses.length > 1 ? (
+                          <p
+                            className={`mt-1 text-[11px] font-medium ${
+                              offeredAtSelectedBranch
+                                ? 'text-[#166534]'
+                                : 'text-[#9A3412]'
+                            }`}
+                          >
+                            {offeredAtSelectedBranch
+                              ? `Confirmed at ${detailBranch.shortName}`
+                              : `System listing — confirm with ${detailBranch.shortName} campus`}
+                          </p>
+                        ) : entry.isPendingVerification ? (
+                          <p className="mt-1 text-[11px] text-[#9A3412]">
+                            Confirm campus offering directly
+                          </p>
+                        ) : null}
+                      </div>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-[#5C3A21]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -850,7 +1025,7 @@ export function UniversityDirectoryPage({
                   >
                     <option value="">All Institutional Records</option>
                     <option value="Collected Program Listing">
-                      Collected Program Listing (course listing collected)
+                      Collected Program Listing (confirm with school)
                     </option>
                     <option value="Official Program Page Verified">
                       Official Program Page Verified
@@ -862,7 +1037,7 @@ export function UniversityDirectoryPage({
                       CHED HEI Directory Listed (institution listed; degree programs not yet confirmed)
                     </option>
                     <option value="Supplemental Lead (Verify Before Publishing)">
-                      Supplemental Lead (Verify Before Publishing)
+                      Additional Listing (confirm with school)
                     </option>
                     <option value="Reported Closed / Unverified">
                       Reported Closed / Unverified (Caution)
@@ -1061,7 +1236,7 @@ export function UniversityDirectoryPage({
                                     }`}
                                   >
                                     {support.isFreeTuitionEligible
-                                      ? 'Potential RA 10931 Coverage — Verify'
+                                      ? 'Possible RA 10931 Coverage — Confirm'
                                       : 'Scholarships'}
                                   </span>
                                 )}
@@ -1088,11 +1263,14 @@ export function UniversityDirectoryPage({
                               </div>
                             </div>
 
-                            <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                              <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleOpenSchoolDetail(entry.institutionId)
+                                  handleOpenSchoolDetail(
+                                    entry.institutionId,
+                                    entry.branchIds?.[0],
+                                  )
                                 }
                                 className="text-left hover:text-[#8A5300] hover:underline"
                               >
@@ -1190,7 +1368,10 @@ export function UniversityDirectoryPage({
                                       <button
                                         type="button"
                                         onClick={() =>
-                                          onOpenCommute(entry.institutionId)
+                                          onOpenCommute(
+                                            entry.institutionId,
+                                            entry.branchIds?.[0],
+                                          )
                                         }
                                         className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                                       >
@@ -1211,11 +1392,14 @@ export function UniversityDirectoryPage({
                             <button
                               type="button"
                               onClick={() =>
-                                handleOpenSchoolDetail(entry.institutionId)
+                                handleOpenSchoolDetail(
+                                  entry.institutionId,
+                                  entry.branchIds?.[0],
+                                )
                               }
                               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
                             >
-                              <span>School Details &amp; Apply</span>
+                              <span>School Profile &amp; Apply</span>
                               <ArrowRight
                                 className="h-3.5 w-3.5 text-[#F4B400]"
                                 aria-hidden="true"
@@ -1301,9 +1485,21 @@ export function UniversityDirectoryPage({
               ) : (
                 <div className="mt-4 grid gap-6 md:grid-cols-2">
                   {filteredInstitutions.map((inst) => {
+                    const activeBranch = getSmartCardBranch(inst);
+                    const campuses = inst.campuses ?? [];
+                    const cardProvince = activeBranch?.province ?? inst.province;
+                    const cardLocation = activeBranch?.location ?? inst.location;
+                    const cardStatus =
+                      activeBranch?.verificationStatus ?? inst.verificationStatus;
+                    const cardSummary = activeBranch?.summary ?? inst.summary;
+                    const cardWebsiteUrl =
+                      activeBranch?.websiteUrl !== undefined
+                        ? activeBranch.websiteUrl
+                        : inst.websiteUrl;
+                    const cardWebsiteLabel =
+                      activeBranch?.websiteLabel ?? inst.websiteLabel;
                     const isClosedFlag =
-                      inst.verificationStatus ===
-                      'Reported Closed / Unverified';
+                      cardStatus === 'Reported Closed / Unverified';
                     const offeredCount = getInstitutionProgramCount(inst.id);
                     const isPublic = inst.sector === 'Public';
                     const support = getInstitutionSupportProfile(inst);
@@ -1323,7 +1519,7 @@ export function UniversityDirectoryPage({
                                     : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
                                 }`}
                               >
-                                {inst.province} · {inst.sector}
+                                {cardProvince} · {inst.sector}
                               </span>
                               <span
                                 className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
@@ -1333,7 +1529,7 @@ export function UniversityDirectoryPage({
                                 }`}
                               >
                                 {support.isFreeTuitionEligible
-                                  ? 'Potential RA 10931 Coverage — Verify'
+                                  ? 'Possible RA 10931 Coverage — Confirm'
                                   : support.tuitionBadge}
                               </span>
                             </div>
@@ -1350,14 +1546,16 @@ export function UniversityDirectoryPage({
                                   aria-hidden="true"
                                 />
                               )}
-                              <span>{inst.verificationStatus}</span>
+                              <span>{statusLabel(cardStatus)}</span>
                             </span>
                           </div>
 
                           <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
                             <button
                               type="button"
-                              onClick={() => handleOpenSchoolDetail(inst.id)}
+                              onClick={() =>
+                                handleOpenSchoolDetail(inst.id, activeBranch?.id)
+                              }
                               className="text-left hover:text-[#8A5300] hover:underline"
                             >
                               {inst.name}
@@ -1365,18 +1563,49 @@ export function UniversityDirectoryPage({
                           </h2>
 
                           <dl className="mt-4 space-y-3 text-sm">
-                            <div className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-3">
-                              <MapPin
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
-                                aria-hidden="true"
-                              />
-                              <div>
-                                <dt className="text-xs font-semibold text-[#756153]">
-                                  Location
-                                </dt>
-                                <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
-                                  {inst.location}
-                                </dd>
+                            <div className="rounded-xl bg-[#FAF4E8] p-3 space-y-2.5">
+                              {campuses.length > 1 && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5C3A21]/[0.08] pb-2">
+                                  <label
+                                    htmlFor={`card-branch-${inst.id}`}
+                                    className="text-xs font-bold text-[#8A5300] tabular-nums"
+                                  >
+                                    Campus Branch ({campuses.length} campuses)
+                                  </label>
+                                  <select
+                                    id={`card-branch-${inst.id}`}
+                                    value={activeBranch?.id ?? ''}
+                                    onChange={(e) =>
+                                      setCardBranchMap((prev) => ({
+                                        ...prev,
+                                        [inst.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="min-h-[36px] max-w-full rounded-xl border border-[#5C3A21]/18 bg-white px-2.5 py-1 text-xs font-semibold text-[#231710]"
+                                  >
+                                    {campuses.map((campus) => (
+                                      <option key={campus.id} value={campus.id}>
+                                        {campus.shortName} ({campus.province})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              )}
+                              <div className="flex items-start gap-2">
+                                <MapPin
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                                  aria-hidden="true"
+                                />
+                                <div>
+                                  <dt className="text-xs font-semibold text-[#756153]">
+                                    {activeBranch
+                                      ? `${activeBranch.name}`
+                                      : 'Location'}
+                                  </dt>
+                                  <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
+                                    {cardLocation}
+                                  </dd>
+                                </div>
                               </div>
                             </div>
 
@@ -1401,13 +1630,13 @@ export function UniversityDirectoryPage({
                               )}
                             </div>
 
-                            {inst.summary && (
+                            {cardSummary && (
                               <div className="pt-1">
                                 <dt className="text-xs font-semibold text-[#756153]">
                                   School Overview &amp; Verified Notes
                                 </dt>
                                 <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
-                                  {inst.summary}
+                                  {cardSummary}
                                 </dd>
                               </div>
                             )}
@@ -1422,14 +1651,14 @@ export function UniversityDirectoryPage({
                                   Official Links &amp; Commute
                                 </dt>
                                 <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                                  {inst.websiteUrl ? (
+                                  {cardWebsiteUrl ? (
                                     <a
-                                      href={inst.websiteUrl}
+                                      href={cardWebsiteUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/18 bg-[#FAF4E8] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white"
                                     >
-                                      <span>{inst.websiteLabel}</span>
+                                      <span>{cardWebsiteLabel}</span>
                                       <ExternalLink
                                         className="h-3 w-3"
                                         aria-hidden="true"
@@ -1437,12 +1666,12 @@ export function UniversityDirectoryPage({
                                     </a>
                                   ) : (
                                     <span className="font-sans text-xs text-[#5C4738]">
-                                      {inst.websiteLabel}
+                                      {cardWebsiteLabel}
                                     </span>
                                   )}
 
                                   {inst.facebookUrl &&
-                                    inst.facebookUrl !== inst.websiteUrl && (
+                                    inst.facebookUrl !== cardWebsiteUrl && (
                                       <a
                                         href={inst.facebookUrl}
                                         target="_blank"
@@ -1461,7 +1690,9 @@ export function UniversityDirectoryPage({
                                   {!isClosedFlag && (
                                     <button
                                       type="button"
-                                      onClick={() => onOpenCommute(inst.id)}
+                                      onClick={() =>
+                                        onOpenCommute(inst.id, activeBranch?.id)
+                                      }
                                       className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                                     >
                                       <Bus
@@ -1480,7 +1711,9 @@ export function UniversityDirectoryPage({
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#5C3A21]/[0.1] pt-4">
                           <button
                             type="button"
-                            onClick={() => handleOpenSchoolDetail(inst.id)}
+                            onClick={() =>
+                              handleOpenSchoolDetail(inst.id, activeBranch?.id)
+                            }
                             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
                           >
                             <span>Open School Profile, Contacts &amp; Apply</span>

@@ -16,42 +16,12 @@
   }
 
   body {
-    background-color: #f4ece0;
+    background-color: transparent;
     color: #231710;
     font-family: var(--font-sans);
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-  }
-
-  /* Rich warm editorial parchment backdrop with a slightly opaque architectural
-     square grid and warm gold/brown ambient shading so pages feel structured. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: #f5ede0;
-    background-image:
-      linear-gradient(to right, rgba(92, 58, 33, 0.095) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(92, 58, 33, 0.095) 1px, transparent 1px),
-      linear-gradient(to right, rgba(92, 58, 33, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(92, 58, 33, 0.05) 1px, transparent 1px),
-      radial-gradient(1050px 560px at 50% -6%, rgba(244, 180, 0, 0.22), transparent 66%),
-      radial-gradient(720px 520px at 94% 22%, rgba(92, 58, 33, 0.12), transparent 62%),
-      radial-gradient(680px 480px at 6% 56%, rgba(217, 155, 0, 0.14), transparent 64%),
-      linear-gradient(180deg, #faf4ea 0%, #f3e8d8 55%, #f7f0e4 100%);
-    background-size:
-      32px 32px,
-      32px 32px,
-      160px 160px,
-      160px 160px,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%;
-    transform: translateZ(0);
   }
 
   h1, h2, h3, .font-display {
@@ -276,10 +246,10 @@
     0 3px 0 #cbb89d,
     0 8px 18px -10px rgba(35, 23, 16, 0.22);
   transition:
-    transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
-    box-shadow 220ms ease,
-    border-color 200ms ease,
-    background-color 180ms ease;
+    transform 95ms cubic-bezier(0.32, 0, 0.2, 1),
+    box-shadow 95ms ease,
+    border-color 85ms ease,
+    background-color 85ms ease;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -331,10 +301,28 @@
 }
 
 .tap-card:active {
-  transform: translate3d(0, 2px, 0);
+  transform: translate3d(0, 2px, 0) scale(0.955);
+  border-color: #231710;
+  background-color: #fef3c7;
   box-shadow:
-    0 1px 0 rgba(92, 58, 33, 0.28),
-    0 3px 8px -6px rgba(35, 23, 16, 0.25);
+    0 0 0 3px #f4b400,
+    0 1px 0 #231710;
+}
+
+.tap-card-primary:active {
+  background-color: #2f1b0d;
+  border-color: #fffdf9;
+  box-shadow:
+    0 0 0 3px #f4b400,
+    0 1px 0 #231710;
+}
+
+.tap-card-yellow:active {
+  background-color: #d99b00;
+  border-color: #231710;
+  box-shadow:
+    0 0 0 3px #fffdf9,
+    0 1px 0 #231710;
 }
 
 @keyframes scroll-cue {
@@ -362,5 +350,34 @@
   }
   .scroll-cue {
     animation: none !important;
+  }
+}
+
+/* Genshin-inspired ornate cream & gold desktop cursor (fine pointer devices only) */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3L21 12.2L13.4 14.5L10.8 22.5L4 3Z' fill='%23FFFBF0' stroke='%235C3A21' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M6.5 5.8L16.2 11.4L11.6 12.9L10.1 17.6L6.5 5.8Z' fill='%23F4B400' fill-opacity='0.35'/%3E%3Cpath d='M18.5 16.5L19.6 19.4L22.5 20.5L19.6 21.6L18.5 24.5L17.4 21.6L14.5 20.5L17.4 19.4Z' fill='%23F4B400' stroke='%235C3A21' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
+  }
+
+  a,
+  button,
+  select,
+  summary,
+  [role='button'],
+  [role='tab'],
+  .tap-card,
+  .ios-card[role='button'],
+  input[type='checkbox'],
+  input[type='radio'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3L21 12.2L13.4 14.5L10.8 22.5L4 3Z' fill='%23FEF7E0' stroke='%238A5300' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6.5 5.8L16.2 11.4L11.6 12.9L10.1 17.6L6.5 5.8Z' fill='%23F4B400'/%3E%3Cpath d='M19 16L20.3 19.2L23.5 20.5L20.3 21.8L19 25L17.7 21.8L14.5 20.5L17.7 19.2Z' fill='%2338BDF8' stroke='%230284C7' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+
+  input[type='text'],
+  input[type='search'],
+  input[type='email'],
+  input[type='url'],
+  textarea {
+    cursor: text;
   }
 }

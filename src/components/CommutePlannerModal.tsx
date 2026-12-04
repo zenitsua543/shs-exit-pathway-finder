@@ -11,6 +11,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { resolveInstitutionRef } from '../data/institutions';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   ORIGIN_PRESETS,
@@ -18,10 +19,12 @@ import {
   getAllCommuteTargets,
   getCommuteTargetById,
 } from '../utils/pathwaysExtras';
+import { TeleportWaypointIcon } from './FandomMotifs';
 
 interface CommutePlannerModalProps {
   isOpen: boolean;
   initialInstitutionId?: string | null;
+  initialBranchId?: string | null;
   selectedPresetId: string;
   customOrigin: string;
   onChangeOrigin: (presetId: string, customOrigin: string) => void;
@@ -33,6 +36,7 @@ const ALL_TARGETS = getAllCommuteTargets();
 export function CommutePlannerModal({
   isOpen,
   initialInstitutionId,
+  initialBranchId,
   selectedPresetId,
   customOrigin,
   onChangeOrigin,
@@ -42,20 +46,31 @@ export function CommutePlannerModal({
   const [targetId, setTargetId] = useState<string>(
     initialInstitutionId || 'bpsu',
   );
+  const [branchId, setBranchId] = useState<string>(initialBranchId || '');
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'error'>(
     'idle',
   );
   const [gpsMessage, setGpsMessage] = useState<string>('');
 
   useEffect(() => {
-    if (isOpen && initialInstitutionId && getCommuteTargetById(initialInstitutionId)) {
-      setTargetId(initialInstitutionId);
+    if (isOpen && initialInstitutionId) {
+      const resolved = resolveInstitutionRef(
+        initialInstitutionId,
+        initialBranchId || undefined,
+      );
+      if (resolved.institution) {
+        setTargetId(resolved.institution.id);
+        setBranchId(resolved.branch?.id ?? '');
+      } else if (getCommuteTargetById(initialInstitutionId)) {
+        setTargetId(initialInstitutionId);
+        setBranchId('');
+      }
     }
     if (isOpen) {
       setGpsStatus('idle');
       setGpsMessage('');
     }
-  }, [isOpen, initialInstitutionId]);
+  }, [isOpen, initialInstitutionId, initialBranchId]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,7 +81,10 @@ export function CommutePlannerModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const targetDestination = getCommuteTargetById(targetId) ?? ALL_TARGETS[0];
+  const resolvedSchool = resolveInstitutionRef(targetId, branchId || undefined);
+  const availableBranches = resolvedSchool.institution?.campuses ?? [];
+  const targetDestination =
+    getCommuteTargetById(targetId, branchId || undefined) ?? ALL_TARGETS[0];
   const plan = buildCommutePlan(
     customOrigin,
     targetDestination,
@@ -133,7 +151,7 @@ export function CommutePlannerModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -269,49 +287,84 @@ export function CommutePlannerModal({
                 </div>
               </div>
 
-              {/* Step 2: Target College OR TESDA Center */}
-              <div>
-                <label
-                  htmlFor="commute-target-school"
-                  className="block font-sans text-xs font-bold text-[#231710]"
-                >
-                  {t.commute.destinationTitle}
-                </label>
-                <select
-                  id="commute-target-school"
-                  value={targetId}
-                  onChange={(e) => setTargetId(e.target.value)}
-                  className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/15 bg-white px-3 py-2 font-sans text-sm text-[#231710]"
-                >
-                  <optgroup label="Bataan TESDA Training Centers">
-                    {bataanTesda.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Bataan Colleges &amp; Universities">
-                    {bataanColleges.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Pampanga TESDA Training Centers">
-                    {pampangaTesda.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Pampanga Colleges &amp; Universities">
-                    {pampangaColleges.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+              {/* Step 2: Target College OR TESDA Center + Branch Picker */}
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="commute-target-school"
+                    className="block font-sans text-xs font-bold text-[#231710]"
+                  >
+                    {t.commute.destinationTitle}
+                  </label>
+                  <select
+                    id="commute-target-school"
+                    value={targetId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setTargetId(nextId);
+                      const nextResolved = resolveInstitutionRef(nextId);
+                      setBranchId(nextResolved.branch?.id ?? '');
+                    }}
+                    className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/15 bg-white px-3 py-2 font-sans text-sm text-[#231710]"
+                  >
+                    <optgroup label="Bataan TESDA Training Centers">
+                      {bataanTesda.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Bataan Colleges &amp; Universities">
+                      {bataanColleges.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Pampanga TESDA Training Centers">
+                      {pampangaTesda.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Pampanga Colleges &amp; Universities">
+                      {pampangaColleges.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                {availableBranches.length > 1 && (
+                  <div className="rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0]/75 p-3.5 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="commute-target-branch"
+                        className="font-sans text-xs font-bold text-[#5C3A21] tabular-nums"
+                      >
+                        Select Campus / Branch ({availableBranches.length} campuses)
+                      </label>
+                      <span className="font-sans text-[11px] font-medium text-[#8A5300]">
+                        {targetDestination.province}
+                      </span>
+                    </div>
+                    <select
+                      id="commute-target-branch"
+                      value={resolvedSchool.branch?.id ?? ''}
+                      onChange={(e) => setBranchId(e.target.value)}
+                      className="block min-h-[40px] w-full rounded-xl border border-[#5C3A21]/18 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-[#231710]"
+                    >
+                      {availableBranches.map((campus) => (
+                        <option key={campus.id} value={campus.id}>
+                          {campus.name} — {campus.location}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* At-a-Glance Predicted Fare & Time Summary */}
@@ -371,11 +424,14 @@ export function CommutePlannerModal({
               </div>
 
               {/* Step-by-Step Transit Guide */}
-              <div className="rounded-2xl border border-[#5C3A21]/12 bg-white p-5">
+              <div className="group rounded-2xl border border-[#5C3A21]/12 bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#5C3A21]/[0.08]">
-                  <h3 className="font-display text-base font-bold text-[#231710]">
-                    {t.commute.routeTitle}
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <TeleportWaypointIcon className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110" />
+                    <h3 className="font-display text-base font-bold text-[#231710]">
+                      {t.commute.routeTitle}
+                    </h3>
+                  </div>
                   <span className="font-sans text-xs font-medium text-[#5C4738]">
                     {targetDestination.province}
                   </span>

@@ -1,17 +1,39 @@
+import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { RESEARCH_PROJECT_INFO } from '../data/directory';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { buildRouteHash } from '../utils/directory';
 import { DEVELOPER_CREDITS } from '../utils/feedback';
+import {
+  AnemoElementIcon,
+  CryoElementIcon,
+  DendroElementIcon,
+  ElectroElementIcon,
+  GeoElementIcon,
+  HydroElementIcon,
+  PyroElementIcon,
+} from './FandomMotifs';
 
 interface FooterProps {
   onNavigate: (route: AppRoute) => void;
   bottomBarVisible?: boolean;
 }
 
+const GENSHIN_FOOTER_ELEMENTS = [
+  { id: 'pyro', Icon: PyroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(239,68,68,0.55)]' },
+  { id: 'hydro', Icon: HydroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(14,165,233,0.55)]' },
+  { id: 'anemo', Icon: AnemoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(16,185,129,0.55)]' },
+  { id: 'electro', Icon: ElectroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(168,85,247,0.55)]' },
+  { id: 'dendro', Icon: DendroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(34,197,94,0.55)]' },
+  { id: 'cryo', Icon: CryoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(6,182,212,0.55)]' },
+  { id: 'geo', Icon: GeoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]' },
+] as const;
+
 export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
   const { t } = useLanguage();
+  const [litIds, setLitIds] = useState<Record<string, boolean>>({});
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -21,9 +43,13 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
     onNavigate(route);
   };
 
+  const toggleElement = (id: string) => {
+    setLitIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
     <footer
-      className={`mt-14 border-t border-[#5C3A21]/[0.14] bg-[#FFFDF9]/90 ${
+      className={`mt-14 border-t border-[#5C3A21]/[0.14] bg-[#FFFDF9]/82 ${
         bottomBarVisible ? 'pb-24 md:pb-0' : ''
       }`}
     >
@@ -81,7 +107,41 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
           {t.footer.disclaimer}
         </p>
 
-        <div className="mt-5 border-t border-[#5C3A21]/10 pt-4 text-xs text-[#433227]">
+        {/* Quiet clickable 7 Genshin Elemental Icons aligned on a single horizontal line */}
+        <div
+          aria-hidden="true"
+          className="mt-5 flex items-center justify-center gap-2 text-[#756153] sm:gap-3"
+        >
+          <span className="hidden h-px w-10 bg-[#5C3A21]/14 sm:block md:w-14" />
+          <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-2">
+            {GENSHIN_FOOTER_ELEMENTS.map(({ id, Icon, glow }) => {
+              const isLit = Boolean(litIds[id]);
+              const active = isLit || hoveredId === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => toggleElement(id)}
+                  onMouseEnter={() => setHoveredId(id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 sm:h-10 sm:w-10 ${
+                    isLit
+                      ? `scale-115 opacity-100 ${glow}`
+                      : active
+                        ? `scale-110 opacity-95 ${glow}`
+                        : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <Icon muted={!active} className="h-6 w-6 sm:h-7 sm:w-7" />
+                </button>
+              );
+            })}
+          </div>
+          <span className="hidden h-px w-10 bg-[#5C3A21]/14 sm:block md:w-14" />
+        </div>
+
+        <div className="mt-4 pt-1 text-xs text-[#433227]">
           <p className="font-display font-bold text-[#5C3A21]">
             {DEVELOPER_CREDITS.footerAttribution}
           </p>
@@ -109,4 +169,3 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
     </footer>
   );
 }
-

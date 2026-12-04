@@ -1,7 +1,8 @@
-import { INSTITUTIONS } from '../data/institutions';
+import { INSTITUTIONS, resolveInstitutionRef } from '../data/institutions';
 import { TESDA_CENTERS, getTesdaCenterById, isPotentialFreeTvetProvider, type TesdaCenter } from '../data/tesda';
 import { getProgramAvailabilitySummary, getStrandById } from './directory';
 import type {
+  CampusBranch,
   CollegeProgram,
   InstitutionProfile,
   Province,
@@ -274,11 +275,17 @@ export interface CommuteTarget {
   location: string;
   kind: 'college' | 'tesda';
   badgeLabel: string;
+  parentInstitutionId?: string;
+  branchId?: string;
 }
 
 export function getAllCommuteTargets(): CommuteTarget[] {
   const colleges: CommuteTarget[] = Object.values(INSTITUTIONS)
-    .filter((inst) => inst.verificationStatus !== 'Reported Closed / Unverified')
+    .filter(
+      (inst) =>
+        inst.verificationStatus !== 'Reported Closed / Unverified' &&
+        !inst.location.toLowerCase().includes('no verified'),
+    )
     .map((inst) => ({
       id: inst.id,
       name: inst.name,
@@ -286,6 +293,7 @@ export function getAllCommuteTargets(): CommuteTarget[] {
       location: inst.location,
       kind: 'college',
       badgeLabel: getInstitutionSupportProfile(inst).tuitionBadge,
+      parentInstitutionId: inst.id,
     }));
 
   const seenIds = new Set(colleges.map((c) => c.id));
@@ -308,18 +316,28 @@ export function getAllCommuteTargets(): CommuteTarget[] {
   return [...colleges, ...tesdaCenters];
 }
 
-export function getCommuteTargetById(id: string): CommuteTarget | undefined {
-  const tesda = getTesdaCenterById(id);
-  const inst = INSTITUTIONS[id];
+export function getCommuteTargetById(
+  id: string,
+  preferredBranchId?: string,
+): CommuteTarget | undefined {
+  const resolved = resolveInstitutionRef(id, preferredBranchId);
+  const inst = resolved.institution;
+  const branch = resolved.branch;
+  const tesda = getTesdaCenterById(id) ?? (inst ? getTesdaCenterById(inst.id) : undefined);
 
   if (inst && inst.verificationStatus !== 'Reported Closed / Unverified') {
+    const activeName = branch ? `${inst.name} — ${branch.shortName}` : inst.name;
+    const activeProvince = branch?.province ?? inst.province;
+    const activeLocation = branch?.location ?? inst.location;
     return {
       id: inst.id,
-      name: inst.name,
-      province: inst.province,
-      location: inst.location,
+      name: activeName,
+      province: activeProvince,
+      location: activeLocation,
       kind: tesda ? 'tesda' : 'college',
       badgeLabel: getInstitutionSupportProfile(inst).tuitionBadge,
+      parentInstitutionId: inst.id,
+      branchId: branch?.id,
     };
   }
 
@@ -367,10 +385,12 @@ type DestinationArea =
   | 'abucay'
   | 'orani'
   | 'dinalupihan'
+  | 'bagac'
   | 'orion-limay'
   | 'mariveles'
   | 'san-fernando-bacolor'
   | 'guagua-lubao'
+  | 'floridablanca'
   | 'angeles-clark'
   | 'apalit'
   | 'san-luis-east'
@@ -394,13 +414,19 @@ function resolveDestinationArea(target: {
         mapsDestination: `${target.name}, Mariveles, Bataan`,
       };
     }
+    if (loc.includes('bagac') && !loc.includes('balanga')) {
+      return {
+        area: 'bagac',
+        mapsDestination: `${target.name}, Bagac, Bataan`,
+      };
+    }
     if (loc.includes('orion') || loc.includes('limay') || loc.includes('wawa')) {
       return {
         area: 'orion-limay',
         mapsDestination: `${target.name}, ${loc.includes('limay') ? 'Limay' : 'Orion'}, Bataan`,
       };
     }
-    if (loc.includes('abucay')) {
+    if (loc.includes('abucay') && !loc.includes('balanga')) {
       return {
         area: 'abucay',
         mapsDestination: `${target.name}, Abucay, Bataan`,
@@ -424,13 +450,19 @@ function resolveDestinationArea(target: {
     };
   }
 
-  if (loc.includes('bacolor') || loc.includes('san fernando')) {
+  if (loc.includes('floridablanca') || loc.includes('basa air base') || loc.includes('palmayo')) {
     return {
-      area: 'san-fernando-bacolor',
-      mapsDestination: `${target.name}, ${loc.includes('bacolor') ? 'Bacolor' : 'City of San Fernando'}, Pampanga`,
+      area: 'floridablanca',
+      mapsDestination: `${target.name}, Floridablanca, Pampanga`,
     };
   }
-  if (loc.includes('angeles') || loc.includes('mabalacat') || loc.includes('clark')) {
+  if (loc.includes('bacolor') || loc.includes('san fernando') || loc.includes('santo tomas') || loc.includes('sto. tomas')) {
+    return {
+      area: 'san-fernando-bacolor',
+      mapsDestination: `${target.name}, ${loc.includes('bacolor') ? 'Bacolor' : loc.includes('tomas') ? 'Santo Tomas' : 'City of San Fernando'}, Pampanga`,
+    };
+  }
+  if (loc.includes('angeles') || loc.includes('mabalacat') || loc.includes('clark') || loc.includes('porac')) {
     return {
       area: 'angeles-clark',
       mapsDestination: `${target.name}, Pampanga`,
@@ -439,13 +471,13 @@ function resolveDestinationArea(target: {
   if (loc.includes('guagua') || loc.includes('santa rita') || loc.includes('lubao')) {
     return {
       area: 'guagua-lubao',
-      mapsDestination: `${target.name}, Guagua, Pampanga`,
+      mapsDestination: `${target.name}, ${loc.includes('lubao') ? 'Lubao' : 'Guagua'}, Pampanga`,
     };
   }
   if (loc.includes('san luis') || loc.includes('candaba')) {
     return {
       area: 'san-luis-east',
-      mapsDestination: `${target.name}, San Luis, Pampanga`,
+      mapsDestination: `${target.name}, ${loc.includes('candaba') ? 'Candaba' : 'San Luis'}, Pampanga`,
     };
   }
   if (loc.includes('apalit')) {
@@ -454,7 +486,7 @@ function resolveDestinationArea(target: {
       mapsDestination: `${target.name}, Apalit, Pampanga`,
     };
   }
-  if (loc.includes('magalang') || loc.includes('santa ana') || loc.includes('arayat')) {
+  if (loc.includes('magalang') || loc.includes('santa ana') || loc.includes('arayat') || loc.includes('mexico')) {
     return {
       area: 'magalang-arayat',
       mapsDestination: `${target.name}, Pampanga`,
@@ -688,6 +720,44 @@ export function buildCommutePlan(
         `Drop off at ${isOrani ? 'Orani Crossing' : 'Layac Junction / Dinalupihan Market'} and transfer to a tricycle going to ${destination.name}.`,
       ];
     }
+  } else if (area === 'bagac') {
+    if (zone === 'bataan-west') {
+      estimatedTime = '15–30 mins';
+      minFare = 15;
+      maxFare = 35;
+      commuteVerdict = 'Daily Commute Friendly';
+      steps = [
+        `From ${originLabel}, take a Bagac-bound jeepney or tricycle along Gov. J.J. Linao National Road.`,
+        `Drop off at Bagac Town Proper / Brgy. Parang to reach ${destination.name}.`,
+      ];
+    } else if (zone === 'bataan-central') {
+      estimatedTime = '40–65 mins';
+      minFare = 40;
+      maxFare = 70;
+      commuteVerdict = 'Moderate Commute';
+      steps = [
+        `From ${originLabel}, travel to Balanga City Transit Terminal or Ala-uli Junction in Pilar.`,
+        `Board a Bagac-bound jeepney or mini-bus via Gov. J.J. Linao National Road directly to ${destination.name}.`,
+      ];
+    } else if (zone === 'bataan-north' || zone === 'bataan-south') {
+      estimatedTime = '55–85 mins';
+      minFare = 60;
+      maxFare = 110;
+      commuteVerdict = 'Moderate Commute';
+      steps = [
+        `From ${originLabel}, ride a Balanga-bound bus or jeepney along Roman Superhighway to Balanga Terminal (or Ala-uli, Pilar).`,
+        `Transfer to a Bagac-bound jeepney or mini-bus heading west via Gov. J.J. Linao National Road to ${destination.name}.`,
+      ];
+    } else {
+      estimatedTime = '1 hr 25 mins – 2 hrs';
+      minFare = 115;
+      maxFare = 190;
+      commuteVerdict = 'Long Commute / Consider Dorm';
+      steps = [
+        `From ${originLabel}, ride a Balanga-bound bus (Genesis / Bataan Transit) via Layac Junction.`,
+        `Transfer at Balanga Terminal to a Bagac-bound jeepney or mini-bus along Gov. J.J. Linao National Road.`,
+      ];
+    }
   } else if (area === 'mariveles') {
     if (zone === 'bataan-south') {
       estimatedTime = '20–45 mins';
@@ -721,41 +791,53 @@ export function buildCommutePlan(
     // Pampanga destinations
     const isAngeles = area === 'angeles-clark';
     const isGuagua = area === 'guagua-lubao';
+    const isFlorida = area === 'floridablanca';
     const isApalit = area === 'apalit';
     const isSanLuis = area === 'san-luis-east';
     const isMagalang = area === 'magalang-arayat';
 
     if (zone.startsWith('pampanga-')) {
-      estimatedTime = isAngeles || isMagalang || isApalit || isSanLuis ? '30–65 mins' : '20–45 mins';
-      minFare = 25;
-      maxFare = 75;
+      estimatedTime = isAngeles || isMagalang || isApalit || isSanLuis ? '30–65 mins' : '15–40 mins';
+      minFare = isFlorida && zone === 'pampanga-west' ? 15 : 25;
+      maxFare = isFlorida && zone === 'pampanga-west' ? 40 : 75;
       commuteVerdict = 'Daily Commute Friendly';
       steps = [
         `From ${originLabel}, board a jeepney or modern PUV heading toward ${
           isAngeles
             ? 'Angeles City / Dau Terminal / Clark'
-            : isGuagua
-              ? 'Guagua Public Market / JASA'
-              : isApalit
-                ? 'Apalit / MacArthur Highway'
-                : isSanLuis
-                  ? 'San Fernando Intersection or Candaba/San Luis route'
-                  : isMagalang
-                    ? 'San Fernando Intersection or Magalang/Arayat terminal'
-                    : 'San Fernando Intersection / Bacolor (JASA)'
+            : isFlorida
+              ? 'Floridablanca Town Proper / Basa Air Base'
+              : isGuagua
+                ? 'Guagua Public Market / Lubao (JASA)'
+                : isApalit
+                  ? 'Apalit / MacArthur Highway'
+                  : isSanLuis
+                    ? 'San Fernando Intersection or Candaba/San Luis route'
+                    : isMagalang
+                      ? 'San Fernando Intersection or Magalang/Arayat/Mexico terminal'
+                      : 'San Fernando Intersection / Bacolor (JASA)'
         }.`,
         `Take a short connecting jeepney or tricycle directly to ${destination.name}.`,
       ];
     } else {
       // From Bataan to Pampanga
-      if (isGuagua) {
+      if (isFlorida) {
+        estimatedTime = zone === 'bataan-north' ? '35–55 mins' : '55–85 mins';
+        minFare = zone === 'bataan-north' ? 45 : 65;
+        maxFare = zone === 'bataan-north' ? 80 : 115;
+        commuteVerdict = zone === 'bataan-north' ? 'Daily Commute Friendly' : 'Moderate Commute';
+        steps = [
+          `From ${originLabel}, ride a bus or jeepney passing Layac Junction toward Dinalupihan / Floridablanca (or transfer at Layac/Lubao for Floridablanca-bound jeepneys).`,
+          `Drop off near Floridablanca Town Proper / Basa Air Base / Palmayo and take a short tricycle ride to ${destination.name}.`,
+        ];
+      } else if (isGuagua) {
         estimatedTime = zone === 'bataan-north' ? '35–55 mins' : '55–85 mins';
         minFare = zone === 'bataan-north' ? 50 : 75;
         maxFare = zone === 'bataan-north' ? 85 : 130;
         commuteVerdict = zone === 'bataan-north' ? 'Daily Commute Friendly' : 'Moderate Commute';
         steps = [
           `From ${originLabel}, ride a San Fernando / Pampanga-bound bus (Genesis / Bataan Transit) or UV Express passing through Layac Junction and JASA (Olongapo–Gapan Road).`,
-          `Alight at Guagua / San Rafael / Lubao along JASA and take a short jeepney or tricycle to ${destination.name}.`,
+          `Alight at Lubao / Sta. Catalina or Guagua along JASA and take a short jeepney or tricycle to ${destination.name}.`,
         ];
       } else if (area === 'san-fernando-bacolor') {
         estimatedTime = zone === 'bataan-north' ? '45–70 mins' : '65–105 mins';
@@ -780,7 +862,7 @@ export function buildCommutePlan(
                 ? 'San Fernando Intersection to a Manila/Apalit-bound jeepney along MacArthur Highway'
                 : isSanLuis
                   ? 'San Fernando Intersection (Robinsons Starmills / Intersection) to a San Luis / Candaba-bound jeepney'
-                  : 'San Fernando Intersection to a Magalang/Arayat/Sta. Ana jeepney'
+                  : 'San Fernando Intersection to a Magalang/Arayat/Sta. Ana/Mexico jeepney'
           } heading to ${destination.name}.`,
         ];
       }
@@ -815,6 +897,23 @@ export function buildCommutePlan(
     costTip:
       'Estimates reflect standard PUV/bus fares. Present your valid School ID for the 20% Student Fare Discount (RA 11314); short last-mile tricycle rides add PHP 20–50.',
   };
+}
+
+export function buildCommutePlanForBranch(
+  originInput: string,
+  institution: InstitutionProfile,
+  branch?: CampusBranch,
+  selectedPresetId?: string,
+): CommutePlan {
+  const destination = branch
+    ? {
+        id: branch.id,
+        name: `${institution.name} — ${branch.shortName}`,
+        province: branch.province,
+        location: branch.location,
+      }
+    : institution;
+  return buildCommutePlan(originInput, destination, selectedPresetId);
 }
 
 export interface AdmissionFitResult {
@@ -895,6 +994,7 @@ export function formatFamilyPlanText({
   items: Array<{
     program: CollegeProgram;
     school?: InstitutionProfile;
+    branch?: CampusBranch;
     commute?: CommutePlan;
     support?: InstitutionSupportProfile;
   }>;
@@ -913,7 +1013,9 @@ export function formatFamilyPlanText({
   items.forEach((item, idx) => {
     lines.push(`${idx + 1}. ${item.program.name} (previous ${item.program.strandId.toUpperCase()} pathway)`);
     if (item.school && item.support && item.commute) {
-      lines.push(`   Target School: ${item.school.name} (${item.school.province} · ${item.school.sector})`);
+      const branchLabel = item.branch ? ` — ${item.branch.shortName} Campus` : '';
+      const province = item.branch?.province ?? item.school.province;
+      lines.push(`   Target School: ${item.school.name}${branchLabel} (${province} · ${item.school.sector})`);
       lines.push(`   Tuition / Grants: ${item.support.tuitionBadge}`);
       lines.push(`   Commute Estimate: ${item.commute.estimatedTime} · ${item.commute.studentFareRange} student fare`);
       lines.push(`   Admissions: ${item.support.applicationWindow}`);

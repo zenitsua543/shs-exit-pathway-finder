@@ -38,6 +38,7 @@ import {
   getExportableFilePaths,
   type ProjectZipResult,
 } from '../utils/projectExport';
+import { copyTextSafely } from '../utils/features';
 import { Breadcrumbs } from './Breadcrumbs';
 
 interface AboutProjectPageProps {
@@ -89,11 +90,8 @@ export function AboutProjectPage({
       typeof window !== 'undefined'
         ? window.location.origin + window.location.pathname
         : '';
-    try {
-      if (navigator.clipboard && shareUrl) {
-        await navigator.clipboard.writeText(shareUrl);
-      }
-    } finally {
+    const ok = await copyTextSafely(shareUrl);
+    if (ok) {
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2600);
     }
@@ -182,7 +180,7 @@ export function AboutProjectPage({
                 Built for MMDBCSI Grade 12 Seniors &amp; Families
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#433227]">
-                SHS Exit helps Senior High School learners in Dinalupihan and nearby Bataan and Pampanga communities compare post-Grade 12 degree pathways, TESDA certifications, and local commute costs in one verified portal.
+                SHS Exit helps Senior High School learners in Dinalupihan and nearby Bataan and Pampanga communities compare post-Grade 12 degree pathways, TESDA certifications, and local commute costs in one place.
               </p>
               <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2.5 text-xs text-[#433227]">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
@@ -429,6 +427,15 @@ export function AboutProjectPage({
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            <a
+              href="/downloads/shs-exit-website-source.zip"
+              download="shs-exit-website-source.zip"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#432815]"
+            >
+              <Download className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
+              <span>Download Website Files (.zip)</span>
+            </a>
+
             <motion.button
               type="button"
               disabled={downloading}
@@ -436,13 +443,13 @@ export function AboutProjectPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={handleDownloadSource}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#432815] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#FFC21A] disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
                 {downloading
-                  ? 'Packing Complete ZIP...'
-                  : 'Download Deployable ZIP'}
+                  ? 'Preparing ZIP...'
+                  : 'Rebuild ZIP'}
               </span>
             </motion.button>
 
@@ -582,7 +589,7 @@ export function AboutProjectPage({
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
-                    <span>Email Team</span>
+                    <span>Email the Team</span>
                   </a>
                 </div>
               </div>

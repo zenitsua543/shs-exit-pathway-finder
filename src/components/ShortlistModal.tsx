@@ -27,12 +27,16 @@ import {
 } from '../utils/directory';
 import {
   ORIGIN_PRESETS,
-  buildCommutePlan,
+  buildCommutePlanForBranch,
   formatFamilyPlanText,
   getInstitutionSupportProfile,
   getProgramCareerAndLicenseNote,
 } from '../utils/pathwaysExtras';
-import { resolvePreferredSchool } from './PrintableFamilySummary';
+import { copyTextSafely } from '../utils/features';
+import {
+  resolvePreferredBranch,
+  resolvePreferredSchool,
+} from './PrintableFamilySummary';
 
 interface ShortlistModalProps {
   isOpen: boolean;
@@ -41,10 +45,12 @@ interface ShortlistModalProps {
   selectedPresetId: string;
   customOrigin: string;
   selectedSchoolByProgram: Record<string, string>;
+  selectedBranchByProgram: Record<string, string>;
   onChangeTrack: (track: StrandId) => void;
   onChangeOrigin: (presetId: string, customOrigin: string) => void;
   onSelectSchoolForProgram: (programId: string, institutionId: string) => void;
-  onOpenCommute: (institutionId: string) => void;
+  onSelectBranchForProgram: (programId: string, branchId: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
   onClose: () => void;
   onRemove: (programId: string) => void;
   onClearAll: () => void;
@@ -60,9 +66,11 @@ export function ShortlistModal({
   selectedPresetId,
   customOrigin,
   selectedSchoolByProgram,
+  selectedBranchByProgram,
   onChangeTrack,
   onChangeOrigin,
   onSelectSchoolForProgram,
+  onSelectBranchForProgram,
   onOpenCommute,
   onClose,
   onRemove,
@@ -98,13 +106,23 @@ export function ShortlistModal({
 
   const summaryItems = savedPrograms.map((program) => {
     const school = resolvePreferredSchool(program, selectedSchoolByProgram);
+    const branch = resolvePreferredBranch(
+      program,
+      school,
+      selectedBranchByProgram,
+    );
     const support = school
       ? getInstitutionSupportProfile(school, program)
       : undefined;
     const commute = school
-      ? buildCommutePlan(customOrigin, school, selectedPresetId)
+      ? buildCommutePlanForBranch(
+          customOrigin,
+          school,
+          branch,
+          selectedPresetId,
+        )
       : undefined;
-    return { program, school, support, commute };
+    return { program, school, branch, support, commute };
   });
 
   const sampleOriginLabel =
@@ -113,18 +131,16 @@ export function ShortlistModal({
     'Bataan / Pampanga';
 
   const handleCopySummary = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        formatFamilyPlanText({
-          studentTrack,
-          originLabel: sampleOriginLabel,
-          items: summaryItems,
-        }),
-      );
+    const ok = await copyTextSafely(
+      formatFamilyPlanText({
+        studentTrack,
+        originLabel: sampleOriginLabel,
+        items: summaryItems,
+      }),
+    );
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard ignored safely
     }
   };
 
@@ -144,7 +160,7 @@ export function ShortlistModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231710]/40 p-4 print:hidden"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4 print:hidden"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -175,7 +191,7 @@ export function ShortlistModal({
                       role="tab"
                       aria-selected={activeTab === 'saved'}
                       onClick={() => setActiveTab('saved')}
-                      className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'saved'
                           ? 'bg-white text-[#231710] shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
@@ -188,13 +204,13 @@ export function ShortlistModal({
                       role="tab"
                       aria-selected={activeTab === 'compare'}
                       onClick={() => setActiveTab('compare')}
-                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`inline-flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'compare'
                           ? 'bg-white text-[#231710] shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
                       }`}
                     >
-                      <Columns2 className="h-3 w-3" aria-hidden="true" />
+                      <Columns2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>Compare</span>
                     </button>
                     <button
@@ -202,13 +218,13 @@ export function ShortlistModal({
                       role="tab"
                       aria-selected={activeTab === 'print'}
                       onClick={() => setActiveTab('print')}
-                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`inline-flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'print'
                           ? 'bg-white text-[#231710] shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
                       }`}
                     >
-                      <Printer className="h-3 w-3" aria-hidden="true" />
+                      <Printer className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>Family Print</span>
                     </button>
                   </div>
@@ -245,6 +261,11 @@ export function ShortlistModal({
                       program,
                       selectedSchoolByProgram,
                     );
+                    const preferredBranch = resolvePreferredBranch(
+                      program,
+                      preferredSchool,
+                      selectedBranchByProgram,
+                    );
                     const support = preferredSchool
                       ? getInstitutionSupportProfile(preferredSchool, program)
                       : undefined;
@@ -280,32 +301,62 @@ export function ShortlistModal({
                           </p>
 
                           {schools.length > 0 && (
-                            <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3">
-                              <label
-                                htmlFor={`shortlist-school-${program.id}`}
-                                className="block font-sans text-xs font-semibold text-[#5C4738]"
-                              >
-                                Target School for Compare &amp; Print
-                              </label>
-                              <select
-                                id={`shortlist-school-${program.id}`}
-                                value={preferredSchool?.id ?? ''}
-                                onChange={(e) =>
-                                  onSelectSchoolForProgram(
-                                    program.id,
-                                    e.target.value,
-                                  )
-                                }
-                                className="mt-1 block min-h-[36px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
-                              >
-                                {schools.map((s) => (
-                                  <option key={s.id} value={s.id}>
-                                    {s.name} ({s.province})
-                                  </option>
-                                ))}
-                              </select>
+                            <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 space-y-2">
+                              <div>
+                                <label
+                                  htmlFor={`shortlist-school-${program.id}`}
+                                  className="block font-sans text-xs font-semibold text-[#5C4738]"
+                                >
+                                  Target School for Compare &amp; Print
+                                </label>
+                                <select
+                                  id={`shortlist-school-${program.id}`}
+                                  value={preferredSchool?.id ?? ''}
+                                  onChange={(e) =>
+                                    onSelectSchoolForProgram(
+                                      program.id,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="mt-1 block min-h-[36px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
+                                >
+                                  {schools.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                      {s.name} ({s.province})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              {preferredSchool?.campuses &&
+                                preferredSchool.campuses.length > 1 && (
+                                  <div>
+                                    <label
+                                      htmlFor={`shortlist-branch-${program.id}`}
+                                      className="block font-sans text-[11px] font-semibold text-[#5C4738]"
+                                    >
+                                      Campus Branch
+                                    </label>
+                                    <select
+                                      id={`shortlist-branch-${program.id}`}
+                                      value={preferredBranch?.id ?? ''}
+                                      onChange={(e) =>
+                                        onSelectBranchForProgram(
+                                          program.id,
+                                          e.target.value,
+                                        )
+                                      }
+                                      className="mt-1 block min-h-[34px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
+                                    >
+                                      {preferredSchool.campuses.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                          {c.shortName} ({c.province})
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                )}
                               {support && (
-                                <p className="mt-1.5 text-xs font-semibold text-[#8A5300]">
+                                <p className="text-xs font-semibold text-[#8A5300]">
                                   {support.tuitionBadge}
                                 </p>
                               )}
@@ -334,7 +385,10 @@ export function ShortlistModal({
                               type="button"
                               onClick={() => {
                                 onClose();
-                                onOpenCommute(preferredSchool.id);
+                                onOpenCommute(
+                                  preferredSchool.id,
+                                  preferredBranch?.id,
+                                );
                               }}
                               className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                             >
@@ -384,7 +438,7 @@ export function ShortlistModal({
 
                   {savedPrograms.length < 2 && (
                     <p className="rounded-xl border border-[#D99B00]/35 bg-[#FEF7E0] px-4 py-2.5 text-xs text-[#8A5300]">
-                      Tip: Save at least 2 college courses to compare them side by side cleanly.
+                      Tip: Save at least 2 college courses to compare them side by side.
                     </p>
                   )}
 
@@ -395,7 +449,7 @@ export function ShortlistModal({
                         : 'md:grid-cols-3'
                     }`}
                   >
-                    {summaryItems.slice(0, 3).map(({ program, school, support, commute }) => {
+                    {summaryItems.slice(0, 3).map(({ program, school, branch, support, commute }) => {
                       const schools = getActiveSchoolsForProgram(program);
                       const counts = getProgramOfferingCounts(program);
                       const careerInfo = getProgramCareerAndLicenseNote(program);
@@ -429,35 +483,65 @@ export function ShortlistModal({
                               </p>
                             </div>
 
-                            <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs">
-                              <label
-                                htmlFor={`compare-school-${program.id}`}
-                                className="block font-semibold text-[#756153]"
-                              >
-                                Target School
-                              </label>
-                              {schools.length > 0 ? (
-                                <select
-                                  id={`compare-school-${program.id}`}
-                                  value={school?.id ?? ''}
-                                  onChange={(e) =>
-                                    onSelectSchoolForProgram(
-                                      program.id,
-                                      e.target.value,
-                                    )
-                                  }
-                                  className="mt-1 block w-full rounded-lg border border-[#5C3A21]/15 bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#231710]"
+                            <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs space-y-2">
+                              <div>
+                                <label
+                                  htmlFor={`compare-school-${program.id}`}
+                                  className="block font-semibold text-[#756153]"
                                 >
-                                  {schools.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                      {s.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : (
-                                <p className="mt-0.5 text-[#5C4738]">
-                                  No local school listed
-                                </p>
+                                  Target School
+                                </label>
+                                {schools.length > 0 ? (
+                                  <select
+                                    id={`compare-school-${program.id}`}
+                                    value={school?.id ?? ''}
+                                    onChange={(e) =>
+                                      onSelectSchoolForProgram(
+                                        program.id,
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="mt-1 block w-full rounded-lg border border-[#5C3A21]/15 bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#231710]"
+                                  >
+                                    {schools.map((s) => (
+                                      <option key={s.id} value={s.id}>
+                                        {s.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <p className="mt-0.5 text-[#5C4738]">
+                                    No local school listed
+                                  </p>
+                                )}
+                              </div>
+
+                              {school?.campuses && school.campuses.length > 1 && (
+                                <div>
+                                  <label
+                                    htmlFor={`compare-branch-${program.id}`}
+                                    className="block font-semibold text-[#756153]"
+                                  >
+                                    Campus Branch
+                                  </label>
+                                  <select
+                                    id={`compare-branch-${program.id}`}
+                                    value={branch?.id ?? ''}
+                                    onChange={(e) =>
+                                      onSelectBranchForProgram(
+                                        program.id,
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="mt-1 block w-full rounded-lg border border-[#5C3A21]/15 bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#231710]"
+                                  >
+                                    {school.campuses.map((c) => (
+                                      <option key={c.id} value={c.id}>
+                                        {c.shortName} ({c.province})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
                               )}
                             </div>
 
@@ -598,7 +682,7 @@ export function ShortlistModal({
                     </div>
 
                     <div className="space-y-3">
-                      {summaryItems.map(({ program, school, support, commute }, idx) => (
+                      {summaryItems.map(({ program, school, branch, support, commute }, idx) => (
                         <div
                           key={program.id}
                           className="rounded-xl border border-[#5C3A21]/12 bg-[#FAF7F2]/60 p-3.5 text-xs"
@@ -609,7 +693,8 @@ export function ShortlistModal({
                           {school && support && commute ? (
                             <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2 text-[#433227]">
                               <p>
-                                <strong>School:</strong> {school.name} ({school.sector})
+                                <strong>School:</strong> {school.name}
+                                {branch ? ` — ${branch.shortName}` : ''} ({school.sector})
                               </p>
                               <p>
                                 <strong>Tuition:</strong> {support.tuitionBadge}

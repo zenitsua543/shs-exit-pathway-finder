@@ -28,6 +28,7 @@ import type {
   StrandId,
 } from '../types/directory';
 import {
+  formatBranchAvailabilityLabel,
   getProgramById,
   getProgramAvailabilitySummary,
   getProgramOfferingCounts,
@@ -47,7 +48,7 @@ interface ProgramDetailPageProps {
   isSaved: boolean;
   onToggleSaved: () => void;
   onNavigate: (route: AppRoute) => void;
-  onOpenCommute: (institutionId: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
   onOpenAdmissionGuide: (opts: {
     trackId?: StrandId;
     programName?: string;
@@ -69,9 +70,12 @@ function OfferingList({
   program: CollegeProgram;
   items: ResolvedProgramOffering[];
   emptyMessage: string;
-  onSelectInstitution: (institutionId: string) => void;
-  onOpenCommute: (institutionId: string) => void;
+  onSelectInstitution: (institutionId: string, branchId?: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
 }) {
+  const [selectedBranches, setSelectedBranches] = useState<
+    Record<string, string>
+  >({});
   return (
     <div className="pt-6">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#5C3A21]/[0.1]">
@@ -90,9 +94,21 @@ function OfferingList({
       ) : (
         <div className="mt-4 space-y-4">
           {items.map((item) => {
-            const locationText = item.campusNote
-              ? `${item.campusNote} · ${item.institution.location}`
-              : item.institution.location;
+            const activeBranchId =
+              selectedBranches[item.id] ?? item.branches[0]?.id;
+            const activeBranch =
+              item.institution.campuses?.find((c) => c.id === activeBranchId) ??
+              item.branches[0];
+            const branchNoteText = formatBranchAvailabilityLabel(
+              item.institution,
+              item.branchIds,
+              item.needsCampusConfirmation,
+            );
+            const locationText = activeBranch
+              ? `${activeBranch.shortName}: ${activeBranch.location}`
+              : item.campusNote
+                ? `${item.campusNote} · ${item.institution.location}`
+                : item.institution.location;
             const isPublic = item.sector === 'Public';
             const support = getInstitutionSupportProfile(
               item.institution,
@@ -111,7 +127,9 @@ function OfferingList({
                   <h4 className="font-display text-base font-bold leading-snug text-[#231710]">
                     <button
                       type="button"
-                      onClick={() => onSelectInstitution(item.institution.id)}
+                      onClick={() =>
+                        onSelectInstitution(item.institution.id, activeBranch?.id)
+                      }
                       className="text-left hover:text-[#8A5300] hover:underline"
                     >
                       {item.institution.name}
@@ -126,8 +144,8 @@ function OfferingList({
                       }`}
                     >
                       {support.isFreeTuitionEligible
-                        ? 'Potential RA 10931 Coverage — Verify'
-                        : 'Scholarships Available'}
+                        ? 'Possible RA 10931 Coverage — Confirm'
+                        : 'Scholarships May Be Available'}
                     </span>
                     <span
                       className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold shrink-0 border ${
@@ -141,12 +159,51 @@ function OfferingList({
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs text-[#433227]">
-                  <MapPin
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
-                    aria-hidden="true"
-                  />
-                  <span className="leading-relaxed">{locationText}</span>
+                <div className="mt-3 rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs text-[#433227]">
+                  <div className="flex items-start gap-2">
+                    <MapPin
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span className="leading-relaxed">{locationText}</span>
+                      {branchNoteText && (
+                        <p className="mt-1 font-medium text-[#8A5300]">
+                          {branchNoteText}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {item.branches.length > 1 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-2">
+                      <span className="font-semibold text-[#756153]">
+                        Campus:
+                      </span>
+                      {item.branches.map((branch) => {
+                        const isSelected = activeBranch?.id === branch.id;
+                        return (
+                          <button
+                            key={branch.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedBranches((prev) => ({
+                                ...prev,
+                                [item.id]: branch.id,
+                              }))
+                            }
+                            aria-pressed={isSelected}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                              isSelected
+                                ? 'bg-[#5C3A21] text-white'
+                                : 'bg-white text-[#433227] border border-[#5C3A21]/15 hover:border-[#D99B00]'
+                            }`}
+                          >
+                            {branch.shortName}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
@@ -215,7 +272,9 @@ function OfferingList({
                     {!isClosed && (
                       <button
                         type="button"
-                        onClick={() => onOpenCommute(item.institution.id)}
+                        onClick={() =>
+                          onOpenCommute(item.institution.id, activeBranch?.id)
+                        }
                         className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:bg-[#F4B400]"
                       >
                         <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -226,7 +285,9 @@ function OfferingList({
 
                   <button
                     type="button"
-                    onClick={() => onSelectInstitution(item.institution.id)}
+                    onClick={() =>
+                      onSelectInstitution(item.institution.id, activeBranch?.id)
+                    }
                     className="inline-flex items-center gap-1 rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815] whitespace-nowrap"
                   >
                     School Profile &amp; Apply →
@@ -258,7 +319,7 @@ export function ProgramDetailPage({
   if (!program) {
     return (
       <section className="mx-auto max-w-5xl px-4 py-12 text-center sm:px-6 lg:px-8">
-        <p className="text-base text-[#231710]">College course was not found.</p>
+        <p className="text-base text-[#231710]">We couldn’t find that course.</p>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
@@ -621,7 +682,7 @@ export function ProgramDetailPage({
                   />
                   <div>
                     <p className="text-sm font-semibold text-[#231710]">
-                      No local Bataan or Pampanga offerings currently listed
+                      No Bataan or Pampanga schools listed for this course yet
                     </p>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#433227]">
                       {getProgramAvailabilitySummary(program)}
@@ -686,11 +747,12 @@ export function ProgramDetailPage({
                     provinceLabel="Bataan"
                     program={program}
                     items={bataanItems}
-                    emptyMessage={`No matching Bataan institution reported offering ${program.name}.`}
-                    onSelectInstitution={(institutionId) =>
+                    emptyMessage={`No Bataan school is listed for ${program.name} yet.`}
+                    onSelectInstitution={(institutionId, branchId) =>
                       onNavigate({
                         view: 'universities',
                         institutionId,
+                        branchId,
                         tab: 'school-detail',
                       })
                     }
@@ -703,11 +765,12 @@ export function ProgramDetailPage({
                     provinceLabel="Pampanga"
                     program={program}
                     items={pampangaItems}
-                    emptyMessage={`No matching Pampanga institution reported offering ${program.name}.`}
-                    onSelectInstitution={(institutionId) =>
+                    emptyMessage={`No Pampanga school is listed for ${program.name} yet.`}
+                    onSelectInstitution={(institutionId, branchId) =>
                       onNavigate({
                         view: 'universities',
                         institutionId,
+                        branchId,
                         tab: 'school-detail',
                       })
                     }

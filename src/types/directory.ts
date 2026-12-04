@@ -39,6 +39,24 @@ export interface ShsStrand {
   summary: string;
 }
 
+export interface CampusBranch {
+  id: string;
+  name: string;
+  shortName: string;
+  province: Province;
+  location: string;
+  websiteUrl?: string | null;
+  websiteLabel?: string;
+  contactInfo?: {
+    phone?: string;
+    email?: string;
+    admissionsUrl?: string;
+  };
+  verificationStatus: VerificationStatus;
+  isMain?: boolean;
+  summary?: string;
+}
+
 export interface InstitutionProfile {
   id: string;
   name: string;
@@ -55,6 +73,7 @@ export interface InstitutionProfile {
   };
   verificationStatus: VerificationStatus;
   summary?: string;
+  campuses?: readonly CampusBranch[];
 }
 
 export interface ProgramOffering {
@@ -62,6 +81,8 @@ export interface ProgramOffering {
   province: Province;
   sector: InstitutionSector;
   campusNote?: string;
+  branchIds?: readonly string[];
+  needsCampusConfirmation?: boolean;
 }
 
 export interface CollegeProgram {
@@ -92,6 +113,8 @@ export interface UniversityDirectoryEntry {
   officialWebsiteLabel: string;
   officialWebsiteUrl: string | null;
   isPendingVerification: boolean;
+  branchIds?: readonly string[];
+  needsCampusConfirmation?: boolean;
 }
 
 export type AppRoute =
@@ -106,6 +129,7 @@ export type AppRoute =
       programId?: string;
       strandId?: StrandId;
       institutionId?: string;
+      branchId?: string;
       tab?: 'offerings' | 'institutions' | 'school-detail';
     }
   | { view: 'tesda'; strandId?: StrandId }

@@ -65,7 +65,7 @@ export function StrandMatcherModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -73,9 +73,9 @@ export function StrandMatcherModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-[32px] ios-glass-strong p-6"
+            className="flex max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
           >
-            <div className="flex items-center justify-between border-b border-[#5C3A21]/[0.08] pb-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 pt-5 pb-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#231710]">
                 <Compass className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
                 <span>Previous-Curriculum Pathway Matcher</span>
@@ -91,7 +91,7 @@ export function StrandMatcherModal({
               </motion.button>
             </div>
 
-            <div className="mt-5 min-h-[290px] overflow-hidden">
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
               <AnimatePresence mode="wait" custom={direction} initial={false}>
                 {!isResults && currentQuestion ? (
                   <motion.div
@@ -147,7 +147,7 @@ export function StrandMatcherModal({
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
                         >
                           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Previous Question</span>
+                          <span>Back</span>
                         </button>
                       </div>
                     )}
@@ -166,7 +166,7 @@ export function StrandMatcherModal({
                       Suggested directory pathway matches
                     </p>
                     <h3 className="mt-1 font-display text-xl font-bold text-[#231710]">
-                      Top Previous-Pathway Matches Based on Your Interests
+                      Your Top Previous-Pathway Matches
                     </h3>
 
                     <div className="mt-5 space-y-2.5 text-left">
@@ -214,7 +214,7 @@ export function StrandMatcherModal({
                       className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Retake Check</span>
+                      <span>Retake Matcher</span>
                     </button>
                   </motion.div>
                 )}

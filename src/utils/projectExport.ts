@@ -36,6 +36,58 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
     fetchUrl: '/assets/aistudio/received_4648486112095613_047fcebd.webp',
   },
   {
+    zipPath: 'public/assets/aistudio/2yv5x9hto5f61_e489effe.png',
+    fetchUrl: '/assets/aistudio/2yv5x9hto5f61_e489effe.png',
+  },
+  {
+    zipPath: 'public/assets/aistudio/Item_Primogem_35004b4d.webp',
+    fetchUrl: '/assets/aistudio/Item_Primogem_35004b4d.webp',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-pyro.png',
+    fetchUrl: '/assets/fandom/element-pyro.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-hydro.png',
+    fetchUrl: '/assets/fandom/element-hydro.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-anemo.png',
+    fetchUrl: '/assets/fandom/element-anemo.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-electro.png',
+    fetchUrl: '/assets/fandom/element-electro.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-dendro.png',
+    fetchUrl: '/assets/fandom/element-dendro.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-cryo.png',
+    fetchUrl: '/assets/fandom/element-cryo.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/element-geo.png',
+    fetchUrl: '/assets/fandom/element-geo.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/zoltraak-gold.png',
+    fetchUrl: '/assets/fandom/zoltraak-gold.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/zoltraak-outer.png',
+    fetchUrl: '/assets/fandom/zoltraak-outer.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/zoltraak-inner.png',
+    fetchUrl: '/assets/fandom/zoltraak-inner.png',
+  },
+  {
+    zipPath: 'public/assets/fandom/zoltraak-core.png',
+    fetchUrl: '/assets/fandom/zoltraak-core.png',
+  },
+  {
     zipPath: 'public/assets/aistudio/PEAC_Philippines_Website_Research_1706d5cf.txt',
     fetchUrl: '/assets/aistudio/PEAC_Philippines_Website_Research_1706d5cf.txt',
     isText: true,

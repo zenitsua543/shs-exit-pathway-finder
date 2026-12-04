@@ -1,4 +1,4 @@
-import type { InstitutionProfile } from '../types/directory';
+import type { CampusBranch, InstitutionProfile } from '../types/directory';
 
 export const INSTITUTIONS: Record<string, InstitutionProfile> = {
   // =========================================================================
@@ -10,12 +10,65 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     name: 'Bataan Peninsula State University (BPSU)',
     province: 'Bataan',
     sector: 'Public',
-    location: 'Balanga (Main & Capitol), Abucay, Orani, Dinalupihan, and Bagac, Bataan',
+    location: 'Balanga (Main & Capitol), Dinalupihan, Orani, Abucay, and Bagac, Bataan',
     websiteUrl: 'https://bpsu.edu.ph/',
     websiteLabel: 'bpsu.edu.ph',
     verificationStatus: 'Collected Program Listing',
     summary:
-      'State university with campuses in Balanga, Abucay, Orani, Dinalupihan, and Bagac offering engineering, architecture, computing/IT, allied health, agriculture, tourism, business, and education.',
+      'Multi-campus state university serving Bataan across Balanga, Dinalupihan, Orani, Abucay, and Bagac. Each campus offers distinct degree specializations—pick a branch below to see its exact focus and commute fare.',
+    campuses: [
+      {
+        id: 'bpsu-balanga',
+        name: 'Balanga & Capitol Main Campuses',
+        shortName: 'Balanga (Main)',
+        province: 'Bataan',
+        location: 'Capitol Compound & Don Manuel Banzon Ave., Balanga City, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        isMain: true,
+        summary:
+          'Main administrative and flagship campuses in Balanga City housing Engineering, Architecture, Computing/IT, Allied Health (Nursing, RadTech, Midwifery), Accountancy & Business, Criminology, Communication, and Psychology.',
+      },
+      {
+        id: 'bpsu-dinalupihan',
+        name: 'Dinalupihan Campus',
+        shortName: 'Dinalupihan',
+        province: 'Bataan',
+        location: 'San Ramon, Dinalupihan, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        summary:
+          'Northern Bataan campus closest to MMDBCSI commuters via Layac/Dinalupihan. Known for Teacher Education (BEEd / BSEd), Liberal Arts & Sciences, and foundational Health/IT tracks—confirm current campus intake directly.',
+      },
+      {
+        id: 'bpsu-orani',
+        name: 'Orani Campus',
+        shortName: 'Orani',
+        province: 'Bataan',
+        location: 'Bayani, Orani, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        summary:
+          'Northern-central Bataan campus specializing in Industrial Technology, Food Technology, Technology & Livelihood / Technical-Vocational Teacher Education (BTLEd / BTVTEd), and Fisheries/ICT.',
+      },
+      {
+        id: 'bpsu-abucay',
+        name: 'Abucay Campus',
+        shortName: 'Abucay',
+        province: 'Bataan',
+        location: 'Bangkal, Abucay, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        summary:
+          'Agricultural and life-sciences campus situated right in Abucay near MMDBCSI, offering Agriculture, Agricultural & Biosystems Engineering, Environmental Science, Forestry, and Agribusiness pathways.',
+      },
+      {
+        id: 'bpsu-bagac',
+        name: 'Bagac Campus',
+        shortName: 'Bagac',
+        province: 'Bataan',
+        location: 'Parang, Bagac, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        summary:
+          'Southwestern Bataan campus elevated via RA 11969, offering Hospitality & Tourism Management, Entrepreneurship, Biology, Education, and foundational Engineering/Allied Health tracks.',
+      },
+    ],
   },
   'pup-bataan': {
     id: 'pup-bataan',
@@ -87,17 +140,51 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'Listed in the CHED Region III Program Registry with four registered program entries. The Balanga City business directory lists Narra St., Tenejero and contact details; individual active course names and an official website still need direct confirmation.',
   },
-  'aclc-balanga': {
-    id: 'aclc-balanga',
-    name: 'ACLC College of Balanga',
+  aclc: {
+    id: 'aclc',
+    name: 'ACLC College (Bataan & Pampanga Campuses)',
     province: 'Bataan',
     sector: 'Private',
-    location: 'Balanga City, Bataan',
+    location: 'Balanga City (Bataan), Mabalacat & Apalit (Pampanga)',
     websiteUrl: 'https://www.aclc.edu.ph/',
-    websiteLabel: 'aclc.edu.ph',
+    websiteLabel: 'aclc.edu.ph (AMA Education System)',
     verificationStatus: 'Collected Program Listing',
     summary:
-      'Part of the AMA Education System in Balanga City focused on computing, IT, and interactive media/animation tracks.',
+      'AMA Education System member operating branches in Balanga (Bataan), Dau/Mabalacat (Pampanga), and Apalit (Pampanga) focused on computing, IT, interactive media/animation, and TESDA NC qualifications. Confirm exact degree availability per branch.',
+    campuses: [
+      {
+        id: 'aclc-balanga',
+        name: 'ACLC College of Balanga (Bataan)',
+        shortName: 'Balanga',
+        province: 'Bataan',
+        location: 'Balanga City, Bataan',
+        verificationStatus: 'Collected Program Listing',
+        isMain: true,
+        summary:
+          'Primary Bataan branch focused on BS Computer Science, computing/IT degrees, and TESDA CSS NC II & Visual Graphic Design NC III credentials.',
+      },
+      {
+        id: 'aclc-mabalacat',
+        name: 'ACLC College of Mabalacat (Dau, Pampanga)',
+        shortName: 'Mabalacat',
+        province: 'Pampanga',
+        location: 'Dau, Mabalacat City, Pampanga',
+        websiteLabel: 'aclc.edu.ph (Mabalacat campus details to confirm)',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'CHED Region III lists five registered program entries for ACLC College of Mabalacat; confirm exact campus-specific degree titles and intake directly.',
+      },
+      {
+        id: 'aclc-apalit',
+        name: 'ACLC College – Apalit (Pampanga)',
+        shortName: 'Apalit',
+        province: 'Pampanga',
+        location: 'Sulipan, Apalit, Pampanga',
+        verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
+        summary:
+          'Southern Pampanga branch associated with ICT, computer systems design/programming, and networking programs; confirm current CHED degree intake directly with the Apalit campus.',
+      },
+    ],
   },
   'ama-sti-bataan': {
     id: 'ama-sti-bataan',
@@ -123,15 +210,42 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
   },
   eastwoods: {
     id: 'eastwoods',
-    name: 'Eastwoods Professional College of Science and Technology',
+    name: 'Eastwoods Colleges (Balanga & Dinalupihan, Bataan)',
     province: 'Bataan',
     sector: 'Private',
-    location: 'Bataan (CHED registry entry; current campus address to confirm)',
+    location: 'Balanga City & Dinalupihan, Bataan',
     websiteUrl: 'https://epcst.edu.ph/',
-    websiteLabel: 'epcst.edu.ph (official site; current programme details are limited)',
+    websiteLabel: 'epcst.edu.ph (official site; verify campus prospectus)',
     verificationStatus: 'CHED Region III Registry Listed',
     summary:
-      'CHED Region III lists Eastwoods Professional College of Science and Technology, Inc. with seven registered programme entries. The public website does not currently provide enough detail to confirm exact programme titles or campus-level availability. Older online course lists are not treated as confirmed active offerings.',
+      'CHED Region III lists two Eastwoods institutions in Bataan (Eastwoods Professional College of Science and Technology in Balanga/Bataan and Eastwoods College of Science and Technology in Dinalupihan) alongside TESDA assessment and NC II/III credentials. Confirm active college degree titles directly with each campus.',
+    campuses: [
+      {
+        id: 'eastwoods-balanga',
+        name: 'Eastwoods Professional College — Balanga Campus',
+        shortName: 'Balanga',
+        province: 'Bataan',
+        location: 'Balanga City, Bataan (confirm exact street address with campus)',
+        websiteUrl: 'https://epcst.edu.ph/',
+        websiteLabel: 'epcst.edu.ph',
+        verificationStatus: 'CHED Region III Registry Listed',
+        isMain: true,
+        summary:
+          'CHED Region III lists seven registered program entries for Eastwoods Professional College of Science and Technology alongside active TESDA CSS NC II, Bread & Pastry, FBS, Housekeeping, and Visual Graphic Design programs.',
+      },
+      {
+        id: 'eastwoods-dinalupihan',
+        name: 'Eastwoods College of Science & Technology — Dinalupihan',
+        shortName: 'Dinalupihan',
+        province: 'Bataan',
+        location: 'Dinalupihan, Bataan (confirm exact campus street address directly)',
+        websiteUrl: null,
+        websiteLabel: 'No separate official college website confirmed',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Separate northern Bataan entry in Dinalupihan (CHED Region III lists five registered entries; PEAC directory lists Dinalupihan campus). Also hosts TESDA tech-voc offerings—confirm active degree titles and schedules directly.',
+      },
+    ],
   },
   maap: {
     id: 'maap',
@@ -201,12 +315,105 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     province: 'Pampanga',
     sector: 'Public',
     location:
-      'Bacolor (Main), Apalit, Candaba, Lubao, Mexico, Porac, Sto. Tomas, & San Fernando, Pampanga',
+      'Bacolor (Main), Lubao, San Fernando, Mexico, Apalit, Porac, Sto. Tomas, Candaba & Floridablanca, Pampanga',
     websiteUrl: 'https://pampangastateu.edu.ph/',
     websiteLabel: 'pampangastateu.edu.ph',
     verificationStatus: 'Collected Program Listing',
     summary:
-      'Officially renamed from Don Honorio Ventura State University (DHVSU) to Pampanga State University under Republic Act No. 12148 (April 2025). Offers Engineering, Architecture, Computing/IT, Nursing, Accountancy, Business, Education, Hospitality, and Social Sciences.',
+      'Officially renamed from Don Honorio Ventura State University (DHVSU) to Pampanga State University under Republic Act No. 12148 (April 2025). Operates 9 regular campuses across Pampanga—use the branch selector to check satellite campuses closer to Bataan (like Lubao or Floridablanca) and confirm degree availability per campus.',
+    campuses: [
+      {
+        id: 'psu-bacolor',
+        name: 'Main Campus (Cabambangan, Bacolor)',
+        shortName: 'Bacolor (Main)',
+        province: 'Pampanga',
+        location: 'Cabambangan, Bacolor, Pampanga',
+        verificationStatus: 'Collected Program Listing',
+        isMain: true,
+        summary:
+          'Flagship university campus along JASA offering Engineering, Architecture, Computing/IT, Nursing, Accountancy, Business, Education, Hospitality, Criminology, and Social Sciences.',
+      },
+      {
+        id: 'psu-lubao',
+        name: 'Lubao Campus (Sta. Catalina)',
+        shortName: 'Lubao',
+        province: 'Pampanga',
+        location: 'Lubao Diversion Road, Sta. Catalina, Lubao, Pampanga',
+        verificationStatus: 'Official Program Page Verified',
+        summary:
+          'Closest major PSU campus for MMDBCSI and northern Bataan commuters via Layac & JASA. Official campus listings highlight BS Civil Engineering, Bachelor of Elementary Education, BSBA Marketing Management, BS Entrepreneurship, BS Information Technology, BS Psychology, and BS Tourism Management.',
+      },
+      {
+        id: 'psu-san-fernando',
+        name: 'City of San Fernando Campus',
+        shortName: 'San Fernando',
+        province: 'Pampanga',
+        location: 'City of San Fernando, Pampanga',
+        verificationStatus: 'Official Program Page Verified',
+        summary:
+          'Central Pampanga annex offering BSBA Marketing Management, BS Tourism Management, BS Information Technology, and public/legal governance pathways; verify current semester openings directly.',
+      },
+      {
+        id: 'psu-mexico',
+        name: 'Mexico Campus',
+        shortName: 'Mexico',
+        province: 'Pampanga',
+        location: 'Mexico, Pampanga',
+        verificationStatus: 'Collected Program Listing',
+        summary:
+          'Established extension campus north-east of San Fernando known for Teacher Education and selected undergraduate programs—confirm exact current degree intake with the campus.',
+      },
+      {
+        id: 'psu-apalit',
+        name: 'Apalit Campus',
+        shortName: 'Apalit',
+        province: 'Pampanga',
+        location: 'Apalit, Pampanga',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Southern Pampanga campus serving Apalit and neighboring towns; verify current CHED degree offerings and admission slots directly with the campus.',
+      },
+      {
+        id: 'psu-porac',
+        name: 'Porac Campus',
+        shortName: 'Porac',
+        province: 'Pampanga',
+        location: 'Porac, Pampanga',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Western-central Pampanga branch serving Porac and Angeles/Bacolor borders; confirm specific active undergraduate courses and intake directly.',
+      },
+      {
+        id: 'psu-sto-tomas',
+        name: 'Santo Tomas Campus',
+        shortName: 'Sto. Tomas',
+        province: 'Pampanga',
+        location: 'Santo Tomas, Pampanga',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Pampanga satellite campus adjacent to San Fernando and Minalin; confirm active college courses directly with PSU admissions.',
+      },
+      {
+        id: 'psu-candaba',
+        name: 'Candaba Campus',
+        shortName: 'Candaba',
+        province: 'Pampanga',
+        location: 'Candaba, Pampanga',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Eastern Pampanga campus serving Candaba and San Luis commuters; confirm active college courses and admission dates directly.',
+      },
+      {
+        id: 'psu-floridablanca',
+        name: 'Floridablanca Campus',
+        shortName: 'Floridablanca',
+        province: 'Pampanga',
+        location: 'Floridablanca, Pampanga',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Newest western Pampanga satellite campus close to Basa Air Base and Dinalupihan; confirm initial active college degrees and enrollment schedules with the PSU Admissions Office.',
+      },
+    ],
   },
   psau: {
     id: 'psau',
@@ -387,27 +594,44 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     summary:
       'Private higher education institution in Angeles City offering computing/IT, hospitality, tourism, accountancy, business, and real estate management.',
   },
-  'sti-san-fernando': {
-    id: 'sti-san-fernando',
-    name: 'STI College San Fernando',
+  sti: {
+    id: 'sti',
+    name: 'STI College (San Fernando & Angeles, Pampanga)',
     province: 'Pampanga',
     sector: 'Private',
-    location: 'Jose Abad Santos Avenue, Dolores, City of San Fernando, Pampanga',
+    location: 'City of San Fernando & Angeles City, Pampanga',
     websiteUrl: 'https://www.sti.edu/campuses/sanfernando',
-    websiteLabel: 'sti.edu/campuses/sanfernando (official campus page)',
+    websiteLabel: 'sti.edu (official San Fernando & Angeles campus pages)',
     verificationStatus: 'Official Program Page Verified',
-    summary: 'The official campus page lists six tertiary programs: BS Information Technology, BS Computer Engineering, BS Business Administration, BS Hospitality Management, Bachelor of Multimedia Arts, and BS Tourism Management. The page separately lists current SHS and TESDA offerings; these are not counted as college degrees.',
-  },
-  'sti-angeles': {
-    id: 'sti-angeles',
-    name: 'STI College Angeles',
-    province: 'Pampanga',
-    sector: 'Private',
-    location: 'MacArthur Highway, Balibago, Angeles City, Pampanga',
-    websiteUrl: 'https://www.sti.edu/campuses-details.asp?campus_id=QU5H',
-    websiteLabel: 'sti.edu/campuses-details.asp?campus_id=QU5H (official campus page)',
-    verificationStatus: 'Official Program Page Verified',
-    summary: 'The official campus page lists five tertiary programs: BS Information Technology, BS Business Administration, BS Hospitality Management, Bachelor of Multimedia Arts, and BS Tourism Management. The page separately lists current SHS and TESDA offerings; these are not counted as college degrees.',
+    summary:
+      'Private network operating two verified tertiary campuses in Pampanga (San Fernando and Angeles City). Select a branch below to compare campus-specific college offerings and commute estimates. (STI does not list an active college branch in Balanga, Bataan.)',
+    campuses: [
+      {
+        id: 'sti-san-fernando',
+        name: 'STI College San Fernando',
+        shortName: 'San Fernando',
+        province: 'Pampanga',
+        location: 'Jose Abad Santos Avenue, Dolores, City of San Fernando, Pampanga',
+        websiteUrl: 'https://www.sti.edu/campuses/sanfernando',
+        websiteLabel: 'sti.edu/campuses/sanfernando (official campus page)',
+        verificationStatus: 'Official Program Page Verified',
+        isMain: true,
+        summary:
+          'Official campus page lists six tertiary programs: BS Information Technology, BS Computer Engineering, BS Business Administration, BS Hospitality Management, Bachelor of Multimedia Arts, and BS Tourism Management.',
+      },
+      {
+        id: 'sti-angeles',
+        name: 'STI College Angeles',
+        shortName: 'Angeles City',
+        province: 'Pampanga',
+        location: 'MacArthur Highway, Balibago, Angeles City, Pampanga',
+        websiteUrl: 'https://www.sti.edu/campuses-details.asp?campus_id=QU5H',
+        websiteLabel: 'sti.edu/campuses-details.asp?campus_id=QU5H (official campus page)',
+        verificationStatus: 'Official Program Page Verified',
+        summary:
+          'Official campus page lists five tertiary programs: BS Information Technology, BS Business Administration, BS Hospitality Management, Bachelor of Multimedia Arts, and BS Tourism Management.',
+      },
+    ],
   },
   rcc: {
     id: 'rcc',
@@ -508,18 +732,6 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
     summary:
       'Private non-stock college in Apalit offering scholarship-supported degrees including BSIS, BSA, BSAIS, BA Broadcasting, and Social Work.',
-  },
-  'aclc-apalit': {
-    id: 'aclc-apalit',
-    name: 'ACLC College – Apalit',
-    province: 'Pampanga',
-    sector: 'Private',
-    location: 'Sulipan, Apalit, Pampanga',
-    websiteUrl: 'https://www.aclc.edu.ph/',
-    websiteLabel: 'aclc.edu.ph',
-    verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
-    summary:
-      'ICT-related areas including computer systems design/programming and networking; confirm Apalit campus offerings.',
   },
   'aist-central': {
     id: 'aist-central',
@@ -728,17 +940,6 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'Listed in the CHED Region III Program Registry with two registered program entries. Its public website does not publish enough detail to confirm the exact current degree titles; confirm the latest program list and location directly.',
   },
-  'aclc-mabalacat': {
-    id: 'aclc-mabalacat',
-    name: 'ACLC College of Mabalacat, Inc.',
-    province: 'Pampanga',
-    sector: 'Private',
-    location: 'Dau, Mabalacat City, Pampanga',
-    websiteUrl: 'https://www.aclc.edu.ph/',
-    websiteLabel: 'aclc.edu.ph (official school-system website; campus details to confirm)',
-    verificationStatus: 'CHED Region III Registry Listed',
-    summary: 'CHED Region III lists this Mabalacat institution with five registered program entries. The public system website is available, but confirm exact campus-specific degree titles and intake directly with the Mabalacat campus.',
-  },
   'most-holy-trinity': {
     id: 'most-holy-trinity',
     name: 'College of Most Holy Trinity Catholic Foundation, Inc.',
@@ -760,17 +961,6 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteLabel: 'No official website confirmed',
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'Appears in the CHED Region III Program Registry with one registered program entry. Confirm the institution’s current location, program details, eligibility, and admissions directly before including it in a student shortlist.',
-  },
-  'eastwoods-college': {
-    id: 'eastwoods-college',
-    name: 'Eastwoods College of Science and Technology, Inc.',
-    province: 'Bataan',
-    sector: 'Private',
-    location: 'Dinalupihan, Bataan (town-level location only; exact campus address to confirm)',
-    websiteUrl: null,
-    websiteLabel: 'No current official college website confirmed',
-    verificationStatus: 'CHED Region III Registry Listed',
-    summary: 'A separate entry from Eastwoods Professional College of Science and Technology. CHED Region III’s Program Registry lists five registered program entries, while PEAC’s participating-school directory identifies an Eastwoods College of Science and Technology campus in Dinalupihan. Current degree titles, exact address, and admissions status still require direct confirmation.',
   },
   'st-mutien': {
     id: 'st-mutien',
@@ -799,14 +989,42 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
   },
   'naap-basa': {
     id: 'naap-basa',
-    name: 'National Aviation Academy of the Philippines – Basa Air Base Campus',
+    name: 'National Aviation Academy of the Philippines (NAAP – Pampanga)',
     province: 'Pampanga',
     sector: 'Public',
-    location: 'Basa Air Base, Floridablanca, Pampanga (with extension campus in Palmayo, Floridablanca)',
+    location: 'Basa Air Base & Palmayo Extension, Floridablanca, Pampanga',
     websiteUrl: 'https://naap.edu.ph/campuses/',
     websiteLabel: 'naap.edu.ph/campuses (official campus and program list)',
     verificationStatus: 'Official Program Page Verified',
-    summary: 'Formerly Philippine State College of Aeronautics (PhilSCA), renamed National Aviation Academy of the Philippines under Republic Act No. 12255 in 2025. The official campus page lists Associate in Aircraft Maintenance Technology, Associate in Aviation Electronics Technology, BS Aircraft Maintenance Technology, and BS Aviation Electronics Technology for Basa Air Base. Check the separate admissions portal for the current intake and requirements.',
+    summary:
+      'Formerly Philippine State College of Aeronautics (PhilSCA), renamed National Aviation Academy of the Philippines under Republic Act No. 12255 in 2025. Operates at Basa Air Base with an extension campus in Palmayo, Floridablanca.',
+    campuses: [
+      {
+        id: 'naap-basa-main',
+        name: 'Basa Air Base Campus (Floridablanca)',
+        shortName: 'Basa Air Base',
+        province: 'Pampanga',
+        location: 'Basa Air Base, Floridablanca, Pampanga',
+        websiteUrl: 'https://naap.edu.ph/campuses/',
+        websiteLabel: 'naap.edu.ph/campuses',
+        verificationStatus: 'Official Program Page Verified',
+        isMain: true,
+        summary:
+          'Official campus page lists Associate in Aircraft Maintenance Technology, Associate in Aviation Electronics Technology, BS Aircraft Maintenance Technology, and BS Aviation Electronics Technology.',
+      },
+      {
+        id: 'naap-palmayo',
+        name: 'Palmayo Extension Campus (Floridablanca)',
+        shortName: 'Palmayo Ext.',
+        province: 'Pampanga',
+        location: 'Brgy. Palmayo, Floridablanca, Pampanga',
+        websiteUrl: 'https://naap.edu.ph/campuses/',
+        websiteLabel: 'naap.edu.ph/campuses',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'Floridablanca extension site near Basa Air Base; confirm directly which year levels, labs, and aviation programs hold classes at Palmayo Extension.',
+      },
+    ],
   },
   megabyte: {
     id: 'megabyte',
@@ -882,27 +1100,44 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
   },
 
 
-  'ama-angeles': {
-    id: 'ama-angeles',
-    name: 'AMA Computer College – Angeles City',
+  ama: {
+    id: 'ama',
+    name: 'AMA Computer College (Angeles & San Fernando, Pampanga)',
     province: 'Pampanga',
     sector: 'Private',
-    location: 'Angeles City, Pampanga (exact campus address to confirm)',
+    location: 'Angeles City & City of San Fernando, Pampanga',
     websiteUrl: 'https://www.amaes.edu.ph/',
-    websiteLabel: 'amaes.edu.ph (AMA Education System; campus-specific program page not found)',
+    websiteLabel: 'amaes.edu.ph (AMA Education System; confirm branch-specific offerings)',
     verificationStatus: 'CHED Region III Registry Listed',
-    summary: 'CHED Region III lists five registered program entries for AMA Computer College–Angeles City. The AMA Education System website is active, but a campus-specific current degree list and address were not confirmed. Do not copy AMA University-wide offerings into this campus without confirmation.',
-  },
-  'ama-san-fernando': {
-    id: 'ama-san-fernando',
-    name: 'AMA Computer College – San Fernando, Pampanga',
-    province: 'Pampanga',
-    sector: 'Private',
-    location: 'City of San Fernando, Pampanga (exact campus address to confirm)',
-    websiteUrl: 'https://www.amaes.edu.ph/',
-    websiteLabel: 'amaes.edu.ph (AMA Education System; campus-specific program page not found)',
-    verificationStatus: 'CHED Region III Registry Listed',
-    summary: 'CHED Region III lists four registered program entries for AMA Computer College–San Fernando. The AMA Education System website is active, but a campus-specific current degree list and address were not confirmed. Do not copy AMA University-wide offerings into this campus without confirmation.',
+    summary:
+      'AMA Education System campuses in Pampanga registered with CHED Region III (Angeles City with 5 entries; San Fernando with 4 entries). Do not assume system-wide AMA University programs apply to every local branch without campus confirmation.',
+    campuses: [
+      {
+        id: 'ama-angeles',
+        name: 'AMA Computer College – Angeles City',
+        shortName: 'Angeles City',
+        province: 'Pampanga',
+        location: 'Angeles City, Pampanga (confirm exact campus street address)',
+        websiteUrl: 'https://www.amaes.edu.ph/',
+        websiteLabel: 'amaes.edu.ph',
+        verificationStatus: 'CHED Region III Registry Listed',
+        isMain: true,
+        summary:
+          'CHED Region III lists five registered program entries for AMA Computer College–Angeles City; confirm exact active degree titles directly with the campus.',
+      },
+      {
+        id: 'ama-san-fernando',
+        name: 'AMA Computer College – San Fernando, Pampanga',
+        shortName: 'San Fernando',
+        province: 'Pampanga',
+        location: 'City of San Fernando, Pampanga (confirm exact campus street address)',
+        websiteUrl: 'https://www.amaes.edu.ph/',
+        websiteLabel: 'amaes.edu.ph',
+        verificationStatus: 'CHED Region III Registry Listed',
+        summary:
+          'CHED Region III lists four registered program entries for AMA Computer College–San Fernando; confirm exact active degree titles directly with the campus.',
+      },
+    ],
   },
   'higher-academia': {
     id: 'higher-academia',
@@ -917,3 +1152,68 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
   },
 
 };
+
+/**
+ * Maps legacy split/branch institution IDs to their unified institution + default branch ID
+ * so existing URLs, saved shortlists, and TESDA cross-links remain 100% compatible.
+ */
+export const INSTITUTION_BRANCH_ALIASES: Record<
+  string,
+  { institutionId: string; branchId: string }
+> = {
+  // Unified system branches
+  'sti-san-fernando': { institutionId: 'sti', branchId: 'sti-san-fernando' },
+  'sti-angeles': { institutionId: 'sti', branchId: 'sti-angeles' },
+  'aclc-balanga': { institutionId: 'aclc', branchId: 'aclc-balanga' },
+  'aclc-mabalacat': { institutionId: 'aclc', branchId: 'aclc-mabalacat' },
+  'aclc-apalit': { institutionId: 'aclc', branchId: 'aclc-apalit' },
+  'ama-angeles': { institutionId: 'ama', branchId: 'ama-angeles' },
+  'ama-san-fernando': { institutionId: 'ama', branchId: 'ama-san-fernando' },
+  'eastwoods-balanga': { institutionId: 'eastwoods', branchId: 'eastwoods-balanga' },
+  'eastwoods-college': { institutionId: 'eastwoods', branchId: 'eastwoods-dinalupihan' },
+  'eastwoods-dinalupihan': { institutionId: 'eastwoods', branchId: 'eastwoods-dinalupihan' },
+  // Direct BPSU branch IDs
+  'bpsu-balanga': { institutionId: 'bpsu', branchId: 'bpsu-balanga' },
+  'bpsu-dinalupihan': { institutionId: 'bpsu', branchId: 'bpsu-dinalupihan' },
+  'bpsu-orani': { institutionId: 'bpsu', branchId: 'bpsu-orani' },
+  'bpsu-abucay': { institutionId: 'bpsu', branchId: 'bpsu-abucay' },
+  'bpsu-bagac': { institutionId: 'bpsu', branchId: 'bpsu-bagac' },
+  // Direct PSU (DHVSU) branch IDs
+  'psu-bacolor': { institutionId: 'psu', branchId: 'psu-bacolor' },
+  'psu-lubao': { institutionId: 'psu', branchId: 'psu-lubao' },
+  'psu-san-fernando': { institutionId: 'psu', branchId: 'psu-san-fernando' },
+  'psu-mexico': { institutionId: 'psu', branchId: 'psu-mexico' },
+  'psu-apalit': { institutionId: 'psu', branchId: 'psu-apalit' },
+  'psu-porac': { institutionId: 'psu', branchId: 'psu-porac' },
+  'psu-sto-tomas': { institutionId: 'psu', branchId: 'psu-sto-tomas' },
+  'psu-candaba': { institutionId: 'psu', branchId: 'psu-candaba' },
+  'psu-floridablanca': { institutionId: 'psu', branchId: 'psu-floridablanca' },
+  // NAAP branch IDs
+  'naap-basa-main': { institutionId: 'naap-basa', branchId: 'naap-basa-main' },
+  'naap-palmayo': { institutionId: 'naap-basa', branchId: 'naap-palmayo' },
+};
+
+export function resolveInstitutionRef(
+  rawInstitutionId: string,
+  preferredBranchId?: string,
+): { institution?: InstitutionProfile; branch?: CampusBranch } {
+  const alias = INSTITUTION_BRANCH_ALIASES[rawInstitutionId];
+  const institutionId = alias ? alias.institutionId : rawInstitutionId;
+  const institution = INSTITUTIONS[institutionId];
+  if (!institution) {
+    return {};
+  }
+
+  const campuses = institution.campuses;
+  if (!campuses || campuses.length === 0) {
+    return { institution };
+  }
+
+  const targetBranchId = preferredBranchId ?? alias?.branchId;
+  const matched =
+    (targetBranchId ? campuses.find((c) => c.id === targetBranchId) : undefined) ??
+    campuses.find((c) => c.isMain) ??
+    campuses[0];
+
+  return { institution, branch: matched };
+}

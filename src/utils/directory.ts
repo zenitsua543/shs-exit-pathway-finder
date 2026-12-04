@@ -4,10 +4,11 @@ import {
   UNIVERSITY_DIRECTORY,
 } from '../data/directory';
 import { SHS_CLUSTERS, getClusterById } from '../data/curriculum';
-import { INSTITUTIONS } from '../data/institutions';
+import { INSTITUTIONS, resolveInstitutionRef } from '../data/institutions';
 import { TESDA_PROGRAMS, type TesdaQualification } from '../data/tesda';
 import type {
   AppRoute,
+  CampusBranch,
   ClusterId,
   CollegeProgram,
   InstitutionProfile,
@@ -244,13 +245,67 @@ export function getAllInstitutions(): InstitutionProfile[] {
 export function getInstitutionById(
   institutionId: string,
 ): InstitutionProfile | undefined {
-  return INSTITUTIONS[institutionId];
+  return resolveInstitutionRef(institutionId).institution;
+}
+
+export function getInstitutionBranches(
+  institution: InstitutionProfile,
+): readonly CampusBranch[] {
+  return institution.campuses ?? [];
+}
+
+export function getDefaultBranch(
+  institution: InstitutionProfile,
+  preferredBranchId?: string,
+): CampusBranch | undefined {
+  const campuses = institution.campuses;
+  if (!campuses || campuses.length === 0) return undefined;
+  if (preferredBranchId) {
+    const exact = campuses.find((c) => c.id === preferredBranchId);
+    if (exact) return exact;
+  }
+  return campuses.find((c) => c.isMain) ?? campuses[0];
+}
+
+export function resolveInstitutionAndBranch(
+  institutionId: string,
+  branchId?: string,
+): { institution?: InstitutionProfile; branch?: CampusBranch } {
+  return resolveInstitutionRef(institutionId, branchId);
+}
+
+export function formatBranchAvailabilityLabel(
+  institution: InstitutionProfile,
+  branchIds?: readonly string[],
+  needsCampusConfirmation?: boolean,
+): string {
+  const campuses = institution.campuses;
+  if (!campuses || campuses.length <= 1 || !branchIds || branchIds.length === 0) {
+    return needsCampusConfirmation
+      ? 'Confirm exact branch availability directly with campus'
+      : '';
+  }
+  const names = branchIds
+    .map((id) => campuses.find((c) => c.id === id)?.shortName)
+    .filter((name): name is string => Boolean(name));
+  if (names.length === 0) {
+    return needsCampusConfirmation
+      ? 'Confirm exact branch availability directly with campus'
+      : '';
+  }
+  const confirmedPart = `Confirmed: ${names.join(', ')}`;
+  if (!needsCampusConfirmation) {
+    return confirmedPart;
+  }
+  return `${confirmedPart} · Confirm other branches directly with campus`;
 }
 
 export function getInstitutionProgramCount(institutionId: string): number {
+  const resolvedId =
+    resolveInstitutionRef(institutionId).institution?.id ?? institutionId;
   const seenPrograms = new Set<string>();
   for (const entry of UNIVERSITY_DIRECTORY) {
-    if (entry.institutionId === institutionId) {
+    if (entry.institutionId === resolvedId) {
       seenPrograms.add(entry.programId);
     }
   }
@@ -269,16 +324,28 @@ export function filterInstitutions(
 ): InstitutionProfile[] {
   const normalizedQuery = (options.query ?? '').trim().toLowerCase();
   return getAllInstitutions().filter((inst) => {
-    if (options.province && inst.province !== options.province) {
+    const campuses = inst.campuses ?? [];
+    if (
+      options.province &&
+      inst.province !== options.province &&
+      !campuses.some((c) => c.province === options.province)
+    ) {
       return false;
     }
     if (options.sector && inst.sector !== options.sector) {
       return false;
     }
-    if (options.status && inst.verificationStatus !== options.status) {
+    if (
+      options.status &&
+      inst.verificationStatus !== options.status &&
+      !campuses.some((c) => c.verificationStatus === options.status)
+    ) {
       return false;
     }
     if (normalizedQuery) {
+      const branchHaystack = campuses
+        .map((c) => `${c.name} ${c.shortName} ${c.province} ${c.location} ${c.summary ?? ''}`)
+        .join(' ');
       const haystack = [
         inst.name,
         inst.province,
@@ -287,6 +354,7 @@ export function filterInstitutions(
         inst.websiteLabel,
         inst.verificationStatus,
         inst.summary ?? '',
+        branchHaystack,
       ]
         .join(' ')
         .toLowerCase();
@@ -304,6 +372,9 @@ export interface ResolvedProgramOffering {
   province: Province;
   sector: InstitutionSector;
   campusNote?: string;
+  branchIds?: readonly string[];
+  branches: CampusBranch[];
+  needsCampusConfirmation?: boolean;
 }
 
 export function getProgramOfferingsGrouped(programId: string): {
@@ -319,7 +390,9 @@ export function getProgramOfferingsGrouped(programId: string): {
   const pampanga: ResolvedProgramOffering[] = [];
 
   program.offerings.forEach((offering, idx) => {
-    const institution: InstitutionProfile = INSTITUTIONS[offering.institutionId] ?? {
+    const institution: InstitutionProfile = resolveInstitutionRef(
+      offering.institutionId,
+    ).institution ?? {
       id: offering.institutionId,
       name: offering.institutionId,
       province: offering.province,
@@ -330,12 +403,22 @@ export function getProgramOfferingsGrouped(programId: string): {
       verificationStatus: 'Collected Program Listing',
     };
 
+    const branches =
+      institution.campuses && offering.branchIds
+        ? offering.branchIds
+            .map((bid) => institution.campuses?.find((c) => c.id === bid))
+            .filter((b): b is CampusBranch => Boolean(b))
+        : [];
+
     const resolved: ResolvedProgramOffering = {
       id: `${program.id}--${offering.institutionId}--${idx}`,
       institution,
       province: offering.province,
       sector: offering.sector,
       campusNote: offering.campusNote,
+      branchIds: offering.branchIds,
+      branches,
+      needsCampusConfirmation: offering.needsCampusConfirmation,
     };
 
     if (offering.province === 'Bataan') {
@@ -374,6 +457,10 @@ export function filterUniversityEntries(
 ): EnrichedUniversityEntry[] {
   const normalizedQuery = (options.query ?? '').trim().toLowerCase();
 
+  const normalizedInstitutionFilter = options.institutionId
+    ? resolveInstitutionRef(options.institutionId).institution?.id ?? options.institutionId
+    : undefined;
+
   return UNIVERSITY_DIRECTORY.map((entry) => {
     const program = getProgramById(entry.programId);
     if (!program) {
@@ -393,7 +480,7 @@ export function filterUniversityEntries(
       if (options.strandId && program.strandId !== options.strandId) {
         return false;
       }
-      if (options.institutionId && entry.institutionId !== options.institutionId) {
+      if (normalizedInstitutionFilter && entry.institutionId !== normalizedInstitutionFilter) {
         return false;
       }
       if (options.province && entry.province !== options.province) {
@@ -403,6 +490,12 @@ export function filterUniversityEntries(
         return false;
       }
       if (normalizedQuery) {
+        const inst = INSTITUTIONS[entry.institutionId];
+        const branchHaystack = inst?.campuses
+          ? inst.campuses
+              .map((c) => `${c.name} ${c.shortName} ${c.location}`)
+              .join(' ')
+          : '';
         const haystack = [
           entry.universityName,
           entry.province,
@@ -410,6 +503,7 @@ export function filterUniversityEntries(
           entry.location,
           entry.programOfferedLabel,
           entry.universityInfo,
+          branchHaystack,
           program.name,
           program.category,
           strand.code,
@@ -467,7 +561,11 @@ export function parseRouteHash(rawHash: string): AppRoute {
       const programParam = searchParams.get('program') ?? undefined;
       const strandParam = searchParams.get('strand') ?? undefined;
       const institutionParam = searchParams.get('institution') ?? undefined;
+      const branchParam = searchParams.get('branch') ?? undefined;
       const tabParam = searchParams.get('tab') ?? undefined;
+      const resolvedRef = institutionParam
+        ? resolveInstitutionRef(institutionParam, branchParam)
+        : {};
       return {
         view: 'universities',
         programId:
@@ -476,10 +574,8 @@ export function parseRouteHash(rawHash: string): AppRoute {
             : undefined,
         strandId:
           strandParam && isValidStrandId(strandParam) ? strandParam : undefined,
-        institutionId:
-          institutionParam && getInstitutionById(institutionParam)
-            ? institutionParam
-            : undefined,
+        institutionId: resolvedRef.institution?.id,
+        branchId: resolvedRef.branch?.id,
         tab:
           tabParam === 'institutions' ||
           tabParam === 'offerings' ||
@@ -535,6 +631,9 @@ export function buildRouteHash(route: AppRoute): string {
       }
       if (route.institutionId) {
         params.set('institution', route.institutionId);
+      }
+      if (route.branchId) {
+        params.set('branch', route.branchId);
       }
       if (route.tab === 'institutions' || route.tab === 'school-detail') {
         params.set('tab', route.tab);

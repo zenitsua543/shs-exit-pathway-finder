@@ -286,7 +286,7 @@ export function TesdaDirectoryPage({
             <span>
               {selectedTrack
                 ? `TESDA courses matched for the previous ${getStrandById(selectedTrack)?.code ?? selectedTrack.toUpperCase()} pathway`
-                : 'Verified TESDA NC II, NC III & Diploma courses in Bataan & Pampanga'}
+                : 'TESDA NC II, NC III & Diploma courses in Bataan & Pampanga'}
             </span>
             <span
               className="font-sans font-semibold tabular-nums text-[#231710]"
@@ -409,10 +409,10 @@ export function TesdaDirectoryPage({
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-5">
             <div className="text-center sm:text-left">
               <p className="font-display text-base font-bold text-[#231710]">
-                Want to know if you can study TESDA for FREE?
+                Can you study at TESDA for free?
               </p>
               <p className="mt-1 text-xs text-[#433227]">
-                Check UAQTEA (RA 10931), TWSP, STEP starter toolkits, PESFA, and the exact Grade 12 documents to bring.
+                See possible scholarships—UAQTEA (RA 10931), TWSP, STEP starter toolkits, and PESFA—plus the Grade 12 documents to bring.
               </p>
             </div>
             <button

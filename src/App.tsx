@@ -6,7 +6,9 @@ import { BottomNavBar } from './components/BottomNavBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
-import { QrPosterSheet } from './components/QrPosterModal';
+import { QrPosterModal, QrPosterSheet } from './components/QrPosterModal';
+import { TapEasterOverlay } from './components/TapEasterOverlay';
+import { SwipeTrailOverlay } from './components/SwipeTrailOverlay';
 import { LanguageProvider } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
 import {
@@ -45,8 +47,6 @@ const loadTutorialModal = () =>
   import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
 const loadUniversityDirectoryPage = () =>
   import('./components/UniversityDirectoryPage').then((m) => ({ default: m.UniversityDirectoryPage }));
-const loadQrPosterModal = () =>
-  import('./components/QrPosterModal').then((m) => ({ default: m.QrPosterModal }));
 
 
 
@@ -64,7 +64,6 @@ const StrandSelectionPage = lazy(loadStrandSelectionPage);
 const TesdaDirectoryPage = lazy(loadTesdaDirectoryPage);
 const TutorialModal = lazy(loadTutorialModal);
 const UniversityDirectoryPage = lazy(loadUniversityDirectoryPage);
-const QrPosterModal = lazy(loadQrPosterModal);
 
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
@@ -75,6 +74,7 @@ interface StudentPrefs {
   originPresetId: string;
   customOrigin: string;
   selectedSchoolByProgram: Record<string, string>;
+  selectedBranchByProgram: Record<string, string>;
 }
 
 const DEFAULT_PREFS: StudentPrefs = {
@@ -82,6 +82,7 @@ const DEFAULT_PREFS: StudentPrefs = {
   originPresetId: 'dinalupihan',
   customOrigin: '',
   selectedSchoolByProgram: {},
+  selectedBranchByProgram: {},
 };
 
 function getInitialRoute(): AppRoute {
@@ -122,6 +123,9 @@ function getInitialPrefs(): StudentPrefs {
       selectedSchoolByProgram:
         parsed.selectedSchoolByProgram ??
         DEFAULT_PREFS.selectedSchoolByProgram,
+      selectedBranchByProgram:
+        parsed.selectedBranchByProgram ??
+        DEFAULT_PREFS.selectedBranchByProgram,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -151,7 +155,7 @@ export default function App() {
       : 'https://shs-exit.vercel.app/',
   );
   const [qrTagline, setQrTagline] = useState(
-    'Scan to Plan Your Post-SHS Track, College Course & Commute',
+    'Scan to Visit the SHS Exit Website for Tracks, Courses & Schools',
   );
   const [printQrDataUrl, setPrintQrDataUrl] = useState('');
   const [printMode, setPrintMode] = useState<'family-summary' | 'qr-poster'>(
@@ -160,6 +164,7 @@ export default function App() {
 
   const [commuteOpen, setCommuteOpen] = useState(false);
   const [commuteInstitutionId, setCommuteInstitutionId] = useState<string>('bpsu');
+  const [commuteBranchId, setCommuteBranchId] = useState<string>('');
 
   const [admissionGuideOpen, setAdmissionGuideOpen] = useState(false);
   const [admissionContext, setAdmissionContext] = useState<{
@@ -174,8 +179,8 @@ export default function App() {
     QRCode.toDataURL(qrTargetUrl || 'https://shs-exit.vercel.app/', {
       width: 640,
       margin: 2,
-      color: { dark: '#231710', light: '#FFFDF9' },
-      errorCorrectionLevel: 'H',
+      color: { dark: '#000000', light: '#FFFFFF' },
+      errorCorrectionLevel: 'M',
     })
       .then((url) => {
         if (active) setPrintQrDataUrl(url);
@@ -296,8 +301,9 @@ export default function App() {
     setSavedProgramIds((prev) => toggleSavedProgramId(prev, programId));
   };
 
-  const handleOpenCommute = (institutionId = 'bpsu') => {
+  const handleOpenCommute = (institutionId = 'bpsu', branchId = '') => {
     setCommuteInstitutionId(institutionId);
+    setCommuteBranchId(branchId);
     setCommuteOpen(true);
   };
 
@@ -326,11 +332,29 @@ export default function App() {
     programId: string,
     institutionId: string,
   ) => {
+    setPrefs((prev) => {
+      const nextBranchMap = { ...prev.selectedBranchByProgram };
+      delete nextBranchMap[programId];
+      return {
+        ...prev,
+        selectedSchoolByProgram: {
+          ...prev.selectedSchoolByProgram,
+          [programId]: institutionId,
+        },
+        selectedBranchByProgram: nextBranchMap,
+      };
+    });
+  };
+
+  const handleSelectBranchForProgram = (
+    programId: string,
+    branchId: string,
+  ) => {
     setPrefs((prev) => ({
       ...prev,
-      selectedSchoolByProgram: {
-        ...prev.selectedSchoolByProgram,
-        [programId]: institutionId,
+      selectedBranchByProgram: {
+        ...prev.selectedBranchByProgram,
+        [programId]: branchId,
       },
     }));
   };
@@ -361,6 +385,7 @@ export default function App() {
               selectedPresetId={prefs.originPresetId}
               customOrigin={prefs.customOrigin}
               selectedSchoolByProgram={prefs.selectedSchoolByProgram}
+              selectedBranchByProgram={prefs.selectedBranchByProgram}
             />
           )}
         </Suspense>
@@ -376,7 +401,31 @@ export default function App() {
           </div>
         )}
 
-        <div className="flex min-h-screen flex-col text-[#231710] print:hidden">
+        {/* Stationary Global Architectural Square Grid Backdrop across the whole website */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 print:hidden"
+          style={{
+            backgroundColor: '#F5EDE0',
+            backgroundImage: [
+              'linear-gradient(to right, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
+              'linear-gradient(to bottom, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(92, 58, 33, 0.032) 1px, transparent 1px)',
+              'linear-gradient(to bottom, rgba(92, 58, 33, 0.032) 1px, transparent 1px)',
+              'radial-gradient(1050px 560px at 50% -6%, rgba(244, 180, 0, 0.16), transparent 66%)',
+              'radial-gradient(720px 520px at 94% 22%, rgba(92, 58, 33, 0.08), transparent 62%)',
+              'radial-gradient(680px 480px at 6% 56%, rgba(217, 155, 0, 0.10), transparent 64%)',
+              'linear-gradient(180deg, #FAF4EA 0%, #F3E8D8 55%, #F7F0E4 100%)',
+            ].join(', '),
+            backgroundSize:
+              '32px 32px, 32px 32px, 160px 160px, 160px 160px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
+          }}
+        />
+
+        <TapEasterOverlay />
+        <SwipeTrailOverlay />
+
+        <div className="relative z-10 flex min-h-screen flex-col text-[#231710] print:hidden">
           <Header
             currentRoute={route}
             onNavigate={navigateTo}
@@ -384,14 +433,35 @@ export default function App() {
             onStartExplore={handleStartExplore}
           />
 
-          <main className="flex-1 overflow-x-clip">
-            <AnimatePresence mode="wait" initial={false}>
+          <main className="relative flex-1 overflow-x-clip">
+            {/* Stationary Homepage Gradient + Grid Background (never animates or falls in with page content) */}
+            {route.view === 'home' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0"
+                style={{
+                  backgroundImage: [
+                    'linear-gradient(to right, rgba(244, 180, 0, 0.06) 1px, transparent 1px)',
+                    'linear-gradient(to bottom, rgba(244, 180, 0, 0.06) 1px, transparent 1px)',
+                    'linear-gradient(to right, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
+                    'linear-gradient(to bottom, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
+                    'radial-gradient(960px 480px at 50% 80px, rgba(244, 180, 0, 0.18), transparent 68%)',
+                    'linear-gradient(180deg, #25170E 0px, #3B2314 320px, #583720 600px, #7B4E2D 760px, #DFCBB0 940px, #F5EDE0 1120px, #F5EDE0 100%)',
+                  ].join(', '),
+                  backgroundSize:
+                    '32px 32px, 32px 32px, 160px 160px, 160px 160px, 100% 100%, 100% 100%',
+                }}
+              />
+            )}
+
+            <AnimatePresence mode="wait">
               <motion.div
                 key={routeKey}
                 variants={PAGE_VARIANTS}
                 initial="enter"
                 animate="center"
                 exit="exit"
+                className="relative z-10"
                 style={{ transformOrigin: '50% 0%' }}
               >
                 <Suspense fallback={<div className="min-h-[70svh]" aria-busy="true" />}>
@@ -453,6 +523,7 @@ export default function App() {
                     initialProgramId={route.programId}
                     initialStrandId={route.strandId}
                     initialInstitutionId={route.institutionId}
+                    initialBranchId={route.branchId}
                     initialTab={route.tab}
                     selectedPresetId={prefs.originPresetId}
                     customOrigin={prefs.customOrigin}
@@ -502,7 +573,7 @@ export default function App() {
                 exit="exit"
                 layout="position"
                 transition={SPRING.sheet}
-                className={`fixed right-4 z-40 ${
+                className={`fixed right-4 z-30 ${
                   hasEnteredDirectory ? 'bottom-[88px] md:bottom-4' : 'bottom-4'
                 }`}
               >
@@ -548,9 +619,11 @@ export default function App() {
             selectedPresetId={prefs.originPresetId}
             customOrigin={prefs.customOrigin}
             selectedSchoolByProgram={prefs.selectedSchoolByProgram}
+            selectedBranchByProgram={prefs.selectedBranchByProgram}
             onChangeTrack={handleChangeTrack}
             onChangeOrigin={handleChangeOrigin}
             onSelectSchoolForProgram={handleSelectSchoolForProgram}
+            onSelectBranchForProgram={handleSelectBranchForProgram}
             onOpenCommute={handleOpenCommute}
             onClose={() => setShortlistOpen(false)}
             onRemove={handleToggleSaved}
@@ -561,6 +634,7 @@ export default function App() {
           <CommutePlannerModal
             isOpen={commuteOpen}
             initialInstitutionId={commuteInstitutionId}
+            initialBranchId={commuteBranchId}
             selectedPresetId={prefs.originPresetId}
             customOrigin={prefs.customOrigin}
             onChangeOrigin={handleChangeOrigin}

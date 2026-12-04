@@ -1,7 +1,17 @@
-import { getInstitutionById, getProgramAvailabilitySummary, getStrandById } from '../utils/directory';
-import type { CollegeProgram, InstitutionProfile, StrandId } from '../types/directory';
 import {
-  buildCommutePlan,
+  getDefaultBranch,
+  getInstitutionById,
+  getProgramAvailabilitySummary,
+  getStrandById,
+} from '../utils/directory';
+import type {
+  CampusBranch,
+  CollegeProgram,
+  InstitutionProfile,
+  StrandId,
+} from '../types/directory';
+import {
+  buildCommutePlanForBranch,
   getInstitutionSupportProfile,
 } from '../utils/pathwaysExtras';
 
@@ -11,6 +21,7 @@ interface PrintableFamilySummaryProps {
   selectedPresetId: string;
   customOrigin: string;
   selectedSchoolByProgram: Record<string, string>;
+  selectedBranchByProgram?: Record<string, string>;
 }
 
 export function resolvePreferredSchool(
@@ -34,19 +45,44 @@ export function resolvePreferredSchool(
   return bataanPublic ?? activeOfferings[0];
 }
 
+export function resolvePreferredBranch(
+  program: CollegeProgram,
+  school: InstitutionProfile | undefined,
+  selectedBranchByProgram: Record<string, string> = {},
+): CampusBranch | undefined {
+  if (!school?.campuses || school.campuses.length === 0) return undefined;
+  const chosenBranchId = selectedBranchByProgram[program.id];
+  if (chosenBranchId) {
+    const match = school.campuses.find((c) => c.id === chosenBranchId);
+    if (match) return match;
+  }
+  const offering = program.offerings.find((o) => o.institutionId === school.id);
+  const firstKnownBranchId = offering?.branchIds?.[0];
+  return getDefaultBranch(school, firstKnownBranchId);
+}
+
 export function PrintableFamilySummary({
   programs,
   studentTrack,
   selectedPresetId,
   customOrigin,
   selectedSchoolByProgram,
+  selectedBranchByProgram = {},
 }: PrintableFamilySummaryProps) {
   const trackObj = getStrandById(studentTrack);
   const sampleSchool = programs[0]
     ? resolvePreferredSchool(programs[0], selectedSchoolByProgram)
     : undefined;
+  const sampleBranch = programs[0]
+    ? resolvePreferredBranch(programs[0], sampleSchool, selectedBranchByProgram)
+    : undefined;
   const originSample = sampleSchool
-    ? buildCommutePlan(customOrigin, sampleSchool, selectedPresetId).originLabel
+    ? buildCommutePlanForBranch(
+        customOrigin,
+        sampleSchool,
+        sampleBranch,
+        selectedPresetId,
+      ).originLabel
     : customOrigin.trim() || 'Bataan / Pampanga';
 
   return (
@@ -77,11 +113,21 @@ export function PrintableFamilySummary({
               program,
               selectedSchoolByProgram,
             );
+            const branch = resolvePreferredBranch(
+              program,
+              school,
+              selectedBranchByProgram,
+            );
             const support = school
               ? getInstitutionSupportProfile(school, program)
               : undefined;
             const commute = school
-              ? buildCommutePlan(customOrigin, school, selectedPresetId)
+              ? buildCommutePlanForBranch(
+                  customOrigin,
+                  school,
+                  branch,
+                  selectedPresetId,
+                )
               : undefined;
 
             return (
@@ -108,9 +154,13 @@ export function PrintableFamilySummary({
                         Target School
                       </p>
                       <p className="mt-0.5 font-medium text-[#231710]">
-                        {school.name} ({school.province} · {school.sector})
+                        {school.name}
+                        {branch ? ` — ${branch.shortName}` : ''} (
+                        {branch?.province ?? school.province} · {school.sector})
                       </p>
-                      <p className="text-[#5C4738]">{school.location}</p>
+                      <p className="text-[#5C4738]">
+                        {branch?.location ?? school.location}
+                      </p>
                     </div>
                     <div>
                       <p className="font-semibold text-[#5C3A21]">

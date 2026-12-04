@@ -175,17 +175,17 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       curriculumHeading: 'Pick your curriculum',
       btnExplore: 'Strengthened SHS',
       strengthenedSummary: 'Academic & TechPro tracks',
-      previousSummary: 'Old SHS strands',
+      previousSummary: 'Previous SHS strands',
       btnTutorial: 'Tutorial',
       btnCommute: 'Commute & Fares',
       scrollHint: 'Scroll for more',
       showcaseIntroLabel: 'Built for MMDBCSI Seniors',
       showcaseIntroTitle: 'Everything after Grade 12. In one calm guide.',
       showcaseIntroSub:
-        'Made so every student and parent can plan with real local facts—no guesswork.',
+        'Made so every student and parent can plan with local information—and know what to confirm with each school.',
       showcaseItems: [
         {
-          eyebrow: '01 · Previous Pathways & College Courses',
+          eyebrow: '01 · SHS Tracks & College Courses',
           title: 'Two strengthened tracks. 106 course profiles.',
           subtitle:
             'Explore course information and local school listings. Previous-curriculum pathway labels remain available for learners who still use them.',
@@ -201,11 +201,11 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           statValue: 'Bataan + Pampanga',
         },
         {
-          eyebrow: '03 · Real Transit & Monthly Budget',
+          eyebrow: '03 · Transit & Monthly Budget',
           title: 'Know your fare before enrollment day.',
           subtitle:
             'Type any barangay or drop your GPS pin to see jeep and bus steps, 20%-off student fares, monthly transit cost, and a Google Maps link.',
-          statLabel: 'Live Origin Routes',
+          statLabel: 'Route & Fare Estimates',
           statValue: 'Bataan ↔ Pampanga',
         },
         {
@@ -213,7 +213,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           title: 'TESDA options, letters, and family printouts.',
           subtitle:
             'Explore TESDA qualifications and possible scholarship information, generate a Letter of Intent, or print a one-page shortlist for your family. Funding depends on eligibility and available slots.',
-          statLabel: 'TESDA Tracks & Grants',
+          statLabel: 'TESDA Courses & Scholarships',
           statValue: 'Skills + Scholarship Info',
         },
       ],
@@ -286,7 +286,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       backToAllTracks: 'Browse Previous Pathways',
       saveCourse: 'Save Course',
       savedCourse: 'Saved to Shortlist',
-      applyAndLetter: 'How to Apply & Letter',
+      applyAndLetter: 'How to Apply & Letter of Intent',
       fullDirectory: 'Full School Directory',
       statTrack: 'Previous SHS Pathway',
       statFreeTuition: 'Check RA 10931 Eligibility',
@@ -297,12 +297,12 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       aboutCourseLabel: 'What This Course Is About',
       topicsLabel: "Skills & Topics You'll Study",
       availabilityLabel: 'Where You Can Study',
-      licenseCardTitle: 'Licensure, Career & Allowance Guide',
+      licenseCardTitle: 'Licensure, Careers & Costs',
       boardStatusLabel: 'Board Exam & PRC License',
       sampleCareersLabel: 'Common Careers After Graduation',
-      budgetTipLabel: 'Typical School & Living Prep',
+      budgetTipLabel: 'Typical Costs & Supplies',
       checklistTitle: 'Before You Apply (Grade 12 Checklist)',
-      checklistCta: 'How to Submit Application & Sample Letter',
+      checklistCta: 'How to Apply & Sample Letter of Intent',
       schoolsHeading: 'Colleges & Universities Offering This Course',
       provinceAll: 'All Provinces',
       sectorAll: 'All Sectors',
@@ -313,15 +313,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
     commute: {
       title: 'Commute Route & Fare Planner',
       subtitle:
-        'Enter your current location to get predicted one-way, round-trip, and monthly fares plus Google Maps transit directions.',
+        'Enter your current location to get estimated one-way, round-trip, and monthly fares plus Google Maps transit directions.',
       originTitle: '1. Your Current Location (Barangay, Street, or Landmark)',
       gpsBtn: 'Use My GPS Location',
       gpsLocating: 'Detecting GPS...',
       originPlaceholder: 'e.g., Brgy. Gabon, Abucay, Bataan or SM City Bataan',
       presetLabel:
-        'Or Quick-Pick Nearest Town / Hub (used when custom location is blank)',
+        'Or pick your nearest town or hub (used when the location above is blank)',
       destinationTitle: '2. Destination School or TESDA Training Center',
-      fareLabel: 'Predicted Fare (20% Off)',
+      fareLabel: 'Estimated Fare (20% Off)',
       roundTripPrefix: 'Back & forth:',
       monthlyPrefix: 'Monthly (20 days):',
       regularOneWayPrefix: 'Regular one-way:',
@@ -342,14 +342,14 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
   fil: {
     nav: {
       home: 'Home',
-      tracks: 'Mga Track',
+      tracks: 'Mga Track at Cluster',
       schools: 'Mga Paaralan',
       tesda: 'TESDA',
       about: 'Tungkol',
-      explore: 'Simulan ang Gabay',
+      explore: 'Tuklasin ang mga Landas',
       commute: 'Biyahe',
       searchPlaceholder: 'Maghanap ng kurso, TESDA, o paaralan...',
-      searchShortPlaceholder: 'Hanapin ang kurso o school...',
+      searchShortPlaceholder: 'Hanapin ang kurso o paaralan...',
       openMenu: 'Buksan ang menu',
       closeMenu: 'Isara ang menu',
       langToggleAria: 'Ilipat ang wika sa English',
@@ -358,7 +358,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       kicker: 'MMDBCSI · Gabay para sa Grade 12',
       heroTitle: 'Ano ang susunod pagkatapos ng SHS?',
       heroSubtitle:
-        'Tingnan ang mga kurso sa Bataan at Pampanga, mga paaralan, TESDA training options, at gabay sa pamasahe.',
+        'Tingnan ang mga kurso sa kolehiyo, mga paaralan sa Bataan at Pampanga, TESDA training options, at gabay sa pamasahe.',
       heroProofLine:
         '106 Kurso · Paaralan sa Bataan at Pampanga · TESDA',
       infographic: {
@@ -388,7 +388,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         'Ginawa upang makapagplano ang bawat estudyante at magulang gamit ang totoong lokal na impormasyon.',
       showcaseItems: [
         {
-          eyebrow: '01 · Mga Dating Pathway at Kurso sa Kolehiyo',
+          eyebrow: '01 · Mga SHS Track at Kurso sa Kolehiyo',
           title: 'Dalawang track sa strengthened SHS. 106 profile ng kurso.',
           subtitle:
             'Tingnan ang mga kurso at lokal na paaralan. Nananatili rin ang mga dating pathway label para sa mga mag-aaral na gumagamit pa nito.',
@@ -416,14 +416,14 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           title: 'Mga opsyon sa TESDA, liham pang-aplikasyon, at printout.',
           subtitle:
             'Tingnan ang mga TESDA qualification at posibleng scholarship, gumawa ng Letter of Intent, o mag-print ng buod para sa pamilya. Nakadepende ang pondo sa kwalipikasyon at available slots.',
-          statLabel: 'TESDA at Iskolarsyip',
+          statLabel: 'TESDA at Scholarship',
           statValue: 'TESDA + Scholarship Info',
         },
       ],
       closingTitle: 'Handa ka na bang pumili ng landas?',
       closingSub:
         'Tingnan ang bagong SHS tracks, mga dating pathway, kurso sa kolehiyo, TESDA, o paaralan sa itaas.',
-      closingCta: 'Tuklasin ang mga Kurso',
+      closingCta: 'Tuklasin ang mga Landas',
     },
     strands: {
       breadcrumbCurrent: 'Mga Dating SHS Pathway',
@@ -433,7 +433,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: 'Tingnan ang mga Dating SHS Pathway',
       subtitle:
         'Nananatili ang anim na dating label para sa mga mag-aaral na sakop pa ng lumang SHS curriculum. Hindi ito ang dalawang track ng strengthened curriculum.',
-      matcherBtn: 'Previous Pathway Matcher',
+      matcherBtn: 'Dating Pathway Matcher',
       searchBtn: 'Maghanap ng Kurso',
       tutorialBtn: 'Paano Gamitin',
       explorePrefix: 'Tingnan ang',
@@ -489,9 +489,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       backToAllTracks: 'Tingnan ang Dating Pathways',
       saveCourse: 'I-save ang Kurso',
       savedCourse: 'Naka-save sa Listahan',
-      applyAndLetter: 'Paano Mag-apply at Liham',
+      applyAndLetter: 'Paano Mag-apply at Letter of Intent',
       fullDirectory: 'Lahat ng Paaralan',
-      statTrack: 'Previous SHS Pathway',
+      statTrack: 'Dating SHS Pathway',
       statFreeTuition: 'Suriin ang RA 10931 Eligibility',
       statBataan: 'Sa Bataan',
       statPampanga: 'Sa Pampanga',
@@ -500,12 +500,12 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       aboutCourseLabel: 'Tungkol sa Kursong Ito',
       topicsLabel: 'Mga Pag-aaralan at Kasanayan',
       availabilityLabel: 'Kung Saan Maaaring Mag-aral',
-      licenseCardTitle: 'Board Exam, Trabaho at Gastos Guide',
+      licenseCardTitle: 'Gabay sa Board Exam, Trabaho at Gastos',
       boardStatusLabel: 'PRC Board Exam at Lisensya',
       sampleCareersLabel: 'Mga Karaniwang Trabaho Pagkatapos',
       budgetTipLabel: 'Paalala sa Gastos at Kagamitan',
       checklistTitle: 'Mga Dapat Ihanda Bago Mag-apply',
-      checklistCta: 'Paano Magpasa at Gumawa ng Application Letter',
+      checklistCta: 'Paano Mag-apply at Gumawa ng Letter of Intent',
       schoolsHeading: 'Mga Kolehiyo at Unibersidad na May Ganitong Kurso',
       provinceAll: 'Lahat ng Probinsya',
       sectorAll: 'Lahat ng Uri',

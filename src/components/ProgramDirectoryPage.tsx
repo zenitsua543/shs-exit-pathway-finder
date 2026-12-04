@@ -48,7 +48,7 @@ export function ProgramDirectoryPage({
   if (!strand) {
     return (
       <section className="mx-auto max-w-5xl px-4 py-12 text-center sm:px-6 lg:px-8">
-        <p className="text-base text-[#231710]">Selected previous-curriculum pathway was not found.</p>
+        <p className="text-base text-[#231710]">We couldn’t find that pathway.</p>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}

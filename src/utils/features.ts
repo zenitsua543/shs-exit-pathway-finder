@@ -86,12 +86,22 @@ export function searchGlobalDirectory(
 
   const institutions = Object.values(INSTITUTIONS)
     .filter((inst) => {
+      if (
+        inst.verificationStatus === 'Reported Closed / Unverified' ||
+        inst.location.toLowerCase().includes('no verified')
+      ) {
+        return false;
+      }
+      const branchHaystack = (inst.campuses ?? [])
+        .map((c) => `${c.name} ${c.shortName} ${c.province} ${c.location} ${c.summary ?? ''}`)
+        .join(' ');
       const haystack = [
         inst.name,
         inst.province,
         inst.sector,
         inst.location,
         inst.summary ?? '',
+        branchHaystack,
       ]
         .join(' ')
         .toLowerCase();
@@ -323,4 +333,31 @@ export function rankStrandsFromQuiz(
     name: strand.name,
     score: scores[strand.id],
   })).sort((a, b) => b.score - a.score);
+}
+
+export async function copyTextSafely(text: string): Promise<boolean> {
+  if (!text || typeof document === 'undefined') return false;
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea copy
+    }
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    textarea.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }

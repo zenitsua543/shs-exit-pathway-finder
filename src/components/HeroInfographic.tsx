@@ -20,6 +20,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getAllPrograms } from '../utils/directory';
 import { TESDA_PROGRAMS } from '../data/tesda';
 import { SPRING } from '../utils/motion';
+import { ZoltraakMagicCircle } from './FandomMotifs';
 
 const careerPathCount = new Set(
   TESDA_PROGRAMS.flatMap((program) => program.careerPaths),
@@ -73,12 +74,12 @@ interface CompassStation {
 }
 
 const AMBIENT_ORBIT_NODES = [
-  { label: 'STEM', x: '8%', y: '18%' },
-  { label: 'ABM', x: '88%', y: '16%' },
-  { label: 'HUMSS', x: '5%', y: '62%' },
-  { label: 'ICT & Trades', x: '86%', y: '56%' },
-  { label: 'Bataan SUCs', x: '16%', y: '86%' },
-  { label: 'NC II / III', x: '80%', y: '84%' },
+  { label: 'STEM', x: '11%', y: '14%' },
+  { label: 'ABM', x: '89%', y: '14%' },
+  { label: 'HUMSS', x: '4%', y: '38%' },
+  { label: 'ICT & Trades', x: '94%', y: '38%' },
+  { label: 'Bataan SUCs', x: '12%', y: '60%' },
+  { label: 'NC II / III', x: '88%', y: '60%' },
 ] as const;
 
 export function HeroInfographic({ children }: { children?: ReactNode }) {
@@ -143,7 +144,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
         summary:
           lang === 'fil'
             ? 'Akreditadong NC II & III sa mga training center malapit sa atin.'
-            : 'Accredited National Certificate II & III programs near Dinalupihan.',
+            : 'TESDA National Certificate II & III programs across Bataan and Pampanga.',
         Icon: GraduationCap,
       },
       {
@@ -174,6 +175,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [needleAngle, setNeedleAngle] = useState(0);
   const [userLocked, setUserLocked] = useState(false);
+  const [sealSpinCount, setSealSpinCount] = useState(0);
 
   const rotateNeedleToIndex = (targetIndex: number) => {
     const targetDeg = stations[targetIndex].angleDeg;
@@ -226,78 +228,123 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
       <figure className="relative m-0 -mb-12 flex w-full flex-col items-center justify-center overflow-visible pt-1 sm:-mb-14">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
-        {/* Expansive Outer Celestial Field & Orbiting Pathway Fragments */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 h-[330px] w-[360px] -translate-x-1/2 -translate-y-[43%] sm:h-[400px] sm:w-[640px]"
-        >
-          {/* Ambient radial golden-brown glow */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(244, 180, 0, 0.24) 0%, rgba(138, 83, 0, 0.1) 48%, transparent 76%)',
-            }}
-          />
-
-          {/* Wide multi-arc astrolabe SVG that extends outward & sinks downward */}
-          <svg viewBox="0 0 640 400" className="h-full w-full opacity-75">
-            <g stroke="#F4B400" fill="none">
-              <circle cx="320" cy="185" r="176" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="4 8" />
-              <circle cx="320" cy="185" r="146" strokeOpacity="0.22" strokeWidth="1" />
-              <ellipse cx="320" cy="185" rx="260" ry="118" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="6 6" />
-              <ellipse cx="320" cy="185" rx="220" ry="145" strokeOpacity="0.12" strokeWidth="1" transform="rotate(-14 320 185)" />
-              <ellipse cx="320" cy="185" rx="220" ry="145" strokeOpacity="0.12" strokeWidth="1" transform="rotate(14 320 185)" />
-              {/* Compass Rose Crosshairs */}
-              <line x1="60" y1="185" x2="580" y2="185" strokeOpacity="0.14" strokeDasharray="3 6" />
-              <line x1="320" y1="12" x2="320" y2="380" strokeOpacity="0.14" strokeDasharray="3 6" />
-              <line x1="160" y1="45" x2="480" y2="325" strokeOpacity="0.1" />
-              <line x1="480" y1="45" x2="160" y2="325" strokeOpacity="0.1" />
-            </g>
-            {/* Cardinal & Star Coordinate Nodes */}
-            {[
-              [145, 92],
-              [496, 88],
-              [106, 232],
-              [536, 224],
-              [208, 326],
-              [432, 328],
-            ].map(([cx, cy], idx) => (
-              <circle
-                key={idx}
-                cx={cx}
-                cy={cy}
-                r={idx % 2 === 0 ? 3.2 : 2.4}
-                fill="#F4B400"
-                fillOpacity="0.55"
-              />
-            ))}
-          </svg>
-
-          {/* Floating Pathway Micro-Tokens scattered in outer space */}
-          {AMBIENT_ORBIT_NODES.map((node, idx) => (
-            <motion.span
-              key={node.label}
-              style={{ left: node.x, top: node.y }}
-              animate={
-                reduceMotion
-                  ? undefined
-                  : { y: [0, idx % 2 === 0 ? -4 : 4, 0] }
-              }
-              transition={{
-                duration: 3.4 + idx * 0.4,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="hidden sm:inline-block absolute -translate-x-1/2 -translate-y-1/2 rounded-md border border-[#F4B400]/25 bg-[#231710]/65 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#FDE68A]/75"
-            >
-              {node.label}
-            </motion.span>
-          ))}
-        </div>
-
-        {/* Core Kinetic Compass Dial */}
+        {/* Core Kinetic Compass Dial (Outer Celestial Field + Zoltraak Circle locked to dial center) */}
         <div className="relative z-10 flex h-[212px] w-[212px] items-center justify-center sm:h-[246px] sm:w-[246px]">
+          {/* Expansive Outer Celestial Field & Architectural Linework Extending Past Viewport Edges */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[480px] w-[1560px] -translate-x-1/2 -translate-y-1/2 sm:h-[620px] sm:w-[2240px]"
+          >
+            {/* Ambient radial golden-brown glow */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 36% 48% at 50% 50%, rgba(244, 180, 0, 0.24) 0%, rgba(138, 83, 0, 0.1) 46%, transparent 74%)',
+              }}
+            />
+
+            {/* Full-span architectural astrolabe linework extending beyond screen edges (2240 x 620 centered at 1120, 310) */}
+            <svg viewBox="0 0 2240 620" className="h-full w-full">
+              <g stroke="#F4B400" fill="none">
+                {/* Sweeping horizon baselines & parallel drafting rules */}
+                <line x1="0" y1="310" x2="2240" y2="310" strokeOpacity="0.18" strokeWidth="1" strokeDasharray="5 9" />
+                <line x1="80" y1="292" x2="2160" y2="292" strokeOpacity="0.08" strokeWidth="0.9" />
+                <line x1="80" y1="328" x2="2160" y2="328" strokeOpacity="0.08" strokeWidth="0.9" />
+                <line x1="1120" y1="8" x2="1120" y2="612" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="4 8" />
+
+                {/* Extended diagonal sightlines & triangulated perspective rays */}
+                <line x1="120" y1="30" x2="2120" y2="590" strokeOpacity="0.1" strokeWidth="1" />
+                <line x1="2120" y1="30" x2="120" y2="590" strokeOpacity="0.1" strokeWidth="1" />
+                <line x1="0" y1="140" x2="2240" y2="480" strokeOpacity="0.075" strokeWidth="0.9" strokeDasharray="8 10" />
+                <line x1="2240" y1="140" x2="0" y2="480" strokeOpacity="0.075" strokeWidth="0.9" strokeDasharray="8 10" />
+
+                {/* Wide sweeping elliptical orbits extending far outside screen */}
+                <ellipse cx="1120" cy="310" rx="1020" ry="228" strokeOpacity="0.15" strokeWidth="1.1" strokeDasharray="10 8" />
+                <ellipse cx="1120" cy="310" rx="820" ry="205" strokeOpacity="0.18" strokeWidth="1" />
+                <ellipse cx="1120" cy="310" rx="620" ry="188" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="4 7" />
+                <ellipse cx="1120" cy="310" rx="920" ry="160" strokeOpacity="0.12" strokeWidth="1" transform="rotate(-9 1120 310)" />
+                <ellipse cx="1120" cy="310" rx="920" ry="160" strokeOpacity="0.12" strokeWidth="1" transform="rotate(9 1120 310)" />
+                <ellipse cx="1120" cy="310" rx="520" ry="260" strokeOpacity="0.11" strokeWidth="1" transform="rotate(-18 1120 310)" />
+                <ellipse cx="1120" cy="310" rx="520" ry="260" strokeOpacity="0.11" strokeWidth="1" transform="rotate(18 1120 310)" />
+
+                {/* Concentric outer celestial circles & degree halos */}
+                <circle cx="1120" cy="310" r="275" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="2 9" />
+                <circle cx="1120" cy="310" r="226" strokeOpacity="0.2" strokeWidth="1" />
+                <circle cx="1120" cy="310" r="184" strokeOpacity="0.22" strokeWidth="1.1" strokeDasharray="5 6" />
+                <circle cx="1120" cy="310" r="150" strokeOpacity="0.24" strokeWidth="1" />
+
+                {/* Architectural bracket arcs & side reticles */}
+                <path d="M500 185 A270 270 0 0 0 500 435" strokeOpacity="0.24" strokeWidth="1.2" />
+                <path d="M1740 185 A270 270 0 0 1 1740 435" strokeOpacity="0.24" strokeWidth="1.2" />
+                <path d="M680 120 Q880 190 940 310 Q880 430 680 500" strokeOpacity="0.14" strokeWidth="1" />
+                <path d="M1560 120 Q1360 190 1300 310 Q1360 430 1560 500" strokeOpacity="0.14" strokeWidth="1" />
+
+                {/* Delicate orbital node diamonds along outer wings */}
+                <polygon points="730,310 736,304 742,310 736,316" fill="#F4B400" fillOpacity="0.28" strokeOpacity="0.45" />
+                <polygon points="1510,310 1504,304 1498,310 1504,316" fill="#F4B400" fillOpacity="0.28" strokeOpacity="0.45" />
+                <circle cx="570" cy="310" r="4" strokeOpacity="0.34" />
+                <circle cx="1670" cy="310" r="4" strokeOpacity="0.34" />
+                <circle cx="845" cy="148" r="3" fill="#F4B400" fillOpacity="0.3" />
+                <circle cx="1395" cy="148" r="3" fill="#F4B400" fillOpacity="0.3" />
+                <circle cx="845" cy="472" r="3" fill="#F4B400" fillOpacity="0.25" />
+                <circle cx="1395" cy="472" r="3" fill="#F4B400" fillOpacity="0.25" />
+              </g>
+            </svg>
+
+            {/* Slow counter-rotating outer architectural astrolabe sweep */}
+            <motion.svg
+              viewBox="0 0 2240 620"
+              style={{ transformOrigin: '50% 50%' }}
+              initial={{ rotate: 0 }}
+              animate={reduceMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 160, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              <g stroke="#F4B400" fill="none">
+                <circle cx="1120" cy="310" r="355" strokeOpacity="0.12" strokeWidth="1" strokeDasharray="1 12" />
+                <circle cx="1120" cy="310" r="440" strokeOpacity="0.09" strokeWidth="1" strokeDasharray="16 24" />
+                <polygon points="1120,42 1352,444 888,444" strokeOpacity="0.08" strokeWidth="1" />
+                <polygon points="1120,578 1352,176 888,176" strokeOpacity="0.08" strokeWidth="1" />
+              </g>
+            </motion.svg>
+          </div>
+
+          {/* Floating Pathway Micro-Tokens framed inside desktop viewport */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[330px] w-[360px] -translate-x-1/2 -translate-y-1/2 sm:h-[400px] sm:w-[660px]"
+          >
+            {AMBIENT_ORBIT_NODES.map((node, idx) => (
+              <motion.span
+                key={node.label}
+                style={{ left: node.x, top: node.y }}
+                initial={{ y: 0 }}
+                animate={
+                  reduceMotion
+                    ? undefined
+                    : { y: [0, idx % 2 === 0 ? -4 : 4, 0] }
+                }
+                transition={{
+                  duration: 3.4 + idx * 0.4,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+                className="hidden sm:inline-block absolute -translate-x-1/2 -translate-y-1/2 rounded-md border border-[#F4B400]/25 bg-[#231710]/65 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#FDE68A]/75"
+              >
+                {node.label}
+              </motion.span>
+            ))}
+          </div>
+
+          {/* Exact Zoltraak Sacred Circle centered dead-on behind the rotating compass dial (3 concentric animated layers) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[242px] w-[242px] -translate-x-1/2 -translate-y-1/2 opacity-75 sm:h-[282px] sm:w-[282px]"
+          >
+            <ZoltraakMagicCircle className="h-full w-full drop-shadow-[0_0_16px_rgba(244,180,0,0.34)]" />
+          </div>
+
           {/* Base Degree Ring & Compass Crosshairs */}
           <svg
             viewBox="0 0 280 280"
@@ -338,6 +385,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
           <motion.div
             aria-hidden="true"
             style={{ transformOrigin: '50% 50%' }}
+            initial={{ rotate: 0 }}
             animate={reduceMotion ? undefined : { rotate: 360 }}
             transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
             className="pointer-events-none absolute inset-0"
@@ -370,6 +418,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
           <motion.div
             aria-hidden="true"
             style={{ transformOrigin: '50% 50%' }}
+            initial={{ rotate: 0 }}
             animate={reduceMotion ? undefined : { rotate: -360 }}
             transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
             className="pointer-events-none absolute inset-0"
@@ -424,13 +473,35 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             </svg>
           </motion.div>
 
-          {/* Center MMDBCSI Seal */}
-          <div className="relative z-10 flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-[#F4B400] bg-[#FAF4E8] text-[#231710] shadow-[0_0_26px_rgba(244,180,0,0.48)] sm:h-[72px] sm:w-[72px]">
+          {/* Center MMDBCSI Seal (tapping triggers subtle silent spin + star shimmer) */}
+          <motion.button
+            type="button"
+            onClick={() => setSealSpinCount((c) => c + 1)}
+            whileTap={{ scale: 0.92 }}
+            animate={
+              reduceMotion
+                ? undefined
+                : { rotate: sealSpinCount * 360 }
+            }
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Grade 12 pathway seal"
+            className="relative z-10 flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-[#F4B400] bg-[#FAF4E8] text-[#231710] shadow-[0_0_26px_rgba(244,180,0,0.48)] transition-shadow hover:shadow-[0_0_32px_rgba(56,189,248,0.45),0_0_24px_rgba(244,180,0,0.55)] sm:h-[72px] sm:w-[72px]"
+          >
+            {sealSpinCount > 0 && !reduceMotion && (
+              <motion.span
+                key={sealSpinCount}
+                aria-hidden="true"
+                initial={{ scale: 0.85, opacity: 0.85 }}
+                animate={{ scale: 1.55, opacity: 0 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#38BDF8]"
+              />
+            )}
             <GraduationCap className="h-5 w-5 text-[#5C3A21] sm:h-6 sm:w-6" aria-hidden="true" />
             <span className="mt-0.5 font-display text-[9px] font-extrabold tracking-wider uppercase text-[#5C3A21]">
               Grade 12
             </span>
-          </div>
+          </motion.button>
 
           {/* 5 Radial Orbital Beacon Buttons */}
           {stations.map((station, idx) => {

@@ -24,6 +24,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { ShowcaseArtwork } from './StrandArtwork';
 import { HeroInfographic } from './HeroInfographic';
 import { getAllPrograms } from '../utils/directory';
+import { copyTextSafely } from '../utils/features';
 import {
   DEVELOPER_CREDITS,
   buildDeveloperMailto,
@@ -126,13 +127,8 @@ export function HomePage({
   const handleSharePortal = async () => {
     const shareUrl =
       typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
-    try {
-      if (navigator.clipboard && shareUrl) {
-        await navigator.clipboard.writeText(shareUrl);
-      }
-      setLinkCopied(true);
-      window.setTimeout(() => setLinkCopied(false), 2600);
-    } catch {
+    const ok = await copyTextSafely(shareUrl);
+    if (ok) {
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2600);
     }
@@ -140,24 +136,6 @@ export function HomePage({
 
   return (
     <div className="relative overflow-x-clip">
-      {/* Continuous top-to-bottom Brown -> Warm Parchment gradient + Square Architectural Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage: [
-            'linear-gradient(to right, rgba(244, 180, 0, 0.085) 1px, transparent 1px)',
-            'linear-gradient(to bottom, rgba(244, 180, 0, 0.085) 1px, transparent 1px)',
-            'linear-gradient(to right, rgba(92, 58, 33, 0.095) 1px, transparent 1px)',
-            'linear-gradient(to bottom, rgba(92, 58, 33, 0.095) 1px, transparent 1px)',
-            'radial-gradient(960px 480px at 50% 80px, rgba(244, 180, 0, 0.18), transparent 68%)',
-            'linear-gradient(180deg, #25170E 0px, #3B2314 320px, #583720 600px, #7B4E2D 760px, #DFCBB0 940px, #F5EDE0 1120px, #F5EDE0 100%)',
-          ].join(', '),
-          backgroundSize:
-            '32px 32px, 32px 32px, 160px 160px, 160px 160px, 100% 100%, 100% 100%',
-        }}
-      />
-
       {/* Full-Viewport Mobile-First Opening Screen: Unboxed Compass -> Pick Your Curriculum -> Compact Strip */}
       <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-5xl flex-col justify-between px-4 pt-3 pb-5 sm:px-6 sm:pt-5 sm:pb-7 lg:px-8">
         <motion.div
@@ -340,7 +318,7 @@ export function HomePage({
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.25 }}
-                  className="grid items-center gap-6 rounded-[30px] border border-[#5C3A21]/12 bg-[#FFFDF9]/92 p-6 sm:grid-cols-12 sm:p-9 shadow-[0_10px_28px_-16px_rgba(35,23,16,0.12)]"
+                  className="group grid items-center gap-6 rounded-[30px] border border-[#5C3A21]/12 bg-[#FFFDF9]/92 p-6 sm:grid-cols-12 sm:p-9 shadow-[0_10px_28px_-16px_rgba(35,23,16,0.12)]"
                 >
                   <div
                     className={`sm:col-span-5 ${
@@ -416,7 +394,7 @@ export function HomePage({
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#5C3A21]/10 pb-5">
               <div>
                 <p className="font-sans text-xs font-bold uppercase tracking-wider text-[#8A5300]">
-                  {lang === 'fil' ? 'Suporta at Rating ng Komunidad' : 'Community Feedback & Support Us'}
+                  {lang === 'fil' ? 'Suporta at Rating ng Komunidad' : 'Community Feedback & Support'}
                 </p>
                 <h2
                   id="home-feedback-heading"
@@ -481,7 +459,7 @@ export function HomePage({
                     </span>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-display text-base font-bold text-[#231710]">
-                        {lang === 'fil' ? 'Suportahan ang SHS Exit' : 'Support Us & Share SHS Exit'}
+                        {lang === 'fil' ? 'Suportahan ang SHS Exit' : 'Share & Support SHS Exit'}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-[#433227]">
                         Built by <strong className="text-[#231710]">{DEVELOPER_CREDITS.section}</strong> of {DEVELOPER_CREDITS.schoolShort}. Help more seniors discover this free guide by sharing it or posting our printable school QR banner.
@@ -495,12 +473,12 @@ export function HomePage({
                           {linkCopied ? (
                             <>
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Portal Link Copied!</span>
+                              <span>Link Copied!</span>
                             </>
                           ) : (
                             <>
                               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Share Portal Link</span>
+                              <span>Share SHS Exit</span>
                             </>
                           )}
                         </button>
@@ -517,7 +495,7 @@ export function HomePage({
                           onClick={onOpenAbout}
                           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
                         >
-                          <span>Credits &amp; About Team</span>
+                          <span>Credits &amp; Team</span>
                         </button>
                       </div>
                     </div>
@@ -645,7 +623,7 @@ export function HomePage({
                     className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
                   >
                     <Send className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
-                    <span>Post Feedback</span>
+                    <span>Submit Feedback</span>
                   </button>
                   <a
                     href={buildDeveloperMailto({
@@ -657,7 +635,7 @@ export function HomePage({
                     className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
                   >
                     <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Email Dev</span>
+                    <span>Email the Team</span>
                   </a>
                 </div>
               </form>
