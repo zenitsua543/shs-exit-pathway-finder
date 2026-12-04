@@ -67,15 +67,15 @@ export function subscribeTapSoundPref(cb: (enabled: boolean) => void): () => voi
 }
 
 export function getTapStyle(): TapStyleOption {
-  if (typeof window === 'undefined') return 'ring';
+  if (typeof window === 'undefined') return 'compass'; // Default to Star
   try {
     const raw = window.localStorage.getItem(TAP_STYLE_KEY);
     if (raw === 'none' || raw === 'ring' || raw === 'dot' || raw === 'compass') {
       return raw;
     }
-    return 'ring';
+    return 'compass';
   } catch {
-    return 'ring';
+    return 'compass';
   }
 }
 
@@ -104,7 +104,7 @@ export function subscribeTapStylePref(cb: (style: TapStyleOption) => void): () =
 }
 
 export function getSwipeStyle(): SwipeStyleOption {
-  if (typeof window === 'undefined') return 'sparkles';
+  if (typeof window === 'undefined') return 'sparkles'; // Default to Spark
   try {
     const raw = window.localStorage.getItem(SWIPE_STYLE_KEY);
     if (raw === 'sparkles' || raw === 'dust' || raw === 'crystal' || raw === 'off') {
