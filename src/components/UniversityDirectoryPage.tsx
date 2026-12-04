@@ -48,6 +48,7 @@ import {
   getInstitutionSupportProfile,
 } from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
+import { CampusMapSection } from './CampusMapSection';
 
 interface UniversityDirectoryPageProps {
   initialProgramId?: string;
@@ -1451,7 +1452,14 @@ export function UniversityDirectoryPage({
             </>
           ) : (
             <>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
+              <div className="mt-6">
+                <CampusMapSection
+                  onSelectInstitution={(id) => handleOpenSchoolDetail(id)}
+                  onOpenCommute={(id) => onOpenCommute(id)}
+                />
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
                 <span>
                   Tap any school to open its School Profile tab (contacts, admissions requirements, fares &amp; courses)
                 </span>

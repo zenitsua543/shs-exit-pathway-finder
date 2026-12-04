@@ -8,7 +8,6 @@ import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
 import { QrPosterModal, QrPosterSheet } from './components/QrPosterModal';
 import { TapEasterOverlay } from './components/TapEasterOverlay';
-import { SwipeTrailOverlay } from './components/SwipeTrailOverlay';
 import { LanguageProvider } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
 import {
@@ -423,7 +422,6 @@ export default function App() {
         />
 
         <TapEasterOverlay />
-        <SwipeTrailOverlay />
 
         <div className="relative z-10 flex min-h-screen flex-col text-[#231710] print:hidden">
           <Header

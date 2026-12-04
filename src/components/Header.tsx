@@ -5,16 +5,12 @@ import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { buildRouteHash } from '../utils/directory';
 import {
-  getSwipeStyle,
   getTapStyle,
   isTapSoundEnabled,
-  setSwipeStyle,
   setTapSoundEnabled,
   setTapStyle,
-  subscribeSwipeStylePref,
   subscribeTapSoundPref,
   subscribeTapStylePref,
-  type SwipeStyleOption,
   type TapStyleOption,
 } from '../utils/tapSound';
 import {
@@ -44,12 +40,10 @@ export function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(isTapSoundEnabled);
   const [tapStyle, setTapStyleState] = useState<TapStyleOption>(getTapStyle);
-  const [swipeStyle, setSwipeStyleState] = useState<SwipeStyleOption>(getSwipeStyle);
   const { lang, setLang, t } = useLanguage();
 
   useEffect(() => subscribeTapSoundPref(setSoundEnabled), []);
   useEffect(() => subscribeTapStylePref(setTapStyleState), []);
-  useEffect(() => subscribeSwipeStylePref(setSwipeStyleState), []);
 
   const handleToggleSound = () => {
     const next = !soundEnabled;
@@ -388,32 +382,7 @@ export function Header({
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-white/15 bg-[#3A2312] p-2.5 text-xs text-[#FDF6EC]">
-                    <div className="mb-1.5 text-center font-semibold text-[#F4B400]">Swipe Trail Style</div>
-                    <div className="grid grid-cols-4 gap-1">
-                      {(
-                        [
-                          { id: 'sparkles', label: 'Spark' },
-                          { id: 'dust', label: 'Dust' },
-                          { id: 'crystal', label: 'Crystal' },
-                          { id: 'off', label: 'Off' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setSwipeStyle(opt.id)}
-                          className={`rounded-xl py-1.5 text-center font-bold transition-colors ${
-                            swipeStyle === opt.id
-                              ? 'bg-[#F4B400] text-[#231710]'
-                              : 'bg-white/5 text-[#FDF6EC]/80 hover:bg-white/15'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+
 
                   <motion.button
                     type="button"

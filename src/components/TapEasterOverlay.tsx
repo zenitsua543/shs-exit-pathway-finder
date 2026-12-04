@@ -21,27 +21,31 @@ export function TapEasterOverlay() {
   useEffect(() => {
     let startX = 0;
     let startY = 0;
-    let isSwipe = false;
+    let startTime = 0;
+    let hasMoved = false;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       startX = event.clientX;
       startY = event.clientY;
-      isSwipe = false;
+      startTime = Date.now();
+      hasMoved = false;
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (isSwipe) return;
       const dx = Math.abs(event.clientX - startX);
       const dy = Math.abs(event.clientY - startY);
-      if (dx > 12 || dy > 12) {
-        isSwipe = true; // User is scrolling or swiping, cancel tap animation
+      if (dx > 8 || dy > 8) {
+        hasMoved = true;
       }
     };
 
     const handlePointerUp = (event: PointerEvent) => {
-      if (isSwipe) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const duration = Date.now() - startTime;
+
+      // STRICT SWIPE / SCROLL GUARD: If user swiped, scrolled, dragged, or held too long, do NOT trigger tap animation
+      if (hasMoved || duration > 280) return;
 
       const target = event.target instanceof Element ? event.target : null;
       const isControl = Boolean(

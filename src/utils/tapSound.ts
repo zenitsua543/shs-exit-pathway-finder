@@ -2,11 +2,8 @@ const SOUND_PREF_KEY = 'shs_exit_tap_sound_enabled';
 const SOUND_EVENT_NAME = 'shs-exit-sound-pref';
 const TAP_STYLE_KEY = 'shs_exit_tap_style';
 const TAP_STYLE_EVENT_NAME = 'shs-exit-tap-style-pref';
-const SWIPE_STYLE_KEY = 'shs_exit_swipe_style';
-const SWIPE_STYLE_EVENT_NAME = 'shs-exit-swipe-style-pref';
 
 export type TapStyleOption = 'none' | 'ring' | 'dot' | 'compass';
-export type SwipeStyleOption = 'sparkles' | 'dust' | 'crystal' | 'off';
 
 let sharedAudioCtx: AudioContext | null = null;
 
@@ -67,7 +64,7 @@ export function subscribeTapSoundPref(cb: (enabled: boolean) => void): () => voi
 }
 
 export function getTapStyle(): TapStyleOption {
-  if (typeof window === 'undefined') return 'compass'; // Default to Star
+  if (typeof window === 'undefined') return 'compass';
   try {
     const raw = window.localStorage.getItem(TAP_STYLE_KEY);
     if (raw === 'none' || raw === 'ring' || raw === 'dot' || raw === 'compass') {
@@ -101,43 +98,6 @@ export function subscribeTapStylePref(cb: (style: TapStyleOption) => void): () =
   };
   window.addEventListener(TAP_STYLE_EVENT_NAME, handler);
   return () => window.removeEventListener(TAP_STYLE_EVENT_NAME, handler);
-}
-
-export function getSwipeStyle(): SwipeStyleOption {
-  if (typeof window === 'undefined') return 'sparkles'; // Default to Spark
-  try {
-    const raw = window.localStorage.getItem(SWIPE_STYLE_KEY);
-    if (raw === 'sparkles' || raw === 'dust' || raw === 'crystal' || raw === 'off') {
-      return raw;
-    }
-    return 'sparkles';
-  } catch {
-    return 'sparkles';
-  }
-}
-
-export function setSwipeStyle(style: SwipeStyleOption): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(SWIPE_STYLE_KEY, style);
-  } catch {
-    // Ignore storage errors
-  }
-  window.dispatchEvent(new CustomEvent(SWIPE_STYLE_EVENT_NAME, { detail: style }));
-}
-
-export function subscribeSwipeStylePref(cb: (style: SwipeStyleOption) => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const handler = (event: Event) => {
-    const custom = event as CustomEvent<SwipeStyleOption>;
-    if (custom.detail) {
-      cb(custom.detail);
-    } else {
-      cb(getSwipeStyle());
-    }
-  };
-  window.addEventListener(SWIPE_STYLE_EVENT_NAME, handler);
-  return () => window.removeEventListener(SWIPE_STYLE_EVENT_NAME, handler);
 }
 
 /**
