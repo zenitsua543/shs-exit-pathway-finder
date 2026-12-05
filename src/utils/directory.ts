@@ -125,6 +125,40 @@ export function getCategoriesByStrand(strandId: StrandId): string[] {
   return categories;
 }
 
+export type StrandFamily = 'academic' | 'tvl' | 'sports';
+
+export function getStrandFamily(strandId: StrandId): StrandFamily {
+  if (strandId === 'he' || strandId === 'ict') {
+    return 'tvl';
+  }
+  if (strandId === 'sports') {
+    return 'sports';
+  }
+  return 'academic';
+}
+
+export function filterStrandsByFamily(
+  family: 'all' | StrandFamily,
+): readonly ShsStrand[] {
+  if (family === 'all') {
+    return SHS_STRANDS;
+  }
+  return SHS_STRANDS.filter((strand) => getStrandFamily(strand.id) === family);
+}
+
+export function getStrandSummaryStats(strandId: StrandId): {
+  courseCount: number;
+  tesdaCount: number;
+  topCategories: string[];
+} {
+  const courseCount = getProgramsByStrand(strandId).length;
+  const tesdaCount = TESDA_PROGRAMS.filter((prog) =>
+    prog.alignedTracks.includes(strandId),
+  ).length;
+  const topCategories = getCategoriesByStrand(strandId).slice(0, 3);
+  return { courseCount, tesdaCount, topCategories };
+}
+
 export function getProgramsByStrandAndCategory(
   strandId: StrandId,
   category = '',

@@ -21,7 +21,6 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import campusCourtyardPhoto from '../assets/images/hero_academic_courtyard_1795886928247.jpg';
 import { RESEARCH_PROJECT_INFO } from '../data/directory';
 import { PEAC_OVERVIEW } from '../data/peac';
 import type { AppRoute } from '../types/directory';
@@ -148,9 +147,9 @@ export function AboutProjectPage({
         <div className="grid md:grid-cols-12">
           <div className="relative min-h-[220px] bg-[#3A2312] md:col-span-5">
             <img
-              src={campusCourtyardPhoto}
-              alt="Students studying in the sunlit Mother Margherita De Brincat Catholic School campus courtyard"
-              className="h-full w-full object-cover"
+              src="/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg"
+              alt="Mother Margherita De Brincat Catholic School, Inc. campus facade in Tucop, Dinalupihan, Bataan"
+              className="h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#231710]/80 via-[#231710]/20 to-transparent" />
             <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 text-white">
@@ -312,7 +311,7 @@ export function AboutProjectPage({
       </article>
 
       <div className="mt-7 grid gap-6 md:grid-cols-2">
-        <article className="rounded-[28px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_12px_28px_-16px_rgba(35,23,16,0.14)]">
+        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
             <GraduationCap className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
@@ -343,7 +342,7 @@ export function AboutProjectPage({
           </dl>
         </article>
 
-        <article className="rounded-[28px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_12px_28px_-16px_rgba(35,23,16,0.14)]">
+        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
             <Route className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
@@ -386,7 +385,7 @@ export function AboutProjectPage({
           </ol>
         </article>
 
-        <article className="rounded-[28px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_12px_28px_-16px_rgba(35,23,16,0.14)]">
+        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
             <HelpCircle className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
@@ -411,7 +410,7 @@ export function AboutProjectPage({
           </div>
         </article>
 
-        <article className="rounded-[28px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_12px_28px_-16px_rgba(35,23,16,0.14)]">
+        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
             <FolderGit2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">

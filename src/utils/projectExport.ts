@@ -32,6 +32,10 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
   isText?: boolean;
 }> = [
   {
+    zipPath: 'public/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg',
+    fetchUrl: '/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg',
+  },
+  {
     zipPath: 'public/assets/aistudio/received_4648486112095613_047fcebd.webp',
     fetchUrl: '/assets/aistudio/received_4648486112095613_047fcebd.webp',
   },

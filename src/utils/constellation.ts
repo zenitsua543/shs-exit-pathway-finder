@@ -1,0 +1,728 @@
+export type ConstellationCategoryId =
+  | 'academic'
+  | 'techpro'
+  | 'college'
+  | 'tesda'
+  | 'careers'
+  | 'strand';
+
+export const CONSTELLATION_CATEGORY_IDS: readonly ConstellationCategoryId[] = [
+  'academic',
+  'techpro',
+  'college',
+  'tesda',
+  'careers',
+  'strand',
+] as const;
+
+/**
+ * Uneven orbital radii (px in 340x380 viewBox) so the 6 main stars read as a
+ * hand-drawn star map rather than a rigid geometric hexagon.
+ */
+export const STAR_ORBIT_RADII: readonly number[] = [
+  104, // Academic
+  96,  // TechPro
+  108, // College
+  94,  // TESDA
+  106, // Careers
+  98,  // Strand
+] as const;
+
+export const EMBLEM_CENTER = { x: 170, y: 190 } as const;
+
+/**
+ * Signed shortest angular difference (degrees in [-180, 180]) from `fromDeg` to `toDeg`.
+ */
+export function wrapAngleDelta(fromDeg: number, toDeg: number): number {
+  const diff = (((toDeg - fromDeg) % 360) + 540) % 360 - 180;
+  return diff;
+}
+
+/**
+ * Clockwise compass angle in [0, 360) from 12 o'clock zenith given vector (dx, dy) from wheel center.
+ */
+export function getPointerAngleDeg(dx: number, dy: number): number {
+  return (((Math.atan2(dy, dx) * 180) / Math.PI + 90) % 360 + 360) % 360;
+}
+
+/**
+ * Advances wheel spin rotation under exponential angular inertia damping.
+ */
+export function stepWheelInertia(
+  groupRotationDeg: number,
+  angularVelocityDegPerSec: number,
+  dtSec: number,
+  dampingRate = 3.1,
+): { groupRotationDeg: number; angularVelocityDegPerSec: number } {
+  if (dtSec <= 0 || Math.abs(angularVelocityDegPerSec) < 0.01) {
+    return {
+      groupRotationDeg,
+      angularVelocityDegPerSec: 0,
+    };
+  }
+  const decay = Math.exp(-dampingRate * dtSec);
+  const nextVelocity = angularVelocityDegPerSec * decay;
+  const avgVelocity = (angularVelocityDegPerSec + nextVelocity) * 0.5;
+  return {
+    groupRotationDeg: groupRotationDeg + avgVelocity * dtSec,
+    angularVelocityDegPerSec: Math.abs(nextVelocity) < 1.2 ? 0 : nextVelocity,
+  };
+}
+
+/**
+ * Given the constellation group rotation angle (deg), returns the star index
+ * (0..5) currently closest to the top zenith (0 deg).
+ */
+export function getNearestTopStarIndex(groupRotationDeg: number): number {
+  let bestIndex = 0;
+  let bestAbs = Infinity;
+  for (let i = 0; i < CONSTELLATION_CATEGORY_IDS.length; i += 1) {
+    const absDelta = Math.abs(wrapAngleDelta(i * 60 + groupRotationDeg, 0));
+    if (absDelta < bestAbs) {
+      bestAbs = absDelta;
+      bestIndex = i;
+    }
+  }
+  return bestIndex;
+}
+
+/**
+ * Target constellation group rotation angle that brings `starIndex` to top zenith (0 deg)
+ * via shortest path from `currentRotationDeg`.
+ */
+export function getTargetRotationForStar(
+  currentRotationDeg: number,
+  starIndex: number,
+): number {
+  const normalizedTarget = -starIndex * 60;
+  return currentRotationDeg + wrapAngleDelta(currentRotationDeg, normalizedTarget);
+}
+
+/**
+ * Frame-rate-independent exponential smoothing toward `target`.
+ */
+export function expApproach(
+  current: number,
+  target: number,
+  ratePerSec: number,
+  dtSec: number,
+): number {
+  if (dtSec <= 0) return current;
+  const factor = 1 - Math.exp(-ratePerSec * dtSec);
+  return current + (target - current) * factor;
+}
+
+/**
+ * Cosine ease-in-out curve for particle travel along [0, 1].
+ */
+export function easeCosine01(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamped);
+}
+
+/**
+ * Sine bell fade in/out along [0, 1] (0 at endpoints, 1 at center).
+ */
+export function fadeSine01(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return Math.sin(Math.PI * clamped);
+}
+
+/**
+ * Evaluates a point (x, y) on a tilted ellipse centered at (cx, cy).
+ */
+export function pointOnTiltedEllipse(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  tiltDeg: number,
+  orbitRad: number,
+): { x: number; y: number } {
+  const lx = rx * Math.cos(orbitRad);
+  const ly = ry * Math.sin(orbitRad);
+  const rad = (tiltDeg * Math.PI) / 180;
+  const cosT = Math.cos(rad);
+  const sinT = Math.sin(rad);
+  return {
+    x: cx + lx * cosT - ly * sinT,
+    y: cy + lx * sinT + ly * cosT,
+  };
+}
+
+/**
+ * Evaluates a point (x, y) along a quadratic Bezier curve p0 -> p1 -> p2 for t in [0, 1].
+ */
+export function pointOnQuadBezier(
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+  t: number,
+): { x: number; y: number } {
+  const u = 1 - t;
+  return {
+    x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+    y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y,
+  };
+}
+
+export type SkyLabelAnchor = 'start' | 'end' | 'middle';
+
+export interface SkyDotPlacement {
+  x: number;
+  y: number;
+  labelAnchor: SkyLabelAnchor;
+  labelDx: number;
+  labelDy: number;
+}
+
+export type SkySectorId = 'nne' | 'east' | 'sse' | 'ssw' | 'west' | 'nnw';
+
+export interface SkySectorSlot {
+  id: string;
+  sectorIndex: number;
+  sectorId: SkySectorId;
+  slotIndex: number; // 0..5 within sector
+  desktop: SkyDotPlacement;
+  mobile: SkyDotPlacement;
+  /** Parent slot index in same sector (null => tethered directly to active main star) */
+  parentSlotIndex: number | null;
+  /** Optional subtle chord line to another slot index in the same sector */
+  chordToSlotIndex?: number;
+}
+
+export interface SkySectorDefinition {
+  sectorIndex: number;
+  id: SkySectorId;
+  baseAngleDeg: number;
+  slots: readonly SkySectorSlot[];
+}
+
+export interface SkySectorEdge {
+  id: string;
+  fromSlotIndex: number | null; // null => starts at active main star
+  toSlotIndex: number;
+  order: number;
+  isChord: boolean;
+}
+
+export interface CategoryNodeItem {
+  id: string;
+  label: string;
+  shortLabel: string;
+  hrefHash: string;
+}
+
+/**
+ * Six directional sky constellation clusters arranged across the full circumference
+ * (NNE, East, SSE, SSW, West, NNW), leaving the lower center open for hero copy.
+ * Any illuminated main star dynamically links to whichever sector is closest to its
+ * current wheel angle and swaps those sky dots' names to its category items.
+ */
+export const SKY_SECTORS: readonly SkySectorDefinition[] = [
+  // Sector 0: +32 deg — Upper-Right / NNE Wing
+  {
+    sectorIndex: 0,
+    id: 'nne',
+    baseAngleDeg: 32,
+    slots: [
+      {
+        id: 'nne-0',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 0,
+        desktop: { x: 256, y: 52, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 252, y: 46, labelAnchor: 'middle', labelDx: 0, labelDy: -8 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'nne-1',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 1,
+        desktop: { x: 326, y: 22, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 310, y: 20, labelAnchor: 'end', labelDx: -7, labelDy: -6 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'nne-2',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 2,
+        desktop: { x: 404, y: 50, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 356, y: 56, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 3,
+      },
+      {
+        id: 'nne-3',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 3,
+        desktop: { x: 324, y: 92, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 314, y: 94, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'nne-4',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 4,
+        desktop: { x: 416, y: 112, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 364, y: 118, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'nne-5',
+        sectorIndex: 0,
+        sectorId: 'nne',
+        slotIndex: 5,
+        desktop: { x: 472, y: 74, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 382, y: 84, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 2,
+      },
+    ],
+  },
+
+  // Sector 1: +84 deg — Far-Right / East Wing
+  {
+    sectorIndex: 1,
+    id: 'east',
+    baseAngleDeg: 84,
+    slots: [
+      {
+        id: 'east-0',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 0,
+        desktop: { x: 330, y: 172, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 328, y: 172, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'east-1',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 1,
+        desktop: { x: 406, y: 156, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 364, y: 156, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'east-2',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 2,
+        desktop: { x: 484, y: 178, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 392, y: 190, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 4,
+      },
+      {
+        id: 'east-3',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 3,
+        desktop: { x: 358, y: 218, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 336, y: 214, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'east-4',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 4,
+        desktop: { x: 448, y: 228, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 374, y: 234, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'east-5',
+        sectorIndex: 1,
+        sectorId: 'east',
+        slotIndex: 5,
+        desktop: { x: 518, y: 214, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 402, y: 256, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 4,
+      },
+    ],
+  },
+
+  // Sector 2: +134 deg — Southeast / Lower-Right Wing
+  {
+    sectorIndex: 2,
+    id: 'sse',
+    baseAngleDeg: 134,
+    slots: [
+      {
+        id: 'sse-0',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 0,
+        desktop: { x: 294, y: 282, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 292, y: 278, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'sse-1',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 1,
+        desktop: { x: 368, y: 272, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 344, y: 268, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'sse-2',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 2,
+        desktop: { x: 448, y: 298, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 376, y: 300, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 3,
+      },
+      {
+        id: 'sse-3',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 3,
+        desktop: { x: 326, y: 328, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 306, y: 318, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'sse-4',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 4,
+        desktop: { x: 414, y: 338, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 356, y: 332, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'sse-5',
+        sectorIndex: 2,
+        sectorId: 'sse',
+        slotIndex: 5,
+        desktop: { x: 274, y: 342, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 260, y: 332, labelAnchor: 'end', labelDx: -8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+    ],
+  },
+
+  // Sector 3: -134 deg (226 deg) — Southwest / Lower-Left Wing
+  {
+    sectorIndex: 3,
+    id: 'ssw',
+    baseAngleDeg: -134,
+    slots: [
+      {
+        id: 'ssw-0',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 0,
+        desktop: { x: 48, y: 286, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 50, y: 280, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'ssw-1',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 1,
+        desktop: { x: -28, y: 274, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -4, y: 268, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'ssw-2',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 2,
+        desktop: { x: -112, y: 304, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -36, y: 302, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 4,
+      },
+      {
+        id: 'ssw-3',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 3,
+        desktop: { x: 16, y: 330, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 32, y: 318, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'ssw-4',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 4,
+        desktop: { x: -72, y: 340, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -18, y: 332, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'ssw-5',
+        sectorIndex: 3,
+        sectorId: 'ssw',
+        slotIndex: 5,
+        desktop: { x: 70, y: 342, labelAnchor: 'start', labelDx: 9, labelDy: 3 },
+        mobile: { x: 78, y: 332, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+    ],
+  },
+
+  // Sector 4: -84 deg (276 deg) — Far-Left / West Wing
+  {
+    sectorIndex: 4,
+    id: 'west',
+    baseAngleDeg: -84,
+    slots: [
+      {
+        id: 'west-0',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 0,
+        desktop: { x: 12, y: 174, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 14, y: 174, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'west-1',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 1,
+        desktop: { x: -64, y: 154, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -22, y: 156, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'west-2',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 2,
+        desktop: { x: -144, y: 178, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -50, y: 190, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 3,
+      },
+      {
+        id: 'west-3',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 3,
+        desktop: { x: -16, y: 220, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 4, y: 218, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'west-4',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 4,
+        desktop: { x: -104, y: 232, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -34, y: 238, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'west-5',
+        sectorIndex: 4,
+        sectorId: 'west',
+        slotIndex: 5,
+        desktop: { x: -178, y: 214, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -58, y: 258, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 4,
+      },
+    ],
+  },
+
+  // Sector 5: -32 deg (328 deg) — Upper-Left / NNW Crown
+  {
+    sectorIndex: 5,
+    id: 'nnw',
+    baseAngleDeg: -32,
+    slots: [
+      {
+        id: 'nnw-0',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 0,
+        desktop: { x: 84, y: 54, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 88, y: 48, labelAnchor: 'middle', labelDx: 0, labelDy: -8 },
+        parentSlotIndex: null,
+      },
+      {
+        id: 'nnw-1',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 1,
+        desktop: { x: 14, y: 22, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 30, y: 20, labelAnchor: 'start', labelDx: 7, labelDy: -6 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'nnw-2',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 2,
+        desktop: { x: -68, y: 52, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -16, y: 56, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 1,
+        chordToSlotIndex: 3,
+      },
+      {
+        id: 'nnw-3',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 3,
+        desktop: { x: 16, y: 94, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: 26, y: 96, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 0,
+      },
+      {
+        id: 'nnw-4',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 4,
+        desktop: { x: -76, y: 114, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -24, y: 120, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 3,
+      },
+      {
+        id: 'nnw-5',
+        sectorIndex: 5,
+        sectorId: 'nnw',
+        slotIndex: 5,
+        desktop: { x: -136, y: 74, labelAnchor: 'end', labelDx: -9, labelDy: 3 },
+        mobile: { x: -44, y: 84, labelAnchor: 'start', labelDx: 8, labelDy: 3 },
+        parentSlotIndex: 2,
+      },
+    ],
+  },
+] as const;
+
+export function getAllSkySlots(): readonly SkySectorSlot[] {
+  return SKY_SECTORS.flatMap((sector) => sector.slots);
+}
+
+/**
+ * Given any main star's current world angle (deg from top 0), picks the nearest
+ * sky constellation sector index (0..5).
+ */
+export function getNearestSkySectorIndex(starAngleDeg: number): number {
+  let bestIdx = 0;
+  let bestAbs = Infinity;
+  for (let i = 0; i < SKY_SECTORS.length; i += 1) {
+    const absDelta = Math.abs(wrapAngleDelta(starAngleDeg, SKY_SECTORS[i].baseAngleDeg));
+    if (absDelta < bestAbs) {
+      bestAbs = absDelta;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+/**
+ * Returns the dynamic labels & navigation routes for the selected star category,
+ * which populate whichever sky sector sits nearest that illuminated star.
+ */
+export function getCategoryNodeItems(
+  categoryId: ConstellationCategoryId,
+  lang: 'en' | 'fil' = 'en',
+): readonly CategoryNodeItem[] {
+  const fil = lang === 'fil';
+
+  switch (categoryId) {
+    case 'academic':
+      return [
+        { id: 'acad-stem', label: 'STEM Cluster', shortLabel: 'STEM', hrefHash: '#/tracks/stem' },
+        { id: 'acad-biz', label: fil ? 'Negosyo' : 'Business & Entrep.', shortLabel: 'Business', hrefHash: '#/tracks/business-entrepreneurship' },
+        { id: 'acad-arts', label: fil ? 'Sining at Humanidades' : 'Arts & Humanities', shortLabel: 'Arts', hrefHash: '#/tracks/arts-social-sciences-humanities' },
+        { id: 'acad-sports', label: fil ? 'Palakasan' : 'Sports & Wellness', shortLabel: 'Wellness', hrefHash: '#/tracks/sports-health-wellness' },
+        { id: 'acad-field', label: 'Field Experience', shortLabel: 'Field Exp.', hrefHash: '#/tracks/field-experience' },
+      ];
+    case 'techpro':
+      return [
+        { id: 'tp-ict', label: 'ICT & Programming', shortLabel: 'ICT/Dev', hrefHash: '#/tracks/ict-support-computer-programming-technologies' },
+        { id: 'tp-hosp', label: fil ? 'Ospitalidad' : 'Hospitality & Tourism', shortLabel: 'Hospitality', hrefHash: '#/tracks/hospitality-tourism' },
+        { id: 'tp-ind', label: fil ? 'Industriya' : 'Industrial Tech', shortLabel: 'Industrial', hrefHash: '#/tracks/industrial-technologies' },
+        { id: 'tp-const', label: fil ? 'Konstruksyon' : 'Construction Tech', shortLabel: 'Building', hrefHash: '#/tracks/construction-building-technologies' },
+        { id: 'tp-arts', label: fil ? 'Malikhaing Sining' : 'Creative Arts', shortLabel: 'Design', hrefHash: '#/tracks/creative-arts-design-technologies' },
+        { id: 'tp-agri', label: 'Agri & Food', shortLabel: 'Agri', hrefHash: '#/tracks/agri-fishery-business-food-innovation' },
+      ];
+    case 'college':
+      return [
+        { id: 'col-bpsu', label: 'BPSU (Bataan)', shortLabel: 'BPSU', hrefHash: '#/universities?institution=bpsu&tab=school-detail' },
+        { id: 'col-psu', label: 'Pampanga SU', shortLabel: 'PSU', hrefHash: '#/universities?institution=psu&tab=school-detail' },
+        { id: 'col-bhc', label: 'Bataan Heroes', shortLabel: 'Heroes', hrefHash: '#/universities?institution=bhc&tab=school-detail' },
+        { id: 'col-hau', label: 'Holy Angel Univ.', shortLabel: 'HAU', hrefHash: '#/universities?institution=hau&tab=school-detail' },
+        { id: 'col-up', label: 'UP Clark', shortLabel: 'UPDEPP', hrefHash: '#/universities?institution=updepp&tab=school-detail' },
+      ];
+    case 'tesda':
+      return [
+        { id: 'tesda-nc2', label: 'NC II Skilled', shortLabel: 'NC II', hrefHash: '#/tesda' },
+        { id: 'tesda-nc3', label: 'NC III Advanced', shortLabel: 'NC III', hrefHash: '#/tesda' },
+        { id: 'tesda-pqf', label: 'PQF 5 Diploma', shortLabel: 'PQF 5', hrefHash: '#/tesda' },
+        { id: 'tesda-rtc', label: 'RTC Mariveles', shortLabel: 'Mariveles', hrefHash: '#/tesda' },
+        { id: 'tesda-etesda', label: 'eTESDA Online', shortLabel: 'eTESDA', hrefHash: '#/tesda' },
+      ];
+    case 'careers':
+      return [
+        { id: 'car-health', label: fil ? 'Kalusugan' : 'Allied Health', shortLabel: 'Health', hrefHash: '#/tracks/stem' },
+        { id: 'car-eng', label: fil ? 'Inhinyeriya at IT' : 'Engineering & IT', shortLabel: 'Eng/IT', hrefHash: '#/strands/stem' },
+        { id: 'car-biz', label: fil ? 'CPA at Negosyo' : 'CPA & Management', shortLabel: 'CPA/Biz', hrefHash: '#/strands/abm' },
+        { id: 'car-cul', label: fil ? 'Culinary at Cruise' : 'Culinary & Cruise', shortLabel: 'Culinary', hrefHash: '#/strands/he' },
+        { id: 'car-ed', label: fil ? 'Edukasyon at Batas' : 'Education & Law', shortLabel: 'Educ/Law', hrefHash: '#/strands/humss' },
+      ];
+    case 'strand':
+      return [
+        { id: 'strand-stem', label: 'STEM', shortLabel: 'STEM', hrefHash: '#/strands/stem' },
+        { id: 'strand-abm', label: 'ABM', shortLabel: 'ABM', hrefHash: '#/strands/abm' },
+        { id: 'strand-humss', label: 'HUMSS', shortLabel: 'HUMSS', hrefHash: '#/strands/humss' },
+        { id: 'strand-he', label: 'TVL · HE', shortLabel: 'HE', hrefHash: '#/strands/he' },
+        { id: 'strand-ict', label: 'TVL · ICT', shortLabel: 'ICT', hrefHash: '#/strands/ict' },
+        { id: 'strand-sports', label: 'SPORTS', shortLabel: 'SPORTS', hrefHash: '#/strands/sports' },
+      ];
+  }
+}
+
+/**
+ * Builds edges for `sectorIndex`, including only the first `itemCount` slots
+ * needed by the currently illuminated star category.
+ */
+export function getSkySectorEdges(
+  sectorIndex: number,
+  itemCount: number,
+): SkySectorEdge[] {
+  const sector = SKY_SECTORS[sectorIndex];
+  if (!sector) return [];
+  const activeSlots = sector.slots.slice(0, Math.min(sector.slots.length, itemCount));
+  const edges: SkySectorEdge[] = [];
+
+  for (const slot of activeSlots) {
+    edges.push({
+      id: `edge-${sector.id}-${slot.slotIndex}`,
+      fromSlotIndex: slot.parentSlotIndex,
+      toSlotIndex: slot.slotIndex,
+      order: slot.slotIndex,
+      isChord: false,
+    });
+    if (
+      slot.chordToSlotIndex !== undefined &&
+      slot.chordToSlotIndex < activeSlots.length
+    ) {
+      edges.push({
+        id: `chord-${sector.id}-${slot.slotIndex}-${slot.chordToSlotIndex}`,
+        fromSlotIndex: slot.slotIndex,
+        toSlotIndex: slot.chordToSlotIndex,
+        order: slot.slotIndex,
+        isChord: true,
+      });
+    }
+  }
+  return edges;
+}

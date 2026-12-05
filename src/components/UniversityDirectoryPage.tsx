@@ -958,7 +958,7 @@ export function UniversityDirectoryPage({
       ) : (
         <>
           {/* Filter & Search Bar */}
-          <div className="mt-6 rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.16)]">
+          <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
             <div className="grid gap-4 md:grid-cols-12 md:items-end">
               {activeTab === 'offerings' ? (
                 <>
@@ -1220,51 +1220,44 @@ export function UniversityDirectoryPage({
                       return (
                         <article
                           key={entry.id}
-                          className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]"
+                          className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                         >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1 w-full shrink-0 ${
+                              isPublic
+                                ? 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#B88200]'
+                                : 'bg-gradient-to-r from-[#8A5300]/75 via-[#C48B45] to-[#5C3A21]/75'
+                            }`}
+                          />
+                          <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                           <div>
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                              <span className="font-sans font-semibold text-[#8A5300]">
-                                {strand.code} · {program.name}
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                              <span className="uppercase tracking-[0.06em] text-[#8A5300]">
+                                {strand.code} · {entry.province} · {entry.sector}
                               </span>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {support && (
-                                  <span
-                                    className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
-                                      support.isFreeTuitionEligible
-                                        ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                                        : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
-                                    }`}
-                                  >
-                                    {support.isFreeTuitionEligible
-                                      ? 'Possible RA 10931 Coverage — Confirm'
-                                      : 'Scholarships'}
-                                  </span>
-                                )}
-                                <span
-                                  className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
-                                    isPublic
-                                      ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
-                                      : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
-                                  }`}
-                                >
-                                  {entry.province} · {entry.sector}
-                                </span>
-                                <span
-                                  className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[10px] font-semibold border ${
-                                    entry.isPendingVerification
-                                      ? 'border-[#B45309]/20 bg-[#FFF7ED] text-[#9A3412]'
-                                      : 'border-[#15803D]/20 bg-[#F0FDF4] text-[#166534]'
-                                  }`}
-                                >
-                                  {entry.isPendingVerification
-                                    ? 'Confirm campus offering'
-                                    : 'Official program page checked'}
-                                </span>
-                              </div>
+                              <span
+                                className={
+                                  support?.isFreeTuitionEligible
+                                    ? 'text-[#166534]'
+                                    : entry.isPendingVerification
+                                      ? 'text-[#9A3412]'
+                                      : 'text-[#5C4738]'
+                                }
+                              >
+                                {support?.isFreeTuitionEligible
+                                  ? 'Possible RA 10931'
+                                  : entry.isPendingVerification
+                                    ? 'Confirm Campus'
+                                    : 'Page Checked'}
+                              </span>
                             </div>
 
-                              <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                            <p className="mt-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                              {program.name}
+                            </p>
+
+                            <h2 className="mt-1 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1273,7 +1266,7 @@ export function UniversityDirectoryPage({
                                     entry.branchIds?.[0],
                                   )
                                 }
-                                className="text-left hover:text-[#8A5300] hover:underline"
+                                className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
                               >
                                 {entry.universityName}
                               </button>
@@ -1424,6 +1417,7 @@ export function UniversityDirectoryPage({
                               />
                             </button>
                           </div>
+                          </div>
                         </article>
                       );
                     })}
@@ -1515,34 +1509,25 @@ export function UniversityDirectoryPage({
                     return (
                       <article
                         key={inst.id}
-                        className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]"
+                        className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1 w-full shrink-0 ${
+                            isPublic
+                              ? 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#B88200]'
+                              : 'bg-gradient-to-r from-[#8A5300]/75 via-[#C48B45] to-[#5C3A21]/75'
+                          }`}
+                        />
+                        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                         <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold border ${
-                                  isPublic
-                                    ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
-                                    : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
-                                }`}
-                              >
-                                {cardProvince} · {inst.sector}
-                              </span>
-                              <span
-                                className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-semibold border ${
-                                  support.isFreeTuitionEligible
-                                    ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                                    : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21]'
-                                }`}
-                              >
-                                {support.isFreeTuitionEligible
-                                  ? 'Possible RA 10931 Coverage — Confirm'
-                                  : support.tuitionBadge}
-                              </span>
-                            </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                            <span className="uppercase tracking-[0.06em] text-[#8A5300]">
+                              {cardProvince} · {inst.sector}
+                              {support.isFreeTuitionEligible ? ' · Possible RA 10931' : ''}
+                            </span>
                             <span
-                              className={`inline-flex items-center gap-1 font-medium ${
+                              className={`inline-flex items-center gap-1 font-semibold ${
                                 isClosedFlag
                                   ? 'text-[#B45309]'
                                   : 'text-[#5C4738]'
@@ -1558,13 +1543,13 @@ export function UniversityDirectoryPage({
                             </span>
                           </div>
 
-                          <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                          <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
                             <button
                               type="button"
                               onClick={() =>
                                 handleOpenSchoolDetail(inst.id, activeBranch?.id)
                               }
-                              className="text-left hover:text-[#8A5300] hover:underline"
+                              className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
                             >
                               {inst.name}
                             </button>
@@ -1737,6 +1722,7 @@ export function UniversityDirectoryPage({
                               {offeredCount === 1 ? 'course' : 'courses'}
                             </span>
                           )}
+                        </div>
                         </div>
                       </article>
                     );

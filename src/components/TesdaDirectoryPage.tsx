@@ -191,7 +191,7 @@ export function TesdaDirectoryPage({
 
       {/* Filters for Courses & Centers */}
       {activeTab !== 'guide' && (
-        <div className="mt-6 rounded-[26px] ios-glass p-5">
+        <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
           <div className="grid gap-4 md:grid-cols-12 md:items-end">
             {activeTab === 'courses' && (
               <div className="md:col-span-3">
@@ -324,26 +324,24 @@ export function TesdaDirectoryPage({
                 return (
                   <article
                     key={course.id}
-                    className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
+                    className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                   >
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-full shrink-0 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#9C4221]"
+                    />
+                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-sans font-semibold text-[#8A5300]">
-                          {course.sector}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                        <span className="uppercase tracking-[0.06em] text-[#8A5300]">
+                          {course.level} · {course.sector}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center rounded-lg border border-[#D99B00]/45 bg-[#FEF7E0] px-2.5 py-0.5 font-sans text-xs font-bold text-[#8A5300]">
-                            {course.level}
-                          </span>
-                          {course.eTesdaAvailable && (
-                            <span className="inline-flex items-center rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 font-sans text-xs font-semibold text-[#166534]">
-                              e-TESDA Theory
-                            </span>
-                          )}
-                        </div>
+                        {course.eTesdaAvailable && (
+                          <span className="text-[#166534]">e-TESDA Theory</span>
+                        )}
                       </div>
 
-                      <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                      <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
                         {course.title}
                       </h2>
 
@@ -399,6 +397,7 @@ export function TesdaDirectoryPage({
                         ))}
                       </div>
                     </div>
+                    </div>
                   </article>
                 );
               })}
@@ -449,29 +448,36 @@ export function TesdaDirectoryPage({
               return (
                 <article
                   key={center.id}
-                  className="flex flex-col justify-between rounded-[24px] border border-[#5C3A21]/14 bg-white p-6 shadow-[0_10px_26px_-14px_rgba(35,23,16,0.14)] transition-colors hover:border-[#D99B00]/65"
+                  className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1 w-full shrink-0 ${
+                      isPublicCenter
+                        ? 'bg-gradient-to-r from-[#166534] via-[#10B981] to-[#D99B00]'
+                        : 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#B88200]'
+                    }`}
+                  />
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
                       <span
-                        className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 font-semibold ${
-                          isPublicCenter
-                            ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                            : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
-                        }`}
+                        className={
+                          isPublicCenter ? 'text-[#166534]' : 'text-[#5C4738]'
+                        }
                       >
                         {isPublicCenter
-                          ? 'Potential Free TVET under RA 10931 — check eligibility, registration, and funds'
+                          ? 'Potential Free TVET (RA 10931)'
                           : center.id === 'tesda-bataan-office'
-                            ? 'Scholarship / assessment information desk'
-                            : 'Private TVI — ask about current TWSP / PESFA slots'}
+                            ? 'Scholarship / Assessment Desk'
+                            : 'Private TVI · Ask TWSP / PESFA'}
                       </span>
-                      <span className="inline-flex items-center rounded-lg border border-[#D99B00]/40 bg-[#FEF7E0] px-2.5 py-0.5 font-semibold text-[#8A5300]">
+                      <span className="uppercase tracking-[0.06em] text-[#8A5300]">
                         {center.province}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#231710]">
+                    <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
                       {center.name}
                     </h2>
 
@@ -529,6 +535,7 @@ export function TesdaDirectoryPage({
                       <span>Plan Commute &amp; Fare</span>
                     </button>
                   </div>
+                  </div>
                 </article>
               );
             })}
@@ -551,12 +558,12 @@ export function TesdaDirectoryPage({
               {TESDA_OVERVIEW_NOTES.ncGuide.map((item) => (
                 <div
                   key={item.level}
-                  className="rounded-[24px] border border-[#5C3A21]/14 bg-white p-5 shadow-sm"
+                  className="rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4]"
                 >
-                  <span className="inline-flex rounded-lg border border-[#D99B00]/40 bg-[#FEF7E0] px-2.5 py-0.5 text-xs font-bold text-[#8A5300]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A5300]">
                     {item.level}
                   </span>
-                  <h3 className="mt-2.5 font-display text-base font-bold text-[#231710]">
+                  <h3 className="mt-1.5 font-display text-base font-bold text-[#231710]">
                     {item.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#433227]">
@@ -579,12 +586,12 @@ export function TesdaDirectoryPage({
               {TESDA_SCHOLARSHIPS.map((sch) => (
                 <article
                   key={sch.id}
-                  className="rounded-[24px] border border-[#5C3A21]/14 bg-white p-5 shadow-sm"
+                  className="rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4]"
                 >
-                  <span className="inline-flex rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#166534]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#166534]">
                     {sch.code}
                   </span>
-                  <h3 className="mt-2 font-display text-base font-bold text-[#231710]">
+                  <h3 className="mt-1.5 font-display text-base font-bold text-[#231710]">
                     {sch.fullName}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#231710]">

@@ -116,7 +116,7 @@ export function ProgramDirectoryPage({
       </div>
 
       {/* Centered Search and Category Filter Controls */}
-      <div className="mt-6 rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.16)]">
+      <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <div className="relative w-full max-w-md">
             <Search
@@ -259,45 +259,48 @@ export function ProgramDirectoryPage({
                     </motion.button>
                   }
                 >
-                  <div className="pr-10">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C4738]">
-                      <span className="font-sans font-semibold text-[#8A5300] tabular-nums">
+                  <div className="w-full pr-10">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A5300]">
+                      <span className="tabular-nums">
                         {strand.code} · {String(program.order).padStart(2, '0')}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{program.category}</span>
+                      <span className="text-[#C7B39B]" aria-hidden="true">·</span>
+                      <span className="font-semibold normal-case tracking-normal text-[#5C4738]">
+                        {program.category}
+                      </span>
                     </div>
 
-                    <h2 className="mt-2 font-display text-xl font-semibold tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
+                    <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
                       {program.name}
                     </h2>
 
                     <p
-                      className={`mt-2.5 text-sm text-[#433227] leading-relaxed ${
+                      className={`mt-2 text-sm text-[#433227] leading-relaxed ${
                         program.isDescriptionPending ? 'italic' : ''
                       }`}
                     >
                       {program.shortDescription}
                     </p>
+                  </div>
 
-                    <p className="mt-3 text-xs text-[#5C4738]">
+                  <div className="mt-5 w-full">
+                    <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2 text-xs text-[#5C4738]">
                       {counts.total > 0 ? (
-                        <span className="font-sans font-medium tabular-nums text-[#231710]">
+                        <span className="font-sans font-semibold tabular-nums text-[#231710]">
                           Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
                           {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
                         </span>
                       ) : (
                         <span>{getProgramAvailabilitySummary(program)}</span>
                       )}
-                    </p>
-                  </div>
+                    </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#5C3A21]/[0.08] pt-4 text-sm font-semibold text-[#5C3A21]">
-                    <span>View Course &amp; Schools</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
+                    <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
+                      <span>View Course &amp; Schools</span>
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#5C3A21] text-[#F4B400] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
                   </div>
                 </InteractiveCard>
               );
@@ -307,22 +310,22 @@ export function ProgramDirectoryPage({
       </div>
 
       {/* Aligned TESDA Cross-Link */}
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-5">
+      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 shadow-[0_3px_0_#D8C8B4]">
         <div className="text-center sm:text-left">
           <p className="font-display text-base font-bold text-[#231710]">
             Also considering a shorter TESDA certification for {strand.code}?
           </p>
-          <p className="mt-1 text-xs text-[#433227]">
+          <p className="mt-1 text-xs leading-relaxed text-[#433227]">
             See NC II, NC III, and TESDA training centers and possible scholarship-supported slots in Bataan &amp; Pampanga. Confirm current fees, eligibility, and availability directly with each center.
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'tesda', strandId: strand.id })}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-2xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#2A190D] hover:bg-[#432815] cursor-pointer"
         >
           <span>View {strand.code} TESDA Courses</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
         </button>
       </div>
     </section>

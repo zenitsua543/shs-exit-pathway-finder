@@ -1,3 +1,5 @@
+import { moderateFeedbackSubmission } from './feedbackModeration';
+
 export interface FeedbackEntry {
   id: string;
   author: string;
@@ -88,7 +90,12 @@ export function loadFeedbackEntries(): FeedbackEntry[] {
         typeof item.author === 'string' &&
         typeof item.rating === 'number' &&
         typeof item.comment === 'string' &&
-        !item.isDeveloperNote,
+        !item.isDeveloperNote &&
+        moderateFeedbackSubmission({
+          author: item.author,
+          sectionOrRole: typeof item.sectionOrRole === 'string' ? item.sectionOrRole : '',
+          comment: item.comment,
+        }).allowed,
     );
     return [...validUserEntries, ...SEEDED_FEEDBACK];
   } catch {
@@ -102,6 +109,11 @@ export function saveUserFeedbackEntry(input: {
   rating: number;
   comment: string;
 }): FeedbackEntry[] {
+  const moderation = moderateFeedbackSubmission(input);
+  if (!moderation.allowed) {
+    return loadFeedbackEntries();
+  }
+
   const clampedRating = Math.min(5, Math.max(1, Math.round(input.rating)));
   const cleanAuthor = input.author.trim() || 'MMDBCSI Student';
   const cleanSection = input.sectionOrRole.trim() || 'Grade 12 Visitor';
@@ -118,7 +130,7 @@ export function saveUserFeedbackEntry(input: {
   };
 
   const existing = loadFeedbackEntries().filter((entry) => !entry.isDeveloperNote);
-  const updatedUserEntries = [newEntry, ...existing].slice(0, 20);
+  const updatedUserEntries = [newEntry, ...existing].slice(0, 40);
 
   if (typeof window !== 'undefined') {
     try {
@@ -145,13 +157,17 @@ export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
   const sum = entries.reduce((acc, entry) => acc + entry.rating, 0);
   const average = Math.round((sum / entries.length) * 10) / 10;
   const sorted = [...entries].sort((a, b) => {
-    if (b.rating !== a.rating) return b.rating - a.rating;
-    return b.createdAt.localeCompare(a.createdAt);
+    if (a.isDeveloperNote !== b.isDeveloperNote) {
+      return a.isDeveloperNote ? 1 : -1;
+    }
+    const dateDiff = b.createdAt.localeCompare(a.createdAt);
+    if (dateDiff !== 0) return dateDiff;
+    return b.rating - a.rating;
   });
   return {
     average,
     total: entries.length,
-    featured: sorted.slice(0, 4),
+    featured: sorted,
   };
 }
 

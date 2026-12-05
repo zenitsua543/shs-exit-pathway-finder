@@ -121,41 +121,36 @@ function OfferingList({
             return (
               <article
                 key={item.id}
-                className="rounded-2xl border border-[#5C3A21]/14 bg-white p-5 shadow-[0_6px_18px_-10px_rgba(35,23,16,0.12)] transition-colors hover:border-[#D99B00]/60"
+                className="overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_10px_22px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h4 className="font-display text-base font-bold leading-snug text-[#231710]">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectInstitution(item.institution.id, activeBranch?.id)
-                      }
-                      className="text-left hover:text-[#8A5300] hover:underline"
-                    >
-                      {item.institution.name}
-                    </button>
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold shrink-0 border ${
-                        support.isFreeTuitionEligible
-                          ? 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
-                          : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
-                      }`}
-                    >
-                      {support.isFreeTuitionEligible
-                        ? 'Possible RA 10931 Coverage — Confirm'
-                        : 'Scholarships May Be Available'}
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold shrink-0 border ${
-                        isPublic
-                          ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
-                          : 'border-[#5C3A21]/15 bg-[#FAF7F2] text-[#5C3A21]'
-                      }`}
-                    >
-                      {item.sector} · {item.province}
-                    </span>
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A5300]">
+                      <span>{item.sector} · {item.province}</span>
+                      <span className="text-[#C7B39B]" aria-hidden="true">·</span>
+                      <span
+                        className={
+                          support.isFreeTuitionEligible
+                            ? 'text-[#166534]'
+                            : 'text-[#5C4738]'
+                        }
+                      >
+                        {support.isFreeTuitionEligible
+                          ? 'Possible RA 10931 Coverage'
+                          : 'Scholarships May Apply'}
+                      </span>
+                    </p>
+                    <h4 className="mt-1 font-display text-base sm:text-lg font-extrabold leading-snug text-[#231710]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectInstitution(item.institution.id, activeBranch?.id)
+                        }
+                        className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
+                      >
+                        {item.institution.name}
+                      </button>
+                    </h4>
                   </div>
                 </div>
 
@@ -440,46 +435,47 @@ export function ProgramDetailPage({
       </div>
 
       {/* Grade 12 At-a-Glance Summary Bar */}
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl ios-card p-4 text-center">
-          <p className="font-sans text-xs font-medium text-[#756153]">
+      <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+          <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statTrack}
           </p>
-          <p className="mt-1 font-display text-sm font-bold text-[#231710]">
-            {strand ? strand.code : program.strandId.toUpperCase()} (previous pathway)
+          <p className="mt-1 font-display text-sm font-extrabold text-[#231710]">
+            {strand ? strand.code : program.strandId.toUpperCase()}
           </p>
+          <p className="mt-0.5 text-[11px] text-[#5C4738]">Previous pathway</p>
         </div>
-        <div className="rounded-2xl ios-card p-4 text-center flex flex-col justify-center">
-          <p className="font-sans text-xs font-medium text-[#756153]">
+        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4] flex flex-col justify-center">
+          <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statFreeTuition}
           </p>
-          <p className="mt-1 font-display text-sm font-bold text-[#231710] tabular-nums">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#166534] tabular-nums">
             {freeTuitionCount} {freeTuitionCount === 1 ? 'campus' : 'campuses'}
           </p>
-          <p className="mt-0.5 text-xs text-[#5C4738]">Potential coverage — eligibility and campus approval apply</p>
+          <p className="mt-0.5 text-[11px] text-[#5C4738]">Check RA 10931 eligibility</p>
         </div>
-        <div className="rounded-2xl ios-card p-4 text-center">
-          <p className="font-sans text-xs font-medium text-[#756153]">
+        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+          <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statBataan}
           </p>
-          <p className="mt-1 font-display text-sm font-bold text-[#231710] tabular-nums">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#231710] tabular-nums">
             {counts.bataan} {counts.bataan === 1 ? 'school' : 'schools'}
           </p>
           {counts.bataan > 0 && (
-            <p className="mt-0.5 text-xs text-[#5C4738] tabular-nums">
+            <p className="mt-0.5 text-[11px] text-[#5C4738] tabular-nums">
               {counts.bataanPublic} Public · {counts.bataanPrivate} Private
             </p>
           )}
         </div>
-        <div className="rounded-2xl ios-card p-4 text-center">
-          <p className="font-sans text-xs font-medium text-[#756153]">
+        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+          <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statPampanga}
           </p>
-          <p className="mt-1 font-display text-sm font-bold text-[#231710] tabular-nums">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#231710] tabular-nums">
             {counts.pampanga} {counts.pampanga === 1 ? 'school' : 'schools'}
           </p>
           {counts.pampanga > 0 && (
-            <p className="mt-0.5 text-xs text-[#5C4738] tabular-nums">
+            <p className="mt-0.5 text-[11px] text-[#5C4738] tabular-nums">
               {counts.pampangaPublic} Public · {counts.pampangaPrivate} Private
             </p>
           )}
@@ -489,7 +485,7 @@ export function ProgramDetailPage({
       <div className="mt-7 grid items-start gap-6 lg:grid-cols-12">
         {/* Left: Course Overview + Licensure & Career Guide + Checklist */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-[28px] ios-glass p-6 sm:p-7">
+          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
             <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
               <BookOpen className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
               <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
@@ -549,7 +545,7 @@ export function ProgramDetailPage({
           </div>
 
           {/* Licensure, Career & Allowance Guide */}
-          <div className="rounded-[24px] border border-[#5C3A21]/14 bg-white p-5 sm:p-6 shadow-[0_8px_22px_-12px_rgba(35,23,16,0.12)]">
+          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
             <div className="flex items-center justify-between gap-2 border-b border-[#5C3A21]/[0.08] pb-3.5">
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
@@ -595,7 +591,7 @@ export function ProgramDetailPage({
                 </ul>
               </div>
 
-              <div className="rounded-xl bg-[#FAF7F2] px-3.5 py-2.5 border border-[#5C3A21]/10">
+              <div className="rounded-xl bg-[#FAF4E8] px-3.5 py-2.5 border border-[#5C3A21]/10">
                 <p className="font-semibold text-[#8A5300]">
                   {t.programDetail.budgetTipLabel}
                 </p>
@@ -607,7 +603,7 @@ export function ProgramDetailPage({
           </div>
 
           {/* Grade 12 Next-Step Checklist + Admission Letter Trigger */}
-          <div className="rounded-[24px] border border-[#D99B00]/30 bg-[#FEF7E0]/85 p-5 sm:p-6">
+          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
             <h3 className="font-display text-base font-bold text-[#231710]">
               {t.programDetail.checklistTitle}
             </h3>
@@ -649,9 +645,9 @@ export function ProgramDetailPage({
                     pampangaItems[0]?.institution.name,
                 })
               }
-              className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+              className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#2A190D] hover:bg-[#432815] cursor-pointer"
             >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
               <span>{t.programDetail.checklistCta}</span>
             </button>
           </div>
@@ -659,7 +655,7 @@ export function ProgramDetailPage({
 
         {/* Right: University Directory for Selected Course */}
         <div className="lg:col-span-7">
-          <div className="rounded-[28px] ios-glass p-6 sm:p-7">
+          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#F5EDE0] p-5 sm:p-7 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#5C3A21]/[0.08] pb-4">
               <div className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />

@@ -1,12 +1,15 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Bookmark } from 'lucide-react';
 import QRCode from 'qrcode';
 import { BottomNavBar } from './components/BottomNavBar';
+import { EditorialWarmBackdrop } from './components/EditorialWarmBackdrop';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { PrintableFamilySummary } from './components/PrintableFamilySummary';
 import { QrPosterModal, QrPosterSheet } from './components/QrPosterModal';
+import { StellarBackdrop } from './components/StellarBackdrop';
 import { TapEasterOverlay } from './components/TapEasterOverlay';
 import { LanguageProvider } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
@@ -16,7 +19,55 @@ import {
   parseRouteHash,
 } from './utils/directory';
 import { toggleSavedProgramId } from './utils/features';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { DOCK_VARIANTS, PAGE_VARIANTS, PRESS, SPRING } from './utils/motion';
+
+class ChunkErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto my-12 max-w-md rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 text-center shadow-[0_3px_0_#D8C8B4]">
+          <p className="font-display text-lg font-bold text-[#231710]">
+            Connection interrupted
+          </p>
+          <p className="mt-2 text-sm text-[#5C4738]">
+            Please reload the page to finish opening this view.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710]"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function useHasOpened(isOpen: boolean): boolean {
+  const [hasOpened, setHasOpened] = useState(isOpen);
+  useEffect(() => {
+    if (isOpen && !hasOpened) {
+      setHasOpened(true);
+    }
+  }, [isOpen, hasOpened]);
+  return hasOpened || isOpen;
+}
 
 const loadAboutProjectPage = () =>
   import('./components/AboutProjectPage').then((m) => ({ default: m.AboutProjectPage }));
@@ -26,8 +77,6 @@ const loadCommutePlannerModal = () =>
   import('./components/CommutePlannerModal').then((m) => ({ default: m.CommutePlannerModal }));
 const loadClusterDirectoryPage = () =>
   import('./components/ClusterDirectoryPage').then((m) => ({ default: m.ClusterDirectoryPage }));
-const loadPrintableFamilySummary = () =>
-  import('./components/PrintableFamilySummary').then((m) => ({ default: m.PrintableFamilySummary }));
 const loadProgramDetailPage = () =>
   import('./components/ProgramDetailPage').then((m) => ({ default: m.ProgramDetailPage }));
 const loadProgramDirectoryPage = () =>
@@ -47,22 +96,19 @@ const loadTutorialModal = () =>
 const loadUniversityDirectoryPage = () =>
   import('./components/UniversityDirectoryPage').then((m) => ({ default: m.UniversityDirectoryPage }));
 
-
-
-const AboutProjectPage = lazy(loadAboutProjectPage);
-const AdmissionGuideModal = lazy(loadAdmissionGuideModal);
-const CommutePlannerModal = lazy(loadCommutePlannerModal);
-const ClusterDirectoryPage = lazy(loadClusterDirectoryPage);
-const PrintableFamilySummary = lazy(loadPrintableFamilySummary);
-const ProgramDetailPage = lazy(loadProgramDetailPage);
-const ProgramDirectoryPage = lazy(loadProgramDirectoryPage);
-const QuickFinderModal = lazy(loadQuickFinderModal);
-const ShortlistModal = lazy(loadShortlistModal);
-const TrackSelectionPage = lazy(loadTrackSelectionPage);
-const StrandSelectionPage = lazy(loadStrandSelectionPage);
-const TesdaDirectoryPage = lazy(loadTesdaDirectoryPage);
-const TutorialModal = lazy(loadTutorialModal);
-const UniversityDirectoryPage = lazy(loadUniversityDirectoryPage);
+const AboutProjectPage = lazyWithRetry(loadAboutProjectPage);
+const AdmissionGuideModal = lazyWithRetry(loadAdmissionGuideModal);
+const CommutePlannerModal = lazyWithRetry(loadCommutePlannerModal);
+const ClusterDirectoryPage = lazyWithRetry(loadClusterDirectoryPage);
+const ProgramDetailPage = lazyWithRetry(loadProgramDetailPage);
+const ProgramDirectoryPage = lazyWithRetry(loadProgramDirectoryPage);
+const QuickFinderModal = lazyWithRetry(loadQuickFinderModal);
+const ShortlistModal = lazyWithRetry(loadShortlistModal);
+const TrackSelectionPage = lazyWithRetry(loadTrackSelectionPage);
+const StrandSelectionPage = lazyWithRetry(loadStrandSelectionPage);
+const TesdaDirectoryPage = lazyWithRetry(loadTesdaDirectoryPage);
+const TutorialModal = lazyWithRetry(loadTutorialModal);
+const UniversityDirectoryPage = lazyWithRetry(loadUniversityDirectoryPage);
 
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
@@ -171,6 +217,12 @@ export default function App() {
     programName?: string;
     schoolName?: string;
   }>({});
+
+  const quickSearchMounted = useHasOpened(quickSearchOpen);
+  const shortlistMounted = useHasOpened(shortlistOpen);
+  const commuteMounted = useHasOpened(commuteOpen);
+  const admissionMounted = useHasOpened(admissionGuideOpen);
+  const tutorialMounted = useHasOpened(tutorialOpen);
 
   useEffect(() => {
     if (!qrPosterOpen && printMode !== 'qr-poster') return;
@@ -376,18 +428,16 @@ export default function App() {
   return (
     <LanguageProvider>
       <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.9 }}>
-        <Suspense fallback={null}>
-          {printMode === 'family-summary' && (
-            <PrintableFamilySummary
-              programs={savedPrograms}
-              studentTrack={prefs.studentTrack}
-              selectedPresetId={prefs.originPresetId}
-              customOrigin={prefs.customOrigin}
-              selectedSchoolByProgram={prefs.selectedSchoolByProgram}
-              selectedBranchByProgram={prefs.selectedBranchByProgram}
-            />
-          )}
-        </Suspense>
+        {printMode === 'family-summary' && (
+          <PrintableFamilySummary
+            programs={savedPrograms}
+            studentTrack={prefs.studentTrack}
+            selectedPresetId={prefs.originPresetId}
+            customOrigin={prefs.customOrigin}
+            selectedSchoolByProgram={prefs.selectedSchoolByProgram}
+            selectedBranchByProgram={prefs.selectedBranchByProgram}
+          />
+        )}
 
         {printMode === 'qr-poster' && (
           <div className="hidden print:block bg-white p-4">
@@ -400,26 +450,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Stationary Global Architectural Square Grid Backdrop across the whole website */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 print:hidden"
-          style={{
-            backgroundColor: '#F5EDE0',
-            backgroundImage: [
-              'linear-gradient(to right, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
-              'linear-gradient(to bottom, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
-              'linear-gradient(to right, rgba(92, 58, 33, 0.032) 1px, transparent 1px)',
-              'linear-gradient(to bottom, rgba(92, 58, 33, 0.032) 1px, transparent 1px)',
-              'radial-gradient(1050px 560px at 50% -6%, rgba(244, 180, 0, 0.16), transparent 66%)',
-              'radial-gradient(720px 520px at 94% 22%, rgba(92, 58, 33, 0.08), transparent 62%)',
-              'radial-gradient(680px 480px at 6% 56%, rgba(217, 155, 0, 0.10), transparent 64%)',
-              'linear-gradient(180deg, #FAF4EA 0%, #F3E8D8 55%, #F7F0E4 100%)',
-            ].join(', '),
-            backgroundSize:
-              '32px 32px, 32px 32px, 160px 160px, 160px 160px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
-          }}
-        />
+        {/* Warm textured editorial parchment & celestial margin backdrop across the whole website */}
+        <EditorialWarmBackdrop />
 
         <TapEasterOverlay />
 
@@ -432,25 +464,8 @@ export default function App() {
           />
 
           <main className="relative flex-1 overflow-x-clip">
-            {/* Stationary Homepage Gradient + Grid Background (never animates or falls in with page content) */}
-            {route.view === 'home' && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-0"
-                style={{
-                  backgroundImage: [
-                    'linear-gradient(to right, rgba(244, 180, 0, 0.06) 1px, transparent 1px)',
-                    'linear-gradient(to bottom, rgba(244, 180, 0, 0.06) 1px, transparent 1px)',
-                    'linear-gradient(to right, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
-                    'linear-gradient(to bottom, rgba(92, 58, 33, 0.055) 1px, transparent 1px)',
-                    'radial-gradient(960px 480px at 50% 80px, rgba(244, 180, 0, 0.18), transparent 68%)',
-                    'linear-gradient(180deg, #25170E 0px, #3B2314 320px, #583720 600px, #7B4E2D 760px, #DFCBB0 940px, #F5EDE0 1120px, #F5EDE0 100%)',
-                  ].join(', '),
-                  backgroundSize:
-                    '32px 32px, 32px 32px, 160px 160px, 160px 160px, 100% 100%, 100% 100%',
-                }}
-              />
-            )}
+            {/* Warm Stellar Cosmic Backdrop on the Home Page */}
+            {route.view === 'home' && <StellarBackdrop />}
 
             <AnimatePresence mode="wait">
               <motion.div
@@ -462,6 +477,7 @@ export default function App() {
                 className="relative z-10"
                 style={{ transformOrigin: '50% 0%' }}
               >
+                <ChunkErrorBoundary>
                 <Suspense fallback={<div className="min-h-[70svh]" aria-busy="true" />}>
                 {route.view === 'home' && (
                   <HomePage
@@ -545,6 +561,7 @@ export default function App() {
                   />
                 )}
                 </Suspense>
+                </ChunkErrorBoundary>
               </motion.div>
             </AnimatePresence>
           </main>
@@ -603,13 +620,17 @@ export default function App() {
             )}
           </AnimatePresence>
 
+          <ChunkErrorBoundary>
           <Suspense fallback={null}>
+          {quickSearchMounted && (
           <QuickFinderModal
             isOpen={quickSearchOpen}
             onClose={() => setQuickSearchOpen(false)}
             onNavigate={navigateTo}
           />
+          )}
 
+          {shortlistMounted && (
           <ShortlistModal
             isOpen={shortlistOpen}
             savedIds={savedProgramIds}
@@ -628,7 +649,9 @@ export default function App() {
             onClearAll={() => setSavedProgramIds([])}
             onNavigate={navigateTo}
           />
+          )}
 
+          {commuteMounted && (
           <CommutePlannerModal
             isOpen={commuteOpen}
             initialInstitutionId={commuteInstitutionId}
@@ -638,7 +661,9 @@ export default function App() {
             onChangeOrigin={handleChangeOrigin}
             onClose={() => setCommuteOpen(false)}
           />
+          )}
 
+          {admissionMounted && (
           <AdmissionGuideModal
             isOpen={admissionGuideOpen}
             defaultTrack={admissionContext.trackId ?? prefs.studentTrack}
@@ -646,12 +671,15 @@ export default function App() {
             defaultSchoolName={admissionContext.schoolName}
             onClose={() => setAdmissionGuideOpen(false)}
           />
+          )}
 
+          {tutorialMounted && (
           <TutorialModal
             isOpen={tutorialOpen}
             onClose={() => setTutorialOpen(false)}
             onNavigate={navigateTo}
           />
+          )}
 
           <QrPosterModal
             isOpen={qrPosterOpen}
@@ -663,6 +691,7 @@ export default function App() {
             onPrintPoster={handlePrintQrPoster}
           />
           </Suspense>
+          </ChunkErrorBoundary>
         </div>
       </MotionConfig>
     </LanguageProvider>

@@ -12,6 +12,7 @@ import {
   Bus,
   Check,
   ChevronDown,
+  Compass,
   Heart,
   HelpCircle,
   Mail,
@@ -33,6 +34,7 @@ import {
   saveUserFeedbackEntry,
   type FeedbackEntry,
 } from '../utils/feedback';
+import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
 
 interface HomePageProps {
   onStartExplore: () => void;
@@ -91,21 +93,55 @@ export function HomePage({
   const [authorInput, setAuthorInput] = useState('');
   const [sectionInput, setSectionInput] = useState('');
   const [commentInput, setCommentInput] = useState('');
-  const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+  const [feedbackNotice, setFeedbackNotice] = useState<{
+    type: 'error' | 'success';
+    text: string;
+  } | null>(null);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
   const summary = computeFeedbackSummary(feedbackEntries);
+  const visibleReviews = showAllReviews
+    ? summary.featured
+    : summary.featured.slice(0, 4);
 
   const handleSubmitFeedback = (event: FormEvent) => {
     event.preventDefault();
-    if (!commentInput.trim()) {
-      setFeedbackNotice(
-        lang === 'fil'
-          ? 'Pakilagay ang iyong maikling mensahe o feedback bago mag-post.'
-          : 'Please write a short comment before posting your rating.',
-      );
+    const moderation = moderateFeedbackSubmission({
+      author: authorInput,
+      sectionOrRole: sectionInput,
+      comment: commentInput,
+    });
+
+    if (!moderation.allowed) {
+      if (moderation.reason === 'empty') {
+        setFeedbackNotice({
+          type: 'error',
+          text:
+            lang === 'fil'
+              ? 'Pakilagay ang iyong maikling mensahe o feedback bago mag-post.'
+              : 'Please write a short comment before posting your rating.',
+        });
+      } else if (moderation.reason === 'inappropriate') {
+        setFeedbackNotice({
+          type: 'error',
+          text:
+            lang === 'fil'
+              ? 'May nakitang hindi angkop na salita sa iyong mensahe. Pakigawang magalang ang feedback para sa lahat ng estudyante.'
+              : 'Your feedback contains inappropriate language and cannot be posted. Please keep reviews respectful for fellow students.',
+        });
+      } else {
+        setFeedbackNotice({
+          type: 'error',
+          text:
+            lang === 'fil'
+              ? 'Masyadong mahaba ang iyong mensahe. Paikliin ito nang hanggang 280 karakter.'
+              : 'Your review exceeds the character limit. Please keep it within 280 characters.',
+        });
+      }
       return;
     }
+
     const updated = saveUserFeedbackEntry({
       author: authorInput,
       sectionOrRole: sectionInput,
@@ -117,11 +153,13 @@ export function HomePage({
     setAuthorInput('');
     setSectionInput('');
     setRatingInput(5);
-    setFeedbackNotice(
-      lang === 'fil'
-        ? 'Salamat! Naidagdag na ang iyong star rating at feedback sa ibaba.'
-        : 'Thank you! Your star rating and feedback are now displayed below.',
-    );
+    setFeedbackNotice({
+      type: 'success',
+      text:
+        lang === 'fil'
+          ? 'Salamat! Naidagdag na ang iyong star rating at feedback.'
+          : 'Thank you! Your star rating and feedback are now displayed.',
+    });
   };
 
   const handleSharePortal = async () => {
@@ -172,23 +210,65 @@ export function HomePage({
                 <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FCD34D]">
                   {t.home.curriculumHeading}
                 </h2>
-                <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                   <motion.button
                     type="button"
                     onClick={onStartExplore}
+                    whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     transition={IOS_SPRING}
-                    className="tap-card tap-card-yellow group flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] px-4 py-2.5 text-left text-[#231710]"
+                    className="group relative flex min-h-[68px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-[1.5px] border-[#FFF4D6]/85 bg-gradient-to-br from-[#FFE27A] via-[#F4B400] to-[#D99B00] px-4 py-3 text-left text-[#231710] shadow-[0_3px_0_#7D4E00,0_14px_26px_-10px_rgba(244,180,0,0.4)] transition-[border-color,box-shadow] duration-150 hover:border-[#FFFDF9] hover:shadow-[0_4px_0_#7D4E00,0_18px_32px_-10px_rgba(255,226,122,0.52)] active:translate-y-[2px] active:shadow-[0_0_0_3px_#FFF4D6,0_1px_0_#3A2312] cursor-pointer"
                   >
-                    <span>
-                      <span className="block font-display text-sm sm:text-base font-extrabold">
-                        {t.home.btnExplore}
+                    {/* Subtle celestial starburst & tilted orbit corner filigree */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 84 84"
+                      fill="none"
+                      className="pointer-events-none absolute -top-2 -right-2 h-16 w-16 text-[#3A2312]/16 transition-transform duration-300 group-hover:scale-110 group-hover:text-[#3A2312]/28"
+                    >
+                      <path
+                        d="M58 6 Q61 21 76 24 Q61 27 58 42 Q55 27 40 24 Q55 21 58 6 Z"
+                        fill="currentColor"
+                      />
+                      <ellipse
+                        cx="58"
+                        cy="24"
+                        rx="22"
+                        ry="8"
+                        transform="rotate(-24 58 24)"
+                        stroke="currentColor"
+                        strokeWidth="1.1"
+                      />
+                    </svg>
+
+                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2A190D] to-[#4A2F1A] text-[#FFE27A] ring-1 ring-[#FFF4D6]/45 shadow-inner transition-transform duration-200 group-hover:scale-105">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="h-5 w-5"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M12 2.5 Q14 10 21.5 12 Q14 14 12 21.5 Q10 14 2.5 12 Q10 10 12 2.5 Z"
+                            fill="currentColor"
+                          />
+                        </svg>
                       </span>
-                      <span className="mt-0.5 block text-[11px] font-semibold text-[#5C3A21]">
-                        {t.home.strengthenedSummary}
+                      <span className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#4A2F1A]">
+                          {lang === 'fil' ? 'Bagong 2 Track' : 'New 2 Tracks'}
+                        </span>
+                        <span className="mt-0.5 block font-display text-sm sm:text-base font-extrabold leading-tight text-[#1B1008]">
+                          {t.home.btnExplore}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[11px] font-semibold text-[#4A2F1A]">
+                          {t.home.strengthenedSummary}
+                        </span>
                       </span>
                     </span>
-                    <span className="tap-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3A2312] text-[#F4B400]">
+
+                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#231710] text-[#FFE27A] ring-1 ring-[#FFF4D6]/35 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#3A2312]">
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </motion.button>
@@ -196,19 +276,40 @@ export function HomePage({
                   <motion.button
                     type="button"
                     onClick={onOpenPreviousPathways}
+                    whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     transition={IOS_SPRING}
-                    className="tap-card group flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] px-4 py-2.5 text-left text-[#231710]"
+                    className="group relative flex min-h-[68px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-[1.5px] border-[#D99B00]/80 bg-gradient-to-br from-[#FFFDF9] via-[#FDF4DF] to-[#F6E2B8] px-4 py-3 text-left text-[#231710] shadow-[0_3px_0_#8A5300,0_12px_24px_-10px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow] duration-150 hover:border-[#F4B400] hover:shadow-[0_4px_0_#B88200,0_16px_28px_-10px_rgba(244,180,0,0.3)] active:translate-y-[2px] active:shadow-[0_0_0_3px_#F4B400,0_1px_0_#3A2312] cursor-pointer"
                   >
-                    <span>
-                      <span className="block font-display text-sm sm:text-base font-extrabold">
-                        {t.strands.breadcrumbCurrent}
+                    {/* Subtle ornamental architectural corner linework */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 80 80"
+                      fill="none"
+                      className="pointer-events-none absolute -top-2 -right-2 h-16 w-16 text-[#D99B00]/25 transition-transform duration-300 group-hover:rotate-12 group-hover:text-[#D99B00]/40"
+                    >
+                      <circle cx="56" cy="24" r="26" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+                      <circle cx="56" cy="24" r="16" stroke="currentColor" strokeWidth="1" />
+                    </svg>
+
+                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5C3A21] to-[#3A2312] text-[#F4B400] ring-1 ring-[#D99B00]/50 shadow-inner transition-transform duration-200 group-hover:scale-105">
+                        <Compass className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <span className="mt-0.5 block text-[11px] font-medium text-[#5C4738]">
-                        {t.home.previousSummary}
+                      <span className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.11em] text-[#8A5300]">
+                          {lang === 'fil' ? '6 Dating Strand' : '6 Classic Strands'}
+                        </span>
+                        <span className="mt-0.5 block font-display text-sm sm:text-base font-extrabold leading-tight text-[#231710]">
+                          {t.strands.breadcrumbCurrent}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[11px] font-semibold text-[#5C4738]">
+                          ABM · HUMSS · STEM · TVL · Sports
+                        </span>
                       </span>
                     </span>
-                    <span className="tap-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5C3A21] text-[#FDF6EC]">
+
+                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3A2312] text-[#F4B400] ring-1 ring-[#D99B00]/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#5C3A21]">
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </motion.button>
@@ -281,19 +382,23 @@ export function HomePage({
         </motion.div>
       </section>
 
-      {/* One-Scroll Feature Showcase (Seamless over the continuous grid gradient) */}
+      {/* One-Scroll Feature Showcase (Seamless over the continuous warm parchment backdrop) */}
       <section
         aria-labelledby="home-showcase-heading"
         className="relative z-10 py-14 sm:py-20"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <motion.div
-            className="mx-auto max-w-2xl rounded-[26px] border border-[#5C3A21]/12 bg-[#FFFDF9]/90 px-6 py-6 text-center shadow-[0_12px_28px_-16px_rgba(35,23,16,0.14)] sm:px-8"
+            className="relative mx-auto max-w-2xl overflow-hidden rounded-[26px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9]/94 px-6 py-6 text-center shadow-[0_3px_0_#D8C8B4,0_14px_30px_-16px_rgba(35,23,16,0.14)] sm:px-8"
             variants={REVEAL_VARIANTS}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.4 }}
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#D99B00]/80 via-[#F4B400] to-[#B8741A]/75"
+            />
             <p className="font-sans text-xs font-semibold text-[#8A5300]">
               {t.home.showcaseIntroLabel}
             </p>
@@ -318,14 +423,55 @@ export function HomePage({
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.25 }}
-                  className="group grid items-center gap-6 rounded-[30px] border border-[#5C3A21]/12 bg-[#FFFDF9]/92 p-6 sm:grid-cols-12 sm:p-9 shadow-[0_10px_28px_-16px_rgba(35,23,16,0.12)]"
+                  className={`group relative grid items-center gap-6 overflow-hidden rounded-[30px] border-[1.5px] border-[#DFD2BE] p-6 sm:grid-cols-12 sm:p-9 shadow-[0_3px_0_#D8C8B4,0_12px_28px_-16px_rgba(35,23,16,0.13)] ${
+                    reversed
+                      ? 'bg-gradient-to-br from-[#FFFDF9]/95 via-[#FCF6EA]/95 to-[#F7ECDA]/95'
+                      : 'bg-gradient-to-br from-[#FFFDF9]/96 to-[#FBF3E4]/95'
+                  }`}
                 >
+                  {/* Unique subtle decorative corner ornament per showcase item */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 120 120"
+                    fill="none"
+                    className={`pointer-events-none absolute ${
+                      reversed ? '-bottom-3 -left-3' : '-top-3 -right-3'
+                    } h-28 w-28 text-[#B8741A]/15`}
+                  >
+                    {idx === 0 && (
+                      <>
+                        <circle cx="82" cy="38" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" />
+                        <path d="M 82 22 Q 85 35 98 38 Q 85 41 82 54 Q 79 41 66 38 Q 79 35 82 22 Z" fill="currentColor" fillOpacity="0.45" />
+                      </>
+                    )}
+                    {idx === 1 && (
+                      <>
+                        <circle cx="38" cy="82" r="28" stroke="currentColor" strokeWidth="1.1" />
+                        <path d="M 38 62 L 43 79 L 58 82 L 43 85 L 38 102 L 33 85 L 18 82 L 33 79 Z" stroke="currentColor" strokeWidth="1" />
+                      </>
+                    )}
+                    {idx === 2 && (
+                      <>
+                        <path d="M 22 44 Q 58 14 96 42" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 4" />
+                        <circle cx="22" cy="44" r="4" fill="currentColor" />
+                        <circle cx="96" cy="42" r="4" fill="currentColor" />
+                      </>
+                    )}
+                    {idx >= 3 && (
+                      <>
+                        <path d="M 24 94 Q 44 68 56 42" stroke="currentColor" strokeWidth="1.2" />
+                        <path d="M 34 80 Q 20 74 22 64 Q 32 68 34 80 Z" fill="currentColor" fillOpacity="0.4" />
+                        <path d="M 45 64 Q 58 60 60 50 Q 49 54 45 64 Z" fill="currentColor" fillOpacity="0.4" />
+                      </>
+                    )}
+                  </svg>
+
                   <div
-                    className={`sm:col-span-5 ${
+                    className={`relative z-10 sm:col-span-5 ${
                       reversed ? 'sm:order-2' : 'sm:order-1'
                     }`}
                   >
-                    <div className="rounded-[22px] border border-[#5C3A21]/10 bg-[#FAF4E8] p-5 text-center">
+                    <div className="rounded-[22px] border border-[#DFD2BE] bg-[#FAF4E8]/90 p-5 text-center">
                       <ShowcaseArtwork index={idx} />
                       <div className="mt-3 border-t border-[#5C3A21]/[0.08] pt-3">
                         <p className="text-[11px] font-medium text-[#756153]">
@@ -339,7 +485,7 @@ export function HomePage({
                   </div>
 
                   <div
-                    className={`sm:col-span-7 text-center sm:text-left ${
+                    className={`relative z-10 sm:col-span-7 text-center sm:text-left ${
                       reversed ? 'sm:order-1' : 'sm:order-2'
                     }`}
                   >
@@ -364,25 +510,38 @@ export function HomePage({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.4 }}
-            className="mt-12 rounded-[30px] bg-[#5C3A21] px-6 py-10 text-center text-white shadow-[0_18px_40px_-16px_rgba(92,58,33,0.45)] sm:px-10"
+            className="relative mt-12 overflow-hidden rounded-[30px] border border-[#D99B00]/30 bg-gradient-to-br from-[#4D301A] via-[#5C3A21] to-[#3A2312] px-6 py-10 text-center text-white shadow-[0_18px_40px_-16px_rgba(92,58,33,0.45)] sm:px-10"
           >
-            <h2 className="font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
-              {t.home.closingTitle}
-            </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#FDF6EC]/85 sm:text-base">
-              {t.home.closingSub}
-            </p>
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.94 }}
-              transition={IOS_SPRING}
-              onClick={onStartExplore}
-              className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[#F4B400] px-7 py-3 text-base font-bold text-[#231710] shadow-[0_8px_22px_rgba(244,180,0,0.3)] hover:bg-[#E0A300]"
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 600 180"
+              fill="none"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+              preserveAspectRatio="xMidYMid slice"
             >
-              <span>{t.home.closingCta}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </motion.button>
+              <circle cx="54" cy="36" r="64" stroke="#F4B400" strokeWidth="1" strokeDasharray="3 6" />
+              <circle cx="546" cy="144" r="78" stroke="#FFE27A" strokeWidth="1" strokeDasharray="4 7" />
+              <path d="M 526 36 Q 529 44 537 46 Q 529 48 526 56 Q 523 48 515 46 Q 523 44 526 36 Z" fill="#FFE27A" />
+            </svg>
+            <div className="relative z-10">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+                {t.home.closingTitle}
+              </h2>
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#FDF6EC]/85 sm:text-base">
+                {t.home.closingSub}
+              </p>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.94 }}
+                transition={IOS_SPRING}
+                onClick={onStartExplore}
+                className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[#F4B400] px-7 py-3 text-base font-bold text-[#231710] shadow-[0_8px_22px_rgba(244,180,0,0.3)] hover:bg-[#E0A300]"
+              >
+                <span>{t.home.closingCta}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </motion.button>
+            </div>
           </motion.div>
 
           {/* Student Feedback, Star Ratings & Support Us (Bottom of Homepage) */}
@@ -423,7 +582,7 @@ export function HomePage({
               {/* Left Column: Highlighted Star-Rated Feedback & Support Us Card */}
               <div className="space-y-4 lg:col-span-7">
                 <div className="grid gap-3.5 sm:grid-cols-2">
-                  {summary.featured.map((entry) => (
+                  {visibleReviews.map((entry) => (
                     <article
                       key={entry.id}
                       className="flex flex-col justify-between rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4"
@@ -450,6 +609,24 @@ export function HomePage({
                     </article>
                   ))}
                 </div>
+
+                {summary.featured.length > 4 && (
+                  <div className="flex justify-start">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllReviews((prev) => !prev)}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-[#FAF4E8] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
+                    >
+                      {showAllReviews
+                        ? lang === 'fil'
+                          ? 'Itago ang iba pang review'
+                          : 'Show fewer reviews'
+                        : lang === 'fil'
+                          ? `Tingnan lahat ng review (${summary.featured.length})`
+                          : `Show all ${summary.featured.length} reviews`}
+                    </button>
+                  </div>
+                )}
 
                 {/* Support Us Panel */}
                 <div className="rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-4 sm:p-5">
@@ -612,8 +789,15 @@ export function HomePage({
                 </div>
 
                 {feedbackNotice && (
-                  <p className="mt-2 text-xs font-semibold text-[#8A5300]">
-                    {feedbackNotice}
+                  <p
+                    role={feedbackNotice.type === 'error' ? 'alert' : 'status'}
+                    className={`mt-2 text-xs font-semibold ${
+                      feedbackNotice.type === 'error'
+                        ? 'text-[#9A3412]'
+                        : 'text-[#8A5300]'
+                    }`}
+                  >
+                    {feedbackNotice.text}
                   </p>
                 )}
 

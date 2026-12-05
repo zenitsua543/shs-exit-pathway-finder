@@ -1,0 +1,265 @@
+SHS EXIT - STELLAR HERO AND BACKDROP REDESIGN
+Detailed design and behavior description (to be used as the prompt for generating and coding the design)
+
+================================================================
+0. PURPOSE AND SCOPE
+================================================================
+
+Redesign the HOME PAGE HERO and the HOME PAGE BACKGROUND/BACKDROP of the SHS Exit website (MMDBCSI Grade 12 guide, "What comes after SHS?").
+
+What changes:
+- The hero emblem (the current compass / circular design above the "What comes after SHS?" title) is REMOVED and replaced by a much bigger, denser, animated constellation emblem.
+- The background is upgraded from a plain grid pattern into a full stellar / cosmic backdrop.
+
+What stays the same (do not redesign):
+- Header bar (logo, "SHS Exit", search field, EN / FIL toggle, menu button).
+- The title block text: "MMDBCSI - GRADE 12 GUIDE", "What comes after SHS?", "114 Courses - Bataan & Pampanga Schools - TESDA".
+- The "PICK YOUR CURRICULUM" section and its buttons (Strengthened SHS, Previous Curriculum Pathways, Tutorial, Commute & Fares).
+- The Career Paths card (54 Career Horizons, category chips, previous/next arrows). It is kept, but it now becomes linked to the emblem (see section 6).
+- All content, routing and data of the site.
+
+Note: the compass idea is dropped. If it is ever needed, it can be removed entirely; the new constellation emblem does not act as a compass.
+
+Visual references used for the concept:
+- Genshin Impact "Lunar Arcana" collection art of Mitya (the character with white hair and the blue/violet cosmic outfit): his glowing atom-like orbit rings, tilted loops of light ribbon, node-and-ring symbols, magic circles and light bursts radiating from a center.
+- The constellation image: six bright stars placed on an atom-like web of orbit ellipses, with straight glowing lines from each star crossing at one central point.
+- The atom image: thin metallic rings tilted at different angles around a central sphere.
+All of these are recolored to the website's warm palette (section 1).
+
+Overall mood: a stellar, arcane, atomic star-map. Dense and cluttered, but every piece feels intentional. Elegant and slow, never chaotic or flashy.
+
+================================================================
+1. COLOR PALETTE
+================================================================
+
+Only the website's warm theme is used. There is NO violet/blue theme and NO theme switch. Colors flow from black, to brown, to yellow/gold, to white/off-white, and any shade or value in between is allowed.
+
+Reference values (can be tuned, but keep the family):
+- Near black:          #0d0805
+- Deep brown:          #2a190d
+- Brown:               #4a2f1a  /  #5a3a1c (warm glow center)
+- Amber / bronze:      #b8741a  (used for dim, secondary rings)
+- Gold:                #f2b705  (main accent, the site's current yellow)
+- Light yellow:        #ffe27a  (highlights, selected state)
+- Off-white / cream:   #fff4d6  (stars, hub, bright points)
+- Card cream:          #fff8ee  (cards, same as current site cards)
+
+Rules:
+- Dark brown / black is the field; gold and off-white are the light that sits on it.
+- Use opacity to create depth: dim amber for far layers (opacity about 0.25 to 0.45), gold for mid layers (about 0.5 to 0.7), off-white / light yellow for the brightest foreground details.
+- Text on the dark hero stays off-white or gold. Text on cream cards stays dark brown (#3b2616), matching the current site.
+
+================================================================
+2. HERO LAYOUT (MOBILE FIRST)
+================================================================
+
+The site is used mainly on phones, so design for a narrow portrait screen (about 360 to 430 px wide) first, then scale up for tablets and desktop.
+
+Top to bottom inside the hero:
+1. Site header (unchanged).
+2. THE EMBLEM: a large square-ish area, as wide as the screen (about 340 px design width by 380 px design height). It is the visual centerpiece and should feel bigger than the old design. Several decorative parts are allowed to bleed past the screen edges and be cropped on purpose (see section 4), so the emblem feels like it is bigger than the screen.
+3. Small gold eyebrow text: "MMDBCSI - GRADE 12 GUIDE" (letter-spaced, medium weight).
+4. Big title: "What comes after SHS?" (large, off-white, medium weight).
+5. Subtitle line in light yellow: "114 Courses - Bataan & Pampanga Schools - TESDA".
+6. The Career Paths card (cream card, rounded), which is now linked to the emblem. It shows the title "Career Paths", the currently active category name on the right, and the category chips below.
+7. The rest of the page continues as it is now ("PICK YOUR CURRICULUM" and below).
+
+The emblem sits above the title and the card sits under it, so the user always sees the emblem and the card together on first load or with only a small scroll. The title text may sit slightly over the bottom edge of the emblem's outer ring if that looks better, as long as the text stays fully readable.
+
+On desktop / wide screens: the emblem is centered, with a maximum size of about 560 to 640 px, and the stellar background fills the whole hero width. Off-center decorations stay near the screen edges rather than clumping next to the emblem.
+
+================================================================
+3. BACKGROUND / BACKDROP (STELLAR, NOT JUST A GRID)
+================================================================
+
+IMPORTANT: The background must be improved far beyond the current grid pattern. The aim is now a stellar, deep-space feeling in warm colors. The grid can be removed completely, or kept only as an extremely faint hint (for example a very faint circular/polar chart line set), but it must not be the main background anymore.
+
+This backdrop applies to the home page (hero and the area around it). If it works well, it can later be extended to other pages, but the main change is the home page.
+
+Layers of the backdrop (back to front):
+1. Base gradient: a large radial gradient from warm brown at the upper middle (about #5a3a1c) fading into deep brown (#2a190d) and then near black (#0d0805) at the edges and bottom. The brightest point sits behind the emblem, like a hidden sun or core.
+2. Nebula glows: 4 to 6 very large, soft, round glows (about 220 to 300 px) in gold, amber and light yellow at very low opacity (about 0.10 to 0.22). They are spread asymmetrically (not evenly). Each one drifts extremely slowly (scale and position change over about 16 to 28 seconds, ease in-out, looping back and forth).
+3. Starfield: about 90 to 120 tiny stars scattered randomly across the whole hero. Sizes 1 to 3 px. Colors alternate between off-white and light yellow. Each star twinkles on its own: opacity goes between about 0.2 and 1 with an eased cycle of 2 to 6 seconds and a random start delay, so the field never pulses in sync.
+4. Mini constellations: 2 to 3 small groups of 3 to 4 brighter stars joined by very faint thin lines, placed near the edges and corners (for example upper left, lower right, bottom), not near the emblem. They give the sky a map-like feeling.
+5. Shooting star: one thin streak of light (about 70 px long, fading tail) that crosses the top-right area diagonally every 8 to 10 seconds, easing out as it fades. Subtle, never distracting.
+6. Optional: a very slow rotation of the whole starfield (a full turn over several minutes) can be added for extra life, only if performance allows.
+
+Rules for the backdrop:
+- Everything loops smoothly and has no visible start or end.
+- Nothing in the backdrop should be bright enough to compete with the emblem or reduce text readability.
+- Keep the number of animated elements reasonable for phones (see section 9).
+
+================================================================
+4. THE EMBLEM - STRUCTURE AND LAYERS
+================================================================
+
+The emblem is a constellation / atom hybrid built from many layers. Center point of the main emblem: horizontally centered, a little below the top of the emblem area (design coordinates about x=170, y=190 in a 340 x 380 area).
+
+The effect to aim for: many circles and rings, each rotating at its own speed and sometimes in opposite directions, so the whole thing feels like a slowly turning astronomical instrument. It is asymmetrical on purpose, with extra elements off-center that still feel placed with intent.
+
+4.1 MAIN RING LAYERS (all centered on the emblem center; all rotate continuously, even when nobody touches the screen)
+
+Speeds are in degrees per second. Positive = clockwise, negative = counter-clockwise. They should be slow and calm.
+
+- Outer dashed ring: radius about 150, amber, tiny dashes with wide gaps (2 px dash, 7 px gap), about 1.5 px stroke, high opacity. Speed about +2.
+- Tick ring: radius about 132. One thin gold circle plus 72 small tick marks around it (one tick every 5 degrees). Every 6th tick is longer and brighter (like a watch or compass bezel). Speed about -3.
+- Segmented heavy ring: radius about 116, gold, thick stroke (about 3 px), semi-transparent, broken into uneven segments (for example dash pattern 90, 28, 30, 18, 50, 40). Speed about +5.
+- Fine dotted ring: radius about 96, light yellow, thin (0.8 px), dashed finely (4 px dash, 3 px gap). Speed about -7.
+- Single bright arc: radius about 84, off-white, about 1.6 px stroke, only one arc of about 70 degrees visible out of the whole circle (a "comet arc"). Speed about +11.
+- Long light-yellow arc: radius about 142, about 2 px stroke, one arc of about 44 degrees only. Speed about -13.
+
+4.2 ATOMIC ORBIT ELLIPSES (the "atom" part)
+
+- Three thin gold ellipses (about 1 px stroke, opacity 0.7), each about 140 px wide radius by 48 px tall radius, initially tilted at 0, 60 and 120 degrees so they cross like an atom model.
+- The three ellipse groups also rotate slowly around the center at different speeds and directions (about +6, -4 and +9 degrees per second).
+- On each ellipse, two small glowing dots orbit along the path (one slightly bigger off-white dot, one smaller light-yellow dot), moving in opposite directions at slightly different speeds so they pass each other. The dots move smoothly along the ellipse (their speed can vary a little to feel natural).
+
+4.3 HUB (CENTER)
+
+- Solid off-white circle (radius about 34) with a gold outline (about 2 px). Text inside, dark brown: "GRADE" over "12" (small caps-like, medium weight, "12" slightly larger).
+- Around the hub: a thin light-yellow hexagon (radius about 54) rotating slowly at about -15 deg/s, and a dashed gold ring (radius about 45) rotating at about +20 deg/s.
+- The hub is where all the star lines meet, like the center of the constellation image.
+
+4.4 OFF-CENTER / ASYMMETRIC DECORATIONS (these bleed past the edges and are partly cropped on purpose)
+
+These are what make the design feel big and intentional rather than perfectly symmetrical. They are separate from the main emblem and are placed around it:
+- Large faint cropped rings: one ring of radius about 110 centered near the left edge (about x=-20, y=160), amber, dashed, opacity about 0.4, rotating slowly (+1.6 deg/s), with a second thinner ring inside it. Another ring of radius about 92 centered near the right edge (about x=360, y=250), tiny dotted, rotating at about -2.2 deg/s. Only part of each is visible.
+- Small magic circles (like Mitya's skill circles), each made of 3 nested rings plus 4 small spokes and a center dot:
+  * upper right (about x=276, y=86, radius about 34), inner rings rotating at about +22 deg/s and -35 deg/s;
+  * lower left (about x=54, y=322, radius about 28), rotating at about -26 deg/s and +42 deg/s;
+  * lower right (about x=300, y=332, radius about 20), rotating at about +32 deg/s and -51 deg/s.
+  Their outer ring is steady, the inner rings spin at different speeds.
+- Node-and-line symbols (a small ring, a short line, a small filled dot - like the node icons in the Mitya art), 4 or 5 of them scattered at different angles and sizes: for example near the upper left, mid right, bottom left and top middle. Static or extremely slow.
+- Sparkles: 5 small four-pointed stars scattered outside the main emblem. Each one pulses (scales between about 0.4 and 1.1 and changes opacity between 0.3 and 1) with a slow eased sine, each on its own offset.
+- Orbit ribbons: two long curved light paths that sweep across the emblem area diagonally, passing behind and around the emblem (one from lower left up to the right edge, one across the top from left to right). Each is drawn as a dashed thin line (gold or light yellow) with a wider, very faint "glow stroke" under it. They represent Mitya's orbit-ribbon effects. Particles travel along them (see section 5).
+
+Design intent for the decorations: no two decorations are the same size or speed, nothing is mirrored perfectly, but together they balance the composition so that no corner feels empty and the emblem stays the clear focus.
+
+================================================================
+5. THE SIX STARS, LINES AND PARTICLES
+================================================================
+
+5.1 THE SIX STARS (NODES)
+
+The six stars replace the old compass points. They are named after the categories:
+1. Academic
+2. TechPro
+3. College
+4. TESDA
+5. Careers
+6. Strand   (new; this is the sixth point added to the hero, representing the SHS strands)
+
+Placement:
+- The stars sit on a ring around the hub, spaced 60 degrees apart (like the six points of the constellation image).
+- Their distances from the center are slightly uneven on purpose (for example 104, 96, 108, 94, 106 and 98 px) so the shape feels like a hand-drawn star map and not a perfect hexagon.
+- The whole set of six stars rotates around the hub as one group (see section 6 for how the rotation is controlled).
+
+Look of a star:
+- Core: a small off-white dot (about 5 px radius when inactive) with a thin gold outline.
+- Glow: a soft gold circle behind the core (about 11 px radius, low opacity about 0.2).
+- Label: the category name in small text (12 px) near the star, off-white; the label sits on the outer side of the star (above if the star is in the upper half, below if in the lower half) and always stays upright and readable (labels never rotate with the emblem).
+- Labels are clamped to stay inside the screen.
+
+Active (selected) star:
+- The core grows (to about 10 px radius), the glow grows (to about 22 px radius, a bit brighter), a thin dashed light-yellow ring appears around it (about 22 px radius) and slowly spins, the label becomes medium weight and light yellow, and its lines become brighter and thicker.
+- IMPORTANT: all of this growth happens SLOWLY with easing, never instantly. The selected star takes roughly one second or more to grow to its full size, and shrinks back just as softly when another star becomes active. (A smooth exponential ease toward the target value every frame works well.) Easing is required on EVERY moving or changing part of the design.
+
+5.2 LINES
+
+- Six lines run from the hub to each star (white/cream, about 1.2 px, opacity about 0.3 to 0.4 when inactive, becoming opacity 1 and about 2.2 px when active).
+- Six more faint gold lines connect each star to the star two places along (star 1 to 3, 2 to 4, 3 to 5, 4 to 6, 5 to 1, 6 to 2), forming two interlocking triangles (a hexagram). They are thin and faint (opacity about 0.2), brightening a little when either connected star is active.
+- Lines always follow the stars as they move, because they are recalculated every frame.
+
+5.3 PARTICLES ON THE LINES
+
+To give a stellar, flowing feeling:
+- Each of the six hub-to-star lines carries 2 small glowing particles (about 1.6 to 2.2 px, off-white) traveling from the hub toward the star, at slightly different speeds and offsets so they are never in sync.
+- Each of the six star-to-star lines carries 1 smaller light-yellow particle.
+- Each of the two orbit ribbons carries 2 particles (one larger off-white, one smaller light-yellow) moving along the curve at different speeds.
+- Particles ease in and out: they move slowly at the start of the line, faster in the middle, and slowly again at the end (cosine easing), and they fade in at the start and fade out at the end, so they seem to appear from and dissolve into the lines.
+- Optional (nice to have): particles on the active star's lines are a little faster and brighter.
+
+================================================================
+6. INTERACTIONS AND TWO-WAY SYNC WITH THE CAREER PATHS CARD
+================================================================
+
+The emblem and the Career Paths card (the cream card with the category chips and the previous/next arrows) are linked in BOTH directions. "Active category" is one shared value.
+
+6.1 CARD TO EMBLEM
+- Tapping a category chip (Academic, TechPro, College, TESDA, Careers, Strand), or the previous/next arrows on the card, or when the card's content swaps automatically, changes the active category.
+- The emblem responds: the matching star rotates (with easing) to the top of the emblem, grows slowly and becomes the highlighted one.
+- The card's right-hand label (the current category name) and the highlighted chip update to match.
+
+6.2 EMBLEM TO CARD
+- Tapping a star makes it the active category: the emblem rotates it to the top and the card below swaps to that category's content.
+- Dragging the emblem sideways (finger or mouse) spins the constellation freely (the stars follow the finger, scaled so a swipe feels natural, about 0.6 degree per pixel). When the finger is released, the nearest star becomes the active one, the emblem eases into place with that star at the top, and the card swaps to that category.
+- Dragging must not block vertical page scrolling: the emblem area allows vertical scrolling (touch-action: pan-y) and only reacts to horizontal drags.
+- While being dragged, the cursor / touch feedback shows a grabbing state on desktop.
+
+6.3 AUTOMATIC BEHAVIOR (IDLE)
+- The emblem is never fully still. Even without touch: all the rings, ellipses, magic circles and decorations keep rotating slowly; stars and decorations keep twinkling and pulsing; particles keep flowing.
+- The constellation group itself also sways gently (a slow sine of about +/- 9 degrees around the active star's position), so the six stars never look frozen.
+- If the user has not touched anything for about 5 seconds, the active category advances automatically to the next one every 6 seconds (the star group eases around by 60 degrees, the next star grows slowly, the old one shrinks slowly, and the card swaps). Any touch or drag pauses the auto-advance for 5 seconds.
+
+6.4 SWITCH BURST EFFECT
+- Every time the active category changes, a thin light ring expands outward from the hub, growing from about the hub size to almost the full emblem size over roughly 1.5 to 2 seconds with easing, fading as it grows (a second, gold, slightly delayed ring follows it). This is the "magic circle burst" from Mitya's attacks and gives the swap a satisfying feel.
+
+6.4 SELECTED AND UNSELECTED CHIPS
+- Active chip: filled dark brown with cream text, medium weight.
+- Inactive chips: transparent with dark brown outline and dark brown text.
+- Chip changes also ease (about 200 to 300 ms), not snap.
+
+================================================================
+7. MOTION AND EASING RULES (APPLY TO EVERYTHING)
+================================================================
+
+Core rule: easing is required on every element and moving part. Nothing should jump, snap or pop.
+
+- Continuous rotations: constant slow angular speeds (linear is fine for endless spins), listed in section 4.
+- Anything that changes state (star size, glow size, label weight, line brightness, ring opacity, chip colors, card swap, emblem rotation to a new star): use smooth exponential ease-out / ease-in-out. Suggested speed: values move about 40 to 60 percent of the remaining distance per second for the emblem rotation, and about 2.4 per second for star growth (frame-rate independent: use the time between frames, not a fixed per-frame step).
+- Particles: cosine ease-in-out along their lines, with sine fade in/out.
+- Twinkles, sparkles, nebula drifts: sine or ease-in-out loops, each with its own random duration and delay so nothing pulses in sync.
+- Card content swap: soft crossfade / slight slide (about 250 to 400 ms, ease-out), not an instant replace.
+- The overall feeling is slow, calm and weighty, like watching a real orrery or star chart, never fast or jittery.
+
+Reduced motion:
+- If the device or user setting is "prefers-reduced-motion", slow all continuous rotations drastically or stop them, turn off the shooting star and particle travel, keep only simple fades, and keep the two-way sync fully working.
+
+================================================================
+8. WHAT MAKES IT FEEL "STELLAR" (CHECKLIST)
+================================================================
+
+- [ ] Big emblem, bigger than the old design, with parts bleeding off the screen edges.
+- [ ] At least 6 different ring layers in the main emblem, rotating at different speeds and directions.
+- [ ] Three tilted atomic ellipses with orbiting dots.
+- [ ] Six constellation stars with uneven distances, connected to the hub and to each other.
+- [ ] Particles traveling along the lines and along the two orbit ribbons.
+- [ ] At least 3 off-center magic circles and several off-center rings, node-link symbols and sparkles.
+- [ ] Selected star grows slowly with easing; everything else eases too.
+- [ ] Emblem keeps rotating slowly when idle.
+- [ ] Two-way sync with the Career Paths card (tap, arrows, drag, auto).
+- [ ] Backdrop is a real starfield with nebula glows, constellations and a shooting star, not a grid.
+- [ ] Palette stays black / brown / yellow / off-white only.
+- [ ] Cluttered but tidy: every element has a reason and does not hide the labels or the title.
+
+================================================================
+9. IMPLEMENTATION NOTES (FOR THE CODING STEP)
+================================================================
+
+The website is a React + Vite project, so build this as a self-contained hero component plus a backdrop component:
+
+- Emblem: draw it as one SVG (viewBox about 0 0 340 380, scales to the container width with a max size on large screens). Put every spinning layer in its own <g> and update its rotate() transform from one requestAnimationFrame loop using elapsed time (angle = speed * time) so all rotations stay in sync and smooth. Compute star positions, line endpoints, label positions, particle positions and orbiting dots in the same loop.
+- Use time-based easing (dt) for every eased value (star growth, ring opacity, emblem rotation, burst ring) so it looks the same at 30, 60 or 120 fps.
+- Shared state: one "activeCategory" value (index 0 to 5) shared between the emblem and the Career Paths card (lift state up or use a small store/context). Both components read it and both can set it.
+- Pointer events (pointerdown / pointermove / pointerup with pointer capture) for drag and tap on the emblem, with touch-action: pan-y so vertical scrolling still works. Use a small movement threshold (about 4 px) to tell a tap from a drag. Give each star a larger invisible hit area (about 22 px radius) so it is easy to tap on a phone.
+- Backdrop: build with plain divs (stars, nebula glows) positioned in percentages, animated with CSS keyframes (twinkle, nebula drift, shooting star), so it costs little. Constellation lines can be a single SVG with non-scaling strokes.
+- Performance on phones: keep total animated DOM/SVG elements moderate (the sketch used roughly 100 SVG elements for the emblem plus about 100 backdrop stars), avoid heavy blur or filter effects, pause the animation loop when the tab is hidden or the hero is off-screen (IntersectionObserver), and respect prefers-reduced-motion.
+- Accessibility: the emblem has a title and description for screen readers; stars are also reachable through the existing category chips (keyboard and screen-reader friendly), so the emblem never becomes the only way to change category.
+- Text legibility: star labels and the hero title must always have enough contrast against the background; if needed, add a very soft dark text-shadow or a subtle darker area behind the title.
+- Strand star: needs a matching category in the Career Paths card data (the card currently has Academic, TechPro, College, TESDA, Careers). Add "Strand" to the card's categories and chips, with its own content (SHS strand related information), so all six stars map to six chips.
+
+================================================================
+10. SUMMARY IN ONE PARAGRAPH
+================================================================
+
+Replace the hero's compass with a large, dense, slowly spinning constellation emblem built from many layered rings turning at different speeds, three tilted atomic orbit ellipses with orbiting dots, a Grade 12 hub, and six uneven constellation stars (Academic, TechPro, College, TESDA, Careers, Strand) joined by lines on which small particles travel. Surround it with asymmetric, partly cropped rings, small magic circles, node-link symbols, sparkles and two orbit ribbons. The selected star grows slowly and everything eases. The emblem keeps drifting when idle, can be dragged to spin, and is linked both ways with the Career Paths card below it. Behind it all, replace the plain grid with a warm stellar backdrop of gradient glow, drifting nebulae, a twinkling starfield, faint constellations and an occasional shooting star. Everything stays in black, brown, gold and off-white.
