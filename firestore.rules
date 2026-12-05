@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isBootstrapAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'zenitsua543@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isCleanText(text) {
+      return !text.lower().matches('(^|.*[^a-z])(fuck|fucker|fucking|fucked|motherfucker|shit|bullshit|bitch|asshole|cunt|faggot|nigger|nigga|putangina|tangina|kingina|punyeta|gago|gaga|kupal|pakyu|pakshet|tarantado|tarantada|hinayupak|kantot|hindot|jakol)([^a-z].*|$)');
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['author', 'sectionOrRole', 'rating', 'comment', 'status', 'createdAt'])
+        && data.keys().hasOnly(['author', 'sectionOrRole', 'rating', 'comment', 'status', 'createdAt'])
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60 && isCleanText(data.author)
+        && data.sectionOrRole is string && data.sectionOrRole.size() >= 1 && data.sectionOrRole.size() <= 60 && isCleanText(data.sectionOrRole)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 280 && isCleanText(data.comment)
+        && data.status is string && data.status == 'published'
+        && data.createdAt == request.time;
+    }
+
+    // Connectivity health-check doc
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Public moderated Grade 12 student reviews
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && resource.data.status == 'published';
+      allow list: if resource.data.status == 'published';
+      allow create: if isValidId(feedbackId) && isValidFeedback(incoming());
+      allow update: if false;
+      allow delete: if isValidId(feedbackId) && isBootstrapAdmin();
+    }
+  }
+}

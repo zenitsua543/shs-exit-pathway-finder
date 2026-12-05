@@ -7,6 +7,7 @@ export interface FeedbackEntry {
   rating: number;
   comment: string;
   createdAt: string;
+  createdAtMs?: number;
   isDeveloperNote?: boolean;
 }
 
@@ -63,7 +64,7 @@ export const TEAM_CREDITS: readonly TeamCreditMember[] = [
 
 const FEEDBACK_STORAGE_KEY = 'shs_exit_mmdbcsi_feedback_v1';
 
-const SEEDED_FEEDBACK: FeedbackEntry[] = [
+export const SEEDED_FEEDBACK: FeedbackEntry[] = [
   {
     id: 'team-welcome-note',
     author: 'MMDBCSI Project Team',
@@ -115,18 +116,20 @@ export function saveUserFeedbackEntry(input: {
   }
 
   const clampedRating = Math.min(5, Math.max(1, Math.round(input.rating)));
-  const cleanAuthor = input.author.trim() || 'MMDBCSI Student';
-  const cleanSection = input.sectionOrRole.trim() || 'Grade 12 Visitor';
-  const cleanComment = input.comment.trim();
-  const today = new Date().toISOString().slice(0, 10);
+  const cleanAuthor = input.author.trim().slice(0, 60) || 'MMDBCSI Student';
+  const cleanSection = input.sectionOrRole.trim().slice(0, 60) || 'Grade 12 Visitor';
+  const cleanComment = input.comment.trim().slice(0, 280);
+  const now = Date.now();
+  const today = new Date(now).toISOString().slice(0, 10);
 
   const newEntry: FeedbackEntry = {
-    id: `feedback-${Date.now()}`,
+    id: `feedback-${now}`,
     author: cleanAuthor,
     sectionOrRole: cleanSection,
     rating: clampedRating,
     comment: cleanComment,
     createdAt: today,
+    createdAtMs: now,
   };
 
   const existing = loadFeedbackEntries().filter((entry) => !entry.isDeveloperNote);
@@ -160,6 +163,8 @@ export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
     if (a.isDeveloperNote !== b.isDeveloperNote) {
       return a.isDeveloperNote ? 1 : -1;
     }
+    const msDiff = (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0);
+    if (msDiff !== 0) return msDiff;
     const dateDiff = b.createdAt.localeCompare(a.createdAt);
     if (dateDiff !== 0) return dateDiff;
     return b.rating - a.rating;

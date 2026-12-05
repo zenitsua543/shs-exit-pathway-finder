@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "StudentFeedback": {
+      "title": "StudentFeedback",
+      "description": "Public Grade 12 student review and star rating persisted across sessions and devices.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name or alias of the reviewer."
+        },
+        "sectionOrRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Reviewer section, strand, or visitor role."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating between 1 and 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "Moderated student review comment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published"],
+          "description": "Publication state enforced by Firestore rules and client query."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via request.time upon creation."
+        }
+      },
+      "required": [
+        "author",
+        "sectionOrRole",
+        "rating",
+        "comment",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": {
+        "$ref": "#/entities/StudentFeedback"
+      },
+      "description": "Collection storing moderated public reviews visible to all visitors across devices and Vercel deployments."
+    }
+  }
+}

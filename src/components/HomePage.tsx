@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import {
   REVEAL_VARIANTS,
@@ -31,10 +31,13 @@ import {
   buildDeveloperMailto,
   computeFeedbackSummary,
   loadFeedbackEntries,
-  saveUserFeedbackEntry,
   type FeedbackEntry,
 } from '../utils/feedback';
 import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
+import {
+  submitPublicFeedback,
+  subscribePublicFeedback,
+} from '../utils/feedbackRemote';
 
 interface HomePageProps {
   onStartExplore: () => void;
@@ -99,14 +102,26 @@ export function HomePage({
   } | null>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = subscribePublicFeedback((remoteEntries) => {
+      setFeedbackEntries(remoteEntries);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const summary = computeFeedbackSummary(feedbackEntries);
   const visibleReviews = showAllReviews
     ? summary.featured
     : summary.featured.slice(0, 4);
 
-  const handleSubmitFeedback = (event: FormEvent) => {
+  const handleSubmitFeedback = async (event: FormEvent) => {
     event.preventDefault();
+    if (isSubmittingFeedback) return;
+
     const moderation = moderateFeedbackSubmission({
       author: authorInput,
       sectionOrRole: sectionInput,
@@ -142,24 +157,43 @@ export function HomePage({
       return;
     }
 
-    const updated = saveUserFeedbackEntry({
-      author: authorInput,
-      sectionOrRole: sectionInput,
-      rating: ratingInput,
-      comment: commentInput,
-    });
-    setFeedbackEntries(updated);
-    setCommentInput('');
-    setAuthorInput('');
-    setSectionInput('');
-    setRatingInput(5);
-    setFeedbackNotice({
-      type: 'success',
-      text:
-        lang === 'fil'
-          ? 'Salamat! Naidagdag na ang iyong star rating at feedback.'
-          : 'Thank you! Your star rating and feedback are now displayed.',
-    });
+    setIsSubmittingFeedback(true);
+    setFeedbackNotice(null);
+
+    try {
+      const savedEntry = await submitPublicFeedback({
+        author: authorInput,
+        sectionOrRole: sectionInput,
+        rating: ratingInput,
+        comment: commentInput,
+      });
+
+      setFeedbackEntries((prev) => {
+        const deduped = prev.filter((entry) => entry.id !== savedEntry.id);
+        return [savedEntry, ...deduped];
+      });
+      setCommentInput('');
+      setAuthorInput('');
+      setSectionInput('');
+      setRatingInput(5);
+      setFeedbackNotice({
+        type: 'success',
+        text:
+          lang === 'fil'
+            ? 'Salamat! Naka-publish na ang iyong star rating at feedback para makita ng lahat.'
+            : 'Thank you! Your star rating and feedback are now live for all visitors.',
+      });
+    } catch {
+      setFeedbackNotice({
+        type: 'error',
+        text:
+          lang === 'fil'
+            ? 'Hindi naipadala ang iyong feedback ngayon. Pakitingnan ang koneksyon at subukan ulit.'
+            : 'Could not publish your feedback right now. Please check your connection and try again.',
+      });
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
   };
 
   const handleSharePortal = async () => {
@@ -804,10 +838,17 @@ export function HomePage({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="submit"
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+                    disabled={isSubmittingFeedback}
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815] disabled:cursor-not-allowed disabled:opacity-65"
                   >
                     <Send className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
-                    <span>Submit Feedback</span>
+                    <span>
+                      {isSubmittingFeedback
+                        ? lang === 'fil'
+                          ? 'Nagpo-post...'
+                          : 'Posting...'
+                        : 'Submit Feedback'}
+                    </span>
                   </button>
                   <a
                     href={buildDeveloperMailto({
