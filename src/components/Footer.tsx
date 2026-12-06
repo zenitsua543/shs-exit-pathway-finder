@@ -32,7 +32,7 @@ const GENSHIN_FOOTER_ELEMENTS = [
   { id: 'geo', Icon: GeoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]' },
 ] as const;
 
-export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
+export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
   const { t } = useLanguage();
   const [litIds, setLitIds] = useState<Record<string, boolean>>({});
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
   return (
     <footer
       className={`mt-14 border-t border-[#5C3A21]/[0.14] bg-[#FFFDF9]/82 ${
-        bottomBarVisible ? 'pb-24 md:pb-0' : ''
+        bottomBarVisible ? 'pb-24 lg:pb-0' : ''
       }`}
     >
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 text-center">

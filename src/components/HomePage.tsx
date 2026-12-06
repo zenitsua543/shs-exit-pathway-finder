@@ -382,7 +382,7 @@ export function HomePage({
   return (
     <div className="relative overflow-x-clip">
       {/* Full-Viewport First Fold: Huge Interactive Wheel -> Overlapping Bigger 3 Texts -> Wide Curriculum Choices -> Bottom Quick Links & Scroll Cue */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-6xl flex-col justify-between px-3.5 pt-1 pb-3 sm:px-6 sm:pt-2 sm:pb-4 lg:px-8">
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-6xl flex-col justify-between px-3.5 pt-1 pb-24 sm:px-6 sm:pt-2 lg:pb-4 lg:px-8">
         <motion.div
           variants={STAGGER_CONTAINER}
           initial="hidden"

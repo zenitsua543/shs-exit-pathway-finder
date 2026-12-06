@@ -185,11 +185,6 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const prevRouteRef = useRef<AppRoute>(route);
 
-  // Mobile bottom quick-nav slider only reveals after user clicks startup CTA ("Explore Pathways") or navigates past Home
-  const [hasEnteredDirectory, setHasEnteredDirectory] = useState<boolean>(
-    () => route.view !== 'home',
-  );
-
   const [savedProgramIds, setSavedProgramIds] =
     useState<string[]>(getInitialSavedIds);
   const [prefs, setPrefs] = useState<StudentPrefs>(getInitialPrefs);
@@ -258,9 +253,6 @@ export default function App() {
       const next = parseRouteHash(window.location.hash);
       prevRouteRef.current = next;
       setRoute(next);
-      if (next.view !== 'home') {
-        setHasEnteredDirectory(true);
-      }
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -290,10 +282,6 @@ export default function App() {
       (prevRoute.view === 'tesda' && nextRoute.view === 'tesda') ||
       (prevRoute.view === 'work-business' && nextRoute.view === 'work-business');
 
-    if (nextRoute.view !== 'home') {
-      setHasEnteredDirectory(true);
-    }
-
     const nextHash = buildRouteHash(nextRoute);
     prevRouteRef.current = nextRoute;
 
@@ -309,7 +297,6 @@ export default function App() {
   };
 
   const handleStartExplore = () => {
-    setHasEnteredDirectory(true);
     navigateTo({ view: 'tracks' });
   };
 
@@ -435,7 +422,6 @@ export default function App() {
             onNavigate={navigateTo}
             onOpenQuickSearch={() => setQuickSearchOpen(true)}
             onStartExplore={handleStartExplore}
-            onOpenCommute={() => handleOpenCommute('bpsu')}
           />
 
           <main className="relative flex-1 overflow-x-clip">
@@ -554,13 +540,9 @@ export default function App() {
             </AnimatePresence>
           </main>
 
-          <Footer
-            onNavigate={navigateTo}
-            bottomBarVisible={hasEnteredDirectory}
-          />
+          <Footer onNavigate={navigateTo} bottomBarVisible />
 
           <BottomNavBar
-            visible={hasEnteredDirectory}
             currentRoute={route}
             onNavigate={navigateTo}
             onOpenCommute={() => handleOpenCommute('bpsu')}
@@ -576,9 +558,7 @@ export default function App() {
                 exit="exit"
                 layout="position"
                 transition={SPRING.sheet}
-                className={`fixed right-4 z-30 ${
-                  hasEnteredDirectory ? 'bottom-[88px] md:bottom-4' : 'bottom-4'
-                }`}
+                className="fixed right-4 bottom-[88px] lg:bottom-4 z-30"
               >
                 <motion.button
                   type="button"
