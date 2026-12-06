@@ -262,7 +262,7 @@ export function ProgramDirectoryPage({
                   <div className="w-full pr-10">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A5300]">
                       <span className="tabular-nums">
-                        {strand.code} · {String(program.order).padStart(2, '0')}
+                        {strand.code} · {String(program.strandId === strand.id ? program.order : idx + 1).padStart(2, '0')}
                       </span>
                       <span className="text-[#C7B39B]" aria-hidden="true">·</span>
                       <span className="font-semibold normal-case tracking-normal text-[#5C4738]">

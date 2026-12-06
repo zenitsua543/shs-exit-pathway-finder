@@ -1,0 +1,152 @@
+================================================================================
+AI IMPLEMENTATION PLAN: SHS EXIT PATHWAY FINDER (BATAAN & PAMPANGA)
+Target Stack: React + TypeScript + Vite + Tailwind CSS
+================================================================================
+
+1. OBJECTIVE & SCOPE
+Expand the SHS Exit Pathway Finder from covering 2 DepEd SHS exits (Higher Education
+and TESDA/Middle-Level Skills) to all 4 official DepEd Senior High School exits:
+  1) Higher Education (Already implemented: UniversityDirectoryPage.tsx)
+  2) Middle-Level Skills Development (Already implemented: TesdaDirectoryPage.tsx)
+  3) Employment (NEW: Entry-level hiring hubs & youth job programs in Bataan & Pampanga)
+  4) Entrepreneurship (NEW: Youth business grants, mentoring & startup hubs in Bataan & Pampanga)
+
+Additionally, enhance existing decision-making tools (ShortlistModal, PrintableFamilySummary,
+CommutePlannerModal) with a Monthly Family Cost Estimator, Side-by-Side Comparison view,
+and Ladderized Education Program (LEP) pathway indicators, while cleaning up unused build assets.
+
+================================================================================
+2. STRICT UI / DESIGN SYSTEM REUSE RULES (CRITICAL FOR AI CODE GENERATION)
+================================================================================
+DO NOT invent new card styles, color palettes, fonts, button shapes, or modal wrappers.
+Reuse the exact existing visual primitives and design tokens already in the codebase:
+  - Card Container: Reuse <InteractiveCard /> (`src/components/InteractiveCard.tsx`)
+    and match the exact Tailwind classes, border radius, backdrop blur, shadow, and hover
+    transitions used in `src/components/TesdaDirectoryPage.tsx` and `src/components/UniversityDirectoryPage.tsx`.
+  - Page Layout & Backdrops: Reuse <EditorialWarmBackdrop />, <StellarBackdrop />,
+    <Breadcrumbs />, <Header />, <Footer />, and <BottomNavBar /> with identical spacing.
+  - Modals & Drawers: Follow the exact modal overlay, header bar, close button, and
+    tab styling used in `src/components/ShortlistModal.tsx` and `src/components/CommutePlannerModal.tsx`.
+  - Icons & Badges: Use `lucide-react` icons (matching existing imports) and reuse the
+    existing pill/badge classes for Province ("Bataan" / "Pampanga"), SHS Strand tags,
+    and funding/subsidy badges.
+  - Sound & Motion: Preserve `tapSound.ts` click feedback and `motion.ts` animation presets.
+  - Bilingual Support (i18n): Add all new UI labels and headings to `src/i18n/translations.ts`
+    (English & Filipino/Tagalog) and consume via `LanguageContext.tsx`.
+
+================================================================================
+3. FEATURE ROADMAP & EXACT FILE IMPLEMENTATION SPECS
+================================================================================
+
+--------------------------------------------------------------------------------
+PHASE 1: EMPLOYMENT & ENTREPRENEURSHIP DIRECTORY ("WORK & BUSINESS" HUB)
+--------------------------------------------------------------------------------
+Goal: Cover the 3rd and 4th DepEd SHS Exits for Bataan & Pampanga graduates.
+
+A. Create Data File: `src/data/workAndBusiness.ts`
+   - Define TypeScript interfaces in `src/types/directory.ts` (extending existing directory
+     types so items can seamlessly integrate with search, strand matching, and Shortlist).
+   - Categorize entries into two clear tracks:
+     1) EXIT 3 - EMPLOYMENT (Bataan & Pampanga):
+        - Freeport Area of Bataan (FAB) - Mariveles, Bataan (Manufacturing, electronics,
+          logistics, BPO entry-level tracks for Grade 12 graduates).
+        - Clark Freeport Zone - Pampanga (Aviation support, BPO/IT-BPM, hospitality/tourism,
+          semiconductor & logistics entry-level roles).
+        - DOLE JobStart Philippines (Region III / Bataan & Pampanga chapters - paid life-skills
+          training, technical training, and employer internships for SHS graduates).
+        - PESO Bataan & PESO Pampanga (Provincial & municipal Public Employment Service Offices
+          for local job fairs, SPES, and SHS hiring).
+        - DICT Region III Digital Jobs PH (Free technical & freelancing bootcamps for web dev,
+          digital marketing, virtual assistance, and online work).
+     2) EXIT 4 - ENTREPRENEURSHIP (Bataan & Pampanga):
+        - DTI Negosyo Centers - Bataan & Pampanga (Free business name registration, mentorship,
+          KMME-MME youth entrepreneurship workshops, and startup advisory).
+        - DA Young Farmers Challenge (Region III / Central Luzon - competitive startup capital
+          grants and agribusiness incubation for youth aged 18-30).
+        - DOST SETUP / Youth Innovation & Local Livelihood Grants (Bataan & Pampanga PSTO
+          support for tech-based or food-processing micro-enterprises).
+   - Tag every entry with:
+     - `province`: "Bataan" | "Pampanga"
+     - `municipality`: Exact city/municipality (e.g., Mariveles, Balanga, Clark/Mabalacat, San Fernando)
+     - `exitType`: "employment" | "entrepreneurship"
+     - `recommendedStrands`: Matching DepEd SHS strands/clusters (e.g., ABM, TVL-ICT, TVL-HE, STEM, HUMSS, GAS)
+     - `requirements`: Clear list for Grade 12 graduates (e.g., SHS Diploma, Barangay Clearance, Age 18+)
+     - `benefitsOrPayRange`: Realistic starting salary range, allowance, or grant amount
+     - `officialUrl` & `contactInfo`
+
+B. Create Page Component: `src/components/WorkBusinessDirectoryPage.tsx`
+   - Clone the layout architecture, filter bar (Province, Municipality, SHS Strand, Exit Type),
+     search input, and card grid from `src/components/TesdaDirectoryPage.tsx`.
+   - Render items using `<InteractiveCard />` with identical card header, badge, summary,
+     "View Details", and "+ Add to Shortlist" actions.
+
+C. Wire Routing & Navigation:
+   - Register the new route in `src/App.tsx` (matching existing hash/state routing).
+   - Add navigation links in `src/components/Header.tsx`, `src/components/BottomNavBar.tsx`,
+     `src/components/HomePage.tsx` (update the SHS Exits overview section to display all 4 exits),
+     and `src/components/HeroInfographic.tsx` if applicable.
+
+--------------------------------------------------------------------------------
+PHASE 2: LADDERIZED EDUCATION PROGRAM (LEP) & GAP-YEAR PATHWAY INDICATORS
+--------------------------------------------------------------------------------
+Goal: Show students how TESDA/Diploma tracks connect to full College Degrees in Bataan & Pampanga.
+
+A. Update Data (`src/data/institutions.ts` & `src/data/tesda.ts`):
+   - Add an optional `ladderizedTrack?: { isLadderized: boolean; partnerInstitution?: string; creditNotes: string }`
+     field to relevant programs (e.g., Bataan Peninsula State University [BPSU], Don Honorio
+     Ventura State University [DHVSU], Mabalacat City College, and TESDA-accredited diploma centers).
+B. UI Integration (Reuse Existing Badges & Cards):
+   - Display a subtle "Ladderized (Diploma -> Degree)" pill badge on matching cards in
+     `TesdaDirectoryPage.tsx` and `UniversityDirectoryPage.tsx` using existing badge styles.
+   - Inside `ProgramDetailPage.tsx` and `AdmissionGuideModal.tsx`, add a compact callout box
+     (using existing card/callout styling) explaining how credits transfer from NC II / Diploma
+     to a Bachelor's degree.
+
+--------------------------------------------------------------------------------
+PHASE 3: SHORTLIST UPGRADES (SIDE-BY-SIDE COMPARE + MONTHLY COST ESTIMATOR)
+--------------------------------------------------------------------------------
+Goal: Help students and parents compare shortlisted options financially and practically.
+
+A. Update `src/components/ShortlistModal.tsx`:
+   - Allow shortlisted items to accept Universities, TESDA courses, AND Work/Business pathways.
+   - Add a "Compare (2-3 items)" tab/toggle inside `ShortlistModal.tsx` using a clean,
+     responsive comparison table styled with existing border/surface utility classes.
+   - Compare across: Province/City, Pathway Type, Estimated Tuition/Fees, Scholarship/Subsidy
+     Eligibility (UniFAST Free Higher Ed, PEAC, TESDA TWSP, or Paid Internship), Estimated
+     Monthly Commute (pulling logic/estimates from `CommutePlannerModal.tsx`), and Requirements.
+   - Add a lightweight "Monthly Family Budget Estimator" summary bar showing estimated net
+     monthly out-of-pocket cost (Tuition minus Scholarship + Monthly Commute/Allowance).
+
+B. Update `src/components/PrintableFamilySummary.tsx`:
+   - Include the selected Work/Business pathways and the estimated monthly cost/commute
+     breakdown in the printable view so families have a complete decision sheet.
+
+--------------------------------------------------------------------------------
+PHASE 4: REPOSITORY CLEANUP (BUNDLE SIZE OPTIMIZATION)
+--------------------------------------------------------------------------------
+Goal: Remove leftover development/debug files from `public/` before production deployment.
+- Delete unused dev screenshots and text logs inside `public/assets/aistudio/` that are
+  not imported anywhere in `src/` (verify references first using `grep`/`rg` across `src/`):
+  - `Screenshot_20261204-*.jpg`
+  - `IMG_20261204_*.jpg`
+  - `implementation_plan_*.md`
+  - `shs-exit-change-audit_*.txt`
+  - `shs-exit-stellar-hero-description_*.txt`
+  - `PEAC_Philippines_Website_Research_*.txt` (already extracted into `src/data/peac.ts`)
+
+================================================================================
+4. EXECUTION ORDER & VERIFICATION CHECKLIST FOR AI AGENT
+================================================================================
+1. Audit `src/types/directory.ts`, `src/components/InteractiveCard.tsx`, and
+   `src/components/TesdaDirectoryPage.tsx` to extract exact class names and prop interfaces.
+2. Implement `src/data/workAndBusiness.ts` with verified Bataan & Pampanga programs.
+3. Build `src/components/WorkBusinessDirectoryPage.tsx` reusing `<InteractiveCard />` and
+   existing filter/modal patterns.
+4. Connect navigation in `App.tsx`, `Header.tsx`, `BottomNavBar.tsx`, `HomePage.tsx`, and
+   update `src/i18n/translations.ts`.
+5. Add Ladderized badges, Shortlist side-by-side comparison, and Monthly Cost Estimator
+   in `ShortlistModal.tsx` and `PrintableFamilySummary.tsx`.
+6. Remove unreferenced files in `public/assets/aistudio/`.
+7. Run `npm run build` / `tsc --noEmit` and existing unit tests (`src/utils/*.test.ts`) to
+   confirm zero TypeScript or bundling errors.
+================================================================================

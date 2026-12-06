@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
-import { ArrowRight, BookOpen, Building2, Compass, Search, Sparkles, Wrench, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Briefcase, Building2, Compass, Search, Sparkles, Wrench, X } from 'lucide-react';
 import { SHS_CLUSTERS } from '../data/curriculum';
 import type { AppRoute } from '../types/directory';
 import { getInstitutionProgramCount, getProgramAvailabilitySummary } from '../utils/directory';
 import {
   searchGlobalDirectory,
   searchTesdaDirectory,
+  searchWorkBusinessDirectory,
 } from '../utils/features';
 
 interface QuickFinderModalProps {
@@ -44,6 +45,7 @@ export function QuickFinderModal({
   const { programs, institutions } = searchGlobalDirectory(query);
   const { qualifications: tesdaPrograms, centers: tesdaCenters } =
     searchTesdaDirectory(query);
+  const workItems = searchWorkBusinessDirectory(query);
   const normalizedQ = query.trim().toLowerCase();
   const matchingClusters = normalizedQ
     ? SHS_CLUSTERS.filter((cluster) =>
@@ -62,6 +64,7 @@ export function QuickFinderModal({
     institutions.length > 0 ||
     tesdaPrograms.length > 0 ||
     tesdaCenters.length > 0 ||
+    workItems.length > 0 ||
     matchingClusters.length > 0 ||
     matchesPeac;
 
@@ -123,7 +126,8 @@ export function QuickFinderModal({
                       'Nursing',
                       'Accountancy',
                       'Cookery',
-                      'PEAC',
+                      'JobStart',
+                      'DTI',
                       'TESDA',
                       'BPSU',
                     ].map((term) => (
@@ -296,6 +300,41 @@ export function QuickFinderModal({
                               </p>
                               <p className="mt-0.5 text-xs text-[#5C4738]">
                                 {center.province} · {center.type}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {workItems.length > 0 && (
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                        <Briefcase className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <span>Work &amp; Business Pathways ({workItems.length})</span>
+                      </p>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
+                        {workItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate({
+                                view: 'work-business',
+                                exitType: item.exitType,
+                              });
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-[#231710]">
+                                {item.title}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5C4738]">
+                                {item.exitType === 'employment' ? 'Employment (Exit 3)' : 'Entrepreneurship (Exit 4)'} · {item.province} ({item.municipality})
                               </p>
                             </div>
                             <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />

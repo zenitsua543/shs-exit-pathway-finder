@@ -1,4 +1,14 @@
-export type StrandId = 'abm' | 'humss' | 'stem' | 'he' | 'ict' | 'sports';
+export type StrandId =
+  | 'abm'
+  | 'humss'
+  | 'stem'
+  | 'gas'
+  | 'he'
+  | 'ict'
+  | 'afa'
+  | 'ia'
+  | 'sports'
+  | 'arts-design';
 
 export type TrackId = 'academic' | 'techpro';
 
@@ -57,6 +67,36 @@ export interface CampusBranch {
   summary?: string;
 }
 
+export interface LadderizedTrackInfo {
+  isLadderized: boolean;
+  partnerInstitution?: string;
+  creditNotes: string;
+}
+
+export type WorkBusinessExitType = 'employment' | 'entrepreneurship';
+
+export interface WorkBusinessOpportunity {
+  id: string;
+  title: string;
+  exitType: WorkBusinessExitType;
+  province: Province;
+  municipality: string;
+  location: string;
+  organization: string;
+  recommendedStrands: readonly StrandId[];
+  summary: string;
+  requirements: readonly string[];
+  benefitsOrPayRange: string;
+  monthlyEstimateLabel: string;
+  monthlyMinNetPhp: number;
+  monthlyMaxNetPhp: number;
+  commuteTargetId: string;
+  officialUrl: string;
+  officialLabel: string;
+  contactInfo: string;
+  ladderizedOrSkillNote?: string;
+}
+
 export interface InstitutionProfile {
   id: string;
   name: string;
@@ -74,6 +114,7 @@ export interface InstitutionProfile {
   verificationStatus: VerificationStatus;
   summary?: string;
   campuses?: readonly CampusBranch[];
+  ladderizedTrack?: LadderizedTrackInfo;
 }
 
 export interface ProgramOffering {
@@ -133,4 +174,9 @@ export type AppRoute =
       tab?: 'offerings' | 'institutions' | 'school-detail';
     }
   | { view: 'tesda'; strandId?: StrandId }
+  | {
+      view: 'work-business';
+      exitType?: WorkBusinessExitType;
+      strandId?: StrandId;
+    }
   | { view: 'about' };

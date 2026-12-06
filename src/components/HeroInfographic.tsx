@@ -1,25 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useInView,
-  useReducedMotion,
-} from 'motion/react';
-import {
-  BookOpen,
-  Briefcase,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  GraduationCap,
-  Landmark,
-  Wrench,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getAllPrograms } from '../utils/directory';
-import { TESDA_PROGRAMS } from '../data/tesda';
+import { getHeroCenterDepthPng } from '../utils/heroBackdropPng';
 import {
   CONSTELLATION_CATEGORY_IDS,
   EMBLEM_CENTER,
@@ -40,10 +22,6 @@ import {
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
-
-const careerPathCount = new Set(
-  TESDA_PROGRAMS.flatMap((program) => program.careerPaths),
-).size;
 
 const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
@@ -76,51 +54,25 @@ const HEXAGRAM_EDGES: readonly [number, number][] = [
 ];
 
 const ATOM_ELLIPSES = [
-  { initialTilt: 0, speedDeg: 6 },
-  { initialTilt: 60, speedDeg: -4 },
-  { initialTilt: 120, speedDeg: 9 },
+  { initialTilt: -24, speedDeg: 4.5, rx: 146, ry: 42 },
+  { initialTilt: 32, speedDeg: -3.2, rx: 138, ry: 52 },
 ] as const;
 
-const ORBIT_RIBBONS = [
+const RIBBON_PATHS = [
   {
-    p0: { x: -26, y: 314 },
-    p1: { x: 158, y: 218 },
-    p2: { x: 364, y: 94 },
-    d: 'M -26 314 Q 158 218 364 94',
-    stroke: '#F2B705',
-    dash: '6 5',
+    p0: { x: -18, y: 306 },
+    p1: { x: 162, y: 214 },
+    p2: { x: 358, y: 92 },
   },
   {
-    p0: { x: -18, y: 98 },
-    p1: { x: 170, y: 20 },
-    p2: { x: 358, y: 108 },
-    d: 'M -18 98 Q 170 20 358 108',
-    stroke: '#FFE27A',
-    dash: '4 6',
+    p0: { x: -12, y: 98 },
+    p1: { x: 170, y: 26 },
+    p2: { x: 352, y: 110 },
   },
 ] as const;
 
-const MAGIC_CIRCLES = [
-  { cx: 276, cy: 86, r: 34, s1: 22, s2: -35, stroke: '#FFE27A' },
-  { cx: 54, cy: 322, r: 28, s1: -26, s2: 42, stroke: '#F2B705' },
-  { cx: 300, cy: 332, r: 20, s1: 32, s2: -51, stroke: '#FFE27A' },
-] as const;
-
-const NODE_LINK_SYMBOLS = [
-  { x: 254, y: 32, angle: -18, len: 16, scale: 0.95 },
-  { x: 318, y: 148, angle: 34, len: 16, scale: 0.9 },
-  { x: 22, y: 268, angle: 18, len: 20, scale: 1.05 },
-  { x: 144, y: 22, angle: -8, len: 14, scale: 0.85 },
-  { x: 222, y: 346, angle: -38, len: 16, scale: 0.95 },
-] as const;
-
-const SPARKLE_SPECS = [
-  { x: 242, y: 46, size: 7, speed: 1.4, phase: 0.2 },
-  { x: 294, y: 46, size: 8, speed: 1.15, phase: 1.6 },
-  { x: 20, y: 214, size: 6.5, speed: 1.65, phase: 2.9 },
-  { x: 324, y: 212, size: 7.5, speed: 1.3, phase: 4.1 },
-  { x: 116, y: 352, size: 6.5, speed: 1.5, phase: 5.0 },
-] as const;
+const PH_CARDINAL_DEGS = [0, 90, 180, 270] as const;
+const PH_INTERCARDINAL_DEGS = [45, 135, 225, 315] as const;
 
 function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
   const startRad = ((startDeg - 90) * Math.PI) / 180;
@@ -165,142 +117,30 @@ function buildBezelTicksPaths(cx: number, cy: number): { majorPath: string; mino
 
 const BEZEL_TICKS = buildBezelTicksPaths(CX, CY);
 
-function CountUp({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduceMotion = useReducedMotion();
-  const prevValueRef = useRef(0);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (!inView || reduceMotion) {
-      node.textContent = String(value);
-      prevValueRef.current = value;
-      return;
-    }
-    const startVal = prevValueRef.current;
-    const controls = animate(startVal, value, {
-      duration: 0.4,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => {
-        node.textContent = String(Math.round(latest));
-      },
-      onComplete: () => {
-        prevValueRef.current = value;
-      },
-    });
-    return () => controls.stop();
-  }, [inView, reduceMotion, value]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-    </span>
-  );
-}
-
 interface CategoryStation {
   id: ConstellationCategoryId;
   shortLabel: string;
-  title: string;
-  count: number;
-  unit: string;
-  summary: string;
-  Icon: LucideIcon;
 }
 
-export function HeroInfographic({ children }: { children?: ReactNode }) {
+const STATIONS: readonly CategoryStation[] = [
+  { id: 'academic', shortLabel: 'Academic' },
+  { id: 'techpro', shortLabel: 'TechPro' },
+  { id: 'college', shortLabel: 'College' },
+  { id: 'tesda', shortLabel: 'TESDA' },
+  { id: 'careers', shortLabel: 'Careers' },
+  { id: 'strand', shortLabel: 'Strand' },
+];
+
+export function HeroInfographic({
+  children,
+}: {
+  children?: ReactNode;
+}) {
   const { t, lang } = useLanguage();
   const copy = t.home.infographic;
   const reduceMotion = Boolean(useReducedMotion());
-  const courseProfileCount = getAllPrograms().length;
-  const tesdaQualificationCount = TESDA_PROGRAMS.length;
-
-  const stations: CategoryStation[] = useMemo(
-    () => [
-      {
-        id: 'academic',
-        shortLabel: 'Academic',
-        title: 'Academic Track',
-        count: 5,
-        unit: 'Elective Clusters',
-        summary:
-          lang === 'fil'
-            ? 'STEM, Business, Arts & Humanities patungong kolehiyo.'
-            : 'University-prep clusters spanning STEM, Business, Arts & Humanities.',
-        Icon: BookOpen,
-      },
-      {
-        id: 'techpro',
-        shortLabel: 'TechPro',
-        title: 'TechPro Track',
-        count: 10,
-        unit: 'Elective Clusters',
-        summary:
-          lang === 'fil'
-            ? 'ICT, Culinary, Health at trades na handa sa trabaho o kolehiyo.'
-            : 'Hands-on ICT, hospitality, health, and trades tied to college or TESDA.',
-        Icon: Wrench,
-      },
-      {
-        id: 'college',
-        shortLabel: 'College',
-        title: copy.collegeTitle,
-        count: courseProfileCount,
-        unit: lang === 'fil' ? 'Kurso sa Kolehiyo' : 'Course Profiles',
-        summary:
-          lang === 'fil'
-            ? 'Mga kurso at paaralan sa Bataan at Pampanga na may tuition guide.'
-            : 'Local Bataan & Pampanga degrees with tuition and PRC board info.',
-        Icon: Landmark,
-      },
-      {
-        id: 'tesda',
-        shortLabel: 'TESDA',
-        title: copy.tesdaTitle,
-        count: tesdaQualificationCount,
-        unit: lang === 'fil' ? 'Mga Kwalipikasyon' : 'Qualifications',
-        summary:
-          lang === 'fil'
-            ? 'Akreditadong NC II & III sa mga training center malapit sa atin.'
-            : 'TESDA National Certificate II & III programs across Bataan & Pampanga.',
-        Icon: GraduationCap,
-      },
-      {
-        id: 'careers',
-        shortLabel: 'Careers',
-        title: copy.careerTitle,
-        count: careerPathCount,
-        unit: lang === 'fil' ? 'Landas sa Trabaho' : 'Career Horizons',
-        summary:
-          lang === 'fil'
-            ? 'Mga posibleng trabaho at tinatayang pamasahe sa araw-araw.'
-            : 'Post-SHS career horizons paired with daily commute & fare plans.',
-        Icon: Briefcase,
-      },
-      {
-        id: 'strand',
-        shortLabel: 'Strand',
-        title: lang === 'fil' ? 'Mga Dating SHS Strand' : 'Previous SHS Strands',
-        count: 6,
-        unit: lang === 'fil' ? 'SHS Strands' : 'Classic Strands',
-        summary:
-          lang === 'fil'
-            ? 'ABM, HUMSS, STEM, TVL-HE, TVL-ICT at Sports para sa kasalukuyang Gr. 12.'
-            : 'ABM, HUMSS, STEM, TVL-HE, TVL-ICT & Sports mapped for current Grade 12.',
-        Icon: Compass,
-      },
-    ],
-    [
-      copy.careerTitle,
-      copy.collegeTitle,
-      copy.tesdaTitle,
-      courseProfileCount,
-      lang,
-      tesdaQualificationCount,
-    ],
-  );
+  const heroDepthPng = useMemo(() => getHeroCenterDepthPng(), []);
+  const stations = STATIONS;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -351,11 +191,6 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
   const hubHexRef = useRef<SVGGElement>(null);
   const hubDashRef = useRef<SVGGElement>(null);
   const hubMinorStarRef = useRef<SVGGElement>(null);
-  const cropLeftRef = useRef<SVGGElement>(null);
-  const cropRightRef = useRef<SVGGElement>(null);
-  const magicInner1Refs = useRef<(SVGGElement | null)[]>([]);
-  const magicInner2Refs = useRef<(SVGGElement | null)[]>([]);
-  const sparkleRefs = useRef<(SVGGElement | null)[]>([]);
 
   // Atom dots & ribbon particles
   const atomDotARefs = useRef<(SVGCircleElement | null)[]>([]);
@@ -369,8 +204,9 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
   const hexParticleRefs = useRef<(SVGCircleElement | null)[]>([]);
   const starGroupRefs = useRef<(SVGGElement | null)[]>([]);
   const starGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const starInnerGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const starFlareRefs = useRef<(SVGGElement | null)[]>([]);
   const starCrestRefs = useRef<(SVGGElement | null)[]>([]);
-  const starHaloRefs = useRef<(SVGCircleElement | null)[]>([]);
   const starLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
   // Switch burst rings
@@ -384,8 +220,9 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
   const skyDotCoreRefs = useRef<(SVGCircleElement | null)[]>([]);
   const skyDotLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Cached per-dot visual activation factor (0 = quiet dot, 1 = fully illuminated constellation node)
+  // Cached per-dot visual activation factor & dirty-check flags for zero wasted DOM writes
   const dotActivationRef = useRef<Float32Array>(new Float32Array(40));
+  const starLabelActiveRef = useRef<boolean[]>([true, false, false, false, false, false]);
 
   // Interactive gesture & wheel-spin physics inside refs
   const animStateRef = useRef({
@@ -407,6 +244,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
     pauseAutoUntil: 0,
     lastAutoStepAt: 0,
     burstAge: 99,
+    burstCleared: true,
     branchProgress: 1,
     activeCategoryId: CONSTELLATION_CATEGORY_IDS[0] as ConstellationCategoryId,
     activeSectorIdx: 0,
@@ -414,7 +252,6 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
   });
 
   const activeStation = stations[activeIndex];
-  const ActiveIcon = activeStation.Icon;
 
   const selectCategory = (index: number, fromUserInteraction: boolean) => {
     const safeIdx = ((index % stations.length) + stations.length) % stations.length;
@@ -422,6 +259,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
     if (safeIdx !== activeIndexRef.current) {
       // Illuminate & expand star in place WITHOUT rotating it to top!
       state.burstAge = 0;
+      state.burstCleared = false;
       state.branchProgress = 0;
       state.activeCategoryId = stations[safeIdx].id;
       state.lastBoundKey = '';
@@ -429,6 +267,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
     } else {
       state.branchProgress = Math.min(state.branchProgress, 0.35);
       state.burstAge = 0;
+      state.burstCleared = false;
     }
 
     if (fromUserInteraction) {
@@ -487,6 +326,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
         const nextIdx = (activeIndexRef.current + 1) % CONSTELLATION_CATEGORY_IDS.length;
         state.lastAutoStepAt = now;
         state.burstAge = 0;
+        state.burstCleared = false;
         state.branchProgress = 0;
         state.activeCategoryId = CONSTELLATION_CATEGORY_IDS[nextIdx];
         state.lastBoundKey = '';
@@ -536,55 +376,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
         );
       }
 
-      // Off-center cropped rings
-      if (cropLeftRef.current) {
-        cropLeftRef.current.setAttribute(
-          'transform',
-          `rotate(${(1.6 * tSec).toFixed(2)} -20 160)`,
-        );
-      }
-      if (cropRightRef.current) {
-        cropRightRef.current.setAttribute(
-          'transform',
-          `rotate(${(-2.2 * tSec).toFixed(2)} 360 250)`,
-        );
-      }
-
-      // Off-center Mitya magic circles
-      for (let i = 0; i < MAGIC_CIRCLES.length; i += 1) {
-        const mc = MAGIC_CIRCLES[i];
-        const m1 = magicInner1Refs.current[i];
-        const m2 = magicInner2Refs.current[i];
-        if (m1) {
-          m1.setAttribute(
-            'transform',
-            `rotate(${(mc.s1 * tSec).toFixed(2)} ${mc.cx} ${mc.cy})`,
-          );
-        }
-        if (m2) {
-          m2.setAttribute(
-            'transform',
-            `rotate(${(mc.s2 * tSec).toFixed(2)} ${mc.cx} ${mc.cy})`,
-          );
-        }
-      }
-
-      // Sparkle pulsing (4-point stars outside the main emblem)
-      for (let i = 0; i < SPARKLE_SPECS.length; i += 1) {
-        const sp = SPARKLE_SPECS[i];
-        const el = sparkleRefs.current[i];
-        if (!el) continue;
-        const wave = reduceMotion ? 0.65 : 0.5 + 0.5 * Math.sin(tSec * sp.speed + sp.phase);
-        const sc = 0.45 + wave * 0.65;
-        const op = 0.3 + wave * 0.7;
-        el.setAttribute(
-          'transform',
-          `translate(${sp.x} ${sp.y}) scale(${sc.toFixed(3)})`,
-        );
-        el.setAttribute('opacity', op.toFixed(3));
-      }
-
-      // Rotate the 3 tilted atomic ellipses + move 2 opposing orbiting dots on each
+      // Rotate the 2 asymmetric celestial ecliptic orbits + move opposing orbital points
       for (let i = 0; i < ATOM_ELLIPSES.length; i += 1) {
         const atom = ATOM_ELLIPSES[i];
         const tiltNow = atom.initialTilt + atom.speedDeg * tSec;
@@ -594,8 +386,8 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
         }
         const angleA = tSec * (0.95 + i * 0.14) + i * 2.1;
         const angleB = -tSec * (0.68 + i * 0.11) + i * 1.4 + Math.PI;
-        const ptA = pointOnTiltedEllipse(CX, CY, 140, 48, tiltNow, angleA);
-        const ptB = pointOnTiltedEllipse(CX, CY, 140, 48, tiltNow, angleB);
+        const ptA = pointOnTiltedEllipse(CX, CY, atom.rx, atom.ry, tiltNow, angleA);
+        const ptB = pointOnTiltedEllipse(CX, CY, atom.rx, atom.ry, tiltNow, angleB);
         const dotA = atomDotARefs.current[i];
         const dotB = atomDotBRefs.current[i];
         if (dotA) {
@@ -608,9 +400,9 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
         }
       }
 
-      // Orbit ribbon particles (2 particles per diagonal light path)
-      for (let rIdx = 0; rIdx < ORBIT_RIBBONS.length; rIdx += 1) {
-        const rib = ORBIT_RIBBONS[rIdx];
+      // Orbit ribbon particles gliding along the baked PNG diagonal ribbons
+      for (let rIdx = 0; rIdx < RIBBON_PATHS.length; rIdx += 1) {
+        const rib = RIBBON_PATHS[rIdx];
         for (let p = 0; p < 2; p += 1) {
           const refEl = ribbonParticleRefs.current[rIdx * 2 + p];
           if (!refEl) continue;
@@ -653,20 +445,27 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
 
         const glow = starGlowRefs.current[i];
         if (glow) {
-          glow.setAttribute('r', (11 + h * 12).toFixed(2));
-          glow.setAttribute('fill-opacity', (0.2 + h * 0.28).toFixed(3));
+          glow.setAttribute('r', (12 + h * 18).toFixed(2));
+          glow.setAttribute('fill-opacity', (0.2 + h * 0.44).toFixed(3));
+        }
+
+        const innerGlow = starInnerGlowRefs.current[i];
+        if (innerGlow) {
+          innerGlow.setAttribute('r', (5.5 + h * 9.5).toFixed(2));
+          innerGlow.setAttribute('fill-opacity', (0.1 + h * 0.56).toFixed(3));
+        }
+
+        const flare = starFlareRefs.current[i];
+        if (flare) {
+          const flareScale = 0.28 + h * 1.02;
+          flare.setAttribute('transform', `scale(${flareScale.toFixed(3)})`);
+          flare.setAttribute('opacity', (h * 0.94).toFixed(3));
         }
 
         const crest = starCrestRefs.current[i];
         if (crest) {
-          const starScale = 0.72 + h * 0.72;
+          const starScale = 0.74 + h * 0.68;
           crest.setAttribute('transform', `scale(${starScale.toFixed(3)})`);
-        }
-
-        const halo = starHaloRefs.current[i];
-        if (halo) {
-          halo.setAttribute('opacity', (h * 0.96).toFixed(3));
-          halo.setAttribute('transform', `rotate(${(24 * tSec).toFixed(1)})`);
         }
 
         const lbl = starLabelRefs.current[i];
@@ -676,8 +475,12 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
           const nudgeX = sx < 44 ? 14 : sx > 296 ? -14 : 0;
           lbl.setAttribute('x', nudgeX.toFixed(1));
           lbl.setAttribute('y', offsetY.toFixed(1));
-          lbl.setAttribute('fill', h > 0.45 ? '#FFE27A' : '#F8EAD0');
-          lbl.setAttribute('font-weight', h > 0.45 ? '600' : '500');
+          const isHighlighted = h > 0.45;
+          if (starLabelActiveRef.current[i] !== isHighlighted) {
+            starLabelActiveRef.current[i] = isHighlighted;
+            lbl.setAttribute('fill', isHighlighted ? '#FFE27A' : '#F8EAD0');
+            lbl.setAttribute('font-weight', isHighlighted ? '600' : '500');
+          }
           lbl.setAttribute('opacity', (0.86 + h * 0.14).toFixed(3));
         }
 
@@ -742,6 +545,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
 
       // Dual Switch Burst Rings on category switch
       if (state.burstAge < 2.2) {
+        state.burstCleared = false;
         state.burstAge += dt;
         const b1 = burstPrimaryRef.current;
         if (b1) {
@@ -758,7 +562,8 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
           b2.setAttribute('r', (34 + e2 * 116).toFixed(2));
           b2.setAttribute('opacity', (age2 > 0 ? (1 - p2) * 0.62 : 0).toFixed(3));
         }
-      } else {
+      } else if (!state.burstCleared) {
+        state.burstCleared = true;
         if (burstPrimaryRef.current) burstPrimaryRef.current.setAttribute('opacity', '0');
         if (burstSecondaryRef.current) burstSecondaryRef.current.setAttribute('opacity', '0');
       }
@@ -853,9 +658,8 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
           lineEl.setAttribute('x2', toPos.x.toFixed(2));
           lineEl.setAttribute('y2', toPos.y.toFixed(2));
           lineEl.setAttribute('stroke', '#F2B705');
-          lineEl.setAttribute('stroke-width', '0.85');
-          lineEl.setAttribute('stroke-dasharray', 'none');
-          lineEl.setAttribute('stroke-opacity', (0.34 * chordAlpha).toFixed(3));
+          lineEl.setAttribute('stroke-width', '0.9');
+          lineEl.setAttribute('stroke-opacity', (0.42 * chordAlpha).toFixed(3));
         } else {
           lineEl.setAttribute('x1', fromPos.x.toFixed(2));
           lineEl.setAttribute('y1', fromPos.y.toFixed(2));
@@ -868,9 +672,8 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             (fromPos.y + (toPos.y - fromPos.y) * easedSeg).toFixed(2),
           );
           lineEl.setAttribute('stroke', '#FFE27A');
-          lineEl.setAttribute('stroke-width', desk ? '1.25' : '1.05');
-          lineEl.setAttribute('stroke-dasharray', desk ? '3.5 3' : '2.8 2.5');
-          lineEl.setAttribute('stroke-opacity', (0.8 * easedSeg).toFixed(3));
+          lineEl.setAttribute('stroke-width', desk ? '1.35' : '1.1');
+          lineEl.setAttribute('stroke-opacity', (0.86 * easedSeg).toFixed(3));
         }
       }
 
@@ -1056,19 +859,43 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
     }
   };
 
-  const handleStep = (delta: -1 | 1) => {
-    selectCategory(activeIndex + delta, true);
-  };
-
   return (
     <div ref={rootRef} className="relative w-full">
+      <span className="sr-only" data-testid="active-constellation-category">
+        {activeStation.shortLabel}
+      </span>
+
       {/* =====================================================================
-          HERO STELLAR CONSTELLATION & MITYA ARCANE STAR EMBLEM (Centerpiece)
+          HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Top of First Fold)
          ===================================================================== */}
-      <figure className="relative m-0 -mb-4 flex w-full flex-col items-center justify-center overflow-visible sm:-mb-6">
+      <figure className="relative z-10 m-0 -mt-1 -mb-4 flex w-full flex-col items-center justify-center overflow-visible sm:-mt-2 sm:-mb-7">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
-        <div className="relative z-10 w-full max-w-[336px] sm:max-w-[408px] lg:max-w-[436px]">
+        <div className="relative z-10 w-full max-w-[285px] sm:max-w-[372px] lg:max-w-[404px]">
+          {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited PNG, 60fps) */}
+          <img
+            src="/assets/fandom/zoltraak-outer.png"
+            alt=""
+            decoding="async"
+            draggable={false}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none object-contain opacity-[0.19] ${
+              reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
+            }`}
+          />
+
+          {/* Pre-rendered 60fps static cartography, Golden-Ratio spiral & horizon brackets PNG */}
+          {heroDepthPng && (
+            <img
+              src={heroDepthPng}
+              alt=""
+              decoding="async"
+              draggable={false}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
+            />
+          )}
+
           <svg
             ref={svgRef}
             viewBox="0 0 340 380"
@@ -1079,7 +906,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             onPointerUp={(e) => finishPointerDrag(e, false)}
             onPointerCancel={(e) => finishPointerDrag(e, true)}
             style={{ touchAction: 'none' }}
-            className={`h-auto w-full select-none overflow-visible ${
+            className={`relative z-10 h-auto w-full select-none overflow-visible ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
@@ -1090,17 +917,12 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             </desc>
 
             <defs>
-              <radialGradient id="emblem-warm-core" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#F2B705" stopOpacity="0.24" />
-                <stop offset="46%" stopColor="#B8741A" stopOpacity="0.11" />
-                <stop offset="100%" stopColor="#2A190D" stopOpacity="0" />
+              <radialGradient id="star-shine-aura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFFDF9" stopOpacity="0.95" />
+                <stop offset="32%" stopColor="#FFE27A" stopOpacity="0.6" />
+                <stop offset="68%" stopColor="#F2B705" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#F2B705" stopOpacity="0" />
               </radialGradient>
-
-              <linearGradient id="mitya-star-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFF8EE" />
-                <stop offset="48%" stopColor="#FFE27A" />
-                <stop offset="100%" stopColor="#D99B00" />
-              </linearGradient>
 
               <linearGradient id="mitya-spire-shade" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#FFF4D6" />
@@ -1115,39 +937,15 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
 
               <linearGradient id="astrolabe-needle-ivory" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#FFFDF9" />
-                <stop offset="55%" stopColor="#FFE99C" />
+                <stop offset="52%" stopColor="#FFE99C" />
                 <stop offset="100%" stopColor="#C9881E" />
               </linearGradient>
-
-              <filter id="celestial-label-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="1" stdDeviation="1.7" floodColor="#120904" floodOpacity="0.96" />
-                <feDropShadow dx="0" dy="0" stdDeviation="0.65" floodColor="#120904" floodOpacity="0.9" />
-              </filter>
             </defs>
 
-            {/* Warm radial core glow behind the emblem */}
-            <circle cx={CX} cy={CY} r="172" fill="url(#emblem-warm-core)" />
-
-            {/* Two sweeping diagonal Mitya-style orbit ribbons + particles */}
+            {/* Traveling particles gliding cleanly along the static PNG diagonal ribbons */}
             <g aria-hidden="true">
-              {ORBIT_RIBBONS.map((rib, idx) => (
+              {RIBBON_PATHS.map((_, idx) => (
                 <g key={idx}>
-                  <path
-                    d={rib.d}
-                    fill="none"
-                    stroke={rib.stroke}
-                    strokeWidth="6"
-                    strokeOpacity="0.09"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d={rib.d}
-                    fill="none"
-                    stroke={rib.stroke}
-                    strokeWidth="1"
-                    strokeOpacity="0.34"
-                    strokeDasharray={rib.dash}
-                  />
                   <circle
                     ref={(el) => {
                       ribbonParticleRefs.current[idx * 2] = el;
@@ -1168,153 +966,14 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
               ))}
             </g>
 
-            {/* Off-center cropped outer edge rings (left + right asymmetry) */}
-            <g aria-hidden="true">
-              <g ref={cropLeftRef}>
-                <circle
-                  cx="-20"
-                  cy="160"
-                  r="110"
-                  fill="none"
-                  stroke="#B8741A"
-                  strokeOpacity="0.38"
-                  strokeWidth="1.2"
-                  strokeDasharray="6 8"
-                />
-                <circle
-                  cx="-20"
-                  cy="160"
-                  r="94"
-                  fill="none"
-                  stroke="#F2B705"
-                  strokeOpacity="0.22"
-                  strokeWidth="0.9"
-                />
-              </g>
-              <g ref={cropRightRef}>
-                <circle
-                  cx="360"
-                  cy="250"
-                  r="92"
-                  fill="none"
-                  stroke="#FFE27A"
-                  strokeOpacity="0.34"
-                  strokeWidth="1.1"
-                  strokeDasharray="2 6"
-                />
-              </g>
-            </g>
-
-            {/* 3 Small Mitya Magic Circles */}
-            <g aria-hidden="true">
-              {MAGIC_CIRCLES.map((mc, idx) => (
-                <g key={idx}>
-                  <circle
-                    cx={mc.cx}
-                    cy={mc.cy}
-                    r={mc.r}
-                    fill="none"
-                    stroke={mc.stroke}
-                    strokeOpacity="0.32"
-                    strokeWidth="1"
-                  />
-                  <g
-                    ref={(el) => {
-                      magicInner1Refs.current[idx] = el;
-                    }}
-                  >
-                    <circle
-                      cx={mc.cx}
-                      cy={mc.cy}
-                      r={(mc.r * 0.72).toFixed(1)}
-                      fill="none"
-                      stroke="#F2B705"
-                      strokeOpacity="0.48"
-                      strokeWidth="0.9"
-                      strokeDasharray="4 4"
-                    />
-                    <line
-                      x1={mc.cx - mc.r * 0.72}
-                      y1={mc.cy}
-                      x2={mc.cx + mc.r * 0.72}
-                      y2={mc.cy}
-                      stroke={mc.stroke}
-                      strokeOpacity="0.28"
-                      strokeWidth="0.8"
-                    />
-                    <line
-                      x1={mc.cx}
-                      y1={mc.cy - mc.r * 0.72}
-                      x2={mc.cx}
-                      y2={mc.cy + mc.r * 0.72}
-                      stroke={mc.stroke}
-                      strokeOpacity="0.28"
-                      strokeWidth="0.8"
-                    />
-                  </g>
-                  <g
-                    ref={(el) => {
-                      magicInner2Refs.current[idx] = el;
-                    }}
-                  >
-                    <circle
-                      cx={mc.cx}
-                      cy={mc.cy}
-                      r={(mc.r * 0.44).toFixed(1)}
-                      fill="none"
-                      stroke="#FFF4D6"
-                      strokeOpacity="0.45"
-                      strokeWidth="0.8"
-                      strokeDasharray="2 3"
-                    />
-                  </g>
-                  <circle cx={mc.cx} cy={mc.cy} r="2" fill="#FFF4D6" fillOpacity="0.72" />
-                </g>
-              ))}
-            </g>
-
-            {/* 5 Scattered Node-and-Line Glyphs */}
-            <g aria-hidden="true">
-              {NODE_LINK_SYMBOLS.map((sym, idx) => (
-                <g
-                  key={idx}
-                  transform={`translate(${sym.x} ${sym.y}) rotate(${sym.angle}) scale(${sym.scale})`}
-                  opacity="0.52"
-                >
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="3.2"
-                    fill="none"
-                    stroke="#FFE27A"
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1="3.2"
-                    y1="0"
-                    x2={sym.len}
-                    y2="0"
-                    stroke="#F2B705"
-                    strokeWidth="0.9"
-                  />
-                  <circle cx={sym.len + 2} cy="0" r="1.8" fill="#FFF4D6" />
-                </g>
-              ))}
-            </g>
-
-            {/* 5 Four-Point Sparkles */}
-            <g aria-hidden="true">
-              {SPARKLE_SPECS.map((sp, idx) => (
-                <g
-                  key={idx}
-                  ref={(el) => {
-                    sparkleRefs.current[idx] = el;
-                  }}
-                  transform={`translate(${sp.x} ${sp.y})`}
-                >
-                  <path
-                    d={`M 0 ${-sp.size} L ${(sp.size * 0.24).toFixed(1)} ${(-sp.size * 0.24).toFixed(1)} L ${sp.size} 0 L ${(sp.size * 0.24).toFixed(1)} ${(sp.size * 0.24).toFixed(1)} L 0 ${sp.size} L ${(-sp.size * 0.24).toFixed(1)} ${(sp.size * 0.24).toFixed(1)} L ${-sp.size} 0 L ${(-sp.size * 0.24).toFixed(1)} ${(-sp.size * 0.24).toFixed(1)} Z`}
-                    fill="#FFF4D6"
+            {/* Intentional Anime / JRPG Cardinal Waypoint Ticks at Perimeter */}
+            <g aria-hidden="true" opacity="0.68">
+              {[0, 90, 180, 270].map((deg) => (
+                <g key={`hud-tick-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
+                  <polygon
+                    points={`${CX},${CY - 160} ${CX + 3},${CY - 154} ${CX},${CY - 148} ${CX - 3},${CY - 154}`}
+                    fill="#FFE27A"
+                    fillOpacity="0.82"
                   />
                 </g>
               ))}
@@ -1440,7 +1099,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
               </g>
             </g>
 
-            {/* 3 Tilted Atomic Orbit Ellipses + 2 Opposing Orbiting Dots Each */}
+            {/* 2 Asymmetric Celestial Ecliptic Orbits + Diamond Orbiters */}
             <g aria-hidden="true">
               {ATOM_ELLIPSES.map((atom, idx) => (
                 <g key={idx}>
@@ -1453,26 +1112,26 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                     <ellipse
                       cx={CX}
                       cy={CY}
-                      rx="140"
-                      ry="48"
+                      rx={atom.rx}
+                      ry={atom.ry}
                       fill="none"
-                      stroke="#F2B705"
-                      strokeWidth="1"
-                      strokeOpacity="0.68"
+                      stroke={idx === 0 ? '#FFE27A' : '#F2B705'}
+                      strokeWidth={idx === 0 ? '0.95' : '0.8'}
+                      strokeOpacity={idx === 0 ? '0.45' : '0.35'}
                     />
                   </g>
                   <circle
                     ref={(el) => {
                       atomDotARefs.current[idx] = el;
                     }}
-                    r="2.7"
+                    r="2.4"
                     fill="#FFF4D6"
                   />
                   <circle
                     ref={(el) => {
                       atomDotBRefs.current[idx] = el;
                     }}
-                    r="1.9"
+                    r="1.7"
                     fill="#FFE27A"
                   />
                 </g>
@@ -1648,7 +1307,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                       strokeOpacity="0"
                     />
 
-                    {/* Crisp unstroked dynamic label swapped via RAF */}
+                    {/* Crisp unstroked dynamic label swapped via RAF (lightweight CSS textShadow instead of slow SVG filter) */}
                     <text
                       ref={(el) => {
                         skyDotLabelRefs.current[idx] = el;
@@ -1662,9 +1321,9 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                       fontWeight="500"
                       letterSpacing="0.025em"
                       opacity="0"
-                      filter="url(#celestial-label-shadow)"
                       style={{
                         visibility: 'hidden',
+                        textShadow: '0 1px 4px rgba(14, 8, 4, 0.96), 0 0 2px rgba(14, 8, 4, 0.92)',
                       }}
                     />
                   </g>
@@ -1673,182 +1332,91 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             </g>
 
             {/* =================================================================
-                SOVEREIGN SOLAR ASTROLABE & WINGED COMPASS CROWN (Unique Centerpiece)
+                MINIMALIST CEL-SHADED 8-RAY PHILIPPINE SUN EMBLEM (JRPG Crest)
+                - Open minimal smoked core (no heavy opaque brown disc!)
+                - Sharp two-tone anime vector facets on 4 large + 4 small rays
                ================================================================= */}
             <g aria-hidden="true">
-              {/* Outer graduated sextant cradle arcs (Upper crown + Lower crescent horns) */}
-              <path
-                d={describeArc(CX, CY, 42, -52, 52)}
-                fill="none"
-                stroke="#FFE27A"
-                strokeWidth="1.25"
-                strokeOpacity="0.72"
-                strokeLinecap="round"
-              />
-              <path
-                d={describeArc(CX, CY, 42, 128, 232)}
-                fill="none"
-                stroke="#F2B705"
-                strokeWidth="1.25"
-                strokeOpacity="0.64"
-                strokeLinecap="round"
-              />
-              {/* 6 subtle radial astrolabe degree notches along the outer crown arcs */}
-              {[-36, 0, 36, 144, 180, 216].map((deg) => {
-                const rad = ((deg - 90) * Math.PI) / 180;
-                return (
-                  <line
-                    key={deg}
-                    x1={(CX + 39.2 * Math.cos(rad)).toFixed(2)}
-                    y1={(CY + 39.2 * Math.sin(rad)).toFixed(2)}
-                    x2={(CX + 44.8 * Math.cos(rad)).toFixed(2)}
-                    y2={(CY + 44.8 * Math.sin(rad)).toFixed(2)}
-                    stroke="#FFF4D6"
-                    strokeWidth={deg === 0 || deg === 180 ? '1.35' : '0.9'}
-                    strokeOpacity="0.82"
-                  />
-                );
-              })}
-
-              {/* Precessing openwork 12-needle corona starburst behind the compass */}
+              {/* Rotating open filigree hexagon behind the 8-ray sun */}
               <g ref={hubMinorStarRef}>
-                {[15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map((deg, idx) => {
-                  const rad = ((deg - 90) * Math.PI) / 180;
-                  const innerR = 23;
-                  const outerR = idx % 3 === 1 ? 37 : 29.5;
-                  return (
-                    <g key={deg}>
-                      <line
-                        x1={(CX + innerR * Math.cos(rad)).toFixed(2)}
-                        y1={(CY + innerR * Math.sin(rad)).toFixed(2)}
-                        x2={(CX + outerR * Math.cos(rad)).toFixed(2)}
-                        y2={(CY + outerR * Math.sin(rad)).toFixed(2)}
-                        stroke={idx % 3 === 1 ? '#FFE27A' : '#F2B705'}
-                        strokeWidth={idx % 3 === 1 ? '1.15' : '0.75'}
-                        strokeOpacity={idx % 3 === 1 ? '0.88' : '0.52'}
-                        strokeLinecap="round"
-                      />
-                      {idx % 3 === 1 && (
-                        <circle
-                          cx={(CX + (outerR + 2.4) * Math.cos(rad)).toFixed(2)}
-                          cy={(CY + (outerR + 2.4) * Math.sin(rad)).toFixed(2)}
-                          r="1.35"
-                          fill="#FFFDF9"
-                          opacity="0.9"
-                        />
-                      )}
-                    </g>
-                  );
-                })}
-                {/* Inner pierced hex-petals filigree ring */}
                 <polygon
-                  points={regularHexagonPoints(CX, CY, 30.5)}
+                  points={regularHexagonPoints(CX, CY, 28.5)}
                   fill="none"
                   stroke="#FFE27A"
-                  strokeWidth="0.75"
-                  strokeOpacity="0.45"
-                  strokeDasharray="3 2.5"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.34"
                 />
               </g>
 
-              {/* Sculpted Vertical Alidade Spear (North zenith needle + South forked swallowtail) */}
-              <path
-                d={`M ${CX} ${CY - 52} L ${CX + 6.5} ${CY - 22} L ${CX} ${CY - 16} L ${CX - 6.5} ${CY - 22} Z`}
-                fill="url(#astrolabe-needle-ivory)"
-                stroke="#8A5300"
-                strokeWidth="0.9"
-              />
-              {/* Hollow jewel cutout on north zenith spire */}
-              <polygon
-                points={`${CX},${CY - 38} ${CX + 2.2},${CY - 30} ${CX},${CY - 24} ${CX - 2.2},${CY - 30}`}
-                fill="#1E1007"
-                stroke="#FFE27A"
-                strokeWidth="0.6"
-              />
-              {/* South nadir counterweight spear */}
-              <path
-                d={`M ${CX} ${CY + 51} L ${CX + 5.8} ${CY + 24} L ${CX} ${CY + 29} L ${CX - 5.8} ${CY + 24} Z`}
-                fill="url(#mitya-spire-shade)"
-                stroke="#8A5300"
-                strokeWidth="0.9"
-              />
+              {/* 4 SMALLER Intercardinal Rays (45, 135, 225, 315 deg) — crisp 2-tone */}
+              {PH_INTERCARDINAL_DEGS.map((deg) => (
+                <g key={`minor-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
+                  <path
+                    d={`M ${CX} ${CY - 35} L ${CX} ${CY - 16.5} L ${CX - 3} ${CY - 16.5} Z`}
+                    fill="#FFF4D6"
+                  />
+                  <path
+                    d={`M ${CX} ${CY - 35} L ${CX + 3} ${CY - 16.5} L ${CX} ${CY - 16.5} Z`}
+                    fill="#D99B00"
+                  />
+                </g>
+              ))}
 
-              {/* Sculpted Horizontal Astrolabe Sighting Wings (East & West pierced chevrons) */}
-              <path
-                d={`M ${CX + 48} ${CY} L ${CX + 24} ${CY - 5.4} L ${CX + 28.5} ${CY} L ${CX + 24} ${CY + 5.4} Z`}
-                fill="url(#astrolabe-needle-ivory)"
-                stroke="#8A5300"
-                strokeWidth="0.85"
-              />
-              <path
-                d={`M ${CX - 48} ${CY} L ${CX - 24} ${CY - 5.4} L ${CX - 28.5} ${CY} L ${CX - 24} ${CY + 5.4} Z`}
-                fill="url(#astrolabe-needle-ivory)"
-                stroke="#8A5300"
-                strokeWidth="0.85"
-              />
+              {/* 4 BIGGER Primary Cardinal Tripartite Sun Rays (0, 90, 180, 270 deg) */}
+              {PH_CARDINAL_DEGS.map((deg) => (
+                <g key={`major-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
+                  {/* Flanking Philippine Sun Side Sub-Rays */}
+                  <path
+                    d={`M ${CX - 7.8} ${CY - 37.5} L ${CX - 2.6} ${CY - 17} L ${CX - 5.4} ${CY - 16} Z`}
+                    fill="#FFE27A"
+                    stroke="#7D4E00"
+                    strokeWidth="0.5"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={`M ${CX + 7.8} ${CY - 37.5} L ${CX + 5.4} ${CY - 16} L ${CX + 2.6} ${CY - 17} Z`}
+                    fill="#D99B00"
+                    stroke="#7D4E00"
+                    strokeWidth="0.5"
+                    strokeLinejoin="round"
+                  />
+                  {/* Central Sharp Two-Tone Cel-Shaded Blade */}
+                  <path
+                    d={`M ${CX} ${CY - 50} L ${CX} ${CY - 16.5} L ${CX - 3.8} ${CY - 16.5} Z`}
+                    fill="#FFFDF9"
+                  />
+                  <path
+                    d={`M ${CX} ${CY - 50} L ${CX + 3.8} ${CY - 16.5} L ${CX} ${CY - 16.5} Z`}
+                    fill="#F2B705"
+                  />
+                  <path
+                    d={`M ${CX} ${CY - 50} L ${CX + 3.8} ${CY - 16.5} L ${CX - 3.8} ${CY - 16.5} Z`}
+                    fill="none"
+                    stroke="#7D4E00"
+                    strokeWidth="0.55"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              ))}
 
-              {/* Twin Delicate Gold Hairline Filigree Brackets Framing the Dial */}
-              <path
-                d={`M ${CX - 24} ${CY - 13} Q ${CX} ${CY - 29} ${CX + 24} ${CY - 13}`}
-                fill="none"
-                stroke="#FFF4D6"
-                strokeWidth="0.9"
-                strokeOpacity="0.65"
-              />
-              <path
-                d={`M ${CX - 24} ${CY + 13} Q ${CX} ${CY + 29} ${CX + 24} ${CY + 13}`}
-                fill="none"
-                stroke="#F2B705"
-                strokeWidth="0.9"
-                strokeOpacity="0.65"
-              />
-
-              {/* Dark Espresso-Obsidian Astrolabe Core Medallion */}
+              {/* Minimal Translucent Core Ring (Replaces heavy opaque AI dark slab) */}
               <circle
                 cx={CX}
                 cy={CY}
-                r="23"
-                fill="url(#astrolabe-dial-core)"
-                stroke="#D99B00"
-                strokeWidth="1.5"
-              />
-              <circle
-                cx={CX}
-                cy={CY}
-                r="19.6"
-                fill="none"
+                r="16.2"
+                fill="#160B05"
+                fillOpacity="0.64"
                 stroke="#FFE27A"
-                strokeOpacity="0.48"
-                strokeWidth="0.8"
-                strokeDasharray="1.8 2.6"
-              />
-
-              {/* Fine engraved diamond side pointers inside the dial */}
-              <line
-                x1={CX - 17}
-                y1={CY + 6.5}
-                x2={CX - 11}
-                y2={CY + 6.5}
-                stroke="#F2B705"
-                strokeOpacity="0.72"
-                strokeWidth="0.85"
-              />
-              <line
-                x1={CX + 11}
-                y1={CY + 6.5}
-                x2={CX + 17}
-                y2={CY + 6.5}
-                stroke="#F2B705"
-                strokeOpacity="0.72"
-                strokeWidth="0.85"
+                strokeWidth="1.15"
+                strokeOpacity="0.92"
               />
 
               <text
                 x={CX}
-                y={CY - 4.5}
+                y={CY - 3.8}
                 textAnchor="middle"
                 fill="#FFE27A"
-                fontSize="6.5"
+                fontSize="5.6"
                 fontFamily="var(--font-display)"
                 fontWeight="700"
                 letterSpacing="1.8"
@@ -1857,10 +1425,10 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
               </text>
               <text
                 x={CX}
-                y={CY + 12.5}
+                y={CY + 10.6}
                 textAnchor="middle"
                 fill="#FFFDF9"
-                fontSize="16"
+                fontSize="14.2"
                 fontFamily="var(--font-display)"
                 fontWeight="800"
                 letterSpacing="0.02em"
@@ -1870,7 +1438,7 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
             </g>
 
             {/* =================================================================
-                SIX INTERACTIVE MAIN STARS (Clickable + Keyboard Accessible)
+                SIX INTERACTIVE MAIN STARS (Shine + Illuminate, Zero Circles!)
                ================================================================= */}
             <g>
               {stations.map((st, idx) => (
@@ -1896,57 +1464,72 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                   }}
                   className="cursor-pointer focus:outline-none"
                 >
-                  {/* Large reliable pointer hit target (r=28, pointerEvents="all") */}
+                  {/* Large reliable pointer hit target */}
                   <circle cx="0" cy="0" r="28" fill="#000" fillOpacity="0" pointerEvents="all" />
 
-                  {/* Soft gold radial aura */}
+                  {/* Outer soft solar illumination aura (no hard circle border) */}
                   <circle
                     ref={(el) => {
                       starGlowRefs.current[idx] = el;
                     }}
                     cx="0"
                     cy="0"
-                    r="11"
-                    fill="#F2B705"
-                    fillOpacity="0.2"
+                    r="12"
+                    fill="url(#star-shine-aura)"
+                    fillOpacity="0.22"
                   />
 
-                  {/* Active dashed rotating halo */}
+                  {/* Bright inner core light bloom */}
                   <circle
                     ref={(el) => {
-                      starHaloRefs.current[idx] = el;
+                      starInnerGlowRefs.current[idx] = el;
                     }}
                     cx="0"
                     cy="0"
-                    r="23"
-                    fill="none"
-                    stroke="#FFE27A"
-                    strokeWidth="1.2"
-                    strokeDasharray="3 3"
-                    opacity={idx === 0 ? '0.92' : '0'}
+                    r="6"
+                    fill="#FFF8EE"
+                    fillOpacity="0.12"
                   />
+
+                  {/* Radiant 4-point cross-shine light beams when star shines & illuminates */}
+                  <g
+                    ref={(el) => {
+                      starFlareRefs.current[idx] = el;
+                    }}
+                    transform={idx === 0 ? 'scale(1.3)' : 'scale(0.28)'}
+                    opacity={idx === 0 ? '0.94' : '0'}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 0 -25 Q 1.1 -1.1 25 0 Q 1.1 1.1 0 25 Q -1.1 1.1 -25 0 Q -1.1 -1.1 0 -25 Z"
+                      fill="#FFFDF9"
+                      fillOpacity="0.88"
+                    />
+                    <path
+                      d="M -12 -12 L 0 -1.5 L 12 -12 L 1.5 0 L 12 12 L 0 1.5 L -12 12 L -1.5 0 Z"
+                      fill="#FFE27A"
+                      fillOpacity="0.65"
+                    />
+                  </g>
 
                   {/* Sculpted Faceted 4-Point Celestial Star Jewel */}
                   <g
                     ref={(el) => {
                       starCrestRefs.current[idx] = el;
                     }}
-                    transform={idx === 0 ? 'scale(1.36)' : 'scale(0.74)'}
+                    transform={idx === 0 ? 'scale(1.4)' : 'scale(0.74)'}
                   >
-                    {/* Tiny diagonal secondary cross glint */}
                     <path
                       d="M -5.5 -5.5 L 0 -1.8 L 5.5 -5.5 L 1.8 0 L 5.5 5.5 L 0 1.8 L -5.5 5.5 L -1.8 0 Z"
                       fill="#FFE27A"
                       fillOpacity="0.65"
                     />
-                    {/* Main 4-point concave crystal */}
                     <path
                       d="M 0 -11 Q 2.4 -2.4 11 0 Q 2.4 2.4 0 11 Q -2.4 2.4 -11 0 Q -2.4 -2.4 0 -11 Z"
                       fill="#FFF4D6"
                       stroke="#F2B705"
-                      strokeWidth="1.15"
+                      strokeWidth="1.05"
                     />
-                    {/* Right/lower faceted crystal shading */}
                     <path
                       d="M 0 -11 L 0 0 L 11 0 Q 2.4 -2.4 0 -11 Z"
                       fill="#FFE27A"
@@ -1957,11 +1540,10 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                       fill="#D99B00"
                       fillOpacity="0.45"
                     />
-                    {/* Luminous core diamond glint */}
-                    <circle cx="0" cy="0" r="2.2" fill="#FFFDF9" />
+                    <circle cx="0" cy="0" r="2.3" fill="#FFFDF9" />
                   </g>
 
-                  {/* Crisp unstroked editorial display label with soft optical drop shadow */}
+                  {/* Crisp unstroked editorial display label with lightweight CSS textShadow */}
                   <text
                     ref={(el) => {
                       starLabelRefs.current[idx] = el;
@@ -1974,8 +1556,10 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
                     fontFamily="var(--font-display)"
                     fontWeight="500"
                     letterSpacing="0.06em"
-                    filter="url(#celestial-label-shadow)"
                     pointerEvents="all"
+                    style={{
+                      textShadow: '0 1px 4px rgba(14, 8, 4, 0.96), 0 0 2px rgba(14, 8, 4, 0.92)',
+                    }}
                   >
                     {st.shortLabel}
                   </text>
@@ -1987,109 +1571,9 @@ export function HeroInfographic({ children }: { children?: ReactNode }) {
       </figure>
 
       {/* =====================================================================
-          FOREGROUND HERO HEADLINE & "PICK YOUR CURRICULUM" (Agreed Order!)
+          OVERLAPPING CTA BUTTONS ("Pick your curriculum" layered over lower wheel)
          ===================================================================== */}
       {children && <div className="relative z-20 w-full">{children}</div>}
-
-      {/* =====================================================================
-          SYNCED CATEGORY CARD (Two-way bound with the 6-Star Constellation!)
-         ===================================================================== */}
-      <div className="relative z-20 mx-auto mt-4 w-full max-w-xl">
-        <div className="rounded-[22px] border border-[#F2B705]/40 bg-[#FFF8EE] px-4 py-3 text-left text-[#3B2616] shadow-[0_14px_30px_-14px_rgba(13,8,5,0.55)] sm:px-5 sm:py-3.5">
-          {/* Card Header Strip with synced active category name on the right */}
-          <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[#3B2616]/10 pb-1.5">
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A5300]">
-              {copy.careerTitle}
-            </span>
-            <span
-              data-testid="active-constellation-category"
-              className="font-display text-xs font-extrabold text-[#3B2616] transition-opacity duration-200"
-            >
-              {activeStation.shortLabel}
-            </span>
-          </div>
-
-          {/* Smooth Crossfade / Slight Slide Content Area */}
-          <div className="h-[58px] overflow-hidden sm:h-[54px]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeStation.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-                className="flex h-full items-center justify-between gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F2B705] text-[#2A190D]">
-                      <ActiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <h2 className="truncate font-display text-sm font-extrabold text-[#2A190D] sm:text-base">
-                      {activeStation.title}
-                    </h2>
-                  </div>
-                  <p className="mt-1 truncate text-[11px] font-medium text-[#5C4738] sm:text-xs">
-                    {activeStation.summary}
-                  </p>
-                </div>
-
-                <div className="shrink-0 text-right">
-                  <span className="block font-display text-xl font-extrabold leading-none text-[#3B2616] sm:text-2xl">
-                    <CountUp value={activeStation.count} />
-                  </span>
-                  <span className="mt-0.5 block text-[10px] font-bold text-[#8A5300] whitespace-nowrap">
-                    {activeStation.unit}
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* 6 Synchronized Category Chips + Previous/Next Controls */}
-          <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#3B2616]/10 pt-2">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Constellation categories">
-              {stations.map((st, idx) => {
-                const active = idx === activeIndex;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => selectCategory(idx, true)}
-                    className={`rounded-lg border px-2 py-1 text-[10px] font-medium transition-all duration-200 ease-out sm:text-[11px] ${
-                      active
-                        ? 'border-[#3B2616] bg-[#3B2616] text-[#FFF8EE] shadow-xs'
-                        : 'border-[#3B2616]/30 bg-transparent text-[#3B2616] hover:border-[#3B2616]/65 hover:bg-[#3B2616]/[0.06]'
-                    }`}
-                  >
-                    {st.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleStep(-1)}
-                aria-label="Previous pathway category"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#3B2616]/25 bg-transparent text-[#3B2616] transition-colors duration-200 hover:border-[#B8741A] hover:bg-[#3B2616]/5"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStep(1)}
-                aria-label="Next pathway category"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#B8741A] bg-[#F2B705] text-[#2A190D] transition-colors duration-200 hover:bg-[#FFE27A]"
-              >
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

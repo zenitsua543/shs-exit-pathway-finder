@@ -95,6 +95,10 @@ const loadTutorialModal = () =>
   import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
 const loadUniversityDirectoryPage = () =>
   import('./components/UniversityDirectoryPage').then((m) => ({ default: m.UniversityDirectoryPage }));
+const loadWorkBusinessDirectoryPage = () =>
+  import('./components/WorkBusinessDirectoryPage').then((m) => ({
+    default: m.WorkBusinessDirectoryPage,
+  }));
 
 const AboutProjectPage = lazyWithRetry(loadAboutProjectPage);
 const AdmissionGuideModal = lazyWithRetry(loadAdmissionGuideModal);
@@ -109,6 +113,7 @@ const StrandSelectionPage = lazyWithRetry(loadStrandSelectionPage);
 const TesdaDirectoryPage = lazyWithRetry(loadTesdaDirectoryPage);
 const TutorialModal = lazyWithRetry(loadTutorialModal);
 const UniversityDirectoryPage = lazyWithRetry(loadUniversityDirectoryPage);
+const WorkBusinessDirectoryPage = lazyWithRetry(loadWorkBusinessDirectoryPage);
 
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
@@ -312,7 +317,8 @@ export default function App() {
         nextRoute.view === 'cluster-programs') ||
       (prevRoute.view === 'strand-programs' &&
         nextRoute.view === 'strand-programs') ||
-      (prevRoute.view === 'tesda' && nextRoute.view === 'tesda');
+      (prevRoute.view === 'tesda' && nextRoute.view === 'tesda') ||
+      (prevRoute.view === 'work-business' && nextRoute.view === 'work-business');
 
     if (nextRoute.view !== 'home') {
       setHasEnteredDirectory(true);
@@ -423,7 +429,9 @@ export default function App() {
           ? 'strand-programs'
           : route.view === 'tesda'
             ? 'tesda'
-            : buildRouteHash(route);
+            : route.view === 'work-business'
+              ? 'work-business'
+              : buildRouteHash(route);
 
   return (
     <LanguageProvider>
@@ -431,6 +439,7 @@ export default function App() {
         {printMode === 'family-summary' && (
           <PrintableFamilySummary
             programs={savedPrograms}
+            savedIds={savedProgramIds}
             studentTrack={prefs.studentTrack}
             selectedPresetId={prefs.originPresetId}
             customOrigin={prefs.customOrigin}
@@ -488,6 +497,7 @@ export default function App() {
                     onOpenShortlist={() => setShortlistOpen(true)}
                     onOpenQrPoster={() => setQrPosterOpen(true)}
                     onOpenAbout={() => navigateTo({ view: 'about' })}
+                    onNavigate={navigateTo}
                     savedCount={savedProgramIds.length}
                   />
                 )}
@@ -549,6 +559,18 @@ export default function App() {
                 {route.view === 'tesda' && (
                   <TesdaDirectoryPage
                     initialTrackId={route.strandId}
+                    savedProgramIds={savedProgramIds}
+                    onToggleSaved={handleToggleSaved}
+                    onNavigate={navigateTo}
+                    onOpenCommute={handleOpenCommute}
+                  />
+                )}
+                {route.view === 'work-business' && (
+                  <WorkBusinessDirectoryPage
+                    initialExitType={route.exitType}
+                    initialStrandId={route.strandId}
+                    savedProgramIds={savedProgramIds}
+                    onToggleSaved={handleToggleSaved}
                     onNavigate={navigateTo}
                     onOpenCommute={handleOpenCommute}
                   />

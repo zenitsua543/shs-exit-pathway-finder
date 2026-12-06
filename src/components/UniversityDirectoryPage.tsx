@@ -501,6 +501,13 @@ export function UniversityDirectoryPage({
                 )}
                 <span>{statusLabel(detailVerificationStatus)}</span>
               </span>
+
+              {detailInstitution.ladderizedTrack?.isLadderized && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/30 bg-[#F0FDF4] px-2.5 py-1 font-bold text-[#166534]">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ladderized (Diploma → Degree)</span>
+                </span>
+              )}
             </div>
 
             <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.025em] text-[#231710] sm:text-3xl">
@@ -783,6 +790,25 @@ export function UniversityDirectoryPage({
                   </div>
                 )}
               </div>
+
+              {detailInstitution.ladderizedTrack?.isLadderized && (
+                <div className="mt-4 rounded-xl border border-[#15803D]/25 bg-[#F0FDF4] p-3.5 text-xs">
+                  <p className="flex items-center gap-1.5 font-bold text-[#166534]">
+                    <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Ladderized Education Pathway (NC II / Diploma → Degree)
+                    </span>
+                  </p>
+                  {detailInstitution.ladderizedTrack.partnerInstitution && (
+                    <p className="mt-1 font-semibold text-[#14532D]">
+                      Partner / Track: {detailInstitution.ladderizedTrack.partnerInstitution}
+                    </p>
+                  )}
+                  <p className="mt-1 leading-relaxed text-[#14532D]">
+                    {detailInstitution.ladderizedTrack.creditNotes}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1253,9 +1279,20 @@ export function UniversityDirectoryPage({
                               </span>
                             </div>
 
-                            <p className="mt-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                              {program.name}
-                            </p>
+                            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                              <p className="font-sans text-xs font-semibold text-[#5C4738]">
+                                {program.name}
+                              </p>
+                              {instObj?.ladderizedTrack?.isLadderized && (
+                                <span
+                                  title={instObj.ladderizedTrack.creditNotes}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534]"
+                                >
+                                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  <span>Ladderized (Diploma → Degree)</span>
+                                </span>
+                              )}
+                            </div>
 
                             <h2 className="mt-1 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
                               <button
@@ -1543,17 +1580,28 @@ export function UniversityDirectoryPage({
                             </span>
                           </div>
 
-                          <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOpenSchoolDetail(inst.id, activeBranch?.id)
-                              }
-                              className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
-                            >
-                              {inst.name}
-                            </button>
-                          </h2>
+                          <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
+                            <h2 className="font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenSchoolDetail(inst.id, activeBranch?.id)
+                                }
+                                className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
+                              >
+                                {inst.name}
+                              </button>
+                            </h2>
+                            {inst.ladderizedTrack?.isLadderized && (
+                              <span
+                                title={inst.ladderizedTrack.creditNotes}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534] shrink-0"
+                              >
+                                <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                <span>Ladderized (Diploma → Degree)</span>
+                              </span>
+                            )}
+                          </div>
 
                           <dl className="mt-4 space-y-3 text-sm">
                             <div className="rounded-xl bg-[#FAF4E8] p-3 space-y-2.5">

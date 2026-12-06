@@ -11,6 +11,8 @@ test('allows clean genuine student reviews and local terms without false positiv
     'Salamat MMDBCSI Grade 12 St. Stephen! Very useful commute fare estimator.',
     'Class assessment and strand comparisons are easy to read.',
     'Great guide for Bataan & Pampanga TESDA scholarship options.',
+    'Answer sheet and course credits look super clean.',
+    'Future BS Architecture student here — galing ng layout!',
   ];
 
   for (const comment of cleanInputs) {
@@ -25,7 +27,7 @@ test('allows clean genuine student reviews and local terms without false positiv
   }
 });
 
-test('blocks English and Filipino profanity, leetspeak, and spaced evasions', () => {
+test('blocks English and Filipino profanity, phonetic sound-alikes, leetspeak, and spaced evasions', () => {
   const badInputs = [
     'This website is fucking useless',
     'Ang bobo ng nagawa nito gago',
@@ -34,6 +36,21 @@ test('blocks English and Filipino profanity, leetspeak, and spaced evasions', ()
     'f u c k this',
     'shitttt guide',
     'pakyu kayo',
+    // Phonetic / sound-alike evasions
+    'phuck this guide',
+    'fawk nyo',
+    'sheyt ang pangit',
+    'syet naman',
+    'vovo ka ba',
+    'gagu ka',
+    'bubu nito',
+    'kopal ka',
+    'fakyu bro',
+    'pak u kayo',
+    'g a g o kayo',
+    'sh*t website',
+    'potang ina mo',
+    'eff you',
   ];
 
   for (const comment of badInputs) {
@@ -53,7 +70,7 @@ test('flags inappropriate words in author or section fields as well as comment',
 
   const badSection = moderateFeedbackSubmission({
     author: 'Juan',
-    sectionOrRole: 'Section Bitch',
+    sectionOrRole: 'Section Biatch',
     comment: 'Helpful guide!',
   });
   assert.equal(badSection.allowed, false);

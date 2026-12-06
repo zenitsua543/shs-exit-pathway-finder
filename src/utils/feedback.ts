@@ -62,46 +62,30 @@ export const TEAM_CREDITS: readonly TeamCreditMember[] = [
   },
 ] as const;
 
-const FEEDBACK_STORAGE_KEY = 'shs_exit_mmdbcsi_feedback_v1';
+const LEGACY_FEEDBACK_STORAGE_KEY = 'shs_exit_mmdbcsi_feedback_v1';
+const FEEDBACK_STORAGE_KEY = 'shs_exit_mmdbcsi_feedback_v2';
 
-export const SEEDED_FEEDBACK: FeedbackEntry[] = [
-  {
-    id: 'team-welcome-note',
-    author: 'MMDBCSI Project Team',
-    sectionOrRole: 'Gr. 12 St. Stephen (TVL) & St. Roch (Sports)',
-    rating: 5,
-    comment:
-      'Created to help fellow MMDBCSI seniors compare Academic & TechPro clusters, Bataan and Pampanga schools, TESDA certificates, PEAC guidance, and student commute fares in one place. Leave your rating below!',
-    createdAt: '2026-04-01',
-    isDeveloperNote: true,
-  },
-];
+export const SEEDED_FEEDBACK: FeedbackEntry[] = [];
+
+export function clearLegacyFeedbackStorage(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(LEGACY_FEEDBACK_STORAGE_KEY);
+    window.localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors safely
+  }
+}
 
 export function loadFeedbackEntries(): FeedbackEntry[] {
-  if (typeof window === 'undefined') return SEEDED_FEEDBACK;
-  try {
-    const raw = window.localStorage.getItem(FEEDBACK_STORAGE_KEY);
-    if (!raw) return SEEDED_FEEDBACK;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return SEEDED_FEEDBACK;
-    const validUserEntries = parsed.filter(
-      (item): item is FeedbackEntry =>
-        Boolean(item) &&
-        typeof item.id === 'string' &&
-        typeof item.author === 'string' &&
-        typeof item.rating === 'number' &&
-        typeof item.comment === 'string' &&
-        !item.isDeveloperNote &&
-        moderateFeedbackSubmission({
-          author: item.author,
-          sectionOrRole: typeof item.sectionOrRole === 'string' ? item.sectionOrRole : '',
-          comment: item.comment,
-        }).allowed,
-    );
-    return [...validUserEntries, ...SEEDED_FEEDBACK];
-  } catch {
-    return SEEDED_FEEDBACK;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(LEGACY_FEEDBACK_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors safely
+    }
   }
+  return SEEDED_FEEDBACK;
 }
 
 export function saveUserFeedbackEntry(input: {
@@ -122,31 +106,17 @@ export function saveUserFeedbackEntry(input: {
   const now = Date.now();
   const today = new Date(now).toISOString().slice(0, 10);
 
-  const newEntry: FeedbackEntry = {
-    id: `feedback-${now}`,
-    author: cleanAuthor,
-    sectionOrRole: cleanSection,
-    rating: clampedRating,
-    comment: cleanComment,
-    createdAt: today,
-    createdAtMs: now,
-  };
-
-  const existing = loadFeedbackEntries().filter((entry) => !entry.isDeveloperNote);
-  const updatedUserEntries = [newEntry, ...existing].slice(0, 40);
-
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(
-        FEEDBACK_STORAGE_KEY,
-        JSON.stringify(updatedUserEntries),
-      );
-    } catch {
-      // Ignore storage quota errors safely
-    }
-  }
-
-  return [...updatedUserEntries, ...SEEDED_FEEDBACK];
+  return [
+    {
+      id: `feedback-${now}`,
+      author: cleanAuthor,
+      sectionOrRole: cleanSection,
+      rating: clampedRating,
+      comment: cleanComment,
+      createdAt: today,
+      createdAtMs: now,
+    },
+  ];
 }
 
 export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
@@ -155,7 +125,7 @@ export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
   featured: FeedbackEntry[];
 } {
   if (entries.length === 0) {
-    return { average: 5, total: 0, featured: [] };
+    return { average: 0, total: 0, featured: [] };
   }
   const sum = entries.reduce((acc, entry) => acc + entry.rating, 0);
   const average = Math.round((sum / entries.length) * 10) / 10;

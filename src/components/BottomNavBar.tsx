@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Building2, Bus, Compass, Home, Wrench } from 'lucide-react';
+import { Briefcase, Building2, Bus, Compass, Home, Wrench } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { SPRING } from '../utils/motion';
@@ -62,6 +62,13 @@ export function BottomNavBar({
       onClick: () => onNavigate({ view: 'tesda' }),
     },
     {
+      key: 'work-business',
+      label: t.nav.workShort,
+      active: currentRoute.view === 'work-business',
+      icon: Briefcase,
+      onClick: () => onNavigate({ view: 'work-business' }),
+    },
+    {
       key: 'commute',
       label: t.nav.commute,
       active: false,
@@ -81,7 +88,7 @@ export function BottomNavBar({
           transition={{ ...SPRING.sheet, opacity: { duration: 0.2 } }}
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md md:hidden print:hidden"
         >
-          <div className="ios-glass grid h-[62px] grid-cols-5 items-center rounded-full px-1.5">
+          <div className="ios-glass grid h-[62px] grid-cols-6 items-center rounded-full px-1">
             {items.map((item) => {
               const Icon = item.icon;
               return (

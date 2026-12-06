@@ -1,10 +1,294 @@
 import { useId } from 'react';
 import type { StrandId } from '../types/directory';
 
-export function StrandArtwork({ strandId }: { strandId: StrandId }) {
+function InlineBlueMoonWeed({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   const uid = useId().replace(/:/g, '');
-  const sbrGradId = `strand-sbr-${uid}`;
+  const gradId = `inline-bmw-${uid}`;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <defs>
+        <radialGradient id={gradId} cx="50%" cy="46%" r="55%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="40%" stopColor="#EFF6FF" />
+          <stop offset="75%" stopColor="#60A5FA" />
+          <stop offset="100%" stopColor="#3B82F6" />
+        </radialGradient>
+      </defs>
+      <path d="M 18 20 V 32" stroke="#166534" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M 18 27.5 C 14.5 27 11.2 25 9.2 22.5 C 12.2 22.5 15 24 18 27.5 Z" fill="#22C55E" stroke="#14532D" strokeWidth="0.9" />
+      <path d="M 18 28.5 C 21.5 28 24.8 26 26.8 23.5 C 23.8 23.5 21 25 18 28.5 Z" fill="#16A34A" stroke="#14532D" strokeWidth="0.9" />
+      {[0, 72, 144, 216, 288].map((deg) => (
+        <g key={deg} transform={`rotate(${deg} 18 14)`}>
+          <path
+            d="M 18 14 C 13.2 10.8 12.5 5.2 16 3.5 C 17.3 2.9 18.7 2.9 20 3.5 C 23.5 5.2 22.8 10.8 18 14 Z"
+            fill={`url(#${gradId})`}
+            stroke="#2563EB"
+            strokeWidth="0.85"
+            strokeLinejoin="round"
+          />
+        </g>
+      ))}
+      <circle cx="18" cy="14" r="3.9" fill="#FFFFFF" />
+      {[20, 92, 164, 236, 308].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const sx = 18 + 2.2 * Math.cos(rad);
+        const sy = 14 + 2.2 * Math.sin(rad);
+        return (
+          <g key={`st-${deg}`}>
+            <line x1="18" y1="14" x2={sx} y2={sy} stroke="#64748B" strokeWidth="0.6" />
+            <circle cx={sx} cy={sy} r="0.8" fill="#1E1B4B" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
 
+function InlineSteelBall({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const gradId = `inline-sbr-${uid}`;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <defs>
+        <radialGradient id={gradId} cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#D9F99D" />
+          <stop offset="46%" stopColor="#65D92E" />
+          <stop offset="85%" stopColor="#2E9E19" />
+          <stop offset="100%" stopColor="#145310" />
+        </radialGradient>
+      </defs>
+      <circle cx="18" cy="18" r="14.5" fill={`url(#${gradId})`} stroke="#0F1A0E" strokeWidth="1.5" />
+      <path
+        d="M 8 28.5 C 14.5 32.8 25.5 30.8 29.8 22.8 C 32.5 17.8 31.8 11.4 28.5 7.4 C 30.8 12.4 29.8 20.6 24 25.4 C 18.6 29.8 12 29.8 8 28.5 Z"
+        fill="#0B130B"
+        fillOpacity="0.88"
+      />
+      <polygon
+        points="11.2,9.8 17.4,12.2 17.8,20.2 11.8,25.2 6.8,21.5 6.4,13.6"
+        fill="#BEF264"
+        fillOpacity="0.42"
+        stroke="#0B130B"
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+      <path d="M 16.2 7.5 C 20 5.9 25 5.9 28.2 7.6" stroke="#0B130B" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M 16.6 7.5 C 20 6.1 24.8 6.1 27.9 7.6" stroke="#A3E635" strokeWidth="0.75" strokeLinecap="round" />
+      <path d="M 19.6 17.6 C 23.4 17.2 28.2 17.5 31.6 18.6" stroke="#0B130B" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M 19.8 17.6 C 23.4 17.2 28 17.5 31.2 18.5" stroke="#A3E635" strokeWidth="0.75" strokeLinecap="round" />
+      <path d="M 13.5 27.6 C 17 29.2 21.8 29.4 25.4 27.8" stroke="#0B130B" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineOrnateFrierenStaff({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const orbGradId = `inline-fr-orb-${uid}`;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <defs>
+        <radialGradient id={orbGradId} cx="38%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#EF4444" />
+          <stop offset="52%" stopColor="#B91C1C" />
+          <stop offset="100%" stopColor="#450A0A" />
+        </radialGradient>
+      </defs>
+      <path d="M 18 22.8 V 33.8" stroke="#3A1515" strokeWidth="3.1" strokeLinecap="round" />
+      <path d="M 18 22.8 V 33.6" stroke="#991B1B" strokeWidth="1.8" strokeLinecap="round" />
+      <rect x="16.4" y="31.8" width="3.2" height="2.2" rx="0.7" fill="#C9A452" stroke="#5C4314" strokeWidth="0.75" />
+      <path d="M 13.8 18.8 C 11.6 22.2 8.8 25.8 6.4 29.4 C 8.4 28.4 10.6 26.2 13.2 23.2 Z" fill="#B91C1C" stroke="#450A0A" strokeWidth="0.85" strokeLinejoin="round" />
+      <path d="M 15.2 20.6 C 13.8 23.2 12.1 25.4 10.6 27.6 C 12.2 26.8 13.8 24.8 15.4 22.2 Z" fill="#DC2626" stroke="#450A0A" strokeWidth="0.8" strokeLinejoin="round" />
+      <path d="M 16.4 20.4 L 19.6 20.4 L 19.1 23.2 L 16.9 23.2 Z" fill="#D4B062" stroke="#5C4314" strokeWidth="0.9" strokeLinejoin="round" />
+      <path d="M 18 2.2 L 19.8 4.4 C 22.4 4.8 24.8 6.2 26.2 8.2 C 25.2 9.4 23.8 9.2 22.8 8.3 C 21.4 7.1 19.6 6.6 17.6 6.9 C 14.3 7.4 12.1 10.2 12.2 13.5 C 12.3 16.8 14.9 19.3 18.2 19.4 C 20.1 19.4 21.9 18.7 23.2 17.4 C 24.2 16.5 25.4 16.6 26 17.8 C 24.3 20.1 21.5 21.6 18 21.6 C 12.5 21.6 8.6 17.8 8.6 12.9 C 8.6 8.3 12 4.8 16.3 4.3 Z" fill="#D4B062" stroke="#5C4314" strokeWidth="1.05" strokeLinejoin="round" />
+      <path d="M 8.6 13.2 C 8.5 16.2 10.2 18.8 12.9 20.4 L 15 18 C 12.8 16.7 12.1 14.8 12.2 12.9 Z" fill="#B91C1C" stroke="#450A0A" strokeWidth="0.95" strokeLinejoin="round" />
+      <path d="M 9.1 15.2 L 12.5 14.5 M 10 17.3 L 13.2 16.3 M 11.4 19.1 L 14.2 17.7" stroke="#450A0A" strokeWidth="0.75" strokeLinecap="round" />
+      <circle cx="18.8" cy="13" r="4.3" fill={`url(#${orbGradId})`} stroke="#450A0A" strokeWidth="1.15" />
+      <circle cx="19" cy="13.2" r="1.45" fill="#450A0A" fillOpacity="0.82" />
+      <path d="M 16.2 11.4 C 16.6 10.4 17.7 9.9 18.8 10" stroke="#FCA5A5" strokeWidth="1.1" strokeLinecap="round" />
+      <circle cx="17.1" cy="11.3" r="0.85" fill="#FFFFFF" fillOpacity="0.92" />
+    </g>
+  );
+}
+
+function InlineWingsOfFreedom({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <path d="M 7.5 6 H 28.5 V 24.2 L 18 31.2 L 7.5 24.2 Z" fill="#F8FAFC" stroke="#1E293B" strokeWidth="1.2" strokeLinejoin="round" />
+      <rect x="9.2" y="7.8" width="7.8" height="8" fill="#9BB6CE" />
+      <rect x="19" y="7.8" width="7.8" height="8" fill="#9BB6CE" />
+      <path d="M 9.2 17.5 H 17 V 27.6 L 9.2 22.8 Z" fill="#9BB6CE" />
+      <path d="M 19 17.5 H 26.8 V 22.8 L 19 27.6 Z" fill="#9BB6CE" />
+      <path
+        d="M 9.5 4.2 C 13 8.2 15.8 11.4 17.5 14.5 C 16 14 14 12.6 11.8 10.6 C 14.2 13.8 15.6 16.5 16.5 19.2 C 14.6 18 12.2 15.8 9.2 12.8 C 11.5 16.8 13.8 19.8 15.8 22.5 C 13.4 21.4 11.5 19.5 9.8 17.2 C 11.4 21.4 13.5 24.8 16.2 27.6 C 18.6 29.2 20.6 30.8 22.4 31.8 C 19.6 28.2 17.6 24.8 17 20.8 C 16.8 16.5 17.4 12.8 18 10.8 C 15.6 8.2 12.8 6 9.5 4.2 Z"
+        fill="#0F2A56"
+        stroke="#091B3A"
+        strokeWidth="0.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 26.5 4.2 C 23 8.2 20.2 11.4 18.5 14.5 C 20 14 22 12.6 24.2 10.6 C 21.8 13.8 20.4 16.5 19.5 19.2 C 21.4 18 23.8 15.8 26.8 12.8 C 24.5 16.8 22.2 19.8 20.2 22.5 C 22.6 21.4 24.5 19.5 26.2 17.2 C 24.6 21.4 22.5 24.8 19.8 27.6 C 17.4 29.2 15.4 30.8 13.6 31.8 C 16.4 28.2 18.4 24.8 19 20.8 C 19.2 16.5 18.6 12.8 18 10.8 C 20.4 8.2 23.2 6 26.5 4.2 Z"
+        fill="#FFFFFF"
+        stroke="#1E293B"
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+}
+
+function InlineHaikyuuVolleyball({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const clipId = `inline-hq-${uid}`;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="18" cy="18" r="14" />
+        </clipPath>
+      </defs>
+      <circle cx="18" cy="18" r="14" fill="#F8FAFC" />
+      <g clipPath={`url(#${clipId})`}>
+        <path d="M 4 21.8 C 5.8 15 9.2 9.8 13.4 6.8 L 15 7.4 C 12.2 12.8 11 19 11.4 25.8 L 4.6 26.2 Z" fill="#22A84E" />
+        <path d="M 11.6 5.2 C 12.8 5.4 14 6 15 7.2 L 13.4 6.8 C 11.6 8 10 9.6 8.4 11.6 C 9.4 8.6 10.5 6.6 11.6 5.2 Z" fill="#22A84E" />
+        <path d="M 4.4 25.8 C 7.6 25 10.6 25.2 12.2 26.2 C 15.2 28.8 19.4 30.6 24.4 30.2 L 22 33.4 C 14.4 33.4 7.6 30.4 4.4 25.8 Z" fill="#DC2626" />
+        <path d="M 14.2 6.8 C 20.6 4.2 27.6 6.2 31.8 11 L 29.2 12.2 C 25 8.4 19.6 7 15 7.4 Z" fill="#DC2626" />
+        <path d="M 15 7.4 C 22.8 11.4 26.8 20.4 24.4 30.2 L 19.4 29.6 C 21.6 21 19.2 13.2 14.2 7.8 Z" fill="#DC2626" />
+        <path d="M 29.2 12.2 C 33 17.6 32.8 24.6 26.8 30 L 24.4 30.2 C 28.2 24.4 29.2 18.2 27 12.8 Z" fill="#22A84E" />
+        <path d="M 5.6 26.4 C 12.2 30.8 23.6 29.4 29.8 17.6 C 32.4 22.2 30.2 28.2 23.8 31.4 C 16.8 34.4 9.2 32 5.6 26.4 Z" fill="#0F172A" fillOpacity="0.16" />
+        <path d="M 4.4 21.8 C 7.2 19 9.8 14.6 13.4 6.8 M 11.4 25.8 C 11 19 12.2 12.8 15 7.4 M 4.4 25.8 C 7.6 25 10.6 25.2 12.2 26.2 C 15.2 28.8 19.4 30.6 24.4 30.2 M 13.4 6.8 L 15 7.4 C 19.6 7 25 8.4 29.2 12.2 M 15 7.4 C 22.8 11.4 26.8 20.4 24.4 30.2 M 14.2 7.8 C 19.2 13.2 21.6 21 19.4 29.6 M 27 12.8 C 29.2 18.2 28.2 24.4 24.4 30.2" stroke="#1E293B" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <circle cx="18" cy="18" r="14" fill="none" stroke="#1E293B" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function InlineNoFace({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <circle cx="18" cy="18" r="15" fill="#0B090C" />
+      <ellipse cx="18" cy="18" rx="8.6" ry="12.2" fill="#F4E8CF" />
+      <path d="M 18 5.8 C 22.8 5.8 26.6 11.3 26.6 18 C 26.6 24.7 22.8 30.2 18 30.2 C 21.1 28.4 23.1 23.6 23.1 18 C 23.1 12.4 21.1 7.6 18 5.8 Z" fill="#DECBA7" />
+      <path d="M 12.2 13 C 12.2 10.8 13.1 9.5 13.8 9.5 C 14.5 9.5 15.1 11 14.9 13 Z" fill="#9B75A5" />
+      <path d="M 21.1 13 C 20.9 11 21.5 9.5 22.2 9.5 C 22.9 9.5 23.8 10.8 23.8 13 Z" fill="#9B75A5" />
+      <ellipse cx="13.5" cy="15.8" rx="1.95" ry="1.45" fill="#0B090C" />
+      <ellipse cx="22.5" cy="15.8" rx="1.95" ry="1.45" fill="#0B090C" />
+      <ellipse cx="13.5" cy="18.1" rx="1.5" ry="0.55" fill="#0B090C" />
+      <ellipse cx="22.5" cy="18.1" rx="1.5" ry="0.55" fill="#0B090C" />
+      <path d="M 12.3 19.6 L 14.7 19.6 L 14.1 25 C 13.5 25.4 13 24.8 12.3 19.6 Z" fill="#9B75A5" />
+      <path d="M 21.3 19.6 L 23.7 19.6 C 23 24.8 22.5 25.4 21.9 25 Z" fill="#9B75A5" />
+      <ellipse cx="18" cy="25.6" rx="2.9" ry="1.25" fill="#0B090C" />
+      <ellipse cx="18" cy="27.6" rx="1.6" ry="0.48" fill="#9B75A5" />
+    </g>
+  );
+}
+
+function InlineStrawHat({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <path d="M 3 23.2 C 3.4 20.6 9.8 19.2 18 19.2 C 26.2 19.2 32.6 20.6 33 23.2 C 32.5 26 25.8 27.6 18 27.6 C 10.2 27.6 3.5 26 3 23.2 Z" fill="#D9A736" stroke="#231710" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M 6.5 24.4 C 11 26.2 25 26.2 29.5 24.4" stroke="#A8791B" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M 9.6 20.4 C 9.6 12.2 13 8.2 18 8.2 C 23 8.2 26.4 12.2 26.4 20.4 Z" fill="#E7BA47" stroke="#231710" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M 9.3 18.2 C 13.8 19.8 22.2 19.8 26.7 18.2 L 26.9 21.6 C 22.2 23.2 13.8 23.2 9.1 21.6 Z" fill="#DC2626" stroke="#231710" strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M 11.4 15.2 V 16.7 M 13.2 15.6 V 17 M 22.8 15.6 V 17 M 24.6 15.2 V 16.7 M 7 23.2 L 9.5 23.5 M 26.5 23.5 L 29 23.2" stroke="#5C3A21" strokeWidth="1" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineGojoGlasses({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <path d="M 4.5 16.2 L 2.2 14.2 M 31.5 16.2 L 33.8 14.2" stroke="#64748B" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M 15.8 17.2 C 16.9 15.8 19.1 15.8 20.2 17.2" stroke="#94A3B8" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="10.8" cy="18.2" r="5.8" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.35" />
+      <circle cx="25.2" cy="18.2" r="5.8" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.35" />
+      <path d="M 7.8 16.6 L 10.6 14.2 M 8.8 19.2 L 12.8 15.6" stroke="#38BDF8" strokeOpacity="0.88" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M 22.2 16.6 L 25 14.2 M 23.2 19.2 L 27.2 15.6" stroke="#38BDF8" strokeOpacity="0.88" strokeWidth="1.2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineSaikiKGlasses({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <path d="M 3.2 15 L 5.6 16 M 32.8 15 L 30.4 16" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="4.8" y="14" width="11.2" height="7.6" rx="2.1" fill="#4ADE80" fillOpacity="0.9" stroke="#1E293B" strokeWidth="1.55" />
+      <rect x="20" y="14" width="11.2" height="7.6" rx="2.1" fill="#4ADE80" fillOpacity="0.9" stroke="#1E293B" strokeWidth="1.55" />
+      <path d="M 16 17 H 20" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M 7.2 19.2 L 11 15.4 M 22.4 19.2 L 26.2 15.4" stroke="#DCFCE7" strokeWidth="1.35" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineSaikiKLimiters({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <g transform="rotate(-14 11 18)">
+        <rect x="9.2" y="18.5" width="4.5" height="9" rx="1.2" fill="#BAE6FD" stroke="#0284C7" strokeWidth="1.15" />
+        <line x1="11.5" y1="18.5" x2="11.5" y2="11.5" stroke="#94A3B8" strokeWidth="1.5" />
+        <circle cx="11.5" cy="9.5" r="4.2" fill="#EC4899" stroke="#831843" strokeWidth="1.15" />
+        <circle cx="10" cy="8.1" r="1.2" fill="#FBCFE8" />
+      </g>
+      <g transform="rotate(14 25 18)">
+        <rect x="22.3" y="18.5" width="4.5" height="9" rx="1.2" fill="#BAE6FD" stroke="#0284C7" strokeWidth="1.15" />
+        <line x1="24.5" y1="18.5" x2="24.5" y2="11.5" stroke="#94A3B8" strokeWidth="1.5" />
+        <circle cx="24.5" cy="9.5" r="4.2" fill="#EC4899" stroke="#831843" strokeWidth="1.15" />
+        <circle cx="23" cy="8.1" r="1.2" fill="#FBCFE8" />
+      </g>
+    </g>
+  );
+}
+
+function InlineSaikiKCoffeeJelly({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <path d="M 18 23.5 V 30 M 13 30.5 H 23" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M 9 16 C 9.6 22 13 24 18 24 C 23 24 26.4 22 27 16 Z" fill="#E0F2FE" fillOpacity="0.72" stroke="#64748B" strokeWidth="1.25" />
+      <path d="M 11 16 L 12.6 9.5 C 13 8.2 23 8.2 23.4 9.5 L 25 16 Z" fill="#4A2511" stroke="#231710" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M 13.5 9.2 C 13.5 6.8 16 5.5 18 5.5 C 20 5.5 22.5 6.8 22.5 9.2 Z" fill="#FFFDF9" stroke="#C7B39B" strokeWidth="1" />
+      <path d="M 13.6 12.8 L 14.3 10.6" stroke="#A8794B" strokeWidth="1.1" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineJoestarBirthmark({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <polygon
+        points="18,6.5 21.1,13.6 28.8,14.3 22.9,19.4 24.7,27 18,22.9 11.3,27 13.1,19.4 7.2,14.3 14.9,13.6"
+        fill="#BE185D"
+        fillOpacity="0.92"
+        stroke="#500724"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path d="M 27.5 6 H 31.5 V 9.8 H 27.5 M 32.5 4.6 V 6 M 34 4.6 V 6" stroke="#7E22CE" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 4 25.5 H 7.5 V 29 H 4 M 8.5 24.2 V 25.4" stroke="#7E22CE" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+function InlineStandArrow({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
+      <g transform="rotate(-38 18 18)">
+        <line x1="18" y1="22.5" x2="18" y2="33" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M 18 3.2 L 26.8 16.5 L 22.8 18.2 L 24 23 L 18 20.6 L 12 23 L 13.2 18.2 L 9.2 16.5 Z" fill="#F4B400" stroke="#78350F" strokeWidth="1.3" strokeLinejoin="round" />
+        <ellipse cx="18" cy="14.6" rx="2.3" ry="3.2" fill="#0EA5E9" stroke="#1E293B" strokeWidth="1" />
+      </g>
+    </g>
+  );
+}
+
+function InlineJotaroBadge({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <circle cx="18" cy="18" r="13.5" fill="#18181B" stroke="#D99B00" strokeWidth="2" />
+      <circle cx="18" cy="18" r="10.4" fill="none" stroke="#FFE27A" strokeWidth="0.9" strokeOpacity="0.65" />
+      <path d="M 15.2 25.5 V 17.5 C 14.2 17.2 13.5 16.2 13.5 14.6 V 11.4 C 13.5 10.6 14.5 10.6 14.5 11.4 V 14.5 H 15.6 V 9.4 C 15.6 8.6 16.7 8.6 16.7 9.4 V 14.2 H 17.9 V 8.8 C 17.9 8 19 8 19 8.8 V 14.2 H 20.2 V 9.8 C 20.2 9 21.3 9 21.3 9.8 V 15.4 L 22.8 14 C 23.4 13.4 24.3 14.2 23.7 15 L 20.8 19.6 V 25.5 Z" fill="#F4B400" stroke="#78350F" strokeWidth="0.85" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+export function StrandArtwork({ strandId }: { strandId: StrandId }) {
   switch (strandId) {
     case 'abm':
       return (
@@ -15,20 +299,13 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
-          {/* Ledger chart card */}
           <rect x="16" y="16" width="58" height="44" rx="8" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.4" />
           <rect x="24" y="40" width="9" height="14" rx="2" fill="#8A5300" fillOpacity="0.32" />
           <rect x="37" y="32" width="9" height="22" rx="2" fill="#8A5300" fillOpacity="0.6" />
           <rect x="50" y="24" width="9" height="30" rx="2" fill="#5C3A21" />
           <path d="M23 36L40 26L56 19L68 22" stroke="#D99B00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Inline Genshin Mora Coin stamped with ancient Triquetra */}
-          <g transform="translate(81, 22)">
-            <circle cx="16" cy="16" r="14.5" fill="#F4B400" stroke="#5C3A21" strokeWidth="1.8" />
-            <circle cx="16" cy="16" r="11" stroke="#8A5300" strokeOpacity="0.7" strokeWidth="1.2" />
-            <path d="M16 8.3C19.6 11.7 19.6 17 16 20.4C12.4 17 12.4 11.7 16 8.3Z" stroke="#5C3A21" strokeWidth="1.65" strokeLinejoin="round" />
-            <path d="M10 19.3C11.6 14.6 16.2 12.1 20.8 13.6C19.2 18.3 14.6 20.8 10 19.3Z" stroke="#5C3A21" strokeWidth="1.65" strokeLinejoin="round" />
-            <path d="M22 19.3C17.4 20.8 12.8 18.3 11.2 13.6C15.8 12.1 20.4 14.6 22 19.3Z" stroke="#5C3A21" strokeWidth="1.65" strokeLinejoin="round" />
-          </g>
+          {/* Official Genshin Mora Coin */}
+          <image href="/assets/aistudio/360_b11e84cc.webp" x="78" y="18" width="40" height="40" />
         </svg>
       );
     case 'humss':
@@ -41,25 +318,16 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F7EFE6" stroke="#5C3A21" strokeOpacity="0.24" />
           {/* Frieren Ancient Grimoire */}
-          <rect x="16" y="17" width="60" height="41" rx="5" fill="#5C3A21" />
-          <path d="M19 20C31 20 41 22 46 26V52C41 49 31 47 19 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
-          <path d="M73 20C61 20 51 22 46 26V52C51 49 61 47 73 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
-          <path d="M16 23V17H22M76 23V17H70" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
-          <path d="M46 48V61L49 58.5L52 61V48" fill="#DC2626" />
-          <path d="M25 28H39M25 34H38M25 40H36M53 28H67M53 34H66" stroke="#D99B00" strokeWidth="1.7" strokeLinecap="round" />
-          {/* Triforce Wisdom crest */}
-          <circle cx="99" cy="25" r="10.5" fill="#F4B400" stroke="#8A5300" strokeWidth="1.2" />
-          <polygon points="99,18 102.3,24 95.7,24" fill="#5C3A21" />
-          <polygon points="95.7,24 99,30 92.4,30" fill="#5C3A21" />
-          <polygon points="102.3,24 105.6,30 99,30" fill="#5C3A21" />
-          {/* Inline Frieren Blue-Moon Weed sprig */}
-          <g transform="translate(86, 39)">
-            <path d="M13 13V23M13 18.5C15.8 17.6 17.2 16 17.8 14.4" stroke="#15803D" strokeWidth="1.7" strokeLinecap="round" />
-            <path d="M13 2.5C15.1 5.1 15.1 8.4 13 11C10.9 8.4 10.9 5.1 13 2.5Z" fill="#60A5FA" stroke="#1D4ED8" strokeWidth="1.1" />
-            <path d="M5.2 8.2C8.3 7.5 11.1 9 12.2 11.7C9.1 12.4 6.4 10.9 5.2 8.2Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1.1" />
-            <path d="M20.8 8.2C19.6 10.9 16.9 12.4 13.8 11.7C14.9 9 17.7 7.5 20.8 8.2Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1.1" />
-            <circle cx="13" cy="11.2" r="1.7" fill="#FEF08A" />
-          </g>
+          <rect x="14" y="17" width="58" height="41" rx="5" fill="#5C3A21" />
+          <path d="M17 20C29 20 38 22 43 26V52C38 49 29 47 17 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
+          <path d="M69 20C57 20 48 22 43 26V52C48 49 57 47 69 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
+          <path d="M14 23V17H20M72 23V17H66" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
+          <path d="M43 48V61L46 58.5L49 61V48" fill="#DC2626" />
+          <path d="M23 28H36M23 34H35M23 40H33M50 28H63M50 34H62" stroke="#D99B00" strokeWidth="1.7" strokeLinecap="round" />
+          {/* Attack on Titan Wings of Freedom Crest */}
+          <InlineWingsOfFreedom x={81} y={11} scale={0.72} />
+          {/* Nemophila Blue-Moon Weed */}
+          <InlineBlueMoonWeed x={82} y={37} scale={0.82} />
         </svg>
       );
     case 'stem':
@@ -70,32 +338,15 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           aria-hidden="true"
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
-          <defs>
-            <radialGradient id={sbrGradId} cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#6EE7B7" />
-              <stop offset="55%" stopColor="#10B981" />
-              <stop offset="100%" stopColor="#065F46" />
-            </radialGradient>
-          </defs>
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
-          {/* Golden Ratio Spin orbits + inline Gyro Zeppeli Steel Ball */}
+          {/* Golden Ratio Spin Orbits + Gyro Zeppeli Steel Ball */}
           <ellipse cx="44" cy="39" rx="25" ry="10.5" transform="rotate(28 44 39)" stroke="#5C3A21" strokeWidth="1.6" />
           <ellipse cx="44" cy="39" rx="25" ry="10.5" transform="rotate(-28 44 39)" stroke="#D99B00" strokeWidth="1.6" />
-          <g transform="translate(29, 24)">
-            <circle cx="15" cy="15" r="12.5" fill={`url(#${sbrGradId})`} stroke="#064E3B" strokeWidth="1.6" />
-            <path d="M3.4 12.5C8.5 15.6 21.5 15.6 26.6 12.5" stroke="#FEF3C7" strokeWidth="1.35" strokeLinecap="round" />
-            <path d="M5 19.8C9.8 17.2 20.2 17.2 25 19.8" stroke="#A7F3D0" strokeWidth="1.15" strokeLinecap="round" />
-            <path d="M15 2.7C12.7 9 12.7 21 15 27.3" stroke="#ECFDF5" strokeOpacity="0.55" strokeWidth="1" />
-            <circle cx="10.5" cy="8.7" r="2.1" fill="#ECFDF5" stroke="#065F46" strokeWidth="0.9" />
-            <circle cx="19.5" cy="8.7" r="2.1" fill="#ECFDF5" stroke="#065F46" strokeWidth="0.9" />
-            <circle cx="15" cy="21.8" r="2" fill="#FDE68A" stroke="#065F46" strokeWidth="0.9" />
-            <circle cx="9" cy="17.2" r="1.5" fill="#A7F3D0" stroke="#065F46" strokeWidth="0.8" />
-            <circle cx="21" cy="17.2" r="1.5" fill="#A7F3D0" stroke="#065F46" strokeWidth="0.8" />
-          </g>
-          {/* Chemistry flask + glowing Primogem crystal */}
-          <path d="M91 27H103M94 27V36L84 54C83 56.5 84.8 59 87.5 59H106.5C109.2 59 111 56.5 110 54L100 36V27" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M87.5 49H106.5" stroke="#38BDF8" strokeWidth="5" strokeLinecap="round" />
-          <image href="/assets/aistudio/Item_Primogem_35004b4d.webp" x="88" y="9" width="18" height="18" />
+          <InlineSteelBall x={26} y={21} scale={1} />
+          {/* Chemistry Flask + Satoru Gojo Round Shades Accent */}
+          <path d="M91 29H103M94 29V37L84 55C83 57.5 84.8 60 87.5 60H106.5C109.2 60 111 57.5 110 55L100 37V29" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M87.5 50H106.5" stroke="#38BDF8" strokeWidth="5" strokeLinecap="round" />
+          <InlineGojoGlasses x={81} y={7} rotate={-6} scale={0.86} />
         </svg>
       );
     case 'he':
@@ -107,21 +358,18 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FBF3E4" stroke="#D99B00" strokeOpacity="0.4" />
-          {/* Chef toque */}
+          {/* Chef Toque */}
           <path d="M21 36C16.5 36 14 32.5 14.8 28.5C15.6 24.5 19.2 22.8 23.2 23.6C25.2 19.5 32.8 19.5 34.8 23.6C38.8 22.8 42.4 24.5 43.2 28.5C44 32.5 41.5 36 37 36H21Z" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
           <rect x="20" y="36" width="18" height="14" rx="3" fill="#5C3A21" />
           <path d="M23.5 42.5H34.5" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
-          {/* Domed Hospitality Cloche with floating Primogem above */}
-          <image href="/assets/aistudio/Item_Primogem_35004b4d.webp" x="58" y="12" width="16" height="16" />
-          <circle cx="66" cy="31" r="2.2" fill="#8A5300" />
-          <path d="M50 48C50 38.5 57.2 32 66 32C74.8 32 82 38.5 82 48H50Z" fill="#F4B400" stroke="#8A5300" strokeWidth="1.4" />
-          <path d="M47 52H85" stroke="#5C3A21" strokeWidth="2.4" strokeLinecap="round" />
-          {/* Frieren strapped brown travel trunk neatly spaced on right */}
-          <rect x="91" y="34" width="24" height="19" rx="3.2" fill="#8A5300" stroke="#3A2312" strokeWidth="1.4" />
-          <path d="M97 34V53M109 34V53" stroke="#F4B400" strokeWidth="1.8" />
-          <path d="M99 34V30.5H107V34" stroke="#3A2312" strokeWidth="1.6" strokeLinecap="round" />
-          <rect x="95.5" y="42" width="3" height="3.2" rx="0.8" fill="#FFFDF9" />
-          <rect x="107.5" y="42" width="3" height="3.2" rx="0.8" fill="#FFFDF9" />
+          {/* Spirited Away No-Face (Hospitality Guest) */}
+          <InlineNoFace x={50} y={13} scale={0.88} />
+          {/* One Piece Straw Hat & Travel Trunk */}
+          <InlineStrawHat x={87} y={11} rotate={6} scale={0.86} />
+          <rect x="91" y="39" width="24" height="17" rx="3.2" fill="#8A5300" stroke="#3A2312" strokeWidth="1.4" />
+          <path d="M97 39V56M109 39V56" stroke="#F4B400" strokeWidth="1.8" />
+          <rect x="95.5" y="45" width="3" height="3" rx="0.8" fill="#FFFDF9" />
+          <rect x="107.5" y="45" width="3" height="3" rx="0.8" fill="#FFFDF9" />
         </svg>
       );
     case 'ict':
@@ -133,29 +381,20 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F3EAE0" stroke="#5C3A21" strokeOpacity="0.24" />
-          {/* Terminal console */}
           <rect x="15" y="17" width="58" height="42" rx="8" fill="#231710" stroke="#5C3A21" strokeWidth="1.5" />
           <circle cx="23" cy="24" r="2.2" fill="#EF4444" />
           <circle cx="30" cy="24" r="2.2" fill="#F4B400" />
-          <circle cx="37" cy="24" r="2.2" fill="#38BDF8" />
+          <circle cx="37" cy="24" r="2.2" fill="#4ADE80" />
           <path d="M29 35L23 40L29 45M44 35L50 40L44 45M39 33L35 47" stroke="#F4B400" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* JJK Hollow Purple Limitless dual spheres overlapping */}
-          <circle cx="94" cy="26.5" r="8.2" fill="#EF4444" fillOpacity="0.28" stroke="#EF4444" strokeWidth="1.2" />
-          <circle cx="104" cy="26.5" r="8.2" fill="#38BDF8" fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.2" />
-          <circle cx="99" cy="26.5" r="6" fill="#9333EA" stroke="#F5D0FE" strokeWidth="1.3" />
-          <circle cx="99" cy="26.5" r="2.3" fill="#FAF5FF" />
-          {/* Unmistakable Mini Chainsaw Man Pochita Mascot */}
-          <g transform="translate(82, 41)">
-            {/* Chainsaw snout blade */}
+          {/* Saiki K. Green Glasses + Pochita */}
+          <InlineSaikiKGlasses x={78} y={10} rotate={-4} scale={1.06} />
+          <g transform="translate(83, 42)">
             <path d="M1 8.5L9 6.5V12.5L1 10.5C0 10 0 9 1 8.5Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1.2" />
-            {/* Top handle */}
             <path d="M10.5 5.5V2C10.5 0.6 19.5 0.6 19.5 2V5.5" stroke="#231710" strokeWidth="1.8" strokeLinecap="round" />
-            {/* Orange body */}
             <rect x="7.5" y="5" width="16.5" height="12.5" rx="6" fill="#F97316" stroke="#9A3412" strokeWidth="1.3" />
             <circle cx="14.5" cy="10.2" r="1.9" fill="#231710" />
             <circle cx="13.9" cy="9.6" r="0.6" fill="#FFFFFF" />
             <path d="M11 13.5C12 14.3 13 14.3 14 13.5" stroke="#231710" strokeWidth="1.1" strokeLinecap="round" />
-            {/* Starter ring tail */}
             <path d="M24 11L27 9" stroke="#231710" strokeWidth="1.3" strokeLinecap="round" />
             <circle cx="28.5" cy="8" r="1.9" fill="none" stroke="#EA580C" strokeWidth="1.3" />
           </g>
@@ -170,63 +409,119 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
+          {/* Haikyuu!! Red, White & Green Volleyball */}
+          <InlineHaikyuuVolleyball x={19} y={18} scale={1.12} />
           {/* Championship Trophy */}
-          <path d="M31 20H55V31C55 37.6 49.6 43 43 43C36.4 43 31 37.6 31 31V20Z" fill="#F4B400" stroke="#5C3A21" strokeWidth="2" />
-          <path d="M31 24H24C24 31 26.5 34.5 31 34.5M55 24H62C62 31 59.5 34.5 55 34.5" stroke="#5C3A21" strokeWidth="2" strokeLinecap="round" />
-          <path d="M43 43V53M34 54H52" stroke="#5C3A21" strokeWidth="2.5" strokeLinecap="round" />
-          {/* Blue Lock Pentagonal Stopwatch */}
-          <circle cx="94" cy="39" r="16" fill="#0F172A" stroke="#1E40AF" strokeWidth="2.2" />
-          <path d="M94 23V18M89 18H99" stroke="#5C3A21" strokeWidth="2.2" strokeLinecap="round" />
-          <polygon points="94,27 105,35 101,48 87,48 83,35" fill="#1D4ED8" fillOpacity="0.38" stroke="#60A5FA" strokeWidth="1.4" />
-          <polygon points="94,32 100,36.5 97.7,43.5 90.3,43.5 88,36.5" fill="#93C5FD" />
-          <path d="M94 39L101 31" stroke="#F4B400" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M62 21H78V31C78 36 74.5 39.5 70 39.5C65.5 39.5 62 36 62 31V21Z" fill="#F4B400" stroke="#5C3A21" strokeWidth="1.8" />
+          <path d="M62 24H57C57 29.5 58.8 32.5 62 32.5M78 24H83C83 29.5 81.2 32.5 78 32.5" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M70 39.5V51M63.5 52H76.5" stroke="#5C3A21" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Blue Lock Pentagonal Crest */}
+          <circle cx="101" cy="39" r="13.5" fill="#0F172A" stroke="#1E40AF" strokeWidth="2" />
+          <polygon points="101,29 110,35.6 106.6,46.4 95.4,46.4 92,35.6" fill="#1D4ED8" fillOpacity="0.4" stroke="#60A5FA" strokeWidth="1.3" />
+          <polygon points="101,33.5 106,37.2 104.2,43.2 97.8,43.2 96,37.2" fill="#93C5FD" />
+        </svg>
+      );
+    case 'gas':
+      return (
+        <svg
+          viewBox="0 0 132 76"
+          fill="none"
+          aria-hidden="true"
+          className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
+        >
+          <rect x="6" y="6" width="120" height="64" rx="16" fill="#FAF5FF" stroke="#7E22CE" strokeOpacity="0.25" />
+          {/* Multi-Disciplinary Compass Wheel + JoJo Birthmark + Saiki K Coffee Jelly */}
+          <circle cx="38" cy="38" r="18" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.5" strokeDasharray="3 3" />
+          <InlineJoestarBirthmark x={20} y={20} rotate={-6} scale={1} />
+          <InlineSaikiKLimiters x={62} y={10} scale={0.85} />
+          <InlineSaikiKCoffeeJelly x={80} y={28} scale={1.08} />
+        </svg>
+      );
+    case 'arts-design':
+      return (
+        <svg
+          viewBox="0 0 132 76"
+          fill="none"
+          aria-hidden="true"
+          className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
+        >
+          <rect x="6" y="6" width="120" height="64" rx="16" fill="#FDF2F8" stroke="#DB2777" strokeOpacity="0.28" />
+          {/* Frieren Reference Staff + Oshi no Ko Starry Eye + Stand Arrow Accent */}
+          <InlineOrnateFrierenStaff x={16} y={14} rotate={-10} scale={1.32} />
+          <g transform="translate(52, 22)">
+            <path d="M3.5 16C7 9.8 11.8 7 16 7C20.2 7 25 9.8 28.5 16C25 22.2 20.2 25 16 25C11.8 25 7 22.2 3.5 16Z" fill="#FFFFFF" stroke="#4C1D95" strokeWidth="1.5" />
+            <circle cx="16" cy="16" r="7.2" fill="#A855F7" stroke="#581C87" strokeWidth="1.2" />
+            <circle cx="16" cy="16" r="5" fill="#EC4899" fillOpacity="0.6" />
+            <path d="M16 10.2L17.6 14.4L21.8 16L17.6 17.6L16 21.8L14.4 17.6L10.2 16L14.4 14.4Z" fill="#FFFFFF" />
+          </g>
+          <InlineStandArrow x={88} y={22} rotate={12} scale={1.05} />
+        </svg>
+      );
+    case 'afa':
+      return (
+        <svg
+          viewBox="0 0 132 76"
+          fill="none"
+          aria-hidden="true"
+          className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
+        >
+          <rect x="6" y="6" width="120" height="64" rx="16" fill="#F0FDF4" stroke="#16A34A" strokeOpacity="0.3" />
+          {/* Frieren Blue-Moon Weed Botanicals + Field Crest + Joestar Spin */}
+          <InlineBlueMoonWeed x={18} y={18} scale={1.18} />
+          <path d="M 52 52 C 58 38 68 32 82 32 C 74 44 65 53 52 52 Z" fill="#22C55E" stroke="#14532D" strokeWidth="1.3" />
+          <path d="M 60 44 C 66 28 78 20 92 22 C 84 36 74 46 60 44 Z" fill="#4ADE80" stroke="#14532D" strokeWidth="1.3" />
+          <InlineSteelBall x={84} y={22} scale={0.95} />
+        </svg>
+      );
+    case 'ia':
+      return (
+        <svg
+          viewBox="0 0 132 76"
+          fill="none"
+          aria-hidden="true"
+          className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
+        >
+          <rect x="6" y="6" width="120" height="64" rx="16" fill="#F1F5F9" stroke="#334155" strokeOpacity="0.28" />
+          {/* Drafting Gear + Jotaro Cap Medallion + Stand Arrow */}
+          <circle cx="38" cy="38" r="15" fill="#FFFDF9" stroke="#334155" strokeWidth="2" />
+          <circle cx="38" cy="38" r="6" fill="#F4B400" stroke="#334155" strokeWidth="1.6" />
+          <path d="M 38 19 V 23 M 38 53 V 57 M 19 38 H 23 M 53 38 H 57 M 25 25 L 28 28 M 48 48 L 51 51 M 51 25 L 48 28 M 28 48 L 25 51" stroke="#334155" strokeWidth="2.4" strokeLinecap="round" />
+          <InlineJotaroBadge x={58} y={21} scale={0.95} />
+          <InlineStandArrow x={88} y={20} rotate={-5} scale={1.08} />
         </svg>
       );
   }
 }
 
 export function ShowcaseArtwork({ index }: { index: number }) {
-  const uid = useId().replace(/:/g, '');
-  const sbrShowGradId = `showcase-sbr-${uid}`;
-
   switch (index) {
     case 0:
       return (
         <svg viewBox="0 0 240 132" fill="none" aria-hidden="true" className="w-full max-w-[240px] h-auto mx-auto">
           <rect x="6" y="6" width="228" height="120" rx="22" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.28" />
           {/* Layered Academic Track & Cluster Portfolio Cards */}
-          <rect x="20" y="22" width="116" height="86" rx="12" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
-          <rect x="20" y="22" width="116" height="22" rx="10" fill="#5C3A21" />
-          <circle cx="32" cy="33" r="3" fill="#F4B400" />
-          <path d="M42 33H112" stroke="#FDF6EC" strokeOpacity="0.85" strokeWidth="2.6" strokeLinecap="round" />
-          {/* Inner Cluster Mini-Cards */}
-          <rect x="29" y="52" width="45" height="20" rx="5" fill="#F4B400" />
-          <rect x="80" y="52" width="45" height="20" rx="5" fill="#FAF4E8" stroke="#5C3A21" strokeWidth="1.2" />
-          <rect x="29" y="78" width="45" height="20" rx="5" fill="#FAF4E8" stroke="#D99B00" strokeWidth="1.2" />
-          <rect x="80" y="78" width="45" height="20" rx="5" fill="#8A5300" />
-          <path d="M36 62H67M87 62H118M36 88H67" stroke="#5C3A21" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
-          <path d="M87 88H118" stroke="#FFFDF9" strokeOpacity="0.85" strokeWidth="2" strokeLinecap="round" />
+          <rect x="18" y="22" width="112" height="86" rx="12" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
+          <rect x="18" y="22" width="112" height="22" rx="10" fill="#5C3A21" />
+          <circle cx="30" cy="33" r="3" fill="#F4B400" />
+          <path d="M40 33H110" stroke="#FDF6EC" strokeOpacity="0.85" strokeWidth="2.6" strokeLinecap="round" />
+          <rect x="27" y="52" width="44" height="20" rx="5" fill="#F4B400" />
+          <rect x="77" y="52" width="44" height="20" rx="5" fill="#FAF4E8" stroke="#5C3A21" strokeWidth="1.2" />
+          <rect x="27" y="78" width="44" height="20" rx="5" fill="#FAF4E8" stroke="#D99B00" strokeWidth="1.2" />
+          <rect x="77" y="78" width="44" height="20" rx="5" fill="#8A5300" />
+          <path d="M34 62H64M84 62H114M34 88H64" stroke="#5C3A21" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+          <path d="M84 88H114" stroke="#FFFDF9" strokeOpacity="0.85" strokeWidth="2" strokeLinecap="round" />
 
-          {/* Ornate Genshin Vision Frame + Radiant Gem on right */}
-          <g className="transition-transform duration-200 origin-[182px_74px] group-hover:scale-105">
-            <circle cx="182" cy="74" r="23" fill="#FFFDF9" stroke="#B88200" strokeWidth="3.2" />
-            <circle cx="182" cy="74" r="18" stroke="#F4B400" strokeWidth="1.4" strokeDasharray="4 3" />
-            <path d="M157 68L147 63L154 74L148 82L158 79M207 68L217 63L210 74L216 82L206 79" stroke="#B88200" strokeWidth="2" strokeLinejoin="round" fill="#F4B400" />
-            <circle cx="182" cy="74" r="13" fill="#38BDF8" stroke="#0284C7" strokeWidth="1.5" />
-            <path d="M182 64C185 68 187 71.2 187 74.5C187 77.8 184.5 80.5 182 80.5C179.5 80.5 177 77.8 177 74.5C177 71.2 179 68 182 64Z" fill="#E0F2FE" />
+          {/* Ornate Frieren Crescent Staff & Ruby */}
+          <g className="transition-transform duration-200 origin-[162px_52px] group-hover:scale-105">
+            <InlineOrnateFrierenStaff x={137} y={14} rotate={-12} scale={1.35} />
           </g>
 
-          {/* Inline Frieren Staff Head & Crimson Gem (contained cleanly inside top-right) */}
-          <g transform="translate(148, 17) rotate(-14 14 14)">
-            <path d="M14 18V27M11 18.5H17" stroke="#B88200" strokeWidth="2" strokeLinecap="round" />
-            <path d="M14 2.5C8.9 2.5 4.8 6.5 4.8 11.6C4.8 15.8 7.5 19.1 11.4 20C8.7 18.2 7.6 14.8 8.6 11.5C9.6 7.9 13.2 5.8 16.7 6.8C19.6 7.5 21.5 10.2 21.4 13.4C22.5 12.2 23.1 10.7 23.1 9.2C23.1 5.4 19 2.5 14 2.5Z" fill="#F4B400" stroke="#8A5300" strokeWidth="1.35" strokeLinejoin="round" />
-            <circle cx="14.4" cy="12.2" r="3.8" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.15" />
-            <circle cx="13.2" cy="11" r="1" fill="#FCA5A5" />
+          {/* Attack on Titan Wings of Freedom Shield + Haikyuu Volleyball */}
+          <g className="transition-transform duration-200 origin-[202px_40px] group-hover:-translate-y-1">
+            <InlineWingsOfFreedom x={186} y={18} scale={1.06} />
           </g>
-
-          {/* Official Radiant Primogem */}
-          <g className="transition-transform duration-200 group-hover:-translate-y-1">
-            <image href="/assets/aistudio/Item_Primogem_35004b4d.webp" x="194" y="16" width="26" height="26" />
+          <g className="transition-transform duration-200 origin-[196px_96px] group-hover:rotate-12">
+            <InlineHaikyuuVolleyball x={176} y={72} scale={1.1} />
           </g>
         </svg>
       );
@@ -234,11 +529,10 @@ export function ShowcaseArtwork({ index }: { index: number }) {
       return (
         <svg viewBox="0 0 240 132" fill="none" aria-hidden="true" className="w-full max-w-[240px] h-auto mx-auto">
           <rect x="6" y="6" width="228" height="120" rx="22" fill="#F4ECE2" stroke="#5C3A21" strokeOpacity="0.18" />
-          {/* Sky & Campus Courtyard Horizon */}
           <path d="M18 106H222" stroke="#5C3A21" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
           <path d="M98 106L110 88H130L142 106" fill="#E7D8C3" />
 
-          {/* Grand Local University Campus Facade (Left Wing, Central Portico, Right Wing) */}
+          {/* University Hall Wings */}
           <rect x="34" y="58" width="44" height="48" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
           <rect x="162" y="58" width="44" height="48" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
           <path d="M30 58L56 44L78 58H30Z" fill="#8A5300" stroke="#5C3A21" strokeWidth="1.5" strokeLinejoin="round" />
@@ -250,7 +544,7 @@ export function ShowcaseArtwork({ index }: { index: number }) {
             </g>
           ))}
 
-          {/* Central Classical University Hall & Bell Pediment */}
+          {/* Central Classical University Hall & Clock */}
           <rect x="76" y="46" width="88" height="60" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="2" />
           <path d="M68 46L120 20L172 46H68Z" fill="#5C3A21" stroke="#3A2312" strokeWidth="1.6" strokeLinejoin="round" />
           <circle cx="120" cy="36" r="7" fill="#F4B400" stroke="#FFFDF9" strokeWidth="1.2" />
@@ -262,53 +556,27 @@ export function ShowcaseArtwork({ index }: { index: number }) {
           <line x1="120" y1="67" x2="120" y2="106" stroke="#5C3A21" strokeWidth="1.4" />
           <rect x="102" y="102" width="36" height="4" rx="1" fill="#8A5300" />
 
-          {/* Clean Inline Blue-Moon Weed Blossoms flanking courtyard (no waypoint, no nested SVG) */}
-          <g transform="translate(15, 81)">
-            <path d="M10 13V24M10 19C12.5 18 14 16.5 14.5 14.8" stroke="#15803D" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M10 3C12 5.6 12 8.8 10 11.4C8 8.8 8 5.6 10 3Z" fill="#60A5FA" stroke="#1D4ED8" strokeWidth="1" />
-            <path d="M2.8 8.6C5.8 7.9 8.4 9.4 9.5 12C6.5 12.7 4 11.2 2.8 8.6Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1" />
-            <path d="M17.2 8.6C16 11.2 13.5 12.7 10.5 12C11.6 9.4 14.2 7.9 17.2 8.6Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1" />
-            <circle cx="10" cy="11.5" r="1.5" fill="#FEF08A" />
-          </g>
-          <g transform="translate(205, 81)">
-            <path d="M10 13V24M10 19C7.5 18 6 16.5 5.5 14.8" stroke="#15803D" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M10 3C12 5.6 12 8.8 10 11.4C8 8.8 8 5.6 10 3Z" fill="#60A5FA" stroke="#1D4ED8" strokeWidth="1" />
-            <path d="M2.8 8.6C5.8 7.9 8.4 9.4 9.5 12C6.5 12.7 4 11.2 2.8 8.6Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1" />
-            <path d="M17.2 8.6C16 11.2 13.5 12.7 10.5 12C11.6 9.4 14.2 7.9 17.2 8.6Z" fill="#93C5FD" stroke="#1D4ED8" strokeWidth="1" />
-            <circle cx="10" cy="11.5" r="1.5" fill="#FEF08A" />
-          </g>
-          {/* Floating Gold Campus Pennants above side wings */}
-          <path d="M56 44V34M56 34L65 37L56 40" stroke="#8A5300" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="#F4B400" />
-          <path d="M184 44V34M184 34L193 37L184 40" stroke="#8A5300" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="#F4B400" />
+          {/* Faithful 5-Petal White-Throat Blue-Moon Weed Flowers flanking Courtyard */}
+          <InlineBlueMoonWeed x={11} y={75} scale={0.88} />
+          <InlineBlueMoonWeed x={197} y={75} scale={0.88} />
+
+          {/* Luffy Straw Hat perched playfully above Left Wing + No-Face Scholar badge Right Wing */}
+          <InlineStrawHat x={36} y={12} rotate={-12} scale={0.9} />
+          <InlineNoFace x={174} y={14} scale={0.78} />
         </svg>
       );
     case 2:
       return (
         <svg viewBox="0 0 240 132" fill="none" aria-hidden="true" className="w-full max-w-[240px] h-auto mx-auto">
-          <defs>
-            <radialGradient id={sbrShowGradId} cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#6EE7B7" />
-              <stop offset="55%" stopColor="#10B981" />
-              <stop offset="100%" stopColor="#065F46" />
-            </radialGradient>
-          </defs>
           <rect x="6" y="6" width="228" height="120" rx="22" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.28" />
-          {/* Curved Transit Route Highway */}
           <path d="M34 94C74 94 88 50 124 50C156 50 170 90 204 90" stroke="#D99B00" strokeWidth="4.6" strokeLinecap="round" strokeDasharray="8 6" />
 
-          {/* Origin: Inline Gyro Zeppeli Dimpled Steel Ball inside bounds */}
+          {/* Gyro Zeppeli Steel Ball Origin */}
           <g className="transition-transform duration-300 origin-[34px_92px] group-hover:rotate-45">
-            <g transform="translate(21, 79)">
-              <circle cx="13" cy="13" r="12" fill={`url(#${sbrShowGradId})`} stroke="#064E3B" strokeWidth="1.5" />
-              <path d="M2 10.5C6.8 13.5 19.2 13.5 24 10.5" stroke="#FEF3C7" strokeWidth="1.3" strokeLinecap="round" />
-              <path d="M3.5 17.2C8 14.8 18 14.8 22.5 17.2" stroke="#A7F3D0" strokeWidth="1.1" strokeLinecap="round" />
-              <circle cx="8.8" cy="7.2" r="2" fill="#ECFDF5" stroke="#065F46" strokeWidth="0.85" />
-              <circle cx="17.2" cy="7.2" r="2" fill="#ECFDF5" stroke="#065F46" strokeWidth="0.85" />
-              <circle cx="13" cy="19.5" r="1.9" fill="#FDE68A" stroke="#065F46" strokeWidth="0.85" />
-            </g>
+            <InlineSteelBall x={18} y={76} scale={0.88} />
           </g>
 
-          {/* Classic Detailed Philippine Jeepney + Frieren Strapped Trunk on Roof */}
+          {/* Philippine Jeepney with Frieren Trunk on Roof */}
           <g className="transition-transform duration-200 group-hover:translate-x-1.5">
             <rect x="96" y="16" width="24" height="12" rx="2.5" fill="#8A5300" stroke="#3A2312" strokeWidth="1.3" />
             <path d="M102 16V28M114 16V28" stroke="#F4B400" strokeWidth="1.6" />
@@ -328,21 +596,16 @@ export function ShowcaseArtwork({ index }: { index: number }) {
             <circle cx="144" cy="66" r="2.5" fill="#E2E8F0" />
           </g>
 
-          {/* Mid-Path Inline Golden Mora Triquetra Fare Coin inside bounds */}
-          <g transform="translate(141, 79)">
-            <circle cx="12" cy="12" r="11" fill="#F4B400" stroke="#5C3A21" strokeWidth="1.6" />
-            <circle cx="12" cy="12" r="8.2" stroke="#8A5300" strokeOpacity="0.7" strokeWidth="1.1" />
-            <path d="M12 6.2C14.7 8.8 14.7 12.8 12 15.4C9.3 12.8 9.3 8.8 12 6.2Z" stroke="#5C3A21" strokeWidth="1.35" strokeLinejoin="round" />
-            <path d="M7.4 14.6C8.6 11 12.1 9.1 15.6 10.2C14.4 13.8 10.9 15.7 7.4 14.6Z" stroke="#5C3A21" strokeWidth="1.35" strokeLinejoin="round" />
-            <path d="M16.6 14.6C13.1 15.7 9.6 13.8 8.4 10.2C11.9 9.1 15.4 11 16.6 14.6Z" stroke="#5C3A21" strokeWidth="1.35" strokeLinejoin="round" />
-          </g>
+          {/* Mid-Path Official Genshin Mora Coin + JoJo Stand Arrow */}
+          <image href="/assets/aistudio/360_b11e84cc.webp" x="137" y="75" width="32" height="32" />
+          <InlineStandArrow x={156} y={24} rotate={18} scale={0.85} />
 
-          {/* Destination: Classic Campus Location Pin (no Teleport Waypoint) */}
+          {/* Saiki K. Green Glasses & Campus Destination Pin */}
+          <InlineSaikiKGlasses x={186} y={13} rotate={-8} scale={0.95} />
           <g className="transition-transform duration-200 group-hover:-translate-y-1">
             <ellipse cx="204" cy="97" rx="11" ry="3.2" fill="#8A5300" fillOpacity="0.16" stroke="#D99B00" strokeWidth="1.1" />
             <path d="M204 56C195.7 56 189 62.7 189 71C189 81.2 204 94 204 94C204 94 219 81.2 219 71C219 62.7 212.3 56 204 56Z" fill="#5C3A21" stroke="#3A2312" strokeWidth="1.6" strokeLinejoin="round" />
             <circle cx="204" cy="70.5" r="7.5" fill="#F4B400" />
-            {/* Graduation Cap Crest inside Destination Pin */}
             <polygon points="204,67 209,69.5 204,72 199,69.5" fill="#231710" />
             <path d="M201 71.2V73.2C201 73.2 202.5 74.2 204 74.2C205.5 74.2 207 73.2 207 73.2V71.2" stroke="#231710" strokeWidth="1.2" strokeLinecap="round" />
           </g>
@@ -352,37 +615,24 @@ export function ShowcaseArtwork({ index }: { index: number }) {
       return (
         <svg viewBox="0 0 240 132" fill="none" aria-hidden="true" className="w-full max-w-[240px] h-auto mx-auto">
           <rect x="6" y="6" width="228" height="120" rx="22" fill="#F7EFE6" stroke="#5C3A21" strokeOpacity="0.18" />
-          {/* Detailed Frieren Grimoire Checklist & Gold Clasp */}
-          <rect x="26" y="20" width="76" height="90" rx="10" fill="#5C3A21" />
-          <rect x="33" y="26" width="63" height="78" rx="6" fill="#FFFDF9" stroke="#F4B400" strokeWidth="1.3" />
-          <path d="M26 28V20H34M94 20H102V28M26 102V110H34" stroke="#F4B400" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M44 42H85M44 55H80M44 68H76M44 81H70" stroke="#8A5300" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M77 104V117L81.5 113L86 117V104" fill="#DC2626" />
+          {/* Frieren Grimoire Checklist */}
+          <rect x="24" y="20" width="76" height="90" rx="10" fill="#5C3A21" />
+          <rect x="31" y="26" width="63" height="78" rx="6" fill="#FFFDF9" stroke="#F4B400" strokeWidth="1.3" />
+          <path d="M24 28V20H32M92 20H100V28M24 102V110H32" stroke="#F4B400" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M42 42H83M42 55H78M42 68H74M42 81H68" stroke="#8A5300" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M75 104V117L79.5 113L84 117V104" fill="#DC2626" />
 
-          {/* Bold JJK Gojo Hollow Purple / Limitless Emblem */}
-          <g className="transition-transform duration-200 origin-[148px_58px] group-hover:scale-105">
-            <circle cx="148" cy="58" r="24" fill="#1E1B4B" fillOpacity="0.08" />
-            <circle cx="136" cy="58" r="14" fill="#38BDF8" fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.4" />
-            <circle cx="160" cy="58" r="14" fill="#EF4444" fillOpacity="0.28" stroke="#DC2626" strokeWidth="1.4" />
-            <circle cx="148" cy="58" r="11.5" fill="#9333EA" stroke="#E9D5FF" strokeWidth="1.6" />
-            <circle cx="148" cy="58" r="4.5" fill="#FAF5FF" />
-            <circle cx="148" cy="58" r="19" stroke="#A855F7" strokeOpacity="0.45" strokeWidth="1.1" strokeDasharray="4 3" />
+          {/* Saiki K Limiters & Coffee Jelly + Joestar Birthmark */}
+          <g className="transition-transform duration-200 origin-[145px_42px] group-hover:scale-105">
+            <InlineSaikiKLimiters x={122} y={14} rotate={-4} scale={1.15} />
+          </g>
+          <g className="transition-transform duration-200 origin-[145px_86px] group-hover:scale-105">
+            <InlineJoestarBirthmark x={126} y={66} scale={1.1} />
           </g>
 
-          {/* Cute Chainsaw Man Pochita Mini-Mascot beside badge */}
-          <g transform="translate(178, 66)">
-            <rect x="6" y="12" width="24" height="17" rx="8" fill="#F97316" stroke="#9A3412" strokeWidth="1.4" />
-            <path d="M12 12V7.5C12 5.5 22 5.5 22 7.5V12" stroke="#3A2312" strokeWidth="2" strokeLinecap="round" />
-            <path d="M2 18L10 16V23L2 21C1 20 1 19 2 18Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1.2" />
-            <circle cx="17" cy="19" r="2.1" fill="#231710" />
-            <circle cx="16.3" cy="18.3" r="0.7" fill="#FFFFFF" />
-            <path d="M30 20L35 17" stroke="#3A2312" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="37" cy="16" r="2.6" fill="none" stroke="#EA580C" strokeWidth="1.5" />
-          </g>
-
-          {/* Dandadan Golden Orb */}
-          <circle cx="195" cy="32" r="7.5" fill="#FDE047" stroke="#B45309" strokeWidth="1.4" />
-          <circle cx="192.5" cy="29.5" r="2.1" fill="#FEF9C3" />
+          {/* Straw Hat + Saiki K Coffee Jelly */}
+          <InlineStrawHat x={180} y={16} rotate={8} scale={0.95} />
+          <InlineSaikiKCoffeeJelly x={180} y={62} scale={1.15} />
         </svg>
       );
   }

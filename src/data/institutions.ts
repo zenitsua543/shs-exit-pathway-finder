@@ -14,6 +14,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteUrl: 'https://bpsu.edu.ph/',
     websiteLabel: 'bpsu.edu.ph',
     verificationStatus: 'Collected Program Listing',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'TESDA RTC-Mariveles & Bataan TVIs (PQF 5 / ETEEAP)',
+      creditNotes:
+        'BPSU offers Industrial Technology, BTVTEd/BTLEd, and Engineering Technology pathways where eligible TESDA NC II/III or PQF Level 5 Diploma holders may request registrar credit evaluation.',
+    },
     summary:
       'Multi-campus state university serving Bataan across Balanga, Dinalupihan, Orani, Abucay, and Bagac. Each campus offers distinct degree specializations—pick a branch below to see its exact focus and commute fare.',
     campuses: [
@@ -102,6 +108,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteUrl: 'https://www.pwu.edu.ph/cdcec/bataan/',
     websiteLabel: 'pwu.edu.ph/cdcec/bataan',
     verificationStatus: 'Collected Program Listing',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'PWU-CDCEC TESDA Tech-Voc Wing (Balanga)',
+      creditNotes:
+        'Runs 2-year Associate in Computer Technology (ACT) and TESDA Cookery / Housekeeping / Bookkeeping NC II–III credentials that stack directly into BSHM, BSTM, BSBA, and BSIS.',
+    },
     summary:
       'Private college in Bataan offering CHED degrees (BSHM, BSTM, BSOA, BSIS, ACT) alongside TESDA diploma and NC II/III technical programs.',
   },
@@ -217,6 +229,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteUrl: 'https://epcst.edu.ph/',
     websiteLabel: 'epcst.edu.ph (official site; verify campus prospectus)',
     verificationStatus: 'CHED Region III Registry Listed',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'Eastwoods TESDA TVET & Assessment Centers',
+      creditNotes:
+        'Houses CHED college degrees alongside TESDA CSS NC II, Visual Graphic Design NC III, and Hospitality TVET tracks for continuous diploma-to-degree progression.',
+    },
     summary:
       'CHED Region III lists two Eastwoods institutions in Bataan (Eastwoods Professional College of Science and Technology in Balanga/Bataan and Eastwoods College of Science and Technology in Dinalupihan) alongside TESDA assessment and NC II/III credentials. Confirm active college degree titles directly with each campus.',
     campuses: [
@@ -319,6 +337,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteUrl: 'https://pampangastateu.edu.ph/',
     websiteLabel: 'pampangastateu.edu.ph',
     verificationStatus: 'Collected Program Listing',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'TESDA Region III Centers & Technical Diploma Tracks',
+      creditNotes:
+        'Pampanga State University offers Industrial Technology, BTVTEd, and Engineering/IT programs eligible for official registrar unit-evaluation under ladderized / ETEEAP guidelines.',
+    },
     summary:
       'Officially renamed from Don Honorio Ventura State University (DHVSU) to Pampanga State University under Republic Act No. 12148 (April 2025). Operates 9 regular campuses across Pampanga—use the branch selector to check satellite campuses closer to Bataan (like Lubao or Floridablanca) and confirm degree availability per campus.',
     campuses: [
@@ -437,6 +461,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     websiteUrl: 'https://mcc.edu.ph/',
     websiteLabel: 'mcc.edu.ph (official Programs page)',
     verificationStatus: 'Official Program Page Verified',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'Pampanga TVET Providers & Local Hospitality/IT Partners',
+      creditNotes:
+        'Supports competency-aligned progression across BSIT, BSHM, BSTM, Customs Administration, and Accounting; consult the MCC Registrar for TESDA NC II/III crediting policies.',
+    },
     summary: 'CHED Region III lists 21 registered program entries. MCC’s official Programs page currently names BS Information Technology, BS Tourism Management, BS Hospitality Management, BS Accountancy, BS Customs Administration, BS Entrepreneurship, BS Management Accounting, BS Office Administration, and Methods of Teaching. The site does not list a BS Biology or Criminology program; campus offerings and intake should still be reconfirmed with the registrar.',
   },
   cca: {

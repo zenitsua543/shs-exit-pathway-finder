@@ -95,6 +95,13 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
             {t.nav.tesda}
           </a>
           <a
+            href={buildRouteHash({ view: 'work-business' })}
+            onClick={(e) => handleLinkClick(e, { view: 'work-business' })}
+            className="hover:text-[#8A5300] hover:underline"
+          >
+            {t.nav.work}
+          </a>
+          <a
             href={buildRouteHash({ view: 'about' })}
             onClick={(e) => handleLinkClick(e, { view: 'about' })}
             className="hover:text-[#8A5300] hover:underline"

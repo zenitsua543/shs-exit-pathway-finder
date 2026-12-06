@@ -24,10 +24,92 @@ const VALID_STRAND_IDS = new Set<StrandId>([
   'abm',
   'humss',
   'stem',
+  'gas',
   'he',
   'ict',
+  'afa',
+  'ia',
   'sports',
+  'arts-design',
 ]);
+
+/**
+ * Maps additional legacy SHS strands/tracks (GAS, Arts & Design, TVL-AFA, TVL-IA)
+ * onto the 106 unique CollegeProgram records so totals stay deduplicated while
+ * every old-curriculum pathway opens a complete, accurate course directory.
+ */
+const SECONDARY_STRAND_PROGRAM_MAP: Partial<Record<StrandId, ReadonlySet<string>>> = {
+  gas: new Set([
+    'humss-beed',
+    'humss-bsed',
+    'humss-bachelor-early-childhood-education',
+    'humss-psychology',
+    'humss-communication',
+    'humss-public-administration',
+    'humss-social-work',
+    'humss-political-science',
+    'abm-bs-business-administration',
+    'abm-bs-entrepreneurship',
+    'abm-bs-office-administration',
+    'abm-bs-tourism-management',
+    'ict-bsit',
+    'stem-bs-environmental-science',
+    'humss-economics',
+    'humss-ba-english-language-studies',
+  ]),
+  'arts-design': new Set([
+    'stem-bs-architecture',
+    'ict-ba-bfa-multimedia-arts',
+    'ict-bsemc',
+    'stem-bs-entertainment-media-computing',
+    'stem-bs-animation-interactive-tech',
+    'humss-creative-writing',
+    'humss-communication',
+    'humss-literature',
+    'humss-journalism',
+    'he-bs-culinary-arts',
+  ]),
+  afa: new Set([
+    'stem-bs-agriculture',
+    'stem-bs-animal-science',
+    'stem-bs-fisheries',
+    'stem-bs-veterinary-medicine',
+    'stem-bs-agricultural-biosystems-engineering',
+    'stem-bs-crop-science',
+    'stem-bs-agroforestry',
+    'stem-bs-forestry',
+    'stem-bs-environmental-science',
+    'stem-bs-food-technology',
+    'he-bs-food-technology',
+    'abm-bs-agricultural-economics',
+    'abm-bs-agricultural-business',
+  ]),
+  ia: new Set([
+    'stem-bs-electrical-engineering',
+    'stem-bs-mechanical-engineering',
+    'stem-bs-civil-engineering',
+    'stem-bs-ece',
+    'stem-bs-computer-engineering',
+    'stem-bs-industrial-engineering',
+    'stem-bs-marine-engineering',
+    'stem-bs-marine-engineering-electrotechnology',
+    'stem-associate-aircraft-maintenance-technology',
+    'stem-associate-aviation-electronics-technology',
+    'stem-bs-aircraft-maintenance-technology',
+    'stem-bs-aviation-electronics-technology',
+    'he-btled',
+  ]),
+};
+
+export function programMatchesStrand(
+  program: CollegeProgram,
+  strandId: StrandId,
+): boolean {
+  if (program.strandId === strandId) {
+    return true;
+  }
+  return Boolean(SECONDARY_STRAND_PROGRAM_MAP[strandId]?.has(program.id));
+}
 
 const VALID_CLUSTER_IDS = new Set<ClusterId>(
   SHS_CLUSTERS.map((cluster) => cluster.id),
@@ -108,9 +190,9 @@ export function getStrandById(strandId: string): ShsStrand | undefined {
 }
 
 export function getProgramsByStrand(strandId: StrandId): CollegeProgram[] {
-  return COLLEGE_PROGRAMS.filter((program) => program.strandId === strandId).sort(
-    (a, b) => a.order - b.order,
-  );
+  return COLLEGE_PROGRAMS.filter((program) =>
+    programMatchesStrand(program, strandId),
+  ).sort((a, b) => a.order - b.order);
 }
 
 export function getCategoriesByStrand(strandId: StrandId): string[] {
@@ -125,14 +207,14 @@ export function getCategoriesByStrand(strandId: StrandId): string[] {
   return categories;
 }
 
-export type StrandFamily = 'academic' | 'tvl' | 'sports';
+export type StrandFamily = 'academic' | 'tvl' | 'specialized';
 
 export function getStrandFamily(strandId: StrandId): StrandFamily {
-  if (strandId === 'he' || strandId === 'ict') {
+  if (strandId === 'he' || strandId === 'ict' || strandId === 'afa' || strandId === 'ia') {
     return 'tvl';
   }
-  if (strandId === 'sports') {
-    return 'sports';
+  if (strandId === 'sports' || strandId === 'arts-design') {
+    return 'specialized';
   }
   return 'academic';
 }
@@ -511,7 +593,7 @@ export function filterUniversityEntries(
       if (options.programId && program.id !== options.programId) {
         return false;
       }
-      if (options.strandId && program.strandId !== options.strandId) {
+      if (options.strandId && !programMatchesStrand(program, options.strandId)) {
         return false;
       }
       if (normalizedInstitutionFilter && entry.institutionId !== normalizedInstitutionFilter) {
@@ -634,6 +716,24 @@ export function parseRouteHash(rawHash: string): AppRoute {
     return { view: 'tesda' };
   }
 
+  if (head === 'work-business') {
+    if (queryPart) {
+      const searchParams = new URLSearchParams(queryPart);
+      const exitParam = searchParams.get('exit') ?? undefined;
+      const trackParam = searchParams.get('track') ?? undefined;
+      return {
+        view: 'work-business',
+        exitType:
+          exitParam === 'employment' || exitParam === 'entrepreneurship'
+            ? exitParam
+            : undefined,
+        strandId:
+          trackParam && isValidStrandId(trackParam) ? trackParam : undefined,
+      };
+    }
+    return { view: 'work-business' };
+  }
+
   if (head === 'about') {
     return { view: 'about' };
   }
@@ -677,6 +777,17 @@ export function buildRouteHash(route: AppRoute): string {
     }
     case 'tesda':
       return route.strandId ? `#/tesda?track=${route.strandId}` : '#/tesda';
+    case 'work-business': {
+      const params = new URLSearchParams();
+      if (route.exitType) {
+        params.set('exit', route.exitType);
+      }
+      if (route.strandId) {
+        params.set('track', route.strandId);
+      }
+      const query = params.toString();
+      return query ? `#/work-business?${query}` : '#/work-business';
+    }
     case 'about':
       return '#/about';
   }

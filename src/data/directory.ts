@@ -57,6 +57,14 @@ export const SHS_STRANDS: readonly ShsStrand[] = [
       'For future nurses, doctors, engineers, architects, scientists, and IT pros.',
   },
   {
+    id: 'gas',
+    code: 'GAS',
+    name: 'General Academic Strand',
+    trackLabel: 'Previous curriculum · GAS flexible pathway',
+    summary:
+      'Flexible cross-disciplinary Academic track bridging education, business, humanities, social sciences, and applied science.',
+  },
+  {
     id: 'he',
     code: 'HE',
     name: 'Home Economics',
@@ -73,12 +81,36 @@ export const SHS_STRANDS: readonly ShsStrand[] = [
       'For future software developers, data analysts, digital artists, and esports pros.',
   },
   {
+    id: 'afa',
+    code: 'AFA',
+    name: 'Agri-Fishery Arts',
+    trackLabel: 'Previous curriculum · TVL-AFA specialization',
+    summary:
+      'For future agriculturists, veterinarians, fisheries managers, foresters, food technologists, and agri-entrepreneurs.',
+  },
+  {
+    id: 'ia',
+    code: 'IA',
+    name: 'Industrial Arts',
+    trackLabel: 'Previous curriculum · TVL-IA specialization',
+    summary:
+      'For future electrical, mechanical, civil, marine, and industrial engineering technologists and TESDA trades pros.',
+  },
+  {
     id: 'sports',
     code: 'SPORTS',
     name: 'Sports Track',
     trackLabel: 'Previous curriculum · Sports Track',
     summary:
       'For future coaches, PE educators, physical therapists, and sports nutritionists.',
+  },
+  {
+    id: 'arts-design',
+    code: 'ARTS & DESIGN',
+    name: 'Arts and Design Track',
+    trackLabel: 'Previous curriculum · Arts & Design Track',
+    summary:
+      'For future architects, multimedia designers, animators, creative writers, and visual/performing artists.',
   },
 ] as const;
 

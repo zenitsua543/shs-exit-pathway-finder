@@ -66,7 +66,7 @@ export function Header({
   }, [mobileMenuOpen]);
 
   const isActive = (
-    target: 'home' | 'tracks' | 'universities' | 'tesda' | 'about',
+    target: 'home' | 'tracks' | 'universities' | 'tesda' | 'work-business' | 'about',
   ) => {
     if (target === 'home') return currentRoute.view === 'home';
     if (target === 'tracks') {
@@ -80,6 +80,7 @@ export function Header({
     }
     if (target === 'universities') return currentRoute.view === 'universities';
     if (target === 'tesda') return currentRoute.view === 'tesda';
+    if (target === 'work-business') return currentRoute.view === 'work-business';
     if (target === 'about') return currentRoute.view === 'about';
     return false;
   };
@@ -94,7 +95,7 @@ export function Header({
   };
 
   const navItems: Array<{
-    key: 'home' | 'tracks' | 'universities' | 'tesda' | 'about';
+    key: 'home' | 'tracks' | 'universities' | 'tesda' | 'work-business' | 'about';
     label: string;
     route: AppRoute;
   }> = [
@@ -106,6 +107,11 @@ export function Header({
       route: { view: 'universities' },
     },
     { key: 'tesda', label: t.nav.tesda, route: { view: 'tesda' } },
+    {
+      key: 'work-business',
+      label: t.nav.work,
+      route: { view: 'work-business' },
+    },
     { key: 'about', label: t.nav.about, route: { view: 'about' } },
   ];
 
@@ -161,7 +167,7 @@ export function Header({
           {/* Zone 2: Clean Desktop Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#FDF6EC]"
+            className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-[#FDF6EC]"
           >
             {navItems.map((item) => {
               const active = isActive(item.key);

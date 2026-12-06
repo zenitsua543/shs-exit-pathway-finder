@@ -138,6 +138,7 @@ export function CommutePlannerModal({
   const pampangaTesda = ALL_TARGETS.filter(
     (t) => t.province === 'Pampanga' && t.kind === 'tesda',
   );
+  const workHubs = ALL_TARGETS.filter((t) => t.kind === 'work');
 
   return (
     <AnimatePresence>
@@ -330,6 +331,13 @@ export function CommutePlannerModal({
                     </optgroup>
                     <optgroup label="Pampanga Colleges &amp; Universities">
                       {pampangaColleges.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Work &amp; Business Hubs (Bataan &amp; Pampanga)">
+                      {workHubs.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>

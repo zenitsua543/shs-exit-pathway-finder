@@ -7,37 +7,41 @@ import {
   getStrandSummaryStats,
 } from './directory';
 
-test('getAllStrands returns all 6 previous curriculum strands', () => {
+test('getAllStrands returns all 10 previous curriculum strands', () => {
   const strands = getAllStrands();
-  assert.equal(strands.length, 6);
+  assert.equal(strands.length, 10);
   assert.deepEqual(
     strands.map((s) => s.id),
-    ['abm', 'humss', 'stem', 'he', 'ict', 'sports'],
+    ['abm', 'humss', 'stem', 'gas', 'he', 'ict', 'afa', 'ia', 'sports', 'arts-design'],
   );
 });
 
-test('getStrandFamily groups Academic, TVL, and Sports strands accurately', () => {
+test('getStrandFamily groups Academic, TVL, and Sports/Arts strands accurately', () => {
   assert.equal(getStrandFamily('abm'), 'academic');
   assert.equal(getStrandFamily('humss'), 'academic');
   assert.equal(getStrandFamily('stem'), 'academic');
+  assert.equal(getStrandFamily('gas'), 'academic');
   assert.equal(getStrandFamily('he'), 'tvl');
   assert.equal(getStrandFamily('ict'), 'tvl');
-  assert.equal(getStrandFamily('sports'), 'sports');
+  assert.equal(getStrandFamily('afa'), 'tvl');
+  assert.equal(getStrandFamily('ia'), 'tvl');
+  assert.equal(getStrandFamily('sports'), 'specialized');
+  assert.equal(getStrandFamily('arts-design'), 'specialized');
 });
 
 test('filterStrandsByFamily filters cleanly for each tab', () => {
-  assert.equal(filterStrandsByFamily('all').length, 6);
+  assert.equal(filterStrandsByFamily('all').length, 10);
   assert.deepEqual(
     filterStrandsByFamily('academic').map((s) => s.id),
-    ['abm', 'humss', 'stem'],
+    ['abm', 'humss', 'stem', 'gas'],
   );
   assert.deepEqual(
     filterStrandsByFamily('tvl').map((s) => s.id),
-    ['he', 'ict'],
+    ['he', 'ict', 'afa', 'ia'],
   );
   assert.deepEqual(
-    filterStrandsByFamily('sports').map((s) => s.id),
-    ['sports'],
+    filterStrandsByFamily('specialized').map((s) => s.id),
+    ['sports', 'arts-design'],
   );
 });
 

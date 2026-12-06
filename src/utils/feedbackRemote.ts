@@ -1,7 +1,16 @@
 import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
   Timestamp,
   collection,
+  deleteDoc,
   doc,
+  getDocs,
   limit,
   onSnapshot,
   query,
@@ -9,11 +18,48 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
-import { SEEDED_FEEDBACK, type FeedbackEntry } from './feedback';
+import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { type FeedbackEntry } from './feedback';
 import { moderateFeedbackSubmission } from './feedbackModeration';
 
 const FEEDBACK_COLLECTION = 'feedback';
+export const BOOTSTRAP_ADMIN_EMAIL = 'zenitsua543@gmail.com';
+export const FEEDBACK_SCHEMA_VERSION = 2;
+
+export interface AdminFeedbackRecord extends FeedbackEntry {
+  status: string;
+  schemaVersion: number;
+  authorUid: string;
+  flaggedByFilter: boolean;
+}
+
+export function isBootstrapAdminUser(user: User | null): boolean {
+  return Boolean(
+    user &&
+      user.emailVerified &&
+      user.email &&
+      user.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL,
+  );
+}
+
+export function subscribeFeedbackAuth(
+  callback: (state: { user: User | null; ready: boolean }) => void,
+): () => void {
+  return onAuthStateChanged(auth, (user) => {
+    callback({ user, ready: true });
+  });
+}
+
+export async function signInWithGoogleForFeedback(): Promise<User> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, provider);
+  return result.user;
+}
+
+export async function signOutFeedbackUser(): Promise<void> {
+  await signOut(auth);
+}
 
 function parseCreatedAt(raw: unknown): { createdAt: string; createdAtMs: number } {
   if (raw instanceof Timestamp) {
@@ -49,6 +95,7 @@ export function subscribePublicFeedback(
   const feedbackQuery = query(
     collection(db, FEEDBACK_COLLECTION),
     where('status', '==', 'published'),
+    where('schemaVersion', '==', FEEDBACK_SCHEMA_VERSION),
     limit(40),
   );
 
@@ -92,14 +139,14 @@ export function subscribePublicFeedback(
         });
       });
 
-      onEntries([...remoteEntries, ...SEEDED_FEEDBACK]);
+      onEntries(remoteEntries);
     },
     (error) => {
       onError?.(error);
       try {
         handleFirestoreError(error, OperationType.LIST, FEEDBACK_COLLECTION);
       } catch {
-        // Logged structurally by handleFirestoreError; keep seeded/local fallback alive
+        // Logged structurally by handleFirestoreError; preserve empty clean state
       }
     },
   );
@@ -111,12 +158,24 @@ export async function submitPublicFeedback(input: {
   rating: number;
   comment: string;
 }): Promise<FeedbackEntry> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!user.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
+
   const moderation = moderateFeedbackSubmission(input);
   if (!moderation.allowed) {
     throw new Error('MODERATION_REJECTED');
   }
 
-  const cleanAuthor = (input.author.trim() || 'MMDBCSI Student').slice(0, 60);
+  const cleanAuthor = (
+    input.author.trim() ||
+    user.displayName?.trim() ||
+    'MMDBCSI Student'
+  ).slice(0, 60);
   const cleanSection = (input.sectionOrRole.trim() || 'Grade 12 Visitor').slice(0, 60);
   const cleanComment = input.comment.trim().slice(0, 280);
   const clampedRating = Math.min(5, Math.max(1, Math.round(input.rating)));
@@ -128,10 +187,12 @@ export async function submitPublicFeedback(input: {
   try {
     await setDoc(doc(db, FEEDBACK_COLLECTION, feedbackId), {
       author: cleanAuthor,
+      authorUid: user.uid,
       sectionOrRole: cleanSection,
       rating: clampedRating,
       comment: cleanComment,
       status: 'published',
+      schemaVersion: FEEDBACK_SCHEMA_VERSION,
       createdAt: serverTimestamp(),
     });
   } catch (error) {
@@ -147,4 +208,83 @@ export async function submitPublicFeedback(input: {
     createdAt: new Date(now).toISOString().slice(0, 10),
     createdAtMs: now,
   };
+}
+
+export async function fetchAllFeedbackForAdmin(): Promise<AdminFeedbackRecord[]> {
+  if (!isBootstrapAdminUser(auth.currentUser)) {
+    throw new Error('ADMIN_REQUIRED');
+  }
+
+  try {
+    const snap = await getDocs(query(collection(db, FEEDBACK_COLLECTION), limit(100)));
+    const rows: AdminFeedbackRecord[] = [];
+
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      const author = typeof data.author === 'string' ? data.author : '(no author)';
+      const sectionOrRole =
+        typeof data.sectionOrRole === 'string' ? data.sectionOrRole : '(no section)';
+      const comment = typeof data.comment === 'string' ? data.comment : '(empty)';
+      const rating = typeof data.rating === 'number' ? data.rating : 0;
+      const status = typeof data.status === 'string' ? data.status : 'unknown';
+      const schemaVersion = typeof data.schemaVersion === 'number' ? data.schemaVersion : 1;
+      const authorUid = typeof data.authorUid === 'string' ? data.authorUid : 'legacy-unverified';
+      const { createdAt, createdAtMs } = parseCreatedAt(data.createdAt);
+
+      const mod = moderateFeedbackSubmission({ author, sectionOrRole, comment });
+
+      rows.push({
+        id: docSnap.id,
+        author,
+        sectionOrRole,
+        rating,
+        comment,
+        createdAt,
+        createdAtMs,
+        status,
+        schemaVersion,
+        authorUid,
+        flaggedByFilter: !mod.allowed,
+      });
+    });
+
+    rows.sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0));
+    return rows;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, FEEDBACK_COLLECTION);
+  }
+}
+
+export async function deleteFeedbackById(feedbackId: string): Promise<void> {
+  if (!isBootstrapAdminUser(auth.currentUser)) {
+    throw new Error('ADMIN_REQUIRED');
+  }
+  const path = `${FEEDBACK_COLLECTION}/${feedbackId}`;
+  try {
+    await deleteDoc(doc(db, FEEDBACK_COLLECTION, feedbackId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deleteAllFeedbackForAdmin(): Promise<number> {
+  if (!isBootstrapAdminUser(auth.currentUser)) {
+    throw new Error('ADMIN_REQUIRED');
+  }
+  let totalDeleted = 0;
+  try {
+    // Loop in bounded 100-doc batches until empty
+    while (true) {
+      const snap = await getDocs(query(collection(db, FEEDBACK_COLLECTION), limit(100)));
+      if (snap.empty) break;
+      for (const docSnap of snap.docs) {
+        await deleteDoc(doc(db, FEEDBACK_COLLECTION, docSnap.id));
+        totalDeleted += 1;
+      }
+      if (snap.docs.length < 100) break;
+    }
+    return totalDeleted;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, FEEDBACK_COLLECTION);
+  }
 }

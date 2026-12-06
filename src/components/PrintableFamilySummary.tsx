@@ -1,7 +1,6 @@
 import {
   getDefaultBranch,
   getInstitutionById,
-  getProgramAvailabilitySummary,
   getStrandById,
 } from '../utils/directory';
 import type {
@@ -11,12 +10,15 @@ import type {
   StrandId,
 } from '../types/directory';
 import {
-  buildCommutePlanForBranch,
-  getInstitutionSupportProfile,
+  ORIGIN_PRESETS,
+  estimateMonthlyFamilyBudget,
+  resolveShortlistCompareRow,
+  type ShortlistCompareRow,
 } from '../utils/pathwaysExtras';
 
 interface PrintableFamilySummaryProps {
   programs: CollegeProgram[];
+  savedIds?: readonly string[];
   studentTrack: StrandId;
   selectedPresetId: string;
   customOrigin: string;
@@ -63,6 +65,7 @@ export function resolvePreferredBranch(
 
 export function PrintableFamilySummary({
   programs,
+  savedIds,
   studentTrack,
   selectedPresetId,
   customOrigin,
@@ -70,20 +73,27 @@ export function PrintableFamilySummary({
   selectedBranchByProgram = {},
 }: PrintableFamilySummaryProps) {
   const trackObj = getStrandById(studentTrack);
-  const sampleSchool = programs[0]
-    ? resolvePreferredSchool(programs[0], selectedSchoolByProgram)
-    : undefined;
-  const sampleBranch = programs[0]
-    ? resolvePreferredBranch(programs[0], sampleSchool, selectedBranchByProgram)
-    : undefined;
-  const originSample = sampleSchool
-    ? buildCommutePlanForBranch(
+  const activeIds = savedIds && savedIds.length > 0 ? savedIds : programs.map((p) => p.id);
+
+  const rows = activeIds
+    .map((entryId) =>
+      resolveShortlistCompareRow({
+        entryId,
         customOrigin,
-        sampleSchool,
-        sampleBranch,
         selectedPresetId,
-      ).originLabel
-    : customOrigin.trim() || 'Bataan / Pampanga';
+        selectedSchoolByProgram,
+        selectedBranchByProgram,
+      }),
+    )
+    .filter((r): r is ShortlistCompareRow => Boolean(r));
+
+  const budget = estimateMonthlyFamilyBudget(rows);
+
+  const originSample =
+    rows.find((r) => r.commutePlan)?.commutePlan?.originLabel ??
+    (customOrigin.trim() ||
+      ORIGIN_PRESETS.find((p) => p.id === selectedPresetId)?.label ||
+      'Bataan / Pampanga');
 
   return (
     <div className="hidden print:block bg-white text-[#1A1410] p-6">
@@ -92,118 +102,135 @@ export function PrintableFamilySummary({
           SHS Exit · Mother Margherita De Brincat Catholic School, Inc. (MMDBCSI)
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#231710]">
-          Grade 12 College Pathways — Family Discussion Summary
+          Grade 12 Post-SHS Pathways — Family Decision &amp; Budget Summary
         </h1>
         <p className="mt-1 text-sm text-[#433227]">
           Previous SHS Pathway Category:{' '}
-          <strong>{trackObj ? `${trackObj.code} (${trackObj.name})` : studentTrack.toUpperCase()}</strong>
+          <strong>
+            {trackObj
+              ? `${trackObj.code} (${trackObj.name})`
+              : studentTrack.toUpperCase()}
+          </strong>
           {' · '}
           Starting Location: <strong>{originSample}</strong>
         </p>
       </div>
 
-      {programs.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="mt-6 text-sm text-[#5C4738]">
-          No courses saved yet. Save 1–3 college courses on SHS Exit to print a personalized summary for your family.
+          No pathways saved yet. Save College courses, TESDA credentials, or Work &amp; Business hubs on SHS Exit to print a personalized family summary.
         </p>
       ) : (
         <div className="mt-5 space-y-4">
-          {programs.map((program, idx) => {
-            const school = resolvePreferredSchool(
-              program,
-              selectedSchoolByProgram,
-            );
-            const branch = resolvePreferredBranch(
-              program,
-              school,
-              selectedBranchByProgram,
-            );
-            const support = school
-              ? getInstitutionSupportProfile(school, program)
-              : undefined;
-            const commute = school
-              ? buildCommutePlanForBranch(
-                  customOrigin,
-                  school,
-                  branch,
-                  selectedPresetId,
-                )
-              : undefined;
-
-            return (
-              <div
-                key={program.id}
-                className="rounded-xl border border-[#5C3A21]/25 p-4 break-inside-avoid"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-display text-lg font-bold text-[#231710]">
-                    {idx + 1}. {program.name}
-                  </h2>
-                  <span className="text-xs font-semibold text-[#8A5300]">
-                    Previous {program.strandId.toUpperCase()} pathway · {program.category}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#433227]">
-                  {program.shortDescription}
+          {/* Monthly Family Budget Summary */}
+          <div className="rounded-xl border border-[#D99B00]/60 bg-[#FEF7E0] p-4 break-inside-avoid">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+              Estimated Monthly Family Budget Overview ({budget.itemCount}{' '}
+              {budget.itemCount === 1 ? 'pathway' : 'pathways'})
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-3 text-xs">
+              <div>
+                <p className="font-semibold text-[#5C4738]">
+                  Est. Monthly Tuition / Fees
                 </p>
-
-                {school && support && commute ? (
-                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#5C3A21]/15 pt-3 text-xs">
-                    <div>
-                      <p className="font-semibold text-[#5C3A21]">
-                        Target School
-                      </p>
-                      <p className="mt-0.5 font-medium text-[#231710]">
-                        {school.name}
-                        {branch ? ` — ${branch.shortName}` : ''} (
-                        {branch?.province ?? school.province} · {school.sector})
-                      </p>
-                      <p className="text-[#5C4738]">
-                        {branch?.location ?? school.location}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-[#5C3A21]">
-                        Tuition &amp; Scholarships
-                      </p>
-                      <p className="mt-0.5 font-medium text-[#231710]">
-                        {support.tuitionBadge}
-                      </p>
-                      <p className="text-[#5C4738]">
-                        {support.scholarshipTags.join(' · ')}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-[#5C3A21]">
-                        Commute Estimate ({commute.originLabel})
-                      </p>
-                      <p className="mt-0.5 text-[#231710]">
-                        {commute.estimatedTime} · Student Fare:{' '}
-                        {commute.studentFareRange} (Regular:{' '}
-                        {commute.regularFareRange})
-                      </p>
-                      <p className="text-[#5C4738]">{commute.steps[0]}</p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-[#5C3A21]">
-                        Admissions Window
-                      </p>
-                      <p className="mt-0.5 text-[#231710]">
-                        {support.applicationWindow}
-                      </p>
-                      <p className="text-[#5C4738]">
-                        {support.entranceRequirement}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-2 text-xs text-[#5C4738]">
-                    {getProgramAvailabilitySummary(program)}
-                  </p>
-                )}
+                <p className="mt-0.5 font-bold text-[#231710] tabular-nums">
+                  {budget.tuitionRangeLabel}
+                </p>
               </div>
-            );
-          })}
+              <div>
+                <p className="font-semibold text-[#5C4738]">
+                  20-Day Student Commute
+                </p>
+                <p className="mt-0.5 font-bold text-[#231710] tabular-nums">
+                  {budget.commuteRangeLabel}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#5C4738]">
+                  Net Monthly Out-of-Pocket
+                </p>
+                <p className="mt-0.5 font-bold text-[#166534] tabular-nums">
+                  {budget.outOfPocketRangeLabel}
+                </p>
+              </div>
+            </div>
+            {budget.earningNotes.length > 0 && (
+              <p className="mt-2 border-t border-[#D99B00]/30 pt-2 text-xs text-[#433227]">
+                <strong>Potential Earnings / Startup Grants:</strong>{' '}
+                {budget.earningNotes.join(' · ')}
+              </p>
+            )}
+          </div>
+
+          {rows.map((row, idx) => (
+            <div
+              key={row.entryId}
+              className="rounded-xl border border-[#5C3A21]/25 p-4 break-inside-avoid"
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="font-display text-lg font-bold text-[#231710]">
+                  {idx + 1}. {row.title}
+                </h2>
+                <span className="text-xs font-semibold text-[#8A5300]">
+                  {row.pathwayType} · {row.provinceCity}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#5C4738]">{row.subtitle}</p>
+
+              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#5C3A21]/15 pt-3 text-xs">
+                <div>
+                  <p className="font-semibold text-[#5C3A21]">
+                    School / Center / Partner Hub
+                  </p>
+                  <p className="mt-0.5 font-medium text-[#231710]">
+                    {row.commuteTargetName}
+                  </p>
+                  <p className="text-[#5C4738]">Location: {row.provinceCity}</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-[#5C3A21]">
+                    Tuition, Grants or Earnings
+                  </p>
+                  <p className="mt-0.5 font-medium text-[#231710]">
+                    {row.estimatedTuitionLabel}
+                  </p>
+                  <p className="text-[#5C4738]">{row.scholarshipOrSubsidy}</p>
+                  {row.earningNote && (
+                    <p className="mt-0.5 font-semibold text-[#166534]">
+                      {row.earningNote}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <p className="font-semibold text-[#5C3A21]">
+                    Commute &amp; Monthly Estimate
+                  </p>
+                  {row.commutePlan ? (
+                    <>
+                      <p className="mt-0.5 text-[#231710] tabular-nums">
+                        {row.commutePlan.estimatedTime} · Student Fare:{' '}
+                        {row.commutePlan.studentFareRange} · 20-Day:{' '}
+                        {row.commutePlan.monthlyStudentFareRange}
+                      </p>
+                      <p className="font-semibold text-[#8A5300] tabular-nums">
+                        Monthly Out-of-Pocket: {row.monthlyBudgetLabel}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-0.5 text-[#5C4738]">
+                      Monthly Out-of-Pocket: {row.monthlyBudgetLabel}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <p className="font-semibold text-[#5C3A21]">
+                    Entry Requirements &amp; Next Step
+                  </p>
+                  <p className="mt-0.5 text-[#231710]">{row.requirementsSummary}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -212,7 +239,7 @@ export function PrintableFamilySummary({
           Application Document Checklist for Grade 12
         </p>
         <p className="mt-1 text-[#433227]">
-          Prepare: (1) Form 138 / Report Card, (2) Certificate of Good Moral Character from MMDBCSI, (3) PSA Birth Certificate photocopy, (4) 2x2 ID photos, and (5) Online admission portal account or printed Letter of Intent. Confirm CET schedules and tuition discounts directly with each school before applying.
+          Prepare: (1) Form 138 / Report Card or SHS Diploma, (2) Certificate of Good Moral Character from MMDBCSI, (3) PSA Birth Certificate photocopy, (4) 2x2 ID photos, and (5) Online admission/scholarship account or Barangay Clearance (for TESDA, DOLE JobStart, or DTI registration). Confirm final schedules and tuition rules directly with each office before applying.
         </p>
       </div>
     </div>

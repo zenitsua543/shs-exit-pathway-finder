@@ -47,5 +47,13 @@ export default defineConfig(() => {
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
+    preview: {
+      host: '0.0.0.0',
+      port:
+        process.env.NGINX_PORT && process.env.DEFAULT_APP_PORT
+          ? Number(process.env.DEFAULT_APP_PORT)
+          : Number(process.env.PORT || process.env.DEFAULT_APP_PORT || 3000),
+      allowedHosts: true as const,
+    },
   };
 });

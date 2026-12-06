@@ -7,20 +7,26 @@ import {
   type TesdaCenter,
   type TesdaQualification,
 } from '../data/tesda';
+import { WORK_AND_BUSINESS_OPPORTUNITIES } from '../data/workAndBusiness';
 import type {
   AppRoute,
   CollegeProgram,
   InstitutionProfile,
   StrandId,
+  WorkBusinessOpportunity,
 } from '../types/directory';
 
 const STRAND_ORDER: Record<StrandId, number> = {
   abm: 0,
   humss: 1,
   stem: 2,
-  he: 3,
-  ict: 4,
-  sports: 5,
+  gas: 3,
+  he: 4,
+  ict: 5,
+  afa: 6,
+  ia: 7,
+  sports: 8,
+  'arts-design': 9,
 };
 
 export function getRouteDepth(route: AppRoute): number {
@@ -38,6 +44,8 @@ export function getRouteDepth(route: AppRoute): number {
     case 'universities':
       return 4;
     case 'tesda':
+      return 4;
+    case 'work-business':
       return 4;
     case 'about':
       return 4;
@@ -159,6 +167,30 @@ export function searchTesdaDirectory(
   return { qualifications, centers };
 }
 
+export function searchWorkBusinessDirectory(
+  query: string,
+  maxItems = 6,
+): WorkBusinessOpportunity[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  return WORK_AND_BUSINESS_OPPORTUNITIES.filter((item) => {
+    const haystack = [
+      item.title,
+      item.exitType,
+      item.province,
+      item.municipality,
+      item.organization,
+      item.summary,
+      item.recommendedStrands.join(' '),
+      'work job employment business entrepreneurship startup grant peso dole afab clark dti dost',
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  }).slice(0, maxItems);
+}
+
 export function toggleSavedProgramId(
   currentIds: readonly string[],
   programId: string,
@@ -204,32 +236,32 @@ export const STRAND_QUIZ_QUESTIONS: readonly StrandQuizQuestion[] = [
       {
         id: 'lab-tech',
         label: 'Science labs, medical care, math, or engineering design',
-        weights: { stem: 3, ict: 1 },
+        weights: { stem: 3, ict: 1, ia: 2, afa: 1 },
       },
       {
         id: 'business-numbers',
         label: 'Accounting, managing budgets, startups, or marketing',
-        weights: { abm: 3, he: 1 },
+        weights: { abm: 3, he: 1, gas: 1 },
       },
       {
         id: 'people-law',
         label: 'Debates, writing, psychology, teaching, or public service',
-        weights: { humss: 3 },
+        weights: { humss: 3, gas: 2, 'arts-design': 1 },
       },
       {
         id: 'coding-media',
-        label: 'Programming, digital arts, multimedia, or esports',
-        weights: { ict: 3, stem: 1 },
+        label: 'Programming, digital arts, multimedia, or creative design',
+        weights: { ict: 3, 'arts-design': 3, stem: 1 },
       },
       {
         id: 'hospitality-food',
-        label: 'Cooking, hotel/event service, tourism, or nutrition',
-        weights: { he: 3, abm: 1 },
+        label: 'Cooking, hotel/event service, tourism, agri-food, or nutrition',
+        weights: { he: 3, afa: 2, abm: 1 },
       },
       {
         id: 'athletics-fitness',
-        label: 'Coaching, sports training, fitness, or rehabilitation',
-        weights: { sports: 3, stem: 1 },
+        label: 'Coaching, sports training, fitness, or hands-on workshop trades',
+        weights: { sports: 3, ia: 2, stem: 1 },
       },
     ],
   },
@@ -239,33 +271,33 @@ export const STRAND_QUIZ_QUESTIONS: readonly StrandQuizQuestion[] = [
     options: [
       {
         id: 'hospital-site',
-        label: 'Hospital, laboratory, construction site, or research center',
-        weights: { stem: 3, sports: 1 },
+        label: 'Hospital, laboratory, engineering plant, or farm/vet facility',
+        weights: { stem: 3, afa: 2, ia: 2, sports: 1 },
       },
       {
         id: 'corporate-firm',
         label: 'Corporate office, bank, startup, or real estate firm',
-        weights: { abm: 3 },
+        weights: { abm: 3, gas: 2 },
       },
       {
         id: 'court-school',
         label: 'School, media studio, community agency, or law office',
-        weights: { humss: 3 },
+        weights: { humss: 3, gas: 2 },
       },
       {
         id: 'tech-studio',
-        label: 'Software company, data lab, or creative media studio',
-        weights: { ict: 3 },
+        label: 'Software company, architecture firm, or design studio',
+        weights: { ict: 3, 'arts-design': 3 },
       },
       {
         id: 'hotel-cruise',
         label: 'Resort, culinary kitchen, airline, or cruise ship',
-        weights: { he: 3 },
+        weights: { he: 3, afa: 1 },
       },
       {
         id: 'arena-clinic',
-        label: 'Sports complex, gym, athletic clinic, or PE department',
-        weights: { sports: 3 },
+        label: 'Sports complex, gym, workshop floor, or PE department',
+        weights: { sports: 3, ia: 2 },
       },
     ],
   },
@@ -275,23 +307,23 @@ export const STRAND_QUIZ_QUESTIONS: readonly StrandQuizQuestion[] = [
     options: [
       {
         id: 'analytical',
-        label: 'Solving scientific or quantitative problems',
-        weights: { stem: 2, abm: 1, ict: 1 },
+        label: 'Solving scientific, farming, or quantitative problems',
+        weights: { stem: 2, abm: 1, ict: 1, afa: 2 },
       },
       {
         id: 'communicating',
-        label: 'Speaking, writing, and understanding people',
-        weights: { humss: 2, abm: 1, he: 1 },
+        label: 'Speaking, writing, teaching, and understanding people',
+        weights: { humss: 2, gas: 2, abm: 1, he: 1 },
       },
       {
         id: 'building-digital',
-        label: 'Building apps, troubleshooting tech, or digital design',
-        weights: { ict: 2, stem: 1 },
+        label: 'Building apps, visual art, or mechanical/electrical drafting',
+        weights: { ict: 2, 'arts-design': 2, ia: 2, stem: 1 },
       },
       {
         id: 'hands-on-active',
-        label: 'Hands-on service, culinary prep, or physical coaching',
-        weights: { he: 2, sports: 2 },
+        label: 'Hands-on culinary prep, physical coaching, or craft trades',
+        weights: { he: 2, sports: 2, ia: 1, afa: 1 },
       },
     ],
   },
@@ -311,9 +343,13 @@ export function rankStrandsFromQuiz(
     abm: 0,
     humss: 0,
     stem: 0,
+    gas: 0,
     he: 0,
     ict: 0,
+    afa: 0,
+    ia: 0,
     sports: 0,
+    'arts-design': 0,
   };
 
   for (const question of STRAND_QUIZ_QUESTIONS) {

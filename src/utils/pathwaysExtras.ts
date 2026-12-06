@@ -1,12 +1,27 @@
 import { INSTITUTIONS, resolveInstitutionRef } from '../data/institutions';
-import { TESDA_CENTERS, getTesdaCenterById, isPotentialFreeTvetProvider, type TesdaCenter } from '../data/tesda';
-import { getProgramAvailabilitySummary, getStrandById } from './directory';
+import {
+  TESDA_CENTERS,
+  TESDA_PROGRAMS,
+  getTesdaCenterById,
+  isPotentialFreeTvetProvider,
+  type TesdaCenter,
+  type TesdaQualification,
+} from '../data/tesda';
+import { getWorkBusinessById } from '../data/workAndBusiness';
+import {
+  getDefaultBranch,
+  getInstitutionById,
+  getProgramAvailabilitySummary,
+  getProgramById,
+  getStrandById,
+} from './directory';
 import type {
   CampusBranch,
   CollegeProgram,
   InstitutionProfile,
   Province,
   StrandId,
+  WorkBusinessOpportunity,
 } from '../types/directory';
 
 export interface OriginPreset {
@@ -273,11 +288,62 @@ export interface CommuteTarget {
   name: string;
   province: Province;
   location: string;
-  kind: 'college' | 'tesda';
+  kind: 'college' | 'tesda' | 'work';
   badgeLabel: string;
   parentInstitutionId?: string;
   branchId?: string;
 }
+
+const WORK_COMMUTE_TARGETS: readonly CommuteTarget[] = [
+  {
+    id: 'work-afab-mariveles',
+    name: 'Freeport Area of Bataan (AFAB) — Hiring Hub',
+    province: 'Bataan',
+    location: 'AFAB Compound, Mariveles, Bataan',
+    kind: 'work',
+    badgeLabel: 'Employment Hub (Exit 3) · Manufacturing / IT-BPM / Logistics',
+  },
+  {
+    id: 'work-peso-bataan',
+    name: '1Bataan PESO & DOLE JobStart Desk (The Bunker)',
+    province: 'Bataan',
+    location: 'The Bunker, Capitol Compound, Balanga City, Bataan',
+    kind: 'work',
+    badgeLabel: 'PESO & DOLE JobStart Bataan · Job Fairs / Paid Internship',
+  },
+  {
+    id: 'work-dti-bataan',
+    name: 'DTI Negosyo Center & DOST PSTO — Bataan',
+    province: 'Bataan',
+    location: 'Capitol Compound, Balanga City, Bataan',
+    kind: 'work',
+    badgeLabel: 'Entrepreneurship & DICT Digital Jobs (Bataan)',
+  },
+  {
+    id: 'work-clark-freeport',
+    name: 'Clark Freeport Zone (CDC) — Employment Hub',
+    province: 'Pampanga',
+    location: 'Clark Freeport Zone, Mabalacat / Angeles City, Pampanga',
+    kind: 'work',
+    badgeLabel: 'Employment Hub (Exit 3) · Aviation / IT-BPM / Hospitality',
+  },
+  {
+    id: 'work-peso-pampanga',
+    name: 'PESO Pampanga, DOLE JobStart, DA YFC & DOST Region III',
+    province: 'Pampanga',
+    location: 'Capitol Compound & Maimpis, City of San Fernando, Pampanga',
+    kind: 'work',
+    badgeLabel: 'Regional Employment, YFC Agribusiness & DOST Grants',
+  },
+  {
+    id: 'work-dti-pampanga',
+    name: 'DTI Negosyo Center — Pampanga Hub',
+    province: 'Pampanga',
+    location: 'City of San Fernando, Pampanga',
+    kind: 'work',
+    badgeLabel: 'Entrepreneurship (Exit 4) · Startup Mentoring & BN Registration',
+  },
+];
 
 export function getAllCommuteTargets(): CommuteTarget[] {
   const colleges: CommuteTarget[] = Object.values(INSTITUTIONS)
@@ -313,13 +379,18 @@ export function getAllCommuteTargets(): CommuteTarget[] {
           : 'Private TVI · ask about current scholarship slots',
   }));
 
-  return [...colleges, ...tesdaCenters];
+  return [...colleges, ...tesdaCenters, ...WORK_COMMUTE_TARGETS];
 }
 
 export function getCommuteTargetById(
   id: string,
   preferredBranchId?: string,
 ): CommuteTarget | undefined {
+  const workTarget = WORK_COMMUTE_TARGETS.find((w) => w.id === id);
+  if (workTarget) {
+    return workTarget;
+  }
+
   const resolved = resolveInstitutionRef(id, preferredBranchId);
   const inst = resolved.institution;
   const branch = resolved.branch;
@@ -371,6 +442,8 @@ export interface CommutePlan {
   roundTripRegularFareRange: string;
   roundTripStudentFareRange: string;
   monthlyStudentFareRange: string;
+  monthlyStudentFareMinPhp: number;
+  monthlyStudentFareMaxPhp: number;
   nearbyDormEstimate: string;
   commuteVerdict:
     | 'Daily Commute Friendly'
@@ -891,6 +964,8 @@ export function buildCommutePlan(
     roundTripRegularFareRange: `PHP ${minFare * 2}–${maxFare * 2}`,
     roundTripStudentFareRange: `PHP ${studentMin * 2}–${studentMax * 2}`,
     monthlyStudentFareRange: `PHP ${monthlyMin.toLocaleString('en-US')}–${monthlyMax.toLocaleString('en-US')}`,
+    monthlyStudentFareMinPhp: monthlyMin,
+    monthlyStudentFareMaxPhp: monthlyMax,
     nearbyDormEstimate,
     commuteVerdict,
     steps,
@@ -984,10 +1059,372 @@ Grade 12 Student, MMDBCSI
 [Your Contact Number] | [Your Email Address]`;
 }
 
+export type SavedEntryKind = 'program' | 'tesda' | 'work';
+
+export interface ParsedSavedEntryId {
+  kind: SavedEntryKind;
+  rawId: string;
+}
+
+export function parseSavedEntryId(entryId: string): ParsedSavedEntryId {
+  if (entryId.startsWith('tesda:')) {
+    return { kind: 'tesda', rawId: entryId.slice('tesda:'.length) };
+  }
+  if (entryId.startsWith('work:')) {
+    return { kind: 'work', rawId: entryId.slice('work:'.length) };
+  }
+  return { kind: 'program', rawId: entryId };
+}
+
+export interface ShortlistCompareRow {
+  entryId: string;
+  rawId: string;
+  kind: SavedEntryKind;
+  title: string;
+  subtitle: string;
+  provinceCity: string;
+  pathwayType:
+    | 'College Degree (Exit 1)'
+    | 'TESDA NC / Diploma (Exit 2)'
+    | 'Employment (Exit 3)'
+    | 'Entrepreneurship (Exit 4)';
+  estimatedTuitionLabel: string;
+  monthlyTuitionMinPhp: number;
+  monthlyTuitionMaxPhp: number;
+  scholarshipOrSubsidy: string;
+  commuteTargetId?: string;
+  commuteTargetName: string;
+  commutePlan?: CommutePlan;
+  monthlyCommuteMinPhp: number;
+  monthlyCommuteMaxPhp: number;
+  requirementsSummary: string;
+  netMonthlyMinPhp: number;
+  netMonthlyMaxPhp: number;
+  monthlyBudgetLabel: string;
+  earningNote?: string;
+  availableSchools?: InstitutionProfile[];
+  selectedSchool?: InstitutionProfile;
+  selectedBranch?: CampusBranch;
+  program?: CollegeProgram;
+  tesdaCourse?: TesdaQualification;
+  workOpportunity?: WorkBusinessOpportunity;
+  support?: InstitutionSupportProfile;
+}
+
+export interface MonthlyFamilyBudgetSummary {
+  itemCount: number;
+  minMonthlyOutOfPocketPhp: number;
+  maxMonthlyOutOfPocketPhp: number;
+  minMonthlyTuitionPhp: number;
+  maxMonthlyTuitionPhp: number;
+  minMonthlyCommutePhp: number;
+  maxMonthlyCommutePhp: number;
+  outOfPocketRangeLabel: string;
+  tuitionRangeLabel: string;
+  commuteRangeLabel: string;
+  lowestOptionTitle: string | null;
+  earningNotes: string[];
+}
+
+function formatPhpRange(min: number, max: number, suffix = '/mo'): string {
+  const safeMin = Math.max(0, Math.round(min));
+  const safeMax = Math.max(safeMin, Math.round(max));
+  if (safeMin === 0 && safeMax === 0) {
+    return `PHP 0${suffix}`;
+  }
+  if (safeMin === safeMax) {
+    return `PHP ${safeMin.toLocaleString('en-US')}${suffix}`;
+  }
+  return `PHP ${safeMin.toLocaleString('en-US')}–${safeMax.toLocaleString('en-US')}${suffix}`;
+}
+
+export function resolveShortlistCompareRow({
+  entryId,
+  customOrigin,
+  selectedPresetId,
+  selectedSchoolByProgram = {},
+  selectedBranchByProgram = {},
+}: {
+  entryId: string;
+  customOrigin: string;
+  selectedPresetId: string;
+  selectedSchoolByProgram?: Record<string, string>;
+  selectedBranchByProgram?: Record<string, string>;
+}): ShortlistCompareRow | null {
+  const parsed = parseSavedEntryId(entryId);
+
+  if (parsed.kind === 'program') {
+    const program = getProgramById(parsed.rawId);
+    if (!program) return null;
+
+    const availableSchools = program.offerings
+      .map((o) => getInstitutionById(o.institutionId))
+      .filter((inst): inst is InstitutionProfile => Boolean(inst))
+      .filter((inst) => inst.verificationStatus !== 'Reported Closed / Unverified');
+
+    const chosenId = selectedSchoolByProgram[program.id];
+    const chosenSchool = chosenId ? getInstitutionById(chosenId) : undefined;
+    const bataanPublic = availableSchools.find(
+      (s) => s.province === 'Bataan' && s.sector === 'Public',
+    );
+    const selectedSchool =
+      chosenSchool && chosenSchool.verificationStatus !== 'Reported Closed / Unverified'
+        ? chosenSchool
+        : bataanPublic ?? availableSchools[0];
+
+    let selectedBranch: CampusBranch | undefined;
+    if (selectedSchool?.campuses && selectedSchool.campuses.length > 0) {
+      const chosenBranchId = selectedBranchByProgram[program.id];
+      const matched = chosenBranchId
+        ? selectedSchool.campuses.find((c) => c.id === chosenBranchId)
+        : undefined;
+      const offering = program.offerings.find((o) => o.institutionId === selectedSchool.id);
+      selectedBranch = matched ?? getDefaultBranch(selectedSchool, offering?.branchIds?.[0]);
+    }
+
+    const support = selectedSchool
+      ? getInstitutionSupportProfile(selectedSchool, program)
+      : undefined;
+    const commutePlan = selectedSchool
+      ? buildCommutePlanForBranch(
+          customOrigin,
+          selectedSchool,
+          selectedBranch,
+          selectedPresetId,
+        )
+      : undefined;
+
+    let monthlyTuitionMinPhp = 0;
+    let monthlyTuitionMaxPhp = 0;
+    let estimatedTuitionLabel = 'Confirm tuition directly with institution';
+
+    if (selectedSchool && support) {
+      if (support.isFreeTuitionEligible) {
+        monthlyTuitionMinPhp = 0;
+        monthlyTuitionMaxPhp = 0;
+        estimatedTuitionLabel = 'PHP 0/mo est. (Potential RA 10931 Free Tuition)';
+      } else if (selectedSchool.id === 'maap') {
+        monthlyTuitionMinPhp = 0;
+        monthlyTuitionMaxPhp = 500;
+        estimatedTuitionLabel = 'Full Cadet Sponsorship (confirm misc/medical fees)';
+      } else if (selectedSchool.id === 'laverdad') {
+        monthlyTuitionMinPhp = 0;
+        monthlyTuitionMaxPhp = 1500;
+        estimatedTuitionLabel = 'PHP 0–1,500/mo est. (Scholarship-supported)';
+      } else {
+        monthlyTuitionMinPhp = 2800;
+        monthlyTuitionMaxPhp = 5500;
+        estimatedTuitionLabel = 'Est. PHP 2,800–5,500/mo (lower with UniFAST TES/grants)';
+      }
+    }
+
+    const monthlyCommuteMinPhp = commutePlan?.monthlyStudentFareMinPhp ?? 0;
+    const monthlyCommuteMaxPhp = commutePlan?.monthlyStudentFareMaxPhp ?? 0;
+    const netMonthlyMinPhp = monthlyTuitionMinPhp + monthlyCommuteMinPhp;
+    const netMonthlyMaxPhp = monthlyTuitionMaxPhp + monthlyCommuteMaxPhp;
+
+    return {
+      entryId,
+      rawId: parsed.rawId,
+      kind: 'program',
+      title: program.name,
+      subtitle: `${program.category} · Ref ${program.strandId.toUpperCase()}`,
+      provinceCity: selectedBranch
+        ? `${selectedBranch.shortName}, ${selectedBranch.province}`
+        : selectedSchool
+          ? `${selectedSchool.location.split(',')[0]}, ${selectedSchool.province}`
+          : 'Bataan / Pampanga (Verify openings)',
+      pathwayType: 'College Degree (Exit 1)',
+      estimatedTuitionLabel,
+      monthlyTuitionMinPhp,
+      monthlyTuitionMaxPhp,
+      scholarshipOrSubsidy: support
+        ? support.scholarshipTags.join(' · ')
+        : 'Confirm school scholarship & CHED UniFAST grants',
+      commuteTargetId: selectedSchool?.id,
+      commuteTargetName: selectedSchool
+        ? `${selectedSchool.name}${selectedBranch ? ` — ${selectedBranch.shortName}` : ''}`
+        : 'No local school selected',
+      commutePlan,
+      monthlyCommuteMinPhp,
+      monthlyCommuteMaxPhp,
+      requirementsSummary: support
+        ? support.entranceRequirement
+        : 'Form 138, Good Moral, PSA Birth Cert, Admission Test',
+      netMonthlyMinPhp,
+      netMonthlyMaxPhp,
+      monthlyBudgetLabel: formatPhpRange(netMonthlyMinPhp, netMonthlyMaxPhp),
+      availableSchools,
+      selectedSchool,
+      selectedBranch,
+      program,
+      support,
+    };
+  }
+
+  if (parsed.kind === 'tesda') {
+    const course = TESDA_PROGRAMS.find((c) => c.id === parsed.rawId);
+    if (!course) return null;
+
+    const primaryCenter = getTesdaCenterById(course.centerIds[0]);
+    const isFreeTvet = primaryCenter ? isPotentialFreeTvetProvider(primaryCenter) : false;
+    const target = primaryCenter ? getCommuteTargetById(primaryCenter.id) : undefined;
+    const commutePlan = target
+      ? buildCommutePlan(customOrigin, target, selectedPresetId)
+      : undefined;
+
+    const monthlyTuitionMinPhp = 0;
+    const monthlyTuitionMaxPhp = isFreeTvet ? 0 : 1500;
+    const estimatedTuitionLabel = isFreeTvet
+      ? 'PHP 0/mo est. (Potential UAQTEA Free TVET)'
+      : 'PHP 0–1,500/mo est. (Ask TWSP / PESFA scholarship slots)';
+    const monthlyCommuteMinPhp = commutePlan?.monthlyStudentFareMinPhp ?? 0;
+    const monthlyCommuteMaxPhp = commutePlan?.monthlyStudentFareMaxPhp ?? 0;
+    const netMonthlyMinPhp = monthlyTuitionMinPhp + monthlyCommuteMinPhp;
+    const netMonthlyMaxPhp = monthlyTuitionMaxPhp + monthlyCommuteMaxPhp;
+
+    return {
+      entryId,
+      rawId: parsed.rawId,
+      kind: 'tesda',
+      title: course.title,
+      subtitle: `${course.level} · ${course.durationHours}`,
+      provinceCity: primaryCenter
+        ? `${primaryCenter.shortName}, ${primaryCenter.province}`
+        : 'Bataan / Pampanga TESDA Centers',
+      pathwayType: 'TESDA NC / Diploma (Exit 2)',
+      estimatedTuitionLabel,
+      monthlyTuitionMinPhp,
+      monthlyTuitionMaxPhp,
+      scholarshipOrSubsidy: isFreeTvet
+        ? 'UAQTEA (RA 10931 Free TVET) · TWSP · STEP Starter Toolkit'
+        : 'TWSP / PESFA / STEP Scholarship Vouchers (Private TVI)',
+      commuteTargetId: primaryCenter?.id,
+      commuteTargetName: primaryCenter?.name ?? 'TESDA Center',
+      commutePlan,
+      monthlyCommuteMinPhp,
+      monthlyCommuteMaxPhp,
+      requirementsSummary:
+        'Learner’s Profile, PSA Birth Cert, Form 138/SHS Diploma, 2x2 Photos, Barangay Indigency (for scholars)',
+      netMonthlyMinPhp,
+      netMonthlyMaxPhp,
+      monthlyBudgetLabel: formatPhpRange(netMonthlyMinPhp, netMonthlyMaxPhp),
+      earningNote: course.ladderizedTrack?.isLadderized
+        ? `Ladderized to ${course.ladderizedTrack.partnerInstitution ?? 'College Degree'}`
+        : undefined,
+      tesdaCourse: course,
+    };
+  }
+
+  const workItem = getWorkBusinessById(parsed.rawId);
+  if (!workItem) return null;
+
+  const target = getCommuteTargetById(workItem.commuteTargetId);
+  const commutePlan = target
+    ? buildCommutePlan(customOrigin, target, selectedPresetId)
+    : undefined;
+  const monthlyCommuteMinPhp = commutePlan?.monthlyStudentFareMinPhp ?? 0;
+  const monthlyCommuteMaxPhp = commutePlan?.monthlyStudentFareMaxPhp ?? 0;
+
+  return {
+    entryId,
+    rawId: parsed.rawId,
+    kind: 'work',
+    title: workItem.title,
+    subtitle: `${workItem.organization} · ${workItem.municipality}`,
+    provinceCity: `${workItem.municipality}, ${workItem.province}`,
+    pathwayType:
+      workItem.exitType === 'employment'
+        ? 'Employment (Exit 3)'
+        : 'Entrepreneurship (Exit 4)',
+    estimatedTuitionLabel: 'PHP 0 tuition (Work / Venture pathway)',
+    monthlyTuitionMinPhp: 0,
+    monthlyTuitionMaxPhp: 0,
+    scholarshipOrSubsidy: workItem.benefitsOrPayRange,
+    commuteTargetId: workItem.commuteTargetId,
+    commuteTargetName: workItem.location,
+    commutePlan,
+    monthlyCommuteMinPhp,
+    monthlyCommuteMaxPhp,
+    requirementsSummary: workItem.requirements.slice(0, 3).join(' · '),
+    netMonthlyMinPhp: monthlyCommuteMinPhp,
+    netMonthlyMaxPhp: monthlyCommuteMaxPhp,
+    monthlyBudgetLabel: `${formatPhpRange(monthlyCommuteMinPhp, monthlyCommuteMaxPhp)} commute`,
+    earningNote: workItem.monthlyEstimateLabel,
+    workOpportunity: workItem,
+  };
+}
+
+export function estimateMonthlyFamilyBudget(
+  rows: readonly ShortlistCompareRow[],
+): MonthlyFamilyBudgetSummary {
+  if (rows.length === 0) {
+    return {
+      itemCount: 0,
+      minMonthlyOutOfPocketPhp: 0,
+      maxMonthlyOutOfPocketPhp: 0,
+      minMonthlyTuitionPhp: 0,
+      maxMonthlyTuitionPhp: 0,
+      minMonthlyCommutePhp: 0,
+      maxMonthlyCommutePhp: 0,
+      outOfPocketRangeLabel: 'PHP 0/mo',
+      tuitionRangeLabel: 'PHP 0/mo',
+      commuteRangeLabel: 'PHP 0/mo',
+      lowestOptionTitle: null,
+      earningNotes: [],
+    };
+  }
+
+  let minMonthlyOutOfPocketPhp = Number.POSITIVE_INFINITY;
+  let maxMonthlyOutOfPocketPhp = 0;
+  let minMonthlyTuitionPhp = Number.POSITIVE_INFINITY;
+  let maxMonthlyTuitionPhp = 0;
+  let minMonthlyCommutePhp = Number.POSITIVE_INFINITY;
+  let maxMonthlyCommutePhp = 0;
+  let lowestRow = rows[0];
+
+  const earningNotes: string[] = [];
+
+  for (const row of rows) {
+    if (row.netMonthlyMinPhp < lowestRow.netMonthlyMinPhp) {
+      lowestRow = row;
+    }
+    minMonthlyOutOfPocketPhp = Math.min(minMonthlyOutOfPocketPhp, row.netMonthlyMinPhp);
+    maxMonthlyOutOfPocketPhp = Math.max(maxMonthlyOutOfPocketPhp, row.netMonthlyMaxPhp);
+    minMonthlyTuitionPhp = Math.min(minMonthlyTuitionPhp, row.monthlyTuitionMinPhp);
+    maxMonthlyTuitionPhp = Math.max(maxMonthlyTuitionPhp, row.monthlyTuitionMaxPhp);
+    minMonthlyCommutePhp = Math.min(minMonthlyCommutePhp, row.monthlyCommuteMinPhp);
+    maxMonthlyCommutePhp = Math.max(maxMonthlyCommutePhp, row.monthlyCommuteMaxPhp);
+
+    if (row.kind === 'work' && row.earningNote) {
+      earningNotes.push(`${row.title}: ${row.earningNote}`);
+    }
+  }
+
+  return {
+    itemCount: rows.length,
+    minMonthlyOutOfPocketPhp,
+    maxMonthlyOutOfPocketPhp,
+    minMonthlyTuitionPhp,
+    maxMonthlyTuitionPhp,
+    minMonthlyCommutePhp,
+    maxMonthlyCommutePhp,
+    outOfPocketRangeLabel: formatPhpRange(
+      minMonthlyOutOfPocketPhp,
+      maxMonthlyOutOfPocketPhp,
+    ),
+    tuitionRangeLabel: formatPhpRange(minMonthlyTuitionPhp, maxMonthlyTuitionPhp),
+    commuteRangeLabel: formatPhpRange(minMonthlyCommutePhp, maxMonthlyCommutePhp),
+    lowestOptionTitle: lowestRow.title,
+    earningNotes,
+  };
+}
+
 export function formatFamilyPlanText({
   studentTrack,
   originLabel,
   items,
+  compareRows,
 }: {
   studentTrack: StrandId;
   originLabel: string;
@@ -998,8 +1435,39 @@ export function formatFamilyPlanText({
     commute?: CommutePlan;
     support?: InstitutionSupportProfile;
   }>;
+  compareRows?: readonly ShortlistCompareRow[];
 }): string {
   const trackCode = getStrandById(studentTrack)?.code ?? studentTrack.toUpperCase();
+  if (compareRows && compareRows.length > 0) {
+    const budget = estimateMonthlyFamilyBudget(compareRows);
+    const lines: string[] = [
+      'SHS EXIT (MMDBCSI) — GRADE 12 FAMILY PATHWAY & BUDGET PLAN',
+      `Previous SHS Pathway Category: ${trackCode} | Home Origin: ${originLabel}`,
+      `Monthly Family Out-of-Pocket Range: ${budget.outOfPocketRangeLabel} (Tuition/Fees: ${budget.tuitionRangeLabel} + 20-Day Commute: ${budget.commuteRangeLabel})`,
+      '',
+    ];
+
+    compareRows.forEach((row, idx) => {
+      lines.push(`${idx + 1}. ${row.title} [${row.pathwayType}]`);
+      lines.push(`   Location / Provider: ${row.commuteTargetName} (${row.provinceCity})`);
+      lines.push(`   Tuition / Fees: ${row.estimatedTuitionLabel}`);
+      lines.push(`   Support / Pay / Grant: ${row.scholarshipOrSubsidy}`);
+      if (row.commutePlan) {
+        lines.push(
+          `   Commute (20 days): ${row.commutePlan.estimatedTime} · ${row.commutePlan.monthlyStudentFareRange}/mo`,
+        );
+      }
+      lines.push(`   Est. Monthly Out-of-Pocket: ${row.monthlyBudgetLabel}`);
+      if (row.earningNote) {
+        lines.push(`   Earning / Bridge Note: ${row.earningNote}`);
+      }
+      lines.push('');
+    });
+
+    lines.push('Note: Confirm active campus openings, scholarship quotas, and requirements directly with each institution or office.');
+    return lines.join('\n');
+  }
+
   if (items.length === 0) {
     return 'SHS Exit (MMDBCSI) — No saved courses yet.';
   }

@@ -8,6 +8,8 @@ export interface TranslationBundle {
     tracks: string;
     schools: string;
     tesda: string;
+    work: string;
+    workShort: string;
     about: string;
     explore: string;
     commute: string;
@@ -142,11 +144,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       tracks: 'Tracks & Clusters',
       schools: 'Schools',
       tesda: 'TESDA',
+      work: 'Work & Biz',
+      workShort: 'Work',
       about: 'About',
       explore: 'Explore Pathways',
       commute: 'Commute',
-      searchPlaceholder: 'Search courses, TESDA, schools...',
-      searchShortPlaceholder: 'Search courses, schools...',
+      searchPlaceholder: 'Search courses, TESDA, work, schools...',
+      searchShortPlaceholder: 'Search courses, work...',
       openMenu: 'Open navigation menu',
       closeMenu: 'Close navigation menu',
       langToggleAria: 'Switch language to Filipino',
@@ -155,22 +159,22 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       kicker: 'MMDBCSI · Grade 12 Guide',
       heroTitle: 'What comes after SHS?',
       heroSubtitle:
-        'Explore college course profiles, schools in Bataan and Pampanga, TESDA training options, and commute planning in one guide.',
+        'Explore college course profiles, schools in Bataan and Pampanga, TESDA skills, employment/business hubs, and commute planning in one guide.',
       heroProofLine:
-        '106 Courses · Bataan & Pampanga Schools · TESDA',
+        '106 Courses · Bataan & Pampanga Schools · TESDA · Work & Business',
       infographic: {
         ariaLabel:
-          'Roadmap: the Academic and Technical-Professional tracks in the strengthened SHS curriculum lead to college course information, TESDA training information, or commute planning.',
+          'Roadmap: the Academic and Technical-Professional tracks in the strengthened SHS curriculum lead to college, TESDA, employment, or entrepreneurship pathways.',
         badge: 'SHS Exit Roadmap',
         tracksLabel: 'Strengthened SHS tracks',
         hubTitle: 'SHS Graduate',
-        hubSub: 'Grade 12 · 2 tracks',
+        hubSub: 'Grade 12 · 4 Exits',
         collegeTitle: 'College',
         collegeSub: '106 course profiles',
         tesdaTitle: 'TESDA Skills',
         tesdaSub: 'Qualifications directory',
-        careerTitle: 'Career Paths',
-        careerSub: 'Jobs you can aim for',
+        careerTitle: 'Work & Biz',
+        careerSub: 'Jobs & startups',
       },
       curriculumHeading: 'Pick your curriculum',
       btnExplore: 'Strengthened SHS',
@@ -179,57 +183,57 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       btnTutorial: 'Tutorial',
       btnCommute: 'Commute & Fares',
       scrollHint: 'Scroll for more',
-      showcaseIntroLabel: 'Built for MMDBCSI Seniors',
+      showcaseIntroLabel: 'All 4 DepEd SHS Exits for MMDBCSI Seniors',
       showcaseIntroTitle: 'Everything after Grade 12. In one calm guide.',
       showcaseIntroSub:
-        'Made so every student and parent can plan with local information—and know what to confirm with each school.',
+        'Covers Higher Education, TESDA Skills, Employment, and Entrepreneurship with real Bataan & Pampanga programs and family budget tools.',
       showcaseItems: [
         {
-          eyebrow: '01 · SHS Tracks & College Courses',
+          eyebrow: '01 · Exit 1: Higher Education & Tracks',
           title: 'Two strengthened tracks. 106 course profiles.',
           subtitle:
-            'Explore course information and local school listings. Previous-curriculum pathway labels remain available for learners who still use them.',
+            'Explore college course profiles, board-exam guides, and ladderized diploma-to-degree options. Previous-curriculum strand labels remain accessible too.',
           statLabel: 'Course Listings',
           statValue: '106 Course Profiles',
         },
         {
-          eyebrow: '02 · Bataan & Pampanga Schools',
+          eyebrow: '02 · Bataan & Pampanga Institutions',
           title: 'Compare local public and private institutions.',
           subtitle:
-            'Review listed institutions and their course information, then confirm current offerings, admissions, and financial-aid eligibility directly with each school.',
+            'Review CHED-listed SUCs, local colleges, and private universities with campus-level commute and RA 10931 free tuition eligibility notes.',
           statLabel: 'Local Institutions',
           statValue: 'Bataan + Pampanga',
         },
         {
-          eyebrow: '03 · Transit & Monthly Budget',
-          title: 'Know your fare before enrollment day.',
+          eyebrow: '03 · Exit 2: TESDA & Fare Estimates',
+          title: 'TESDA NC II/III, ladderized routes, and commute fares.',
           subtitle:
-            'Type any barangay or drop your GPS pin to see jeep and bus steps, 20%-off student fares, monthly transit cost, and a Google Maps link.',
-          statLabel: 'Route & Fare Estimates',
+            'Check TESDA diplomas and scholarships, see which qualifications bridge to college degrees, and compute 20%-off student fares with GPS.',
+          statLabel: 'Skills & Commute Planner',
           statValue: 'Bataan ↔ Pampanga',
         },
         {
-          eyebrow: '04 · TESDA & Family Ready',
-          title: 'TESDA options, letters, and family printouts.',
+          eyebrow: '04 · Exits 3 & 4: Work, Business & Family Plan',
+          title: 'Jobs, youth startup grants, compare & family budget.',
           subtitle:
-            'Explore TESDA qualifications and possible scholarship information, generate a Letter of Intent, or print a one-page shortlist for your family. Funding depends on eligibility and available slots.',
-          statLabel: 'TESDA Courses & Scholarships',
-          statValue: 'Skills + Scholarship Info',
+            'Browse AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO, DICT Digital Jobs, DTI Negosyo Centers, DA YFC, and DOST grants—and compare monthly costs side by side.',
+          statLabel: 'All 4 SHS Exits Ready',
+          statValue: 'Compare + Printout',
         },
       ],
       closingTitle: 'Ready to choose your path?',
       closingSub:
-        'Explore the strengthened SHS tracks, previous-curriculum pathways, college courses, TESDA options, or schools above.',
+        'Explore college degrees, TESDA skills, employment hubs, and youth business grants above.',
       closingCta: 'Explore Pathways',
     },
     strands: {
       breadcrumbCurrent: 'Previous Curriculum Pathways',
       backHome: 'Back to Home',
       cohort: 'For Grade 12 learners on the previous curriculum (SY 2026–2027)',
-      browse: 'Browse the six pathways',
+      browse: 'Browse all ten pathways',
       title: 'Browse Previous Curriculum Pathways',
       subtitle:
-        'These six labels are retained for learners whose school year or cohort follows the previous SHS curriculum. They are not the two tracks of the strengthened curriculum.',
+        'All ten previous-curriculum strands and tracks are included here for Grade 12 learners or alumni—covering Academic (ABM, HUMSS, STEM, GAS), TVL (HE, ICT, AFA, IA), Sports, and Arts & Design.',
       matcherBtn: 'Previous Pathway Matcher',
       searchBtn: 'Search Courses & Schools',
       tutorialBtn: 'How It Works',
@@ -258,6 +262,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
             'For future nurses, doctors, civil/IT engineers, architects, pharmacists, and scientists.',
           tagline: 'Healthcare · Engineering · Science',
         },
+        gas: {
+          name: 'General Academic Strand (GAS)',
+          trackLabel: 'Previous curriculum · GAS pathway',
+          summary:
+            'Flexible all-around Academic strand connecting into education, management, social science, and applied college programs.',
+          tagline: 'Education · Management · Humanities',
+        },
         he: {
           name: 'Home Economics',
           trackLabel: 'Previous curriculum · TVL-HE specialization',
@@ -272,12 +283,33 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
             'For future software developers, data analysts, cybersecurity specialists, and multimedia artists.',
           tagline: 'Software · Networks · Creative Tech',
         },
+        afa: {
+          name: 'Agri-Fishery Arts (TVL-AFA)',
+          trackLabel: 'Previous curriculum · TVL-AFA specialization',
+          summary:
+            'For future agriculturists, animal scientists, veterinarians, fishery specialists, foresters, and agribusiness owners.',
+          tagline: 'Agriculture · Fisheries · Agribusiness',
+        },
+        ia: {
+          name: 'Industrial Arts (TVL-IA)',
+          trackLabel: 'Previous curriculum · TVL-IA specialization',
+          summary:
+            'For future industrial engineers, master electricians, mechanical/civil technologists, and skilled TESDA tradespeople.',
+          tagline: 'Electrical · Mechanical · Industrial Tech',
+        },
         sports: {
           name: 'Sports Track',
           trackLabel: 'Previous curriculum · Sports Track',
           summary:
             'For future PE educators, coaches, physical therapists, sports scientists, and wellness directors.',
           tagline: 'Athletics · Coaching · Movement',
+        },
+        'arts-design': {
+          name: 'Arts & Design Track',
+          trackLabel: 'Previous curriculum · Arts & Design Track',
+          summary:
+            'For future architects, multimedia & game artists, animators, creative writers, and communication designers.',
+          tagline: 'Visual Arts · Architecture · Media',
         },
       },
     },
@@ -345,11 +377,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       tracks: 'Mga Track at Cluster',
       schools: 'Mga Paaralan',
       tesda: 'TESDA',
+      work: 'Trabaho at Negosyo',
+      workShort: 'Trabaho',
       about: 'Tungkol',
       explore: 'Tuklasin ang mga Landas',
       commute: 'Biyahe',
-      searchPlaceholder: 'Maghanap ng kurso, TESDA, o paaralan...',
-      searchShortPlaceholder: 'Hanapin ang kurso o paaralan...',
+      searchPlaceholder: 'Maghanap ng kurso, TESDA, trabaho, o paaralan...',
+      searchShortPlaceholder: 'Hanapin ang kurso o trabaho...',
       openMenu: 'Buksan ang menu',
       closeMenu: 'Isara ang menu',
       langToggleAria: 'Ilipat ang wika sa English',
@@ -358,22 +392,22 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       kicker: 'MMDBCSI · Gabay para sa Grade 12',
       heroTitle: 'Ano ang susunod pagkatapos ng SHS?',
       heroSubtitle:
-        'Tingnan ang mga kurso sa kolehiyo, mga paaralan sa Bataan at Pampanga, TESDA training options, at gabay sa pamasahe.',
+        'Tingnan ang mga kurso sa kolehiyo, mga paaralan sa Bataan at Pampanga, TESDA, trabaho at negosyo, at gabay sa pamasahe.',
       heroProofLine:
-        '106 Kurso · Paaralan sa Bataan at Pampanga · TESDA',
+        '106 Kurso · Paaralan sa Bataan at Pampanga · TESDA · Trabaho at Negosyo',
       infographic: {
         ariaLabel:
-          'Mapa ng landas: dalawang strengthened SHS track at elective clusters, na may hiwalay na gabay sa anim na dating curriculum pathway para sa mga cohort na gumagamit pa nito.',
+          'Mapa ng landas: lahat ng 4 na DepEd SHS exits—kolehiyo, TESDA, trabaho, at negosyo sa Bataan at Pampanga.',
         badge: 'Mapa ng SHS Exit',
         tracksLabel: 'Mga SHS track ng MMDBCSI',
         hubTitle: 'SHS Graduate',
-        hubSub: 'Grade 12 · 2 track',
+        hubSub: 'Grade 12 · 4 Exits',
         collegeTitle: 'Kolehiyo',
         collegeSub: '106 profile ng kurso · Bataan at Pampanga',
         tesdaTitle: 'TESDA Skills',
         tesdaSub: 'Direktoryo ng kwalipikasyon',
-        careerTitle: 'Mga Karera',
-        careerSub: 'Trabahong maaabot mo',
+        careerTitle: 'Trabaho at Negosyo',
+        careerSub: 'Trabaho at startup grants',
       },
       curriculumHeading: 'Piliin ang curriculum',
       btnExplore: 'Strengthened SHS',
@@ -382,16 +416,16 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       btnTutorial: 'Tutorial',
       btnCommute: 'Biyahe at Pamasahe',
       scrollHint: 'Mag-scroll pa',
-      showcaseIntroLabel: 'Gawa para sa mga Senior ng MMDBCSI',
+      showcaseIntroLabel: 'Lahat ng 4 na DepEd SHS Exits para sa MMDBCSI Seniors',
       showcaseIntroTitle: 'Lahat ng kailangan pagkatapos ng Grade 12. Sa isang malinaw na gabay.',
       showcaseIntroSub:
-        'Ginawa upang makapagplano ang bawat estudyante at magulang gamit ang totoong lokal na impormasyon.',
+        'Saklaw nito ang Kolehiyo, TESDA, Trabaho, at Negosyo gamit ang totoong programa sa Bataan at Pampanga at buwanang budget planner.',
       showcaseItems: [
         {
-          eyebrow: '01 · Mga SHS Track at Kurso sa Kolehiyo',
+          eyebrow: '01 · Exit 1: Kolehiyo at mga Track',
           title: 'Dalawang track sa strengthened SHS. 106 profile ng kurso.',
           subtitle:
-            'Tingnan ang mga kurso at lokal na paaralan. Nananatili rin ang mga dating pathway label para sa mga mag-aaral na gumagamit pa nito.',
+            'Tingnan ang mga kurso, gabay sa board exam, at mga ladderized diploma-to-degree na opsyon. Nananatili rin ang mga dating strand label.',
           statLabel: 'Nakahandang Kurso',
           statValue: '106 Course Profile',
         },
@@ -399,40 +433,40 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           eyebrow: '02 · Paaralan sa Bataan at Pampanga',
           title: 'Ihambing ang mga lokal na pampubliko at pribadong paaralan.',
           subtitle:
-            'Alamin kung aling state university, city college, at pribadong kolehiyo ang may gusto mong kurso—pati scholarship at petsa ng aplikasyon.',
+            'Alamin kung aling state university, city college, at pribadong kolehiyo ang may gusto mong kurso—pati libreng matrikula (RA 10931) at iskedyul.',
           statLabel: 'Mga Lokal na Paaralan',
           statValue: 'Bataan + Pampanga',
         },
         {
-          eyebrow: '03 · Biyahe at Buwanang Pamasahe',
-          title: 'Alamin ang pamasahe bago pa mag-enroll.',
+          eyebrow: '03 · Exit 2: TESDA at Biyahe',
+          title: 'TESDA NC II/III, ladderized credits, at gabay sa pamasahe.',
           subtitle:
-            'Ilagay ang iyong barangay o GPS para makita ang sakay ng jeep at bus, 20% student discount, buwanang budget, at link sa Google Maps.',
-          statLabel: 'Gabay sa Biyahe',
+            'Suriin ang mga TESDA qualification, iskolarsyip, credit transfer sa kolehiyo, at 20% student fare mula sa iyong barangay.',
+          statLabel: 'Skills at Pamasahe',
           statValue: 'Bataan ↔ Pampanga',
         },
         {
-          eyebrow: '04 · TESDA at Plano para sa Pamilya',
-          title: 'Mga opsyon sa TESDA, liham pang-aplikasyon, at printout.',
+          eyebrow: '04 · Exits 3 & 4: Trabaho, Negosyo at Plano sa Pamilya',
+          title: 'Trabaho, puhunan sa negosyo, side-by-side compare at budget.',
           subtitle:
-            'Tingnan ang mga TESDA qualification at posibleng scholarship, gumawa ng Letter of Intent, o mag-print ng buod para sa pamilya. Nakadepende ang pondo sa kwalipikasyon at available slots.',
-          statLabel: 'TESDA at Scholarship',
-          statValue: 'TESDA + Scholarship Info',
+            'Tuklasin ang AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO, DICT Digital Jobs, DTI Negosyo Centers, DA YFC, at DOST grants para sa pamilya.',
+          statLabel: 'Handa sa 4 SHS Exits',
+          statValue: 'Compare + Printout',
         },
       ],
       closingTitle: 'Handa ka na bang pumili ng landas?',
       closingSub:
-        'Tingnan ang bagong SHS tracks, mga dating pathway, kurso sa kolehiyo, TESDA, o paaralan sa itaas.',
+        'Tingnan ang kolehiyo, TESDA, trabaho, at suporta sa pagnenegosyo sa itaas.',
       closingCta: 'Tuklasin ang mga Landas',
     },
     strands: {
       breadcrumbCurrent: 'Mga Dating SHS Pathway',
       backHome: 'Balik sa Home',
       cohort: 'Para sa Grade 12 na nasa dating curriculum (SY 2026–2027)',
-      browse: 'Tingnan ang anim na pathway',
+      browse: 'Tingnan ang sampung dating pathway',
       title: 'Tingnan ang mga Dating SHS Pathway',
       subtitle:
-        'Nananatili ang anim na dating label para sa mga mag-aaral na sakop pa ng lumang SHS curriculum. Hindi ito ang dalawang track ng strengthened curriculum.',
+        'Kasama rito ang lahat ng sampung dating SHS strand at track para sa Grade 12: Academic (ABM, HUMSS, STEM, GAS), TVL (HE, ICT, AFA, IA), Sports, at Arts & Design.',
       matcherBtn: 'Dating Pathway Matcher',
       searchBtn: 'Maghanap ng Kurso',
       tutorialBtn: 'Paano Gamitin',
@@ -461,6 +495,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
             'Para sa mga magiging nars, doktor, civil/IT engineer, arkitekto, pharmacist, at siyentipiko.',
           tagline: 'Kalusugan · Inhinyeriya · Agham',
         },
+        gas: {
+          name: 'General Academic Strand (GAS)',
+          trackLabel: 'Dating curriculum · GAS pathway',
+          summary:
+            'Flexible na Academic strand para sa mga kursong edukasyon, pamamahala, komunikasyon, at agham panlipunan.',
+          tagline: 'Edukasyon · Pamamahala · Humanidades',
+        },
         he: {
           name: 'Home Economics',
           trackLabel: 'Dating curriculum · TVL-HE specialization',
@@ -475,12 +516,33 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
             'Para sa mga magiging software developer, data analyst, cybersecurity specialist, at multimedia artist.',
           tagline: 'Software · Network · Digital Design',
         },
+        afa: {
+          name: 'Agri-Fishery Arts (TVL-AFA)',
+          trackLabel: 'Dating curriculum · TVL-AFA specialization',
+          summary:
+            'Para sa mga magiging agriculturist, beterinaryo, fisheries specialist, forester, at agri-entrepreneur.',
+          tagline: 'Agrikultura · Pangisdaan · Agribisnes',
+        },
+        ia: {
+          name: 'Industrial Arts (TVL-IA)',
+          trackLabel: 'Dating curriculum · TVL-IA specialization',
+          summary:
+            'Para sa mga magiging engineer technologist, electrician, mekaniko, welder, at industrial builder.',
+          tagline: 'Elektrikal · Mekanikal · Konstruksiyon',
+        },
         sports: {
           name: 'Sports Track',
           trackLabel: 'Dating curriculum · Sports Track',
           summary:
             'Para sa mga magiging PE teacher, coach, physical therapist, sports scientist, at wellness coordinator.',
           tagline: 'Palakasan · Coaching · Kalusugan',
+        },
+        'arts-design': {
+          name: 'Arts & Design Track',
+          trackLabel: 'Dating curriculum · Arts & Design Track',
+          summary:
+            'Para sa mga magiging arkitekto, multimedia artist, animator, creative writer, at visual designer.',
+          tagline: 'Sining Biswal · Arkitektura · Media',
         },
       },
     },

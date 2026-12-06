@@ -1,42 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
 import {
   ArrowRight,
   Bookmark,
+  Briefcase,
   Bus,
   Check,
   Columns2,
   Copy,
+  GraduationCap,
   Printer,
+  Store,
   Trash2,
+  Wallet,
+  Wrench,
   X,
 } from 'lucide-react';
 import type {
   AppRoute,
-  CollegeProgram,
-  InstitutionProfile,
   StrandId,
 } from '../types/directory';
 import {
   getAllStrands,
-  getInstitutionById,
-  getProgramById,
-  getProgramAvailabilitySummary,
-  getProgramOfferingCounts,
 } from '../utils/directory';
 import {
   ORIGIN_PRESETS,
-  buildCommutePlanForBranch,
+  estimateMonthlyFamilyBudget,
   formatFamilyPlanText,
-  getInstitutionSupportProfile,
-  getProgramCareerAndLicenseNote,
+  resolveShortlistCompareRow,
+  type ShortlistCompareRow,
 } from '../utils/pathwaysExtras';
 import { copyTextSafely } from '../utils/features';
-import {
-  resolvePreferredBranch,
-  resolvePreferredSchool,
-} from './PrintableFamilySummary';
 
 interface ShortlistModalProps {
   isOpen: boolean;
@@ -52,12 +47,41 @@ interface ShortlistModalProps {
   onSelectBranchForProgram: (programId: string, branchId: string) => void;
   onOpenCommute: (institutionId: string, branchId?: string) => void;
   onClose: () => void;
-  onRemove: (programId: string) => void;
+  onRemove: (entryId: string) => void;
   onClearAll: () => void;
   onNavigate: (route: AppRoute) => void;
 }
 
 type ShortlistTab = 'saved' | 'compare' | 'print';
+
+function getKindMeta(row: ShortlistCompareRow) {
+  if (row.kind === 'tesda') {
+    return {
+      badge: 'TESDA · Exit 2',
+      className: 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]',
+      Icon: Wrench,
+    };
+  }
+  if (row.kind === 'work') {
+    if (row.workOpportunity?.exitType === 'entrepreneurship') {
+      return {
+        badge: 'Business · Exit 4',
+        className: 'border-[#B45309]/30 bg-[#FEF7E0] text-[#8A5300]',
+        Icon: Store,
+      };
+    }
+    return {
+      badge: 'Work · Exit 3',
+      className: 'border-[#0F54B5]/25 bg-[#EFF6FF] text-[#1D4ED8]',
+      Icon: Briefcase,
+    };
+  }
+  return {
+    badge: 'College · Exit 1',
+    className: 'border-[#D99B00]/45 bg-[#FEF7E0] text-[#8A5300]',
+    Icon: GraduationCap,
+  };
+}
 
 export function ShortlistModal({
   isOpen,
@@ -79,6 +103,7 @@ export function ShortlistModal({
 }: ShortlistModalProps) {
   const [activeTab, setActiveTab] = useState<ShortlistTab>('saved');
   const [copied, setCopied] = useState(false);
+  const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,43 +115,74 @@ export function ShortlistModal({
   }, [isOpen, onClose]);
 
   const strands = getAllStrands();
-  const savedPrograms = savedIds
-    .map((id) => getProgramById(id))
-    .filter((p): p is CollegeProgram => Boolean(p));
 
-  const getActiveSchoolsForProgram = (
-    program: CollegeProgram,
-  ): InstitutionProfile[] =>
-    program.offerings
-      .map((o) => getInstitutionById(o.institutionId))
-      .filter((inst): inst is InstitutionProfile => Boolean(inst))
-      .filter(
-        (inst) => inst.verificationStatus !== 'Reported Closed / Unverified',
-      );
-
-  const summaryItems = savedPrograms.map((program) => {
-    const school = resolvePreferredSchool(program, selectedSchoolByProgram);
-    const branch = resolvePreferredBranch(
-      program,
-      school,
-      selectedBranchByProgram,
-    );
-    const support = school
-      ? getInstitutionSupportProfile(school, program)
-      : undefined;
-    const commute = school
-      ? buildCommutePlanForBranch(
-          customOrigin,
-          school,
-          branch,
-          selectedPresetId,
+  const resolvedRows = useMemo(
+    () =>
+      savedIds
+        .map((entryId) =>
+          resolveShortlistCompareRow({
+            entryId,
+            customOrigin,
+            selectedPresetId,
+            selectedSchoolByProgram,
+            selectedBranchByProgram,
+          }),
         )
-      : undefined;
-    return { program, school, branch, support, commute };
-  });
+        .filter((row): row is ShortlistCompareRow => Boolean(row)),
+    [
+      savedIds,
+      customOrigin,
+      selectedPresetId,
+      selectedSchoolByProgram,
+      selectedBranchByProgram,
+    ],
+  );
+
+  useEffect(() => {
+    const validIds = new Set(resolvedRows.map((r) => r.entryId));
+    setSelectedCompareIds((prev) => {
+      const kept = prev.filter((id) => validIds.has(id)).slice(0, 3);
+      if (kept.length >= Math.min(2, resolvedRows.length)) {
+        return kept;
+      }
+      const next = [...kept];
+      for (const row of resolvedRows) {
+        if (next.length >= 3) break;
+        if (!next.includes(row.entryId)) {
+          next.push(row.entryId);
+        }
+      }
+      return next;
+    });
+  }, [resolvedRows]);
+
+  const toggleCompareSelection = (entryId: string) => {
+    setSelectedCompareIds((prev) => {
+      if (prev.includes(entryId)) {
+        return prev.filter((id) => id !== entryId);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), entryId];
+      }
+      return [...prev, entryId];
+    });
+  };
+
+  const comparedRows = useMemo(() => {
+    const picked = resolvedRows.filter((r) =>
+      selectedCompareIds.includes(r.entryId),
+    );
+    return picked.length > 0 ? picked.slice(0, 3) : resolvedRows.slice(0, 3);
+  }, [resolvedRows, selectedCompareIds]);
+
+  const budgetTargetRows = activeTab === 'compare' ? comparedRows : resolvedRows;
+  const familyBudget = useMemo(
+    () => estimateMonthlyFamilyBudget(budgetTargetRows),
+    [budgetTargetRows],
+  );
 
   const sampleOriginLabel =
-    summaryItems.find((i) => i.commute)?.commute?.originLabel ||
+    resolvedRows.find((r) => r.commutePlan)?.commutePlan?.originLabel ||
     ORIGIN_PRESETS.find((p) => p.id === selectedPresetId)?.label ||
     'Bataan / Pampanga';
 
@@ -135,7 +191,8 @@ export function ShortlistModal({
       formatFamilyPlanText({
         studentTrack,
         originLabel: sampleOriginLabel,
-        items: summaryItems,
+        items: [],
+        compareRows: resolvedRows,
       }),
     );
     if (ok) {
@@ -148,19 +205,33 @@ export function ShortlistModal({
     window.print();
   };
 
+  const openRowDetail = (row: ShortlistCompareRow) => {
+    onClose();
+    if (row.kind === 'program' && row.program) {
+      onNavigate({ view: 'program-detail', programId: row.program.id });
+    } else if (row.kind === 'tesda') {
+      onNavigate({ view: 'tesda' });
+    } else if (row.kind === 'work' && row.workOpportunity) {
+      onNavigate({
+        view: 'work-business',
+        exitType: row.workOpportunity.exitType,
+      });
+    }
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Saved college pathways shortlist and side-by-side comparison"
+          aria-label="Saved pathways shortlist, side-by-side comparison, and monthly family budget estimator"
           variants={BACKDROP_VARIANTS}
           initial="hidden"
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4 print:hidden"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-3 sm:p-4 print:hidden"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -168,19 +239,22 @@ export function ShortlistModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88svh] w-full max-w-4xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[90svh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] sm:rounded-[32px] ios-glass-strong"
           >
             {/* Header */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-4 py-4 sm:px-6">
               <div className="flex items-center gap-2 min-w-0">
-                <Bookmark className="h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
-                <h2 className="font-display text-base sm:text-lg font-bold text-[#231710]">
-                  Shortlist, Compare &amp; Family Summary ({savedPrograms.length})
+                <Bookmark
+                  className="h-4 w-4 shrink-0 text-[#8A5300]"
+                  aria-hidden="true"
+                />
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#231710] truncate">
+                  Shortlist, Compare &amp; Family Budget ({resolvedRows.length})
                 </h2>
               </div>
 
               <div className="flex items-center gap-2">
-                {savedPrograms.length > 0 && (
+                {resolvedRows.length > 0 && (
                   <div
                     role="tablist"
                     aria-label="Shortlist sections"
@@ -197,7 +271,7 @@ export function ShortlistModal({
                           : 'text-[#5C4738] hover:text-[#231710]'
                       }`}
                     >
-                      Saved ({savedPrograms.length})
+                      Saved ({resolvedRows.length})
                     </button>
                     <button
                       type="button"
@@ -211,7 +285,7 @@ export function ShortlistModal({
                       }`}
                     >
                       <Columns2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Compare</span>
+                      <span>Compare ({comparedRows.length})</span>
                     </button>
                     <button
                       type="button"
@@ -234,7 +308,7 @@ export function ShortlistModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close saved shortlist"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -242,152 +316,241 @@ export function ShortlistModal({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-              {savedPrograms.length === 0 ? (
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              {resolvedRows.length > 0 && (
+                /* Monthly Family Budget Estimator Summary Bar */
+                <div
+                  data-testid="monthly-family-budget-bar"
+                  className="rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-4 shadow-sm"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Wallet
+                        className="h-4 w-4 shrink-0 text-[#8A5300]"
+                        aria-hidden="true"
+                      />
+                      <p className="font-display text-sm font-bold text-[#231710]">
+                        Monthly Family Budget Estimator ({budgetTargetRows.length}{' '}
+                        {budgetTargetRows.length === 1 ? 'pathway' : 'pathways'})
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#5C4738]">
+                      Origin: {sampleOriginLabel}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                    <div className="rounded-xl border border-[#D99B00]/25 bg-white/85 px-3 py-2">
+                      <p className="text-[11px] font-semibold text-[#756153]">
+                        Tuition / Fees (After Free Ed / Aid)
+                      </p>
+                      <p className="mt-0.5 font-display text-sm font-extrabold text-[#231710] tabular-nums">
+                        {familyBudget.tuitionRangeLabel}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-[#D99B00]/25 bg-white/85 px-3 py-2">
+                      <p className="text-[11px] font-semibold text-[#756153]">
+                        Estimated 20-Day Commute
+                      </p>
+                      <p className="mt-0.5 font-display text-sm font-extrabold text-[#231710] tabular-nums">
+                        {familyBudget.commuteRangeLabel}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-[#15803D]/25 bg-[#F0FDF4] px-3 py-2">
+                      <p className="text-[11px] font-semibold text-[#166534]">
+                        Net Monthly Out-of-Pocket Range
+                      </p>
+                      <p className="mt-0.5 font-display text-sm font-extrabold text-[#14532D] tabular-nums">
+                        {familyBudget.outOfPocketRangeLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  {(familyBudget.lowestOptionTitle ||
+                    familyBudget.earningNotes.length > 0) && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#433227]">
+                      {familyBudget.lowestOptionTitle && (
+                        <span>
+                          <strong>Lowest monthly cost:</strong>{' '}
+                          {familyBudget.lowestOptionTitle}
+                        </span>
+                      )}
+                      {familyBudget.earningNotes.length > 0 && (
+                        <span className="font-semibold text-[#166534]">
+                          Income / Grants: {familyBudget.earningNotes.join(' · ')}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {resolvedRows.length === 0 ? (
                 <div className="py-10 text-center">
                   <p className="text-base font-semibold text-[#231710]">
-                    No saved courses yet
+                    No saved pathways yet
                   </p>
-                  <p className="mt-1.5 text-sm text-[#5C4738]">
-                    Tap &ldquo;Save Course&rdquo; on any college course to save up to 8 choices, compare them side by side, and print a summary for your family.
+                  <p className="mt-1.5 mx-auto max-w-md text-sm text-[#5C4738]">
+                    Tap &ldquo;Save&rdquo; on any College course, TESDA NC/Diploma qualification, or Work &amp; Business hub to compare up to 3 pathways side by side and estimate monthly family expenses.
                   </p>
                 </div>
               ) : activeTab === 'saved' ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {savedPrograms.map((program) => {
-                    const counts = getProgramOfferingCounts(program);
-                    const schools = getActiveSchoolsForProgram(program);
-                    const preferredSchool = resolvePreferredSchool(
-                      program,
-                      selectedSchoolByProgram,
-                    );
-                    const preferredBranch = resolvePreferredBranch(
-                      program,
-                      preferredSchool,
-                      selectedBranchByProgram,
-                    );
-                    const support = preferredSchool
-                      ? getInstitutionSupportProfile(preferredSchool, program)
-                      : undefined;
+                  {resolvedRows.map((row) => {
+                    const meta = getKindMeta(row);
+                    const Icon = meta.Icon;
+                    const isPickedForCompare = selectedCompareIds.includes(row.entryId);
 
                     return (
                       <div
-                        key={program.id}
+                        key={row.entryId}
                         className="flex flex-col justify-between rounded-2xl border border-[#5C3A21]/14 bg-white p-4 shadow-[0_2px_10px_rgba(35,23,16,0.04)]"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <span className="font-sans text-xs font-semibold text-[#8A5300]">
-                              Previous {program.strandId.toUpperCase()} pathway · {program.category}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => onRemove(program.id)}
-                              aria-label={`Remove ${program.name} from saved`}
-                              className="text-[#756153] hover:text-[#B91C1C] p-1"
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold ${meta.className}`}
                             >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                              <Icon className="h-3 w-3" aria-hidden="true" />
+                              <span>{meta.badge}</span>
+                            </span>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => toggleCompareSelection(row.entryId)}
+                                aria-pressed={isPickedForCompare}
+                                className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                                  isPickedForCompare
+                                    ? 'border-[#3A2312] bg-[#5C3A21] text-white'
+                                    : 'border-[#5C3A21]/18 bg-[#FAF7F2] text-[#5C3A21] hover:border-[#D99B00]'
+                                }`}
+                              >
+                                {isPickedForCompare ? 'In Compare' : '+ Compare'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onRemove(row.entryId)}
+                                aria-label={`Remove ${row.title} from saved`}
+                                className="text-[#756153] hover:text-[#B91C1C] p-1"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
                           </div>
 
-                          <h3 className="mt-1 font-display text-base font-semibold text-[#231710]">
-                            {program.name}
+                          <h3 className="mt-2 font-display text-base font-bold text-[#231710]">
+                            {row.title}
                           </h3>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#433227]">
-                            {program.shortDescription}
-                          </p>
-                          <p className="mt-2 font-sans text-xs text-[#5C4738] tabular-nums">
-                            Bataan: {counts.bataan} ({counts.bataanPublic} Public) · Pampanga: {counts.pampanga}
+                          <p className="mt-0.5 text-xs text-[#5C4738]">
+                            {row.subtitle} · {row.provinceCity}
                           </p>
 
-                          {schools.length > 0 && (
-                            <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 space-y-2">
-                              <div>
-                                <label
-                                  htmlFor={`shortlist-school-${program.id}`}
-                                  className="block font-sans text-xs font-semibold text-[#5C4738]"
-                                >
-                                  Target School for Compare &amp; Print
-                                </label>
-                                <select
-                                  id={`shortlist-school-${program.id}`}
-                                  value={preferredSchool?.id ?? ''}
-                                  onChange={(e) =>
-                                    onSelectSchoolForProgram(
-                                      program.id,
-                                      e.target.value,
-                                    )
-                                  }
-                                  className="mt-1 block min-h-[36px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
-                                >
-                                  {schools.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                      {s.name} ({s.province})
-                                    </option>
-                                  ))}
-                                </select>
+                          {row.kind === 'program' &&
+                            row.program &&
+                            row.availableSchools &&
+                            row.availableSchools.length > 0 && (
+                              <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 space-y-2">
+                                <div>
+                                  <label
+                                    htmlFor={`shortlist-school-${row.program.id}`}
+                                    className="block font-sans text-xs font-semibold text-[#5C4738]"
+                                  >
+                                    Target School for Compare &amp; Print
+                                  </label>
+                                  <select
+                                    id={`shortlist-school-${row.program.id}`}
+                                    value={row.selectedSchool?.id ?? ''}
+                                    onChange={(e) =>
+                                      onSelectSchoolForProgram(
+                                        row.program!.id,
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="mt-1 block min-h-[36px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
+                                  >
+                                    {row.availableSchools.map((s) => (
+                                      <option key={s.id} value={s.id}>
+                                        {s.name} ({s.province})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                {row.selectedSchool?.campuses &&
+                                  row.selectedSchool.campuses.length > 1 && (
+                                    <div>
+                                      <label
+                                        htmlFor={`shortlist-branch-${row.program.id}`}
+                                        className="block font-sans text-[11px] font-semibold text-[#5C4738]"
+                                      >
+                                        Campus Branch
+                                      </label>
+                                      <select
+                                        id={`shortlist-branch-${row.program.id}`}
+                                        value={row.selectedBranch?.id ?? ''}
+                                        onChange={(e) =>
+                                          onSelectBranchForProgram(
+                                            row.program!.id,
+                                            e.target.value,
+                                          )
+                                        }
+                                        className="mt-1 block min-h-[34px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
+                                      >
+                                        {row.selectedSchool.campuses.map((c) => (
+                                          <option key={c.id} value={c.id}>
+                                            {c.shortName} ({c.province})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  )}
                               </div>
-                              {preferredSchool?.campuses &&
-                                preferredSchool.campuses.length > 1 && (
-                                  <div>
-                                    <label
-                                      htmlFor={`shortlist-branch-${program.id}`}
-                                      className="block font-sans text-[11px] font-semibold text-[#5C4738]"
-                                    >
-                                      Campus Branch
-                                    </label>
-                                    <select
-                                      id={`shortlist-branch-${program.id}`}
-                                      value={preferredBranch?.id ?? ''}
-                                      onChange={(e) =>
-                                        onSelectBranchForProgram(
-                                          program.id,
-                                          e.target.value,
-                                        )
-                                      }
-                                      className="mt-1 block min-h-[34px] w-full rounded-lg border border-[#5C3A21]/14 bg-white px-2.5 py-1 text-xs font-medium text-[#231710]"
-                                    >
-                                      {preferredSchool.campuses.map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                          {c.shortName} ({c.province})
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </div>
-                                )}
-                              {support && (
-                                <p className="text-xs font-semibold text-[#8A5300]">
-                                  {support.tuitionBadge}
-                                </p>
-                              )}
-                            </div>
-                          )}
+                            )}
+
+                          <div className="mt-3 rounded-xl border border-[#5C3A21]/10 bg-[#FAF7F2] p-3 text-xs space-y-1">
+                            <p className="font-semibold text-[#231710]">
+                              {row.estimatedTuitionLabel}
+                            </p>
+                            <p className="text-[#5C4738]">
+                              {row.scholarshipOrSubsidy}
+                            </p>
+                            <p className="font-bold text-[#8A5300] tabular-nums">
+                              Est. Monthly Out-of-Pocket: {row.monthlyBudgetLabel}
+                            </p>
+                            {row.earningNote && (
+                              <p className="font-semibold text-[#166534]">
+                                {row.earningNote}
+                              </p>
+                            )}
+                          </div>
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#5C3A21]/[0.06] pt-3">
                           <button
                             type="button"
-                            onClick={() => {
-                              onClose();
-                              onNavigate({
-                                view: 'program-detail',
-                                programId: program.id,
-                              });
-                            }}
+                            onClick={() => openRowDetail(row)}
                             className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
                           >
-                            <span>View Course Guide</span>
+                            <span>
+                              {row.kind === 'program'
+                                ? 'View Course Guide'
+                                : row.kind === 'tesda'
+                                  ? 'Open TESDA Hub'
+                                  : 'Open Work & Biz Hub'}
+                            </span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
 
-                          {preferredSchool && (
+                          {row.commuteTargetId && (
                             <button
                               type="button"
                               onClick={() => {
                                 onClose();
                                 onOpenCommute(
-                                  preferredSchool.id,
-                                  preferredBranch?.id,
+                                  row.commuteTargetId!,
+                                  row.selectedBranch?.id,
                                 );
                               }}
                               className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
@@ -403,199 +566,286 @@ export function ShortlistModal({
                 </div>
               ) : activeTab === 'compare' ? (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/12 bg-[#FAF7F2] p-4">
-                    <div>
-                      <p className="font-display text-sm font-bold text-[#231710]">
-                        Side-by-Side Comparison (Up to 3 Top Choices)
-                      </p>
-                      <p className="text-xs text-[#5C4738]">
-                        Comparing against your previous SHS pathway category ({studentTrack.toUpperCase()}) and origin ({sampleOriginLabel}).
-                      </p>
+                  {/* Selection Bar for 2-3 items */}
+                  <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF7F2] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-display text-sm font-bold text-[#231710]">
+                          Side-by-Side Comparison (Pick 2–3 Saved Pathways)
+                        </p>
+                        <p className="text-xs text-[#5C4738]">
+                          Tap items below to swap which 2–3 choices appear in the table.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label
+                          htmlFor="compare-track-select"
+                          className="text-xs font-semibold text-[#5C4738]"
+                        >
+                          SHS Track:
+                        </label>
+                        <select
+                          id="compare-track-select"
+                          value={studentTrack}
+                          onChange={(e) =>
+                            onChangeTrack(e.target.value as StrandId)
+                          }
+                          className="rounded-xl border border-[#5C3A21]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
+                        >
+                          {strands.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.code}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="compare-track-select"
-                        className="text-xs font-semibold text-[#5C4738]"
-                      >
-                        Previous SHS Pathway:
-                      </label>
-                      <select
-                        id="compare-track-select"
-                        value={studentTrack}
-                        onChange={(e) =>
-                          onChangeTrack(e.target.value as StrandId)
-                        }
-                        className="rounded-xl border border-[#5C3A21]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
-                      >
-                        {strands.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.code}
-                          </option>
-                        ))}
-                      </select>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {resolvedRows.map((row) => {
+                        const selected = comparedRows.some(
+                          (c) => c.entryId === row.entryId,
+                        );
+                        return (
+                          <button
+                            key={row.entryId}
+                            type="button"
+                            onClick={() => toggleCompareSelection(row.entryId)}
+                            aria-pressed={selected}
+                            className={`rounded-xl border px-3 py-1 text-xs font-semibold transition-colors ${
+                              selected
+                                ? 'border-[#3A2312] bg-[#5C3A21] text-white'
+                                : 'border-[#5C3A21]/16 bg-white text-[#433227] hover:border-[#D99B00]'
+                            }`}
+                          >
+                            {selected ? '✓ ' : '+ '}
+                            {row.title}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {savedPrograms.length < 2 && (
+                  {resolvedRows.length < 2 && (
                     <p className="rounded-xl border border-[#D99B00]/35 bg-[#FEF7E0] px-4 py-2.5 text-xs text-[#8A5300]">
-                      Tip: Save at least 2 college courses to compare them side by side.
+                      Tip: Save at least 2 College, TESDA, or Work &amp; Business pathways to compare them side by side.
                     </p>
                   )}
 
-                  <div
-                    className={`grid gap-4 ${
-                      summaryItems.slice(0, 3).length === 2
-                        ? 'md:grid-cols-2'
-                        : 'md:grid-cols-3'
-                    }`}
-                  >
-                    {summaryItems.slice(0, 3).map(({ program, school, branch, support, commute }) => {
-                      const schools = getActiveSchoolsForProgram(program);
-                      const counts = getProgramOfferingCounts(program);
-                      const careerInfo = getProgramCareerAndLicenseNote(program);
+                  {/* Desktop Responsive Comparison Table */}
+                  <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#5C3A21]/14 bg-white shadow-sm">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#5C3A21]/12 bg-[#FAF7F2]">
+                          <th className="w-44 p-3.5 font-display font-bold text-[#5C3A21]">
+                            Criteria
+                          </th>
+                          {comparedRows.map((row) => {
+                            const meta = getKindMeta(row);
+                            return (
+                              <th
+                                key={row.entryId}
+                                className="min-w-[200px] border-l border-[#5C3A21]/10 p-3.5 align-top"
+                              >
+                                <span
+                                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${meta.className}`}
+                                >
+                                  {meta.badge}
+                                </span>
+                                <p className="mt-1.5 font-display text-sm font-bold text-[#231710]">
+                                  {row.title}
+                                </p>
+                                <p className="mt-0.5 font-normal text-[#5C4738]">
+                                  {row.commuteTargetName}
+                                </p>
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#5C3A21]/10">
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Province / City
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 font-medium text-[#231710]"
+                            >
+                              {row.provinceCity}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Pathway Type
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 font-semibold text-[#8A5300]"
+                            >
+                              {row.pathwayType}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Estimated Tuition / Fees
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 font-medium text-[#231710]"
+                            >
+                              {row.estimatedTuitionLabel}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Scholarship / Subsidy / Pay
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 text-[#433227]"
+                            >
+                              <p>{row.scholarshipOrSubsidy}</p>
+                              {row.earningNote && (
+                                <p className="mt-1 font-semibold text-[#166534]">
+                                  {row.earningNote}
+                                </p>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Estimated Monthly Commute
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 tabular-nums"
+                            >
+                              {row.commutePlan ? (
+                                <>
+                                  <p className="font-semibold text-[#231710]">
+                                    {row.commutePlan.monthlyStudentFareRange}/mo
+                                  </p>
+                                  <p className="mt-0.5 text-[#5C4738]">
+                                    {row.commutePlan.estimatedTime} ·{' '}
+                                    {row.commutePlan.studentFareRange} student
+                                  </p>
+                                </>
+                              ) : (
+                                <span className="text-[#5C4738]">
+                                  Confirm local hub
+                                </span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th className="bg-[#FAF7F2]/60 p-3 font-semibold text-[#5C3A21]">
+                            Requirements
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 text-[#433227] leading-relaxed"
+                            >
+                              {row.requirementsSummary}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr className="bg-[#FEF7E0]/55">
+                          <th className="p-3 font-bold text-[#231710]">
+                            Est. Monthly Out-of-Pocket
+                          </th>
+                          {comparedRows.map((row) => (
+                            <td
+                              key={row.entryId}
+                              className="border-l border-[#5C3A21]/10 p-3 font-display text-sm font-extrabold text-[#166534] tabular-nums"
+                            >
+                              {row.monthlyBudgetLabel}
+                            </td>
+                          ))}
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
 
+                  {/* Mobile Stacked Comparison Cards */}
+                  <div className="grid gap-3 md:hidden">
+                    {comparedRows.map((row) => {
+                      const meta = getKindMeta(row);
                       return (
                         <div
-                          key={program.id}
-                          className="flex flex-col justify-between rounded-2xl border border-[#5C3A21]/14 bg-white p-4 shadow-sm"
+                          key={row.entryId}
+                          className="rounded-2xl border border-[#5C3A21]/14 bg-white p-4 space-y-2.5 text-xs shadow-sm"
                         >
-                          <div className="space-y-3">
-                            <div>
-                              <span className="text-xs font-semibold text-[#8A5300]">
-                                Previous {program.strandId.toUpperCase()} pathway · {program.category}
-                              </span>
-                              <h3 className="mt-1 font-display text-base font-bold text-[#231710]">
-                                {program.name}
-                              </h3>
-                            </div>
-
-                            <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs">
-                              <p className="font-semibold text-[#756153]">
-                                Board Exam &amp; Career Path
-                              </p>
-                              <p className="mt-0.5 font-semibold text-[#231710]">
-                                {careerInfo.hasBoardExam
-                                  ? 'PRC Board Exam Required'
-                                  : 'Non-Board / Portfolio Path'}
-                              </p>
-                              <p className="mt-0.5 text-[#5C4738]">
-                                {careerInfo.careersEn.slice(0, 2).join(' · ')}
-                              </p>
-                            </div>
-
-                            <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs space-y-2">
-                              <div>
-                                <label
-                                  htmlFor={`compare-school-${program.id}`}
-                                  className="block font-semibold text-[#756153]"
-                                >
-                                  Target School
-                                </label>
-                                {schools.length > 0 ? (
-                                  <select
-                                    id={`compare-school-${program.id}`}
-                                    value={school?.id ?? ''}
-                                    onChange={(e) =>
-                                      onSelectSchoolForProgram(
-                                        program.id,
-                                        e.target.value,
-                                      )
-                                    }
-                                    className="mt-1 block w-full rounded-lg border border-[#5C3A21]/15 bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#231710]"
-                                  >
-                                    {schools.map((s) => (
-                                      <option key={s.id} value={s.id}>
-                                        {s.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <p className="mt-0.5 text-[#5C4738]">
-                                    No local school listed
-                                  </p>
-                                )}
-                              </div>
-
-                              {school?.campuses && school.campuses.length > 1 && (
-                                <div>
-                                  <label
-                                    htmlFor={`compare-branch-${program.id}`}
-                                    className="block font-semibold text-[#756153]"
-                                  >
-                                    Campus Branch
-                                  </label>
-                                  <select
-                                    id={`compare-branch-${program.id}`}
-                                    value={branch?.id ?? ''}
-                                    onChange={(e) =>
-                                      onSelectBranchForProgram(
-                                        program.id,
-                                        e.target.value,
-                                      )
-                                    }
-                                    className="mt-1 block w-full rounded-lg border border-[#5C3A21]/15 bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#231710]"
-                                  >
-                                    {school.campuses.map((c) => (
-                                      <option key={c.id} value={c.id}>
-                                        {c.shortName} ({c.province})
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-                              )}
-                            </div>
-
-                            {support && commute && (
-                              <>
-                                <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs">
-                                  <p className="font-semibold text-[#756153]">
-                                    Tuition &amp; Scholarships
-                                  </p>
-                                  <p
-                                    className={`mt-0.5 font-semibold ${
-                                      support.isFreeTuitionEligible
-                                        ? 'text-[#166534]'
-                                        : 'text-[#231710]'
-                                    }`}
-                                  >
-                                    {support.tuitionBadge}
-                                  </p>
-                                  <p className="mt-0.5 text-[#5C4738]">
-                                    {support.scholarshipTags.join(' · ')}
-                                  </p>
-                                </div>
-
-                                <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs">
-                                  <p className="font-semibold text-[#756153]">
-                                    Commute from Your Area
-                                  </p>
-                                  <p className="mt-0.5 font-medium text-[#231710] tabular-nums">
-                                    {commute.estimatedTime} · Student Fare:{' '}
-                                    {commute.studentFareRange}
-                                  </p>
-                                  <p className="mt-0.5 text-[#8A5300] font-semibold tabular-nums">
-                                    Monthly (20 days): {commute.monthlyStudentFareRange}
-                                  </p>
-                                  <p className="mt-0.5 text-[#5C4738]">
-                                    {commute.commuteVerdict} · {commute.nearbyDormEstimate}
-                                  </p>
-                                </div>
-
-                                <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs">
-                                  <p className="font-semibold text-[#756153]">
-                                    Admissions Window
-                                  </p>
-                                  <p className="mt-0.5 text-[#231710]">
-                                    {support.applicationWindow}
-                                  </p>
-                                </div>
-                              </>
-                            )}
-
-                            <div className="border-t border-[#5C3A21]/[0.08] pt-2.5 text-xs text-[#5C4738]">
-                              Local choices: Bataan ({counts.bataan}) · Pampanga ({counts.pampanga})
-                            </div>
+                          <div>
+                            <span
+                              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${meta.className}`}
+                            >
+                              {meta.badge}
+                            </span>
+                            <h3 className="mt-1 font-display text-base font-bold text-[#231710]">
+                              {row.title}
+                            </h3>
+                            <p className="text-[#5C4738]">
+                              {row.commuteTargetName} ({row.provinceCity})
+                            </p>
                           </div>
+
+                          <dl className="grid grid-cols-2 gap-2 border-t border-[#5C3A21]/10 pt-2.5">
+                            <div>
+                              <dt className="font-semibold text-[#756153]">
+                                Pathway Type
+                              </dt>
+                              <dd className="mt-0.5 font-semibold text-[#8A5300]">
+                                {row.pathwayType}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-semibold text-[#756153]">
+                                Out-of-Pocket / mo
+                              </dt>
+                              <dd className="mt-0.5 font-bold text-[#166534] tabular-nums">
+                                {row.monthlyBudgetLabel}
+                              </dd>
+                            </div>
+                            <div className="col-span-2">
+                              <dt className="font-semibold text-[#756153]">
+                                Tuition / Fees &amp; Aid
+                              </dt>
+                              <dd className="mt-0.5 text-[#231710]">
+                                {row.estimatedTuitionLabel} ·{' '}
+                                {row.scholarshipOrSubsidy}
+                              </dd>
+                            </div>
+                            <div className="col-span-2">
+                              <dt className="font-semibold text-[#756153]">
+                                Commute (20 Days)
+                              </dt>
+                              <dd className="mt-0.5 text-[#231710] tabular-nums">
+                                {row.commutePlan
+                                  ? `${row.commutePlan.monthlyStudentFareRange}/mo (${row.commutePlan.estimatedTime})`
+                                  : 'Confirm location'}
+                              </dd>
+                            </div>
+                            <div className="col-span-2">
+                              <dt className="font-semibold text-[#756153]">
+                                Requirements
+                              </dt>
+                              <dd className="mt-0.5 text-[#433227]">
+                                {row.requirementsSummary}
+                              </dd>
+                            </div>
+                          </dl>
                         </div>
                       );
                     })}
@@ -673,45 +923,49 @@ export function ShortlistModal({
                   <div className="rounded-2xl border border-[#5C3A21]/15 bg-white p-5 space-y-4">
                     <div className="border-b border-[#5C3A21]/[0.1] pb-3">
                       <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
-                        MMDBCSI · Grade 12 Family College Plan
+                        MMDBCSI · Grade 12 Family Pathway &amp; Budget Plan
                       </p>
                       <p className="mt-1 text-xs text-[#433227]">
-                        Previous SHS Pathway: <strong>{studentTrack.toUpperCase()}</strong> · Home Origin:{' '}
+                        Previous SHS Pathway:{' '}
+                        <strong>{studentTrack.toUpperCase()}</strong> · Home Origin:{' '}
                         <strong>{sampleOriginLabel}</strong>
                       </p>
                     </div>
 
                     <div className="space-y-3">
-                      {summaryItems.map(({ program, school, branch, support, commute }, idx) => (
+                      {resolvedRows.map((row, idx) => (
                         <div
-                          key={program.id}
+                          key={row.entryId}
                           className="rounded-xl border border-[#5C3A21]/12 bg-[#FAF7F2]/60 p-3.5 text-xs"
                         >
-                          <p className="font-display text-sm font-bold text-[#231710]">
-                            {idx + 1}. {program.name}
-                          </p>
-                          {school && support && commute ? (
-                            <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2 text-[#433227]">
-                              <p>
-                                <strong>School:</strong> {school.name}
-                                {branch ? ` — ${branch.shortName}` : ''} ({school.sector})
-                              </p>
-                              <p>
-                                <strong>Tuition:</strong> {support.tuitionBadge}
-                              </p>
-                              <p>
-                                <strong>Commute:</strong> {commute.estimatedTime} ·{' '}
-                                {commute.studentFareRange} student fare
-                              </p>
-                              <p>
-                                <strong>Admissions:</strong> {support.applicationWindow}
-                              </p>
-                            </div>
-                          ) : (
-                            <p className="mt-1 text-[#5C4738]">
-                              {getProgramAvailabilitySummary(program)}
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <p className="font-display text-sm font-bold text-[#231710]">
+                              {idx + 1}. {row.title}
                             </p>
-                          )}
+                            <span className="font-semibold text-[#8A5300]">
+                              {row.pathwayType}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2 text-[#433227]">
+                            <p>
+                              <strong>Provider:</strong> {row.commuteTargetName} (
+                              {row.provinceCity})
+                            </p>
+                            <p>
+                              <strong>Tuition / Fees:</strong>{' '}
+                              {row.estimatedTuitionLabel}
+                            </p>
+                            <p>
+                              <strong>Commute (20 days):</strong>{' '}
+                              {row.commutePlan
+                                ? `${row.commutePlan.estimatedTime} · ${row.commutePlan.monthlyStudentFareRange}/mo`
+                                : 'Confirm route'}
+                            </p>
+                            <p className="font-semibold text-[#166534]">
+                              <strong>Monthly Out-of-Pocket:</strong>{' '}
+                              {row.monthlyBudgetLabel}
+                            </p>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -720,8 +974,8 @@ export function ShortlistModal({
               )}
             </div>
 
-            {savedPrograms.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-6 py-4">
+            {resolvedRows.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-5 py-4 sm:px-6">
                 <button
                   type="button"
                   onClick={onClearAll}
@@ -738,12 +992,18 @@ export function ShortlistModal({
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#166534]" aria-hidden="true" />
+                        <Check
+                          className="h-3.5 w-3.5 text-[#166534]"
+                          aria-hidden="true"
+                        />
                         <span>Copied Summary</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Copy
+                          className="h-3.5 w-3.5 text-[#8A5300]"
+                          aria-hidden="true"
+                        />
                         <span>Copy Summary</span>
                       </>
                     )}

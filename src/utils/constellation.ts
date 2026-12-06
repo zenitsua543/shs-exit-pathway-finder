@@ -672,11 +672,11 @@ export function getCategoryNodeItems(
       ];
     case 'careers':
       return [
-        { id: 'car-health', label: fil ? 'Kalusugan' : 'Allied Health', shortLabel: 'Health', hrefHash: '#/tracks/stem' },
-        { id: 'car-eng', label: fil ? 'Inhinyeriya at IT' : 'Engineering & IT', shortLabel: 'Eng/IT', hrefHash: '#/strands/stem' },
-        { id: 'car-biz', label: fil ? 'CPA at Negosyo' : 'CPA & Management', shortLabel: 'CPA/Biz', hrefHash: '#/strands/abm' },
-        { id: 'car-cul', label: fil ? 'Culinary at Cruise' : 'Culinary & Cruise', shortLabel: 'Culinary', hrefHash: '#/strands/he' },
-        { id: 'car-ed', label: fil ? 'Edukasyon at Batas' : 'Education & Law', shortLabel: 'Educ/Law', hrefHash: '#/strands/humss' },
+        { id: 'car-emp', label: fil ? 'Trabaho (Exit 3)' : 'Employment Hubs', shortLabel: 'Jobs', hrefHash: '#/work-business?exit=employment' },
+        { id: 'car-biz', label: fil ? 'Negosyo (Exit 4)' : 'Business & DTI', shortLabel: 'Business', hrefHash: '#/work-business?exit=entrepreneurship' },
+        { id: 'car-fab', label: 'FAB / Clark Zones', shortLabel: 'FAB/Clark', hrefHash: '#/work-business?exit=employment' },
+        { id: 'car-dict', label: 'Digital Jobs PH', shortLabel: 'Digital', hrefHash: '#/work-business?exit=employment' },
+        { id: 'car-grants', label: fil ? 'Puhunan at Grant' : 'Youth Grants', shortLabel: 'Grants', hrefHash: '#/work-business?exit=entrepreneurship' },
       ];
     case 'strand':
       return [

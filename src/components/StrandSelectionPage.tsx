@@ -54,6 +54,13 @@ const STRAND_ACCENT_STYLES: Record<
     taglineColor: 'text-[#166534]',
     hoverBorder: 'hover:border-[#15803D]',
   },
+  gas: {
+    topBar: 'bg-gradient-to-r from-[#5C3A21] via-[#8A5300] to-[#D99B00]',
+    stageWash: 'bg-[#F8F2E6]',
+    codeColor: 'text-[#5C3A21]',
+    taglineColor: 'text-[#8A5300]',
+    hoverBorder: 'hover:border-[#8A5300]',
+  },
   he: {
     topBar: 'bg-gradient-to-r from-[#B45309] via-[#F59E0B] to-[#9A4D08]',
     stageWash: 'bg-[#FAF1E3]',
@@ -68,12 +75,33 @@ const STRAND_ACCENT_STYLES: Record<
     taglineColor: 'text-[#1E40AF]',
     hoverBorder: 'hover:border-[#2563EB]',
   },
+  afa: {
+    topBar: 'bg-gradient-to-r from-[#15803D] via-[#65A30D] to-[#B45309]',
+    stageWash: 'bg-[#F3F6EC]',
+    codeColor: 'text-[#15803D]',
+    taglineColor: 'text-[#3F6212]',
+    hoverBorder: 'hover:border-[#4D7C0F]',
+  },
+  ia: {
+    topBar: 'bg-gradient-to-r from-[#9A3412] via-[#EA580C] to-[#5C3A21]',
+    stageWash: 'bg-[#F9EFE8]',
+    codeColor: 'text-[#9A3412]',
+    taglineColor: 'text-[#9A3412]',
+    hoverBorder: 'hover:border-[#C2410C]',
+  },
   sports: {
     topBar: 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#1E3A8A]',
     stageWash: 'bg-[#F7F0EA]',
     codeColor: 'text-[#991B1B]',
     taglineColor: 'text-[#991B1B]',
     hoverBorder: 'hover:border-[#B91C1C]',
+  },
+  'arts-design': {
+    topBar: 'bg-gradient-to-r from-[#6D28D9] via-[#DB2777] to-[#D97706]',
+    stageWash: 'bg-[#F7EFF8]',
+    codeColor: 'text-[#6D28D9]',
+    taglineColor: 'text-[#86198F]',
+    hoverBorder: 'hover:border-[#7C3AED]',
   },
 };
 
@@ -87,6 +115,10 @@ export function StrandSelectionPage({
   const fil = lang === 'fil';
 
   const visibleStrands = filterStrandsByFamily(familyFilter);
+  const totalStrands = filterStrandsByFamily('all').length;
+  const academicCount = filterStrandsByFamily('academic').length;
+  const tvlCount = filterStrandsByFamily('tvl').length;
+  const specializedCount = filterStrandsByFamily('specialized').length;
   const totalCourses = getAllPrograms().length;
   const totalTesda = TESDA_PROGRAMS.length;
 
@@ -95,10 +127,10 @@ export function StrandSelectionPage({
     label: string;
     count: number;
   }> = [
-    { id: 'all', label: fil ? 'Lahat' : 'All Strands', count: 6 },
-    { id: 'academic', label: 'Academic', count: 3 },
-    { id: 'tvl', label: 'TVL Track', count: 2 },
-    { id: 'sports', label: 'Sports', count: 1 },
+    { id: 'all', label: fil ? 'Lahat' : 'All Strands', count: totalStrands },
+    { id: 'academic', label: 'Academic', count: academicCount },
+    { id: 'tvl', label: 'TVL Track', count: tvlCount },
+    { id: 'specialized', label: fil ? 'Sports at Arts' : 'Sports & Arts', count: specializedCount },
   ];
 
   const getFamilyDisplayLabel = (strandId: StrandId) => {
@@ -109,7 +141,7 @@ export function StrandSelectionPage({
     if (family === 'tvl') {
       return 'TVL Specialization';
     }
-    return 'Sports Track';
+    return strandId === 'arts-design' ? 'Arts & Design Track' : 'Sports Track';
   };
 
   return (
@@ -209,10 +241,10 @@ export function StrandSelectionPage({
               </dt>
               <dd className="mt-0.5 flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:gap-1.5">
                 <span className="font-display text-xl font-extrabold text-[#F4B400] tabular-nums">
-                  06
+                  {String(totalStrands).padStart(2, '0')}
                 </span>
                 <span className="text-[11px] font-medium leading-tight text-[#F5E6D3]/85">
-                  ABM – Sports
+                  ABM – Arts &amp; TVL
                 </span>
               </dd>
             </div>
@@ -289,8 +321,8 @@ export function StrandSelectionPage({
 
         <p className="text-xs font-medium text-[#5C4738] tabular-nums">
           {fil
-            ? `Ipinapakita ang ${visibleStrands.length} strand · Piliin ang iyong Grade 12 strand`
-            : `Showing ${visibleStrands.length} of 6 pathways · Tap your Grade 12 strand`}
+            ? `Ipinapakita ang ${visibleStrands.length} sa ${totalStrands} strand · Piliin ang iyong Grade 12 strand`
+            : `Showing ${visibleStrands.length} of ${totalStrands} pathways · Tap your Grade 12 strand`}
         </p>
       </div>
 
@@ -395,8 +427,8 @@ export function StrandSelectionPage({
       <footer className="mt-8 flex flex-col gap-4 rounded-[22px] border border-[#5C3A21]/12 bg-[#FAF4E8] p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-3xl text-xs leading-relaxed text-[#5C4738]">
           {fil
-            ? 'Ito ang anim na piniling dating label: ang ABM, HUMSS, at STEM ay Academic strands; ang HE at ICT ay TVL specializations; at ang Sports ay hiwalay na track. Hindi kasama rito ang GAS at Arts & Design.'
-            : 'These six previous-curriculum pathways remain open for Grade 12 cohorts: ABM, HUMSS, and STEM are Academic strands; HE and ICT are TVL specializations; Sports is a separate track. GAS and Arts & Design are not represented in this directory.'}
+            ? 'Kasama rito ang lahat ng sampung dating SHS pathway: Academic (ABM, HUMSS, STEM, GAS), TVL (HE, ICT, AFA, IA), Sports Track, at Arts & Design Track para sa mga Grade 12 sa lumang curriculum.'
+            : 'All ten previous-curriculum pathways are available for Grade 12 cohorts: Academic strands (ABM, HUMSS, STEM, GAS), TVL specializations (HE, ICT, AFA, IA), Sports Track, and Arts & Design Track.'}
         </p>
 
         <button

@@ -1,4 +1,4 @@
-import type { Province, StrandId } from '../types/directory';
+import type { LadderizedTrackInfo, Province, StrandId } from '../types/directory';
 
 export interface TesdaCenter {
   id: string;
@@ -30,6 +30,7 @@ export interface TesdaQualification {
   centerIds: string[];
   eTesdaAvailable: boolean;
   assessmentNote: string;
+  ladderizedTrack?: LadderizedTrackInfo;
 }
 
 export interface TesdaScholarshipInfo {
@@ -324,7 +325,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Cookery NC II',
     level: 'NC II',
     sector: 'Tourism, Culinary & Hospitality',
-    alignedTracks: ['he', 'abm'],
+    alignedTracks: ['he', 'abm', 'gas'],
     durationHours: '316 hours',
     typicalDurationNote: '~7–8 weeks full-time',
     summary:
@@ -337,13 +338,19 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     centerIds: ['ptc-orion', 'gpsat-san-luis', 'pwu-bataan'],
     eTesdaAvailable: true,
     assessmentNote: 'Includes practical cooking & food-safety demonstration.',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'PWU-CDCEC Bataan · BPSU Culinary / BSHM Bridge',
+      creditNotes:
+        'Commercial kitchen competencies align with 1st-year BSHM / Culinary practical units at ladderized Bataan colleges.',
+    },
   },
   {
     id: 'tesda-bpp-nc2',
     title: 'Bread and Pastry Production NC II',
     level: 'NC II',
     sector: 'Tourism, Culinary & Hospitality',
-    alignedTracks: ['he', 'abm'],
+    alignedTracks: ['he', 'abm', 'arts-design'],
     durationHours: '141 hours',
     typicalDurationNote: '~3–4 weeks full-time',
     summary:
@@ -400,7 +407,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Computer Systems Servicing (CSS) NC II',
     level: 'NC II',
     sector: 'Information & Communications Technology',
-    alignedTracks: ['ict', 'stem'],
+    alignedTracks: ['ict', 'stem', 'gas', 'ia'],
     durationHours: '280 hours',
     typicalDurationNote: '~6–7 weeks full-time',
     summary:
@@ -413,13 +420,19 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     centerIds: ['rtc-mariveles', 'eastwoods', 'aclc-balanga', 'unc-bataan'],
     eTesdaAvailable: true,
     assessmentNote: 'Hands-on PC build, LAN crimping, and server configuration exam.',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'Eastwoods Colleges · ACLC Balanga · BPSU / PSU IT Evaluation',
+      creditNotes:
+        'CSS NC II hardware & networking skills bridge directly into 2-year Associate in Computer Technology (ACT) or BSIT/BSCS tracks.',
+    },
   },
   {
     id: 'tesda-vgd-nc3',
     title: 'Visual Graphic Design NC III',
     level: 'NC III',
     sector: 'Information & Communications Technology',
-    alignedTracks: ['ict', 'humss'],
+    alignedTracks: ['ict', 'humss', 'arts-design', 'gas'],
     durationHours: '501 hours',
     typicalDurationNote: '~10–12 weeks full-time',
     summary:
@@ -438,7 +451,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Electronic Products Assembly & Servicing (EPAS) NC II',
     level: 'NC II',
     sector: 'Electronics & Semiconductor',
-    alignedTracks: ['stem', 'ict'],
+    alignedTracks: ['stem', 'ict', 'ia'],
     durationHours: '260 hours',
     typicalDurationNote: '~6 weeks full-time',
     summary:
@@ -457,7 +470,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Electrical Installation & Maintenance (EIM) NC II',
     level: 'NC II',
     sector: 'Construction & Power Trades',
-    alignedTracks: ['stem'],
+    alignedTracks: ['stem', 'ia'],
     durationHours: '196 hours',
     typicalDurationNote: '~4–5 weeks full-time',
     summary:
@@ -470,13 +483,19 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     centerIds: ['rtc-mariveles', 'ptc-orion'],
     eTesdaAvailable: true,
     assessmentNote: 'Step-by-step roughing-in, wiring, and breaker testing exam.',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'TESDA RTC-Mariveles (PQF Level 5 Diploma → BS Eng. Tech)',
+      creditNotes:
+        'Entry credential that stacks cleanly into the 3-year Diploma in Electrical Engineering Technology and Industrial Tech degree bridges.',
+    },
   },
   {
     id: 'tesda-smaw-nc2',
     title: 'Shielded Metal Arc Welding (SMAW) NC II',
     level: 'NC II',
     sector: 'Metals & Engineering',
-    alignedTracks: ['stem'],
+    alignedTracks: ['stem', 'ia'],
     durationHours: '268 hours',
     typicalDurationNote: '~6 weeks full-time',
     summary:
@@ -495,7 +514,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'PV Systems Installation NC II (Solar Power)',
     level: 'NC II',
     sector: 'Green & Renewable Energy',
-    alignedTracks: ['stem', 'ict'],
+    alignedTracks: ['stem', 'ict', 'ia'],
     durationHours: '160 hours',
     typicalDurationNote: '~4 weeks full-time',
     summary:
@@ -514,7 +533,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Mechatronics Servicing NC II',
     level: 'NC II',
     sector: 'Automation & Manufacturing',
-    alignedTracks: ['stem', 'ict'],
+    alignedTracks: ['stem', 'ict', 'ia'],
     durationHours: '174 hours',
     typicalDurationNote: '~4 weeks full-time',
     summary:
@@ -533,7 +552,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Pipefitting (Metallic) NC II',
     level: 'NC II',
     sector: 'Construction & Industrial Trades',
-    alignedTracks: ['stem'],
+    alignedTracks: ['stem', 'ia'],
     durationHours: '202 hours',
     typicalDurationNote: '~5 weeks full-time',
     summary:
@@ -552,7 +571,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Barangay Health Services NC II',
     level: 'NC II',
     sector: 'Health & Community Care',
-    alignedTracks: ['stem', 'humss', 'sports'],
+    alignedTracks: ['stem', 'humss', 'sports', 'gas'],
     durationHours: '560 hours',
     typicalDurationNote: '~12–14 weeks incl. community immersion',
     summary:
@@ -584,13 +603,19 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     centerIds: ['pwu-bataan', 'unc-bataan'],
     eTesdaAvailable: true,
     assessmentNote: 'Ideal for ABM seniors wanting an employable credential right after Grade 12.',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'PWU-CDCEC Bataan · UNC-Bataan · BSA / BSAIS Bridging',
+      creditNotes:
+        'Bookkeeping NC III builds documented accounting ledger skills that support early BSBA Financial Management or BSAIS subject evaluation.',
+    },
   },
   {
     id: 'tesda-organic-agri-nc2',
     title: 'Organic Agriculture Production NC II',
     level: 'NC II',
     sector: 'Agriculture & Agribusiness',
-    alignedTracks: ['stem', 'abm', 'he'],
+    alignedTracks: ['stem', 'abm', 'he', 'afa'],
     durationHours: '232 hours',
     typicalDurationNote: '~5–6 weeks full-time',
     summary:
@@ -609,7 +634,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Driving NC II',
     level: 'NC II',
     sector: 'Automotive & Land Transport',
-    alignedTracks: ['he', 'sports', 'humss'],
+    alignedTracks: ['he', 'sports', 'humss', 'ia', 'afa'],
     durationHours: '118 hours',
     typicalDurationNote: '~3 weeks full-time',
     summary:
@@ -647,7 +672,7 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     title: 'Diploma in Electrical Engineering Technology (PQF Level 5)',
     level: 'Diploma / PQF 5',
     sector: 'Engineering Technology Diploma',
-    alignedTracks: ['stem', 'ict'],
+    alignedTracks: ['stem', 'ict', 'ia'],
     durationHours: '3-Year Dualized Diploma',
     typicalDurationNote: '6 semesters (campus + paid industry OJT)',
     summary:
@@ -660,6 +685,12 @@ export const TESDA_PROGRAMS: readonly TesdaQualification[] = [
     centerIds: ['rtc-mariveles'],
     eTesdaAvailable: false,
     assessmentNote: 'Potentially covered by Free TVET under RA 10931 at the state-run TESDA RTC-Mariveles, subject to learner eligibility, program registration, and available funds.',
+    ladderizedTrack: {
+      isLadderized: true,
+      partnerInstitution: 'BPSU · PUP · State Universities (PQF Level 5 & ETEEAP Bridge)',
+      creditNotes:
+        'Designed under PQF Level 5 to bridge technical diploma units + supervised industry OJT toward BS Engineering Technology / BSEE credit transfer.',
+    },
   },
 ];
 

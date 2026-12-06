@@ -186,6 +186,14 @@ export function AdmissionGuideModal({
                     Visit PEAC SHS VP Portal
                   </a>
                 </div>
+
+                <div className="mt-3 rounded-2xl border border-[#15803D]/25 bg-[#F0FDF4] p-3.5 text-xs leading-relaxed text-[#14532D]">
+                  <strong className="text-[#14532D]">
+                    Ladderized Education Program (TESDA NC II / PQF 5 → Bachelor’s Degree):
+                  </strong>{' '}
+                  Completed a TESDA NC II/III certificate or the 3-year Diploma in Electrical Engineering Technology first? Ask the admissions registrar at{' '}
+                  <strong>BPSU, PSU, MCC, PWU-CDCEC Bataan, or Eastwoods</strong> for official credit evaluation of matching technical units before enrolling in related BS degrees.
+                </div>
               </div>
 
               {/* Interactive Letter of Intent Builder */}

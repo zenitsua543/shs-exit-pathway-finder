@@ -10,7 +10,7 @@ const textFiles = import.meta.glob(
     '/package.json',
     '/tsconfig.json',
     '/vite.config.ts',
-    '/postcss.config.mjs',
+    '/server.ts',
     '/vercel.json',
     '/netlify.toml',
     '/metadata.json',
@@ -90,11 +90,6 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
   {
     zipPath: 'public/assets/fandom/zoltraak-core.png',
     fetchUrl: '/assets/fandom/zoltraak-core.png',
-  },
-  {
-    zipPath: 'public/assets/aistudio/PEAC_Philippines_Website_Research_1706d5cf.txt',
-    fetchUrl: '/assets/aistudio/PEAC_Philippines_Website_Research_1706d5cf.txt',
-    isText: true,
   },
 ];
 

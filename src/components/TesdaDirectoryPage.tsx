@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { SPRING } from '../utils/motion';
 import {
   Award,
+  Bookmark,
   BookOpen,
   Building2,
   Bus,
@@ -11,6 +12,7 @@ import {
   ExternalLink,
   FileCheck2,
   Globe,
+  GraduationCap,
   Laptop,
   MapPin,
   RotateCcw,
@@ -35,6 +37,8 @@ import { Breadcrumbs } from './Breadcrumbs';
 
 interface TesdaDirectoryPageProps {
   initialTrackId?: StrandId;
+  savedProgramIds?: readonly string[];
+  onToggleSaved?: (entryId: string) => void;
   onNavigate: (route: AppRoute) => void;
   onOpenCommute: (targetId: string) => void;
 }
@@ -45,6 +49,8 @@ const IOS_SPRING = SPRING.snappy;
 
 export function TesdaDirectoryPage({
   initialTrackId,
+  savedProgramIds = [],
+  onToggleSaved,
   onNavigate,
   onOpenCommute,
 }: TesdaDirectoryPageProps) {
@@ -321,6 +327,9 @@ export function TesdaDirectoryPage({
                   .filter((c): c is TesdaCenter => Boolean(c))
                   .filter((c) => !selectedProvince || c.province === selectedProvince);
 
+                const shortlistKey = `tesda:${course.id}`;
+                const isSaved = savedProgramIds.includes(shortlistKey);
+
                 return (
                   <article
                     key={course.id}
@@ -336,9 +345,20 @@ export function TesdaDirectoryPage({
                         <span className="uppercase tracking-[0.06em] text-[#8A5300]">
                           {course.level} · {course.sector}
                         </span>
-                        {course.eTesdaAvailable && (
-                          <span className="text-[#166534]">e-TESDA Theory</span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {course.ladderizedTrack?.isLadderized && (
+                            <span
+                              title={course.ladderizedTrack.creditNotes}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534]"
+                            >
+                              <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>Ladderized (Diploma → Degree)</span>
+                            </span>
+                          )}
+                          {course.eTesdaAvailable && (
+                            <span className="text-[#166534]">e-TESDA Theory</span>
+                          )}
+                        </div>
                       </div>
 
                       <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
@@ -364,6 +384,15 @@ export function TesdaDirectoryPage({
                         {course.summary}
                       </p>
 
+                      {course.ladderizedTrack?.isLadderized && (
+                        <div className="mt-3 rounded-xl border border-[#15803D]/20 bg-[#F0FDF4]/80 px-3 py-2 text-[11px] leading-relaxed text-[#14532D]">
+                          <p className="font-bold">
+                            LEP Bridge: {course.ladderizedTrack.partnerInstitution}
+                          </p>
+                          <p className="mt-0.5">{course.ladderizedTrack.creditNotes}</p>
+                        </div>
+                      )}
+
                       <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
                         <p className="font-semibold text-[#5C3A21]">
                           Jobs &amp; Next Step:
@@ -378,9 +407,29 @@ export function TesdaDirectoryPage({
                     </div>
 
                     <div className="mt-4 border-t border-[#5C3A21]/[0.08] pt-4">
-                      <p className="text-xs font-semibold text-[#756153]">
-                        Offered At (Tap for Commute &amp; Fare):
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#756153]">
+                          Offered At (Tap for Commute &amp; Fare):
+                        </p>
+                        {onToggleSaved && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleSaved(shortlistKey)}
+                            aria-pressed={isSaved}
+                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors ${
+                              isSaved
+                                ? 'border-[#3A2312] bg-[#5C3A21] text-white'
+                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-white'
+                            }`}
+                          >
+                            <Bookmark
+                              className={`h-3 w-3 ${isSaved ? 'fill-white' : 'text-[#8A5300]'}`}
+                              aria-hidden="true"
+                            />
+                            <span>{isSaved ? 'Saved' : '+ Save'}</span>
+                          </button>
+                        )}
+                      </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {centers.map((center) => (
                           <button

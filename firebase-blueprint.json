@@ -2,14 +2,20 @@
   "entities": {
     "StudentFeedback": {
       "title": "StudentFeedback",
-      "description": "Public Grade 12 student review and star rating persisted across sessions and devices.",
+      "description": "Authenticated Grade 12 student review and star rating persisted across sessions and devices without storing PII.",
       "type": "object",
       "properties": {
         "author": {
           "type": "string",
           "minLength": 1,
           "maxLength": 60,
-          "description": "Display name or alias of the reviewer."
+          "description": "Display name or alias chosen by the signed-in reviewer."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the authenticated author for anti-spoofing and moderation."
         },
         "sectionOrRole": {
           "type": "string",
@@ -30,7 +36,12 @@
         "status": {
           "type": "string",
           "enum": ["published"],
-          "description": "Publication state enforced by Firestore rules and client query."
+          "description": "Publication state enforced by Firestore rules and public query."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "enum": [2],
+          "description": "Schema version isolating newly authenticated v2 reviews from cleared v1 records."
         },
         "createdAt": {
           "type": "string",
@@ -40,10 +51,12 @@
       },
       "required": [
         "author",
+        "authorUid",
         "sectionOrRole",
         "rating",
         "comment",
         "status",
+        "schemaVersion",
         "createdAt"
       ]
     }
@@ -53,7 +66,7 @@
       "schema": {
         "$ref": "#/entities/StudentFeedback"
       },
-      "description": "Collection storing moderated public reviews visible to all visitors across devices and Vercel deployments."
+      "description": "Collection storing authenticated, moderated v2 student reviews and admin moderation access."
     }
   }
 }

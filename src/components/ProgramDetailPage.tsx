@@ -152,6 +152,15 @@ function OfferingList({
                       </button>
                     </h4>
                   </div>
+                  {item.institution.ladderizedTrack?.isLadderized && (
+                    <span
+                      title={item.institution.ladderizedTrack.creditNotes}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534] shrink-0"
+                    >
+                      <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Ladderized (Diploma → Degree)</span>
+                    </span>
+                  )}
                 </div>
 
                 <div className="mt-3 rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs text-[#433227]">
@@ -343,6 +352,9 @@ export function ProgramDetailPage({
   const freeTuitionCount = [...grouped.bataan, ...grouped.pampanga].filter(
     (item) => getInstitutionSupportProfile(item.institution, program).isFreeTuitionEligible,
   ).length;
+  const ladderizedPartners = [...grouped.bataan, ...grouped.pampanga].filter(
+    (item) => item.institution.ladderizedTrack?.isLadderized,
+  );
 
   return (
     <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
@@ -601,6 +613,33 @@ export function ProgramDetailPage({
               </div>
             </div>
           </div>
+
+          {ladderizedPartners.length > 0 && (
+            <div className="rounded-[24px] border-[1.5px] border-[#15803D]/25 bg-[#F0FDF4]/85 p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="h-5 w-5 text-[#166534]" aria-hidden="true" />
+                <h3 className="font-display text-base font-bold text-[#14532D]">
+                  {lang === 'fil'
+                    ? 'Ladderized Pathway (NC II / Diploma → Degree)'
+                    : 'Ladderized Pathway (TESDA NC II / Diploma → Degree)'}
+                </h3>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[#14532D]">
+                {lang === 'fil'
+                  ? 'Maaari kang magsimula sa TESDA NC II/III o PQF Level 5 Diploma at magtanong sa registrar ng mga partner school (tulad ng '
+                  : 'You can earn a TESDA NC II/III or PQF Level 5 Diploma first, earn early skills or part-time income, and ask the registrar at partner schools (such as '}
+                <strong>
+                  {ladderizedPartners
+                    .slice(0, 3)
+                    .map((p) => p.institution.name.split(' (')[0])
+                    .join(', ')}
+                </strong>
+                {lang === 'fil'
+                  ? ') para sa credit evaluation patungong Bachelor’s degree.'
+                  : ') for official subject-credit evaluation into this Bachelor’s degree.'}
+              </p>
+            </div>
+          )}
 
           {/* Grade 12 Next-Step Checklist + Admission Letter Trigger */}
           <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
