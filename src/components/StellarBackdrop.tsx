@@ -11,12 +11,20 @@ export function StellarBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       style={{
-        // Warm espresso-to-parchment fallback gradient underneath the cached 60fps PNG sky layer
+        // Smooth espresso night sky dissolving into the warm parchment background
         backgroundImage:
-          'linear-gradient(180deg, #180E07 0px, #29170C 260px, #412614 640px, #684124 880px, rgba(223, 203, 176, 0.85) 1080px, rgba(245, 237, 224, 0) 1240px, rgba(245, 237, 224, 0) 100%)',
+          'linear-gradient(180deg, #180E07 0px, #26160B 280px, #3A2213 560px, #58371E 780px, rgba(246, 238, 224, 0) 1040px)',
       }}
     >
-      <div className="relative h-[1040px] w-full overflow-hidden">
+      <div
+        className="relative h-[1040px] w-full overflow-hidden"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to bottom, black 0%, black 580px, rgba(0, 0, 0, 0.45) 820px, transparent 1040px)',
+          maskImage:
+            'linear-gradient(to bottom, black 0%, black 580px, rgba(0, 0, 0, 0.45) 820px, transparent 1040px)',
+        }}
+      >
         {skyBackdropPng && (
           <img
             src={skyBackdropPng}

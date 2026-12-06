@@ -1,7 +1,28 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useReducedMotion,
+} from 'motion/react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  GraduationCap,
+  Landmark,
+  Wrench,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getAllPrograms } from '../utils/directory';
+import { TESDA_PROGRAMS } from '../data/tesda';
 import { getHeroCenterDepthPng } from '../utils/heroBackdropPng';
+import { GojoGlassesIcon } from './FandomMotifs';
 import {
   CONSTELLATION_CATEGORY_IDS,
   EMBLEM_CENTER,
@@ -22,6 +43,45 @@ import {
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
+
+const careerPathCount = new Set(
+  TESDA_PROGRAMS.flatMap((program) => program.careerPaths),
+).size;
+
+function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const reduceMotion = useReducedMotion();
+  const prevValueRef = useRef(0);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (!inView || reduceMotion) {
+      node.textContent = String(value);
+      prevValueRef.current = value;
+      return;
+    }
+    const startVal = prevValueRef.current;
+    const controls = animate(startVal, value, {
+      duration: 0.4,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => {
+        node.textContent = String(Math.round(latest));
+      },
+      onComplete: () => {
+        prevValueRef.current = value;
+      },
+    });
+    return () => controls.stop();
+  }, [inView, reduceMotion, value]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {value}
+    </span>
+  );
+}
 
 const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
@@ -51,6 +111,18 @@ const HEXAGRAM_EDGES: readonly [number, number][] = [
   [3, 5],
   [4, 0],
   [5, 1],
+];
+
+/** Orbiting Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate") */
+const FATE_PARTICLES = [
+  { radius: 52, speed: 0.42, phase: 0.1, size: 2.2, color: '#FFFBEB' },
+  { radius: 68, speed: -0.32, phase: 0.8, size: 2.6, color: '#FACC15' },
+  { radius: 86, speed: 0.25, phase: 1.7, size: 2.0, color: '#FDE68A' },
+  { radius: 104, speed: -0.22, phase: 2.4, size: 2.9, color: '#FFFBEB' },
+  { radius: 120, speed: 0.28, phase: 3.1, size: 2.3, color: '#F59E0B' },
+  { radius: 136, speed: -0.18, phase: 4.2, size: 2.5, color: '#FACC15' },
+  { radius: 76, speed: 0.35, phase: 5.0, size: 1.9, color: '#FEF08A' },
+  { radius: 98, speed: -0.29, phase: 5.8, size: 2.4, color: '#FFF8EE' },
 ];
 
 const ATOM_ELLIPSES = [
@@ -117,18 +189,81 @@ function buildBezelTicksPaths(cx: number, cy: number): { majorPath: string; mino
 
 const BEZEL_TICKS = buildBezelTicksPaths(CX, CY);
 
+const courseProfileCount = getAllPrograms().length;
+const tesdaQualificationCount = TESDA_PROGRAMS.length;
+
 interface CategoryStation {
   id: ConstellationCategoryId;
   shortLabel: string;
+  title: string;
+  count: number;
+  unit: string;
+  summary: string;
+  hrefHash: string;
+  Icon: LucideIcon;
 }
 
 const STATIONS: readonly CategoryStation[] = [
-  { id: 'academic', shortLabel: 'Academic' },
-  { id: 'techpro', shortLabel: 'TechPro' },
-  { id: 'college', shortLabel: 'College' },
-  { id: 'tesda', shortLabel: 'TESDA' },
-  { id: 'careers', shortLabel: 'Careers' },
-  { id: 'strand', shortLabel: 'Strand' },
+  {
+    id: 'academic',
+    shortLabel: 'Academic',
+    title: 'Academic Track',
+    count: 5,
+    unit: 'Elective Clusters',
+    summary: 'University-prep clusters spanning STEM, Business, Arts & Humanities.',
+    hrefHash: '#/tracks',
+    Icon: BookOpen,
+  },
+  {
+    id: 'techpro',
+    shortLabel: 'TechPro',
+    title: 'TechPro Track',
+    count: 10,
+    unit: 'Elective Clusters',
+    summary: 'Hands-on ICT, hospitality, health, and trades tied to college or TESDA.',
+    hrefHash: '#/tracks/techpro',
+    Icon: Wrench,
+  },
+  {
+    id: 'college',
+    shortLabel: 'College',
+    title: 'College Courses',
+    count: courseProfileCount,
+    unit: 'Course Profiles',
+    summary: 'Local Bataan & Pampanga degrees with tuition and PRC board info.',
+    hrefHash: '#/universities',
+    Icon: Landmark,
+  },
+  {
+    id: 'tesda',
+    shortLabel: 'TESDA',
+    title: 'TESDA Skills',
+    count: tesdaQualificationCount,
+    unit: 'Qualifications',
+    summary: 'TESDA National Certificate II & III programs across Bataan & Pampanga.',
+    hrefHash: '#/tesda',
+    Icon: GraduationCap,
+  },
+  {
+    id: 'careers',
+    shortLabel: 'Careers',
+    title: 'Work & Biz Hubs',
+    count: careerPathCount,
+    unit: 'Work & Biz Hubs',
+    summary: 'Jobs at AFAB/Clark plus DTI, DA & DOST youth startup grants.',
+    hrefHash: '#/work-business',
+    Icon: Briefcase,
+  },
+  {
+    id: 'strand',
+    shortLabel: 'Strand',
+    title: 'Previous SHS Strands',
+    count: 10,
+    unit: 'Classic Strands',
+    summary: 'ABM, HUMSS, STEM, GAS, TVL-HE, TVL-ICT, AFA, IA, Sports & Arts.',
+    hrefHash: '#/strands',
+    Icon: Compass,
+  },
 ];
 
 export function HeroInfographic({
@@ -192,10 +327,11 @@ export function HeroInfographic({
   const hubDashRef = useRef<SVGGElement>(null);
   const hubMinorStarRef = useRef<SVGGElement>(null);
 
-  // Atom dots & ribbon particles
+  // Atom dots, ribbon particles & fate sparks
   const atomDotARefs = useRef<(SVGCircleElement | null)[]>([]);
   const atomDotBRefs = useRef<(SVGCircleElement | null)[]>([]);
   const ribbonParticleRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const fateParticleRefs = useRef<(SVGGElement | null)[]>([]);
 
   // Six main constellation stars, lines, particles
   const spokeRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -252,6 +388,7 @@ export function HeroInfographic({
   });
 
   const activeStation = stations[activeIndex];
+  const ActiveIcon = activeStation.Icon;
 
   const selectCategory = (index: number, fromUserInteraction: boolean) => {
     const safeIdx = ((index % stations.length) + stations.length) % stations.length;
@@ -275,6 +412,10 @@ export function HeroInfographic({
       state.pauseAutoUntil = now + 6000;
       state.lastAutoStepAt = now;
     }
+  };
+
+  const handleStep = (delta: -1 | 1) => {
+    selectCategory(activeIndex + delta, true);
   };
 
   // Visibility & IntersectionObserver pause guard
@@ -418,6 +559,23 @@ export function HeroInfographic({
           refEl.setAttribute('cy', pos.y.toFixed(2));
           refEl.setAttribute('opacity', (fadeSine01(phase) * (p === 0 ? 0.92 : 0.72)).toFixed(3));
         }
+      }
+
+      // Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate")
+      for (let f = 0; f < FATE_PARTICLES.length; f += 1) {
+        const el = fateParticleRefs.current[f];
+        if (!el) continue;
+        if (reduceMotion) {
+          el.setAttribute('opacity', '0');
+          continue;
+        }
+        const fp = FATE_PARTICLES[f];
+        const theta = tSec * fp.speed + fp.phase;
+        const fx = CX + fp.radius * Math.cos(theta);
+        const fy = CY + fp.radius * Math.sin(theta);
+        const pulse = 0.55 + 0.45 * Math.sin(tSec * 2.8 + fp.phase * 3);
+        el.setAttribute('transform', `translate(${fx.toFixed(2)}, ${fy.toFixed(2)})`);
+        el.setAttribute('opacity', pulse.toFixed(3));
       }
 
       // Compute 6 faceted main star positions + smooth scale highlights
@@ -871,7 +1029,7 @@ export function HeroInfographic({
       <figure className="relative z-10 m-0 -mt-1 -mb-4 flex w-full flex-col items-center justify-center overflow-visible sm:-mt-2 sm:-mb-7">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
-        <div className="relative z-10 w-full max-w-[285px] sm:max-w-[372px] lg:max-w-[404px]">
+        <div className="relative z-10 w-full max-w-[260px] sm:max-w-[356px] lg:max-w-[388px]">
           {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited PNG, 60fps) */}
           <img
             src="/assets/fandom/zoltraak-outer.png"
@@ -1186,6 +1344,29 @@ export function HeroInfographic({
                   strokeDasharray="4 4"
                 />
               </g>
+            </g>
+
+            {/* Orbiting Destiny Fate Sparks / Embers ("deciding your fate") */}
+            <g aria-hidden="true" pointerEvents="none">
+              {FATE_PARTICLES.map((fp, fIdx) => (
+                <g
+                  key={`fate-${fIdx}`}
+                  ref={(el) => {
+                    fateParticleRefs.current[fIdx] = el;
+                  }}
+                  transform={`translate(${CX}, ${CY})`}
+                  opacity="0.8"
+                >
+                  <circle cx="0" cy="0" r={fp.size * 2.2} fill={fp.color} fillOpacity="0.22" />
+                  <circle cx="0" cy="0" r={fp.size} fill={fp.color} />
+                  <path
+                    d={`M 0 -${(fp.size * 1.8).toFixed(1)} L 0 ${(fp.size * 1.8).toFixed(1)} M -${(fp.size * 1.8).toFixed(1)} 0 L ${(fp.size * 1.8).toFixed(1)} 0`}
+                    stroke="#FFFFFF"
+                    strokeWidth="0.65"
+                    strokeLinecap="round"
+                  />
+                </g>
+              ))}
             </g>
 
             {/* Constellation Hexagram Lines & Spokes + Traveling Particles */}

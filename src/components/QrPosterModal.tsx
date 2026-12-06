@@ -26,9 +26,28 @@ export function QrPosterSheet({
   targetUrl,
   tagline,
   qrDataUrl,
+  posterMode = 'official',
   forPrint = false,
-}: QrPosterDesignProps & { forPrint?: boolean }) {
+}: QrPosterDesignProps & { posterMode?: 'official' | 'custom'; forPrint?: boolean }) {
   const courseCount = getAllPrograms().length;
+
+  if (posterMode === 'official') {
+    return (
+      <div
+        className={`overflow-hidden bg-white text-[#231710] ${
+          forPrint
+            ? 'mx-auto max-w-[740px] border-2 border-[#5C3A21] rounded-none shadow-none'
+            : 'rounded-[22px] border-2 border-[#5C3A21] shadow-[0_18px_42px_-18px_rgba(35,23,16,0.22)]'
+        }`}
+      >
+        <img
+          src="/assets/aistudio/print-poster-qr_11ac49b3.png"
+          alt="SHS Exit MMDBCSI Official School Poster"
+          className="mx-auto block h-auto w-full object-contain bg-white"
+        />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -330,6 +349,7 @@ export function QrPosterModal({
   onChangeTagline,
   onPrintPoster,
 }: QrPosterModalProps) {
+  const [posterMode, setPosterMode] = useState<'official' | 'custom'>('official');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [pngDownloading, setPngDownloading] = useState(false);
   const [pngSaved, setPngSaved] = useState(false);
@@ -365,6 +385,18 @@ export function QrPosterModal({
   }, [isOpen, onClose]);
 
   const handleDownloadPng = async () => {
+    if (posterMode === 'official') {
+      const link = document.createElement('a');
+      link.href = '/assets/aistudio/print-poster-qr_11ac49b3.png';
+      link.download = 'shs-exit-mmdbcsi-official-poster.png';
+      document.body.appendChild(link);
+      link.click();
+      window.setTimeout(() => link.remove(), 300);
+      setPngSaved(true);
+      window.setTimeout(() => setPngSaved(false), 2600);
+      return;
+    }
+
     setPngDownloading(true);
     try {
       const dataUrl = await generateA4WhiteBannerPng(
@@ -446,58 +478,87 @@ export function QrPosterModal({
 
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-              {/* Customization Controls */}
-              <div className="mb-5 grid gap-3 rounded-2xl border border-[#5C3A21]/12 bg-[#FFFDF9] p-4 sm:grid-cols-12">
-                <div className="sm:col-span-6">
-                  <label
-                    htmlFor="qr-target-url"
-                    className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
-                  >
-                    Website Link to Encode in QR
-                  </label>
-                  <input
-                    id="qr-target-url"
-                    type="url"
-                    value={targetUrl}
-                    onChange={(e) => onChangeTargetUrl(e.target.value)}
-                    placeholder="https://your-website.vercel.app/"
-                    className="mt-1 w-full rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-2 font-mono text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
-                  />
-                </div>
-                <div className="sm:col-span-5">
-                  <label
-                    htmlFor="qr-banner-tagline"
-                    className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
-                  >
-                    Poster Headline Callout
-                  </label>
-                  <input
-                    id="qr-banner-tagline"
-                    type="text"
-                    maxLength={85}
-                    value={tagline}
-                    onChange={(e) => onChangeTagline(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-2 text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
-                  />
-                </div>
-                <div className="flex items-end sm:col-span-1">
-                  <button
-                    type="button"
-                    onClick={resetDefaults}
-                    title="Reset to default website URL and headline"
-                    aria-label="Reset poster URL and headline"
-                    className="flex h-[36px] w-full items-center justify-center rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] text-[#5C3A21] hover:bg-[#FEF7E0]"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+              {/* Poster Mode Switcher Tabs */}
+              <div className="mb-4 flex items-center gap-1.5 rounded-2xl border border-[#5C3A21]/15 bg-[#FFFDF9] p-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPosterMode('official')}
+                  className={`flex-1 rounded-xl py-2 px-3 text-xs font-bold transition-all ${
+                    posterMode === 'official'
+                      ? 'bg-[#F4B400] text-[#231710] shadow-sm'
+                      : 'text-[#5C3A21] hover:bg-[#FAF4E8]'
+                  }`}
+                >
+                  Official School Poster (Recommended)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPosterMode('custom')}
+                  className={`flex-1 rounded-xl py-2 px-3 text-xs font-bold transition-all ${
+                    posterMode === 'custom'
+                      ? 'bg-[#F4B400] text-[#231710] shadow-sm'
+                      : 'text-[#5C3A21] hover:bg-[#FAF4E8]'
+                  }`}
+                >
+                  Custom Printable QR (Editable URL)
+                </button>
               </div>
 
-              {/* Live A4 White Poster Preview */}
+              {/* Customization Controls (shown in custom mode) */}
+              {posterMode === 'custom' && (
+                <div className="mb-5 grid gap-3 rounded-2xl border border-[#5C3A21]/12 bg-[#FFFDF9] p-4 sm:grid-cols-12">
+                  <div className="sm:col-span-6">
+                    <label
+                      htmlFor="qr-target-url"
+                      className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
+                    >
+                      Website Link to Encode in QR
+                    </label>
+                    <input
+                      id="qr-target-url"
+                      type="url"
+                      value={targetUrl}
+                      onChange={(e) => onChangeTargetUrl(e.target.value)}
+                      placeholder="https://your-website.vercel.app/"
+                      className="mt-1 w-full rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-2 font-mono text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <label
+                      htmlFor="qr-banner-tagline"
+                      className="block text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]"
+                    >
+                      Poster Headline Callout
+                    </label>
+                    <input
+                      id="qr-banner-tagline"
+                      type="text"
+                      maxLength={85}
+                      value={tagline}
+                      onChange={(e) => onChangeTagline(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-2 text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex items-end sm:col-span-1">
+                    <button
+                      type="button"
+                      onClick={resetDefaults}
+                      title="Reset to default website URL and headline"
+                      aria-label="Reset poster URL and headline"
+                      className="flex h-[36px] w-full items-center justify-center rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] text-[#5C3A21] hover:bg-[#FEF7E0]"
+                    >
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Live A4 Poster Preview */}
               <QrPosterSheet
                 targetUrl={targetUrl}
                 tagline={tagline}
                 qrDataUrl={qrDataUrl}
+                posterMode={posterMode}
               />
             </div>
 
@@ -516,12 +577,18 @@ export function QrPosterModal({
                   {pngSaved ? (
                     <>
                       <Check className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
-                      <span>A4 Poster PNG Saved!</span>
+                      <span>{posterMode === 'official' ? 'Official Poster PNG Saved!' : 'A4 Poster PNG Saved!'}</span>
                     </>
                   ) : (
                     <>
                       <Download className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
-                      <span>{pngDownloading ? 'Rendering PNG...' : 'Download A4 PNG'}</span>
+                      <span>
+                        {pngDownloading
+                          ? 'Rendering PNG...'
+                          : posterMode === 'official'
+                            ? 'Download Official Poster PNG'
+                            : 'Download A4 PNG'}
+                      </span>
                     </>
                   )}
                 </button>

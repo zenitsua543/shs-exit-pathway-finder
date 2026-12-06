@@ -420,10 +420,6 @@ export function HomePage({
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-4 top-1.5 h-px bg-[#FFFDF9]/50"
-                    />
-                    <span
-                      aria-hidden="true"
                       className="pointer-events-none absolute -right-2 -top-2 h-5 w-5 rotate-45 bg-[#231710]/12"
                     />
 

@@ -884,30 +884,174 @@ export function JoestarBirthmarkIcon({ muted = false, ...props }: SvgMotifProps)
   );
 }
 
-/** JoJo's Bizarre Adventure — Golden Stand Arrow with Scarab Jewel */
+/** JoJo's Bizarre Adventure — Canonical Part 5 Stand Arrow (Heart Cutout, Filigree, Dual Torus Rings, Splintered Wood Shaft) */
 export function StandArrowIcon({ muted = false, ...props }: SvgMotifProps) {
+  const uid = useId().replace(/:/g, '');
+  const goldGradId = `stand-arrow-gold-${uid}`;
+  const bevelGradId = `stand-arrow-bevel-${uid}`;
+  const woodGradId = `stand-arrow-wood-${uid}`;
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      <g transform="rotate(-38 18 18)">
-        <line x1="18" y1="22.5" x2="18" y2="33" stroke={muted ? 'currentColor' : '#78350F'} strokeWidth="2.4" strokeLinecap="round" />
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" {...props}>
+      <defs>
+        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="35%" stopColor="#FACC15" />
+          <stop offset="70%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+        <linearGradient id={bevelGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#78350F" />
+        </linearGradient>
+        <linearGradient id={woodGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#78350F" />
+          <stop offset="45%" stopColor="#542B10" />
+          <stop offset="100%" stopColor="#2E1508" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(24, 24) rotate(-38) scale(0.64) translate(-38, -16)">
+        {/* Splintered Hardwood Shaft */}
         <path
-          d="M 18 3.2 L 26.8 16.5 L 22.8 18.2 L 24 23 L 18 20.6 L 12 23 L 13.2 18.2 L 9.2 16.5 Z"
-          fill={muted ? 'currentColor' : '#F4B400'}
-          fillOpacity={muted ? 0.3 : 1}
-          stroke={muted ? 'currentColor' : '#78350F'}
-          strokeWidth="1.3"
+          d="M 42 13 H 70 L 73 15 L 68 16.5 L 75 18 L 71 19.5 H 42 Z"
+          fill={muted ? 'currentColor' : `url(#${woodGradId})`}
+          stroke={muted ? 'currentColor' : '#271206'}
+          strokeWidth="0.85"
           strokeLinejoin="round"
         />
-        <ellipse
-          cx="18"
-          cy="14.6"
-          rx="2.3"
-          ry="3.2"
-          fill={muted ? 'currentColor' : '#0EA5E9'}
-          stroke={muted ? 'currentColor' : '#1E293B'}
-          strokeWidth="1"
+        {/* Gold Shaft Ferrule Band */}
+        <rect
+          x="41.5"
+          y="12.6"
+          width="2.5"
+          height="7.2"
+          rx="0.5"
+          fill={muted ? 'currentColor' : '#D97706'}
+          stroke={muted ? 'currentColor' : '#78350F'}
+          strokeWidth="0.6"
         />
+        {/* Large Golden Torus Ring */}
+        <ellipse
+          cx="40.5"
+          cy="16.2"
+          rx="1.6"
+          ry="4.8"
+          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
+          stroke={muted ? 'currentColor' : '#78350F'}
+          strokeWidth="0.75"
+        />
+        {/* Golden Neck Collar */}
+        <rect
+          x="33.8"
+          y="13.6"
+          width="6.8"
+          height="5.2"
+          fill={muted ? 'currentColor' : '#FEF08A'}
+          stroke={muted ? 'currentColor' : '#92400E'}
+          strokeWidth="0.6"
+        />
+        {/* Small Golden Torus Ring */}
+        <ellipse
+          cx="33.5"
+          cy="16.2"
+          rx="1.2"
+          ry="3.6"
+          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
+          stroke={muted ? 'currentColor' : '#78350F'}
+          strokeWidth="0.75"
+        />
+        {/* Fluted Pyramidal Transition Socket */}
+        <path
+          d="M 27 12.4 L 32.5 13.6 V 18.8 L 27 20 Z"
+          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
+          stroke={muted ? 'currentColor' : '#78350F'}
+          strokeWidth="0.8"
+          strokeLinejoin="round"
+        />
+        <line x1="27" y1="16.2" x2="32.5" y2="16.2" stroke={muted ? 'currentColor' : '#78350F'} strokeWidth="0.7" />
+
+        {/* Outer Dark Gold Beveled Blade Edge */}
+        <path
+          d="M 4 16.2 L 29 2 C 26 6 23 8 20 10 L 22 7 L 17 11.5 L 6 16.2 L 17 20.9 L 22 25.4 L 20 22.4 C 23 24.4 26 26.4 29 30.4 Z"
+          fill={muted ? 'currentColor' : `url(#${bevelGradId})`}
+          stroke={muted ? 'currentColor' : '#451A03'}
+          strokeWidth="0.75"
+          strokeLinejoin="round"
+        />
+
+        {/* Main Golden Arrowhead Body with Recurved Barbs */}
+        <path
+          d="M 5 16.2 L 28 3.5 C 25.5 8 22 9.5 18 10 C 23.5 10.5 27 13.2 27 16.2 C 27 19.2 23.5 21.9 18 22.4 C 22 22.9 25.5 24.4 28 28.9 Z"
+          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
+          stroke={muted ? 'currentColor' : '#78350F'}
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+
+        {/* Canonical Heart Cutout Near Tip */}
+        <path
+          d="M 8.2 16.2 C 9.5 14.8 11.8 13.8 13.6 14.6 C 14.8 15.1 15 16.2 14.2 16.2 C 15 16.2 14.8 17.3 13.6 17.8 C 11.8 18.6 9.5 17.6 8.2 16.2 Z"
+          fill={muted ? '#1E293B' : '#180E07'}
+          stroke={muted ? 'currentColor' : '#451A03'}
+          strokeWidth="0.75"
+          strokeLinejoin="round"
+        />
+
+        {/* Center Split Seam Line & Pierced Eyelet Rivet */}
+        <line x1="14.2" y1="16.2" x2="27" y2="16.2" stroke={muted ? 'currentColor' : '#451A03'} strokeWidth="0.85" />
+        <circle cx="17.6" cy="16.2" r="1.1" fill={muted ? '#1E293B' : '#180E07'} stroke={muted ? 'currentColor' : '#451A03'} strokeWidth="0.6" />
+
+        {/* Intricate Filigree Vine Scrollwork Engravings on Gold Wings */}
+        {!muted && (
+          <g stroke="#92400E" strokeWidth="0.65" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85">
+            {/* Upper Wing Vine */}
+            <path d="M 16 13.5 C 18 11.5 20.5 11 23 12 C 21.5 13 19 12.8 17.5 14" />
+            <path d="M 19 11.5 C 20.5 9.5 23 8.5 24.5 9" />
+            {/* Lower Wing Vine */}
+            <path d="M 16 18.9 C 18 20.9 20.5 21.4 23 20.4 C 21.5 19.4 19 19.6 17.5 18.4" />
+            <path d="M 19 20.9 C 20.5 22.9 23 23.9 24.5 23.4" />
+          </g>
+        )}
       </g>
+    </svg>
+  );
+}
+
+/** One Piece — Sanji Chef Swirl Eyebrow & Black Leg Flame Motif */
+export function SanjiChefIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Black Shoe & Orange Flame */}
+      <path d="M 10 28 C 12 24 18 22 24 24 C 28 25.5 30 29 28 32 C 24 33 14 33 10 28 Z" fill={muted ? 'currentColor' : '#18181B'} stroke={muted ? 'currentColor' : '#09090B'} strokeWidth="1.2" />
+      <path d="M 18 23 C 21 17 19 11 26 6 C 23 12 25 17 21 21 Z" fill={muted ? 'currentColor' : '#F97316'} stroke={muted ? 'currentColor' : '#C2410C'} strokeWidth="1.1" strokeLinejoin="round" />
+      {/* Sanji Spiral Eyebrow */}
+      <path
+        d="M 13 14 C 15 11 19 11 20 14 C 21 17 16 19 14 16 C 13 14.5 14.5 13.5 15.5 14"
+        stroke={muted ? 'currentColor' : '#F4B400'}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Attack on Titan — Wings of Freedom (Survey Corps) Clean Emblem */
+export function AotWingsIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Shield Outline */}
+      <path
+        d="M 18 4 L 30 7.5 V 19 C 30 26 24 31.5 18 34 C 12 31.5 6 26 6 19 V 7.5 Z"
+        fill={muted ? 'currentColor' : '#94A3B8'}
+        fillOpacity={muted ? 0.2 : 0.85}
+        stroke={muted ? 'currentColor' : '#1E293B'}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M 18 4 V 34 M 6 17.5 H 30" stroke={muted ? 'currentColor' : '#1E293B'} strokeWidth="1.2" />
+      {/* Left Blue Wing Feather Cluster */}
+      <path d="M 17 9 C 13 12 8 16 7 21 C 11 20 14 17 17 13 Z" fill={muted ? 'currentColor' : '#1E3A8A'} stroke={muted ? 'currentColor' : '#0F172A'} strokeWidth="1.1" />
+      {/* Right White Wing Feather Cluster */}
+      <path d="M 19 9 C 23 12 28 16 29 21 C 25 20 22 17 19 13 Z" fill={muted ? 'currentColor' : '#FFFFFF'} stroke={muted ? 'currentColor' : '#1E293B'} strokeWidth="1.1" />
     </svg>
   );
 }

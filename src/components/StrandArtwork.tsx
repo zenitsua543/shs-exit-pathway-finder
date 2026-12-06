@@ -1,6 +1,37 @@
 import { useId } from 'react';
 import type { StrandId } from '../types/directory';
 
+function InlineAotWings({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <path d="M 18 4 L 30 7.5 V 19 C 30 26 24 31.5 18 34 C 12 31.5 6 26 6 19 V 7.5 Z" fill="#94A3B8" fillOpacity="0.85" stroke="#1E293B" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M 18 4 V 34 M 6 17.5 H 30" stroke="#1E293B" strokeWidth="1.2" />
+      <path d="M 17 9 C 13 12 8 16 7 21 C 11 20 14 17 17 13 Z" fill="#1E3A8A" stroke="#0F172A" strokeWidth="1.1" />
+      <path d="M 19 9 C 23 12 28 16 29 21 C 25 20 22 17 19 13 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.1" />
+    </g>
+  );
+}
+
+function InlineSanjiChef({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <path d="M 10 28 C 12 24 18 22 24 24 C 28 25.5 30 29 28 32 C 24 33 14 33 10 28 Z" fill="#18181B" stroke="#09090B" strokeWidth="1.2" />
+      <path d="M 18 23 C 21 17 19 11 26 6 C 23 12 25 17 21 21 Z" fill="#F97316" stroke="#C2410C" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M 13 14 C 15 11 19 11 20 14 C 21 17 16 19 14 16 C 13 14.5 14.5 13.5 15.5 14" stroke="#F4B400" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function InlineDrStoneFlask({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <path d="M 14 5 H 22 M 16 5 V 11 L 8 27 C 7 29 9 31 12 31 H 24 C 27 31 29 29 28 27 L 20 11 V 5" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M 9.5 26 C 12 24 24 24 26.5 26 C 27.5 28 25 29 18 29 C 11 29 8.5 28 9.5 26 Z" fill="#22C55E" fillOpacity="0.9" />
+      <text x="18" y="20" fill="#0F172A" fontSize="6.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">E=mc²</text>
+    </g>
+  );
+}
+
 function InlineBlueMoonWeed({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   const uid = useId().replace(/:/g, '');
   const gradId = `inline-bmw-${uid}`;
@@ -267,12 +298,72 @@ function InlineJoestarBirthmark({ x, y, rotate = 0, scale = 1 }: { x: number; y:
 }
 
 function InlineStandArrow({ x, y, rotate = 0, scale = 1 }: { x: number; y: number; rotate?: number; scale?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const goldGradId = `inline-arrow-gold-${uid}`;
+  const bevelGradId = `inline-arrow-bevel-${uid}`;
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate} 18 18) scale(${scale})`}>
-      <g transform="rotate(-38 18 18)">
-        <line x1="18" y1="22.5" x2="18" y2="33" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M 18 3.2 L 26.8 16.5 L 22.8 18.2 L 24 23 L 18 20.6 L 12 23 L 13.2 18.2 L 9.2 16.5 Z" fill="#F4B400" stroke="#78350F" strokeWidth="1.3" strokeLinejoin="round" />
-        <ellipse cx="18" cy="14.6" rx="2.3" ry="3.2" fill="#0EA5E9" stroke="#1E293B" strokeWidth="1" />
+      <defs>
+        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="35%" stopColor="#FACC15" />
+          <stop offset="70%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+        <linearGradient id={bevelGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#78350F" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(18, 18) rotate(-42) scale(0.65) translate(-38, -16)">
+        {/* Splintered Hardwood Shaft */}
+        <path
+          d="M 42 13 H 70 L 73 15 L 68 16.5 L 75 18 L 71 19.5 H 42 Z"
+          fill="#542B10"
+          stroke="#271206"
+          strokeWidth="0.85"
+          strokeLinejoin="round"
+        />
+        {/* Gold Rings & Collar */}
+        <ellipse cx="40.5" cy="16.2" rx="1.6" ry="4.8" fill={`url(#${goldGradId})`} stroke="#78350F" strokeWidth="0.75" />
+        <rect x="33.8" y="13.6" width="6.8" height="5.2" fill="#FEF08A" stroke="#92400E" strokeWidth="0.6" />
+        <ellipse cx="33.5" cy="16.2" rx="1.2" ry="3.6" fill={`url(#${goldGradId})`} stroke="#78350F" strokeWidth="0.75" />
+        {/* Pyramidal Socket */}
+        <path d="M 27 12.4 L 32.5 13.6 V 18.8 L 27 20 Z" fill={`url(#${goldGradId})`} stroke="#78350F" strokeWidth="0.8" strokeLinejoin="round" />
+        {/* Outer Dark Gold Beveled Blade Edge */}
+        <path
+          d="M 4 16.2 L 29 2 C 26 6 23 8 20 10 L 22 7 L 17 11.5 L 6 16.2 L 17 20.9 L 22 25.4 L 20 22.4 C 23 24.4 26 26.4 29 30.4 Z"
+          fill={`url(#${bevelGradId})`}
+          stroke="#451A03"
+          strokeWidth="0.75"
+          strokeLinejoin="round"
+        />
+        {/* Main Golden Arrowhead Body with Recurved Barbs */}
+        <path
+          d="M 5 16.2 L 28 3.5 C 25.5 8 22 9.5 18 10 C 23.5 10.5 27 13.2 27 16.2 C 27 19.2 23.5 21.9 18 22.4 C 22 22.9 25.5 24.4 28 28.9 Z"
+          fill={`url(#${goldGradId})`}
+          stroke="#78350F"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+        {/* Canonical Heart Cutout Near Tip */}
+        <path
+          d="M 8.2 16.2 C 9.5 14.8 11.8 13.8 13.6 14.6 C 14.8 15.1 15 16.2 14.2 16.2 C 15 16.2 14.8 17.3 13.6 17.8 C 11.8 18.6 9.5 17.6 8.2 16.2 Z"
+          fill="#180E07"
+          stroke="#451A03"
+          strokeWidth="0.75"
+          strokeLinejoin="round"
+        />
+        {/* Center Split Seam Line & Eyelet Rivet */}
+        <line x1="14.2" y1="16.2" x2="27" y2="16.2" stroke="#451A03" strokeWidth="0.85" />
+        <circle cx="17.6" cy="16.2" r="1.1" fill="#180E07" stroke="#451A03" strokeWidth="0.6" />
+        {/* Filigree Vine Scrollwork */}
+        <g stroke="#92400E" strokeWidth="0.65" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85">
+          <path d="M 16 13.5 C 18 11.5 20.5 11 23 12 C 21.5 13 19 12.8 17.5 14" />
+          <path d="M 19 11.5 C 20.5 9.5 23 8.5 24.5 9" />
+          <path d="M 16 18.9 C 18 20.9 20.5 21.4 23 20.4 C 21.5 19.4 19 19.6 17.5 18.4" />
+          <path d="M 19 20.9 C 20.5 22.9 23 23.9 24.5 23.4" />
+        </g>
       </g>
     </g>
   );
@@ -299,13 +390,13 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
-          <rect x="16" y="16" width="58" height="44" rx="8" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.4" />
-          <rect x="24" y="40" width="9" height="14" rx="2" fill="#8A5300" fillOpacity="0.32" />
-          <rect x="37" y="32" width="9" height="22" rx="2" fill="#8A5300" fillOpacity="0.6" />
-          <rect x="50" y="24" width="9" height="30" rx="2" fill="#5C3A21" />
-          <path d="M23 36L40 26L56 19L68 22" stroke="#D99B00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Official Genshin Mora Coin */}
-          <image href="/assets/aistudio/360_b11e84cc.webp" x="78" y="18" width="40" height="40" />
+          <rect x="16" y="16" width="54" height="44" rx="8" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.4" />
+          <rect x="23" y="40" width="8" height="14" rx="2" fill="#8A5300" fillOpacity="0.32" />
+          <rect x="35" y="32" width="8" height="22" rx="2" fill="#8A5300" fillOpacity="0.6" />
+          <rect x="47" y="24" width="8" height="30" rx="2" fill="#5C3A21" />
+          <path d="M22 36L38 26L52 19L64 22" stroke="#D99B00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Official Genshin Mora Coin (Enlarged & Clear) */}
+          <image href="/assets/aistudio/360_b11e84cc.webp" x="72" y="14" width="48" height="48" />
         </svg>
       );
     case 'humss':
@@ -318,16 +409,14 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F7EFE6" stroke="#5C3A21" strokeOpacity="0.24" />
           {/* Frieren Ancient Grimoire */}
-          <rect x="14" y="17" width="58" height="41" rx="5" fill="#5C3A21" />
-          <path d="M17 20C29 20 38 22 43 26V52C38 49 29 47 17 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
-          <path d="M69 20C57 20 48 22 43 26V52C48 49 57 47 69 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
-          <path d="M14 23V17H20M72 23V17H66" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
-          <path d="M43 48V61L46 58.5L49 61V48" fill="#DC2626" />
-          <path d="M23 28H36M23 34H35M23 40H33M50 28H63M50 34H62" stroke="#D99B00" strokeWidth="1.7" strokeLinecap="round" />
-          {/* Attack on Titan Wings of Freedom Crest */}
-          <InlineWingsOfFreedom x={81} y={11} scale={0.72} />
-          {/* Nemophila Blue-Moon Weed */}
-          <InlineBlueMoonWeed x={82} y={37} scale={0.82} />
+          <rect x="12" y="17" width="52" height="41" rx="5" fill="#5C3A21" />
+          <path d="M15 20C26 20 34 22 38 26V52C34 49 26 47 15 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
+          <path d="M61 20C50 20 42 22 38 26V52C42 49 50 47 61 47V20Z" fill="#FFFDF9" stroke="#8A5300" strokeWidth="1.2" />
+          <path d="M12 23V17H18M64 23V17H58" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
+          <path d="M38 48V61L41 58.5L44 61V48" fill="#DC2626" />
+          <path d="M20 28H32M20 34H31M20 40H29M44 28H56M44 34H55" stroke="#D99B00" strokeWidth="1.7" strokeLinecap="round" />
+          {/* Attack on Titan Wings of Freedom Crest (Enlarged & Bold) */}
+          <InlineAotWings x={68} y={7} scale={1.4} />
         </svg>
       );
     case 'stem':
@@ -339,14 +428,12 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
-          {/* Golden Ratio Spin Orbits + Gyro Zeppeli Steel Ball */}
-          <ellipse cx="44" cy="39" rx="25" ry="10.5" transform="rotate(28 44 39)" stroke="#5C3A21" strokeWidth="1.6" />
-          <ellipse cx="44" cy="39" rx="25" ry="10.5" transform="rotate(-28 44 39)" stroke="#D99B00" strokeWidth="1.6" />
-          <InlineSteelBall x={26} y={21} scale={1} />
-          {/* Chemistry Flask + Satoru Gojo Round Shades Accent */}
-          <path d="M91 29H103M94 29V37L84 55C83 57.5 84.8 60 87.5 60H106.5C109.2 60 111 57.5 110 55L100 37V29" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M87.5 50H106.5" stroke="#38BDF8" strokeWidth="5" strokeLinecap="round" />
-          <InlineGojoGlasses x={81} y={7} rotate={-6} scale={0.86} />
+          {/* Golden Ratio Spin Orbits + Gyro Zeppeli Steel Ball (Enlarged) */}
+          <ellipse cx="40" cy="38" rx="27" ry="11" transform="rotate(28 40 38)" stroke="#5C3A21" strokeWidth="1.6" />
+          <ellipse cx="40" cy="38" rx="27" ry="11" transform="rotate(-28 40 38)" stroke="#D99B00" strokeWidth="1.6" />
+          <InlineSteelBall x={18} y={15} scale={1.38} />
+          {/* Dr. Stone Kingdom of Science Reference (Senku's Green Nitric Acid Flask & E=mc² - Enlarged) */}
+          <InlineDrStoneFlask x={74} y={7} scale={1.45} />
         </svg>
       );
     case 'he':
@@ -359,17 +446,13 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FBF3E4" stroke="#D99B00" strokeOpacity="0.4" />
           {/* Chef Toque */}
-          <path d="M21 36C16.5 36 14 32.5 14.8 28.5C15.6 24.5 19.2 22.8 23.2 23.6C25.2 19.5 32.8 19.5 34.8 23.6C38.8 22.8 42.4 24.5 43.2 28.5C44 32.5 41.5 36 37 36H21Z" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
-          <rect x="20" y="36" width="18" height="14" rx="3" fill="#5C3A21" />
-          <path d="M23.5 42.5H34.5" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
-          {/* Spirited Away No-Face (Hospitality Guest) */}
-          <InlineNoFace x={50} y={13} scale={0.88} />
-          {/* One Piece Straw Hat & Travel Trunk */}
-          <InlineStrawHat x={87} y={11} rotate={6} scale={0.86} />
-          <rect x="91" y="39" width="24" height="17" rx="3.2" fill="#8A5300" stroke="#3A2312" strokeWidth="1.4" />
-          <path d="M97 39V56M109 39V56" stroke="#F4B400" strokeWidth="1.8" />
-          <rect x="95.5" y="45" width="3" height="3" rx="0.8" fill="#FFFDF9" />
-          <rect x="107.5" y="45" width="3" height="3" rx="0.8" fill="#FFFDF9" />
+          <path d="M19 36C15 36 12.8 32.5 13.5 28.5C14.2 24.5 17.5 22.8 21 23.6C22.8 19.5 29.5 19.5 31.2 23.6C34.8 22.8 38 24.5 38.8 28.5C39.5 32.5 37.2 36 33.2 36H19Z" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8" />
+          <rect x="18" y="36" width="16" height="14" rx="3" fill="#5C3A21" />
+          <path d="M21 42.5H31" stroke="#F4B400" strokeWidth="2" strokeLinecap="round" />
+          {/* Spirited Away No-Face (Enlarged) */}
+          <InlineNoFace x={34} y={8} scale={1.28} />
+          {/* One Piece Sanji Chef Motif (Enlarged) */}
+          <InlineSanjiChef x={74} y={6} scale={1.48} />
         </svg>
       );
     case 'ict':
@@ -381,14 +464,15 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F3EAE0" stroke="#5C3A21" strokeOpacity="0.24" />
-          <rect x="15" y="17" width="58" height="42" rx="8" fill="#231710" stroke="#5C3A21" strokeWidth="1.5" />
-          <circle cx="23" cy="24" r="2.2" fill="#EF4444" />
-          <circle cx="30" cy="24" r="2.2" fill="#F4B400" />
-          <circle cx="37" cy="24" r="2.2" fill="#4ADE80" />
-          <path d="M29 35L23 40L29 45M44 35L50 40L44 45M39 33L35 47" stroke="#F4B400" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Saiki K. Green Glasses + Pochita */}
-          <InlineSaikiKGlasses x={78} y={10} rotate={-4} scale={1.06} />
-          <g transform="translate(83, 42)">
+          <rect x="13" y="17" width="52" height="42" rx="8" fill="#231710" stroke="#5C3A21" strokeWidth="1.5" />
+          <circle cx="20" cy="24" r="2.2" fill="#EF4444" />
+          <circle cx="27" cy="24" r="2.2" fill="#F4B400" />
+          <circle cx="34" cy="24" r="2.2" fill="#4ADE80" />
+          <path d="M26 35L20 40L26 45M40 35L46 40L40 45M35 33L31 47" stroke="#F4B400" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Saiki K. Green Glasses (Enlarged) */}
+          <InlineSaikiKGlasses x={70} y={6} rotate={-4} scale={1.42} />
+          {/* Pochita Mascot (Enlarged) */}
+          <g transform="translate(76, 36) scale(1.25)">
             <path d="M1 8.5L9 6.5V12.5L1 10.5C0 10 0 9 1 8.5Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1.2" />
             <path d="M10.5 5.5V2C10.5 0.6 19.5 0.6 19.5 2V5.5" stroke="#231710" strokeWidth="1.8" strokeLinecap="round" />
             <rect x="7.5" y="5" width="16.5" height="12.5" rx="6" fill="#F97316" stroke="#9A3412" strokeWidth="1.3" />
@@ -409,16 +493,16 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FEF7E0" stroke="#D99B00" strokeOpacity="0.4" />
-          {/* Haikyuu!! Red, White & Green Volleyball */}
-          <InlineHaikyuuVolleyball x={19} y={18} scale={1.12} />
+          {/* Haikyuu!! Red, White & Green Volleyball (Enlarged) */}
+          <InlineHaikyuuVolleyball x={12} y={12} scale={1.45} />
           {/* Championship Trophy */}
-          <path d="M62 21H78V31C78 36 74.5 39.5 70 39.5C65.5 39.5 62 36 62 31V21Z" fill="#F4B400" stroke="#5C3A21" strokeWidth="1.8" />
-          <path d="M62 24H57C57 29.5 58.8 32.5 62 32.5M78 24H83C83 29.5 81.2 32.5 78 32.5" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M70 39.5V51M63.5 52H76.5" stroke="#5C3A21" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M60 21H74V31C74 36 71 39.5 67 39.5C63 39.5 60 36 60 31V21Z" fill="#F4B400" stroke="#5C3A21" strokeWidth="1.8" />
+          <path d="M60 24H55C55 29.5 56.8 32.5 60 32.5M74 24H79C79 29.5 77.2 32.5 74 32.5" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M67 39.5V51M61 52H73" stroke="#5C3A21" strokeWidth="2.2" strokeLinecap="round" />
           {/* Blue Lock Pentagonal Crest */}
-          <circle cx="101" cy="39" r="13.5" fill="#0F172A" stroke="#1E40AF" strokeWidth="2" />
-          <polygon points="101,29 110,35.6 106.6,46.4 95.4,46.4 92,35.6" fill="#1D4ED8" fillOpacity="0.4" stroke="#60A5FA" strokeWidth="1.3" />
-          <polygon points="101,33.5 106,37.2 104.2,43.2 97.8,43.2 96,37.2" fill="#93C5FD" />
+          <circle cx="98" cy="38" r="14.5" fill="#0F172A" stroke="#1E40AF" strokeWidth="2" />
+          <polygon points="98,28 107.5,34.8 104,45.8 92,45.8 88.5,34.8" fill="#1D4ED8" fillOpacity="0.4" stroke="#60A5FA" strokeWidth="1.3" />
+          <polygon points="98,32.8 103.5,36.5 101.5,42.5 94.5,42.5 92.5,36.5" fill="#93C5FD" />
         </svg>
       );
     case 'gas':
@@ -430,11 +514,12 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FAF5FF" stroke="#7E22CE" strokeOpacity="0.25" />
-          {/* Multi-Disciplinary Compass Wheel + JoJo Birthmark + Saiki K Coffee Jelly */}
-          <circle cx="38" cy="38" r="18" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.5" strokeDasharray="3 3" />
-          <InlineJoestarBirthmark x={20} y={20} rotate={-6} scale={1} />
-          <InlineSaikiKLimiters x={62} y={10} scale={0.85} />
-          <InlineSaikiKCoffeeJelly x={80} y={28} scale={1.08} />
+          {/* JoJo 5-Pointed Birthmark & Menacing Marks (Enlarged) */}
+          <InlineJoestarBirthmark x={8} y={10} rotate={-6} scale={1.45} />
+          {/* Saiki K Limiters (Enlarged) */}
+          <InlineSaikiKLimiters x={52} y={5} scale={1.38} />
+          {/* Saiki K Coffee Jelly (Enlarged) */}
+          <InlineSaikiKCoffeeJelly x={74} y={18} scale={1.45} />
         </svg>
       );
     case 'arts-design':
@@ -446,15 +531,17 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#FDF2F8" stroke="#DB2777" strokeOpacity="0.28" />
-          {/* Frieren Reference Staff + Oshi no Ko Starry Eye + Stand Arrow Accent */}
-          <InlineOrnateFrierenStaff x={16} y={14} rotate={-10} scale={1.32} />
-          <g transform="translate(52, 22)">
+          {/* Frieren Reference Staff (Enlarged) */}
+          <InlineOrnateFrierenStaff x={6} y={6} rotate={-10} scale={1.62} />
+          {/* Oshi no Ko Starry Eye */}
+          <g transform="translate(48, 20)">
             <path d="M3.5 16C7 9.8 11.8 7 16 7C20.2 7 25 9.8 28.5 16C25 22.2 20.2 25 16 25C11.8 25 7 22.2 3.5 16Z" fill="#FFFFFF" stroke="#4C1D95" strokeWidth="1.5" />
             <circle cx="16" cy="16" r="7.2" fill="#A855F7" stroke="#581C87" strokeWidth="1.2" />
             <circle cx="16" cy="16" r="5" fill="#EC4899" fillOpacity="0.6" />
             <path d="M16 10.2L17.6 14.4L21.8 16L17.6 17.6L16 21.8L14.4 17.6L10.2 16L14.4 14.4Z" fill="#FFFFFF" />
           </g>
-          <InlineStandArrow x={88} y={22} rotate={12} scale={1.05} />
+          {/* Canonical JoJo Stand Arrow (Enlarged) */}
+          <InlineStandArrow x={76} y={12} rotate={8} scale={1.48} />
         </svg>
       );
     case 'afa':
@@ -466,11 +553,12 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F0FDF4" stroke="#16A34A" strokeOpacity="0.3" />
-          {/* Frieren Blue-Moon Weed Botanicals + Field Crest + Joestar Spin */}
-          <InlineBlueMoonWeed x={18} y={18} scale={1.18} />
+          {/* Frieren Blue-Moon Weed Flower (Enlarged) */}
+          <InlineBlueMoonWeed x={10} y={8} scale={1.5} />
           <path d="M 52 52 C 58 38 68 32 82 32 C 74 44 65 53 52 52 Z" fill="#22C55E" stroke="#14532D" strokeWidth="1.3" />
           <path d="M 60 44 C 66 28 78 20 92 22 C 84 36 74 46 60 44 Z" fill="#4ADE80" stroke="#14532D" strokeWidth="1.3" />
-          <InlineSteelBall x={84} y={22} scale={0.95} />
+          {/* Gyro Zeppeli Steel Ball (Enlarged) */}
+          <InlineSteelBall x={74} y={12} scale={1.4} />
         </svg>
       );
     case 'ia':
@@ -482,12 +570,14 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
           className="h-[72px] w-32 mx-auto transition-transform duration-200 group-hover:scale-[1.04]"
         >
           <rect x="6" y="6" width="120" height="64" rx="16" fill="#F1F5F9" stroke="#334155" strokeOpacity="0.28" />
-          {/* Drafting Gear + Jotaro Cap Medallion + Stand Arrow */}
-          <circle cx="38" cy="38" r="15" fill="#FFFDF9" stroke="#334155" strokeWidth="2" />
-          <circle cx="38" cy="38" r="6" fill="#F4B400" stroke="#334155" strokeWidth="1.6" />
-          <path d="M 38 19 V 23 M 38 53 V 57 M 19 38 H 23 M 53 38 H 57 M 25 25 L 28 28 M 48 48 L 51 51 M 51 25 L 48 28 M 28 48 L 25 51" stroke="#334155" strokeWidth="2.4" strokeLinecap="round" />
-          <InlineJotaroBadge x={58} y={21} scale={0.95} />
-          <InlineStandArrow x={88} y={20} rotate={-5} scale={1.08} />
+          {/* Drafting Gear */}
+          <circle cx="30" cy="38" r="14" fill="#FFFDF9" stroke="#334155" strokeWidth="2" />
+          <circle cx="30" cy="38" r="5.5" fill="#F4B400" stroke="#334155" strokeWidth="1.6" />
+          <path d="M 30 20 V 24 M 30 52 V 56 M 12 38 H 16 M 44 38 H 48 M 18 26 L 21 29 M 39 47 L 42 50 M 42 26 L 39 29 M 21 47 L 18 50" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Jotaro Cap Golden Badge (Enlarged) */}
+          <InlineJotaroBadge x={46} y={10} scale={1.45} />
+          {/* Canonical JoJo Stand Arrow (Enlarged) */}
+          <InlineStandArrow x={78} y={10} rotate={-5} scale={1.45} />
         </svg>
       );
   }
@@ -518,10 +608,10 @@ export function ShowcaseArtwork({ index }: { index: number }) {
 
           {/* Attack on Titan Wings of Freedom Shield + Haikyuu Volleyball */}
           <g className="transition-transform duration-200 origin-[202px_40px] group-hover:-translate-y-1">
-            <InlineWingsOfFreedom x={186} y={18} scale={1.06} />
+            <InlineWingsOfFreedom x={184} y={16} scale={1.22} />
           </g>
           <g className="transition-transform duration-200 origin-[196px_96px] group-hover:rotate-12">
-            <InlineHaikyuuVolleyball x={176} y={72} scale={1.1} />
+            <InlineHaikyuuVolleyball x={172} y={68} scale={1.26} />
           </g>
         </svg>
       );
@@ -557,12 +647,12 @@ export function ShowcaseArtwork({ index }: { index: number }) {
           <rect x="102" y="102" width="36" height="4" rx="1" fill="#8A5300" />
 
           {/* Faithful 5-Petal White-Throat Blue-Moon Weed Flowers flanking Courtyard */}
-          <InlineBlueMoonWeed x={11} y={75} scale={0.88} />
-          <InlineBlueMoonWeed x={197} y={75} scale={0.88} />
+          <InlineBlueMoonWeed x={9} y={72} scale={1.16} />
+          <InlineBlueMoonWeed x={193} y={72} scale={1.16} />
 
           {/* Luffy Straw Hat perched playfully above Left Wing + No-Face Scholar badge Right Wing */}
-          <InlineStrawHat x={36} y={12} rotate={-12} scale={0.9} />
-          <InlineNoFace x={174} y={14} scale={0.78} />
+          <InlineStrawHat x={30} y={8} rotate={-12} scale={1.22} />
+          <InlineNoFace x={170} y={10} scale={1.12} />
         </svg>
       );
     case 2:
@@ -573,7 +663,7 @@ export function ShowcaseArtwork({ index }: { index: number }) {
 
           {/* Gyro Zeppeli Steel Ball Origin */}
           <g className="transition-transform duration-300 origin-[34px_92px] group-hover:rotate-45">
-            <InlineSteelBall x={18} y={76} scale={0.88} />
+            <InlineSteelBall x={14} y={72} scale={1.16} />
           </g>
 
           {/* Philippine Jeepney with Frieren Trunk on Roof */}
@@ -597,11 +687,11 @@ export function ShowcaseArtwork({ index }: { index: number }) {
           </g>
 
           {/* Mid-Path Official Genshin Mora Coin + JoJo Stand Arrow */}
-          <image href="/assets/aistudio/360_b11e84cc.webp" x="137" y="75" width="32" height="32" />
-          <InlineStandArrow x={156} y={24} rotate={18} scale={0.85} />
+          <image href="/assets/aistudio/360_b11e84cc.webp" x="134" y="73" width="36" height="36" />
+          <InlineStandArrow x={154} y={18} rotate={18} scale={1.18} />
 
           {/* Saiki K. Green Glasses & Campus Destination Pin */}
-          <InlineSaikiKGlasses x={186} y={13} rotate={-8} scale={0.95} />
+          <InlineSaikiKGlasses x={184} y={10} rotate={-8} scale={1.22} />
           <g className="transition-transform duration-200 group-hover:-translate-y-1">
             <ellipse cx="204" cy="97" rx="11" ry="3.2" fill="#8A5300" fillOpacity="0.16" stroke="#D99B00" strokeWidth="1.1" />
             <path d="M204 56C195.7 56 189 62.7 189 71C189 81.2 204 94 204 94C204 94 219 81.2 219 71C219 62.7 212.3 56 204 56Z" fill="#5C3A21" stroke="#3A2312" strokeWidth="1.6" strokeLinejoin="round" />
@@ -624,15 +714,15 @@ export function ShowcaseArtwork({ index }: { index: number }) {
 
           {/* Saiki K Limiters & Coffee Jelly + Joestar Birthmark */}
           <g className="transition-transform duration-200 origin-[145px_42px] group-hover:scale-105">
-            <InlineSaikiKLimiters x={122} y={14} rotate={-4} scale={1.15} />
+            <InlineSaikiKLimiters x={118} y={10} rotate={-4} scale={1.28} />
           </g>
           <g className="transition-transform duration-200 origin-[145px_86px] group-hover:scale-105">
-            <InlineJoestarBirthmark x={126} y={66} scale={1.1} />
+            <InlineJoestarBirthmark x={122} y={64} scale={1.22} />
           </g>
 
           {/* Straw Hat + Saiki K Coffee Jelly */}
-          <InlineStrawHat x={180} y={16} rotate={8} scale={0.95} />
-          <InlineSaikiKCoffeeJelly x={180} y={62} scale={1.15} />
+          <InlineStrawHat x={176} y={12} rotate={8} scale={1.2} />
+          <InlineSaikiKCoffeeJelly x={174} y={58} scale={1.26} />
         </svg>
       );
   }
