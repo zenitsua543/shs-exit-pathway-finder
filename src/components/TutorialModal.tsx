@@ -270,7 +270,7 @@ export function TutorialModal({
                       <motion.span
                         animate={{
                           width: active ? 22 : 8,
-                          backgroundColor: active ? '#5C3A21' : 'rgba(92,58,33,0.22)',
+                          backgroundColor: active ? '#F4B400' : 'rgba(92,58,33,0.22)',
                         }}
                         transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                         className="block h-2 rounded-full"
@@ -289,7 +289,7 @@ export function TutorialModal({
                     onClose();
                     onNavigate({ view: 'tracks' });
                   }}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                 >
                   <span>Explore the Two Tracks</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

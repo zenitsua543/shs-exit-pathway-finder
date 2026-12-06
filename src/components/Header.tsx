@@ -16,7 +16,6 @@ import {
 import {
   BACKDROP_VARIANTS,
   DROPDOWN_VARIANTS,
-  PRESS,
   SPRING,
   STAGGER_CONTAINER,
   STAGGER_ITEM,
@@ -27,6 +26,7 @@ interface HeaderProps {
   onNavigate: (route: AppRoute) => void;
   onOpenQuickSearch: () => void;
   onStartExplore: () => void;
+  onOpenCommute: () => void;
 }
 
 const IOS_TAP = SPRING.snappy;
@@ -36,6 +36,7 @@ export function Header({
   onNavigate,
   onOpenQuickSearch,
   onStartExplore,
+  onOpenCommute,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(isTapSoundEnabled);
@@ -338,6 +339,18 @@ export function Header({
                     </motion.a>
                   );
                 })}
+                <motion.button
+                  type="button"
+                  variants={STAGGER_ITEM}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenCommute();
+                  }}
+                  className="flex min-h-[46px] items-center justify-center rounded-2xl px-4 text-base font-medium text-[#FDF6EC] transition-colors hover:bg-white/10"
+                >
+                  {t.nav.commute}
+                </motion.button>
                 <motion.div
                   variants={STAGGER_ITEM}
                   className="pt-3 mt-2 border-t border-white/10 space-y-2"
@@ -387,21 +400,6 @@ export function Header({
                       ))}
                     </div>
                   </div>
-
-
-
-                  <motion.button
-                    type="button"
-                    whileTap={PRESS.whileTap}
-                    transition={PRESS.transition}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onStartExplore();
-                    }}
-                    className="flex min-h-[46px] w-full items-center justify-center rounded-2xl bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#E0A300]"
-                  >
-                    {t.nav.explore}
-                  </motion.button>
                 </motion.div>
               </motion.div>
             </motion.nav>

@@ -15,8 +15,6 @@ import {
   Bus,
   Check,
   ChevronDown,
-  Compass,
-  GraduationCap,
   Heart,
   HelpCircle,
   Layers,
@@ -29,7 +27,6 @@ import {
   Share2,
   Shield,
   Star,
-  Store,
   Trash2,
   Wrench,
 } from 'lucide-react';
@@ -38,11 +35,23 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { ShowcaseArtwork } from './StrandArtwork';
 import { HeroInfographic } from './HeroInfographic';
 import {
+  CampusHallIcon,
+  CareerBriefcaseIcon,
+  CompareChecklistQrIcon,
+  CompassNorthStarIcon,
+  GojoGlassesIcon,
+  GradCapDiplomaIcon,
+  JeepneyRoutePinIcon,
   JoestarBirthmarkIcon,
   MoraTriquetraIcon,
+  NcCertificateBadgeIcon,
   SaikiKCoffeeJellyIcon,
   SaikiKLimitersIcon,
+  SanjiChefIcon,
   StandArrowIcon,
+  StartupSproutCoinIcon,
+  TesdaWrenchGearIcon,
+  TrackForkCompassIcon,
 } from './FandomMotifs';
 import { getAllPrograms } from '../utils/directory';
 import { copyTextSafely } from '../utils/features';
@@ -372,63 +381,65 @@ export function HomePage({
 
   return (
     <div className="relative overflow-x-clip">
-      {/* Full-Viewport First Fold: Interactive Constellation Wheel -> 3 Hero Texts -> Curriculum CTAs -> Full Work & Biz Card */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-5xl flex-col justify-between px-3.5 pt-1 pb-2 sm:px-6 sm:pt-2 sm:pb-3.5 lg:px-8">
+      {/* Full-Viewport First Fold: Huge Interactive Wheel -> Overlapping Bigger 3 Texts -> Wide Curriculum Choices -> Bottom Quick Links & Scroll Cue */}
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-6xl flex-col justify-between px-3.5 pt-1 pb-3 sm:px-6 sm:pt-2 sm:pb-4 lg:px-8">
         <motion.div
           variants={STAGGER_CONTAINER}
           initial="hidden"
           animate="visible"
-          className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center text-center"
+          className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center text-center"
         >
           <HeroInfographic>
             <div className="mx-auto flex w-full flex-col items-center text-center">
-              {/* 3 Hero Texts Restored Below Constellation Emblem */}
-              <motion.p
-                variants={STAGGER_ITEM}
-                className="font-sans text-[10px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#F4B400] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
-              >
-                {t.home.kicker}
-              </motion.p>
+              {/* Layered 3 Hero Texts ("White Box" sitting cleanly over lower edge of larger hero wheel) */}
+              <div className="pointer-events-none mx-auto flex max-w-2xl flex-col items-center rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(22,12,5,0.72)_0%,rgba(22,12,5,0.42)_58%,transparent_86%)] px-3 py-1.5">
+                <motion.p
+                  variants={STAGGER_ITEM}
+                  className="font-sans text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase text-[#F4B400] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+                >
+                  {t.home.kicker}
+                </motion.p>
 
-              <motion.h1
-                variants={STAGGER_ITEM}
-                className="mt-0.5 max-w-2xl font-display text-[1.7rem] sm:text-[2.45rem] lg:text-[2.85rem] font-extrabold leading-[1.04] tracking-[-0.032em] text-[#FFFDF9] drop-shadow-[0_3px_14px_rgba(14,8,4,0.88)]"
-              >
-                {t.home.heroTitle}
-              </motion.h1>
+                <motion.h1
+                  variants={STAGGER_ITEM}
+                  className="mt-1 max-w-2xl font-display text-[2.1rem] sm:text-[3rem] lg:text-[3.35rem] font-extrabold leading-[1.02] tracking-[-0.032em] text-[#FFFDF9] drop-shadow-[0_4px_18px_rgba(10,5,2,0.96)]"
+                >
+                  {t.home.heroTitle}
+                </motion.h1>
 
-              <motion.p
-                variants={STAGGER_ITEM}
-                className="mt-1 max-w-sm sm:max-w-none text-[10px] sm:text-xs font-semibold text-[#FDE68A]/95 tabular-nums drop-shadow-[0_1px_4px_rgba(14,8,4,0.92)]"
-              >
-                {withCourseCount(t.home.heroProofLine)}
-              </motion.p>
+                <motion.p
+                  variants={STAGGER_ITEM}
+                  className="mt-2 max-w-lg sm:max-w-none text-[11.5px] sm:text-[13px] font-semibold leading-snug text-[#FDE68A] tabular-nums drop-shadow-[0_2px_6px_rgba(10,5,2,0.96)]"
+                >
+                  {withCourseCount(t.home.heroProofLine)}
+                </motion.p>
+              </div>
 
-              {/* Primary Curriculum CTAs */}
-              <motion.div variants={STAGGER_ITEM} className="mt-2.5 w-full max-w-md sm:mt-3 sm:max-w-2xl">
-                <h2 className="inline-block rounded-md bg-[#180E07]/80 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-[#FCD34D] shadow-xs">
-                  {t.home.curriculumHeading}
-                </h2>
-                <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2 sm:gap-2.5">
+              {/* Wide Minimalist Curriculum Choice Cards ("Green Box") */}
+              <motion.div variants={STAGGER_ITEM} className="pointer-events-auto mt-3.5 w-full max-w-xl sm:mt-4 sm:max-w-4xl">
+                <div className="mx-auto flex max-w-xs items-center justify-center gap-3">
+                  <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-[#FDE68A]/45" />
+                  <h2 className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#FDE68A] drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+                    {t.home.curriculumHeading}
+                  </h2>
+                  <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-[#FDE68A]/45" />
+                </div>
+
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 sm:gap-4">
                   <motion.button
                     type="button"
                     onClick={onStartExplore}
                     whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileTap={{ scale: 0.98 }}
                     transition={IOS_SPRING}
-                    className="group relative flex min-h-[50px] sm:min-h-[58px] items-center justify-between gap-2.5 overflow-hidden rounded-[16px] sm:rounded-[18px] border-[1.5px] border-[#3A2312] bg-[#F4B400] px-3 py-1.5 sm:px-4 sm:py-2 text-left text-[#231710] shadow-[inset_0_1px_0_rgba(255,253,249,0.55),0_3px_0_#7D4E00,0_14px_26px_-10px_rgba(35,23,16,0.48)] transition-[background-color,border-color,box-shadow] duration-150 hover:bg-[#FFC21A] hover:border-[#231710] hover:shadow-[inset_0_1px_0_rgba(255,253,249,0.7),0_4px_0_#7D4E00,0_18px_30px_-12px_rgba(244,180,0,0.45)] active:translate-y-[2px] active:bg-[#E0A300] active:shadow-[0_0_0_3px_#FFF4D6,0_1px_0_#3A2312] cursor-pointer"
+                    className="group relative flex min-h-[54px] sm:min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-[#3A2312] bg-[#F4B400] px-4 py-2 sm:px-5 sm:py-2.5 text-left text-[#231710] shadow-[inset_0_1px_0_rgba(255,253,249,0.55),0_3px_0_#7D4E00,0_12px_22px_-10px_rgba(35,23,16,0.48)] transition-[background-color,border-color,box-shadow] duration-150 hover:bg-[#FFC21A] hover:border-[#231710] cursor-pointer"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-2 -top-2 h-5 w-5 rotate-45 bg-[#231710]/12"
-                    />
-
-                    <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border border-[#FFF4D6]/35 bg-[#2A190D] text-[#FFE27A] shadow-xs transition-transform duration-200 group-hover:scale-105">
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[#FFF4D6]/30 bg-[#2A190D] text-[#FFE27A] shadow-xs transition-transform duration-200 group-hover:scale-105">
                         <svg
                           viewBox="0 0 24 24"
                           fill="none"
-                          className="h-4 w-4 sm:h-5 sm:w-5"
+                          className="h-4.5 w-4.5 sm:h-5 sm:w-5"
                           aria-hidden="true"
                         >
                           <path
@@ -445,19 +456,16 @@ export function HomePage({
                         </svg>
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#4A2F1A]">
-                          {lang === 'fil' ? 'Bagong 2 Track' : 'New 2 Tracks'}
-                        </span>
-                        <span className="block font-display text-[13px] sm:text-base font-extrabold leading-tight text-[#1B1008]">
+                        <span className="block font-display text-[14px] sm:text-base font-extrabold leading-tight text-[#1B1008]">
                           {t.home.btnExplore}
                         </span>
-                        <span className="block truncate text-[10.5px] sm:text-[11px] font-semibold text-[#4A2F1A]">
+                        <span className="mt-0.5 block truncate text-[11px] sm:text-xs font-semibold text-[#4A2F1A]">
                           {t.home.strengthenedSummary}
                         </span>
                       </span>
                     </span>
 
-                    <span className="relative z-10 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[#231710] text-[#FFE27A] ring-1 ring-[#FFF4D6]/25 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#3A2312]">
+                    <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[#231710] text-[#FFE27A] transition-transform duration-200 group-hover:translate-x-0.5">
                       <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     </span>
                   </motion.button>
@@ -466,44 +474,39 @@ export function HomePage({
                     type="button"
                     onClick={onOpenPreviousPathways}
                     whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileTap={{ scale: 0.98 }}
                     transition={IOS_SPRING}
-                    className="group relative flex min-h-[50px] sm:min-h-[58px] items-center justify-between gap-2.5 overflow-hidden rounded-[16px] sm:rounded-[18px] border-[1.5px] border-[#D99B00]/80 bg-gradient-to-br from-[#FFFDF9] via-[#FDF4DF] to-[#F6E2B8] px-3 py-1.5 sm:px-4 sm:py-2 text-left text-[#231710] shadow-[0_3px_0_#8A5300,0_12px_24px_-10px_rgba(0,0,0,0.48)] transition-[border-color,box-shadow] duration-150 hover:border-[#F4B400] hover:shadow-[0_4px_0_#B88200,0_16px_28px_-10px_rgba(244,180,0,0.3)] active:translate-y-[2px] active:shadow-[0_0_0_3px_#F4B400,0_1px_0_#3A2312] cursor-pointer"
+                    className="group relative flex min-h-[54px] sm:min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-[#F4B400] bg-gradient-to-r from-[#FFF7D6] via-[#FEF0A8] to-[#FDE68A] px-4 py-2 sm:px-5 sm:py-2.5 text-left text-[#231710] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_0_#9A6008,0_12px_22px_-10px_rgba(0,0,0,0.45)] transition-[border-color,background,box-shadow] duration-150 hover:to-[#FDE047] cursor-pointer"
                   >
-                    <MoraTriquetraIcon className="pointer-events-none absolute -top-2 -right-2 h-14 w-14 opacity-[0.16] transition-transform duration-300 group-hover:rotate-12 group-hover:opacity-[0.24]" />
-
-                    <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5C3A21] to-[#3A2312] text-[#F4B400] ring-1 ring-[#D99B00]/50 shadow-inner transition-transform duration-200 group-hover:scale-105">
-                        <Compass className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[#F4B400]/55 bg-[#2A190D] p-1 shadow-xs transition-transform duration-200 group-hover:scale-105">
+                        <MoraTriquetraIcon className="h-6 w-6 sm:h-7 sm:w-7" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.11em] text-[#8A5300]">
-                          {lang === 'fil' ? '10 Dating Strand' : '10 Classic Strands'}
-                        </span>
-                        <span className="block font-display text-[13px] sm:text-base font-extrabold leading-tight text-[#231710]">
+                        <span className="block font-display text-[14px] sm:text-base font-extrabold leading-tight text-[#231710]">
                           {t.strands.breadcrumbCurrent}
                         </span>
-                        <span className="block truncate text-[10.5px] sm:text-[11px] font-semibold text-[#5C4738]">
-                          ABM · HUMSS · STEM · GAS · TVL · Arts &amp; Sports
+                        <span className="mt-0.5 block truncate text-[11px] sm:text-xs font-semibold text-[#5C3A21]">
+                          {lang === 'fil' ? '10 Dating Strand' : '10 Classic Strands'}
                         </span>
                       </span>
                     </span>
 
-                    <span className="relative z-10 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[#3A2312] text-[#F4B400] ring-1 ring-[#D99B00]/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#5C3A21]">
+                    <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[#3A2312] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
                       <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     </span>
                   </motion.button>
                 </div>
               </motion.div>
 
-              <motion.div variants={STAGGER_ITEM} className="mt-1.5 w-full max-w-md sm:mt-2 sm:max-w-none">
-                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+              <motion.div variants={STAGGER_ITEM} className="pointer-events-auto mt-2.5 w-full max-w-xl sm:mt-3 sm:max-w-none">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     transition={IOS_SPRING}
                     onClick={onOpenTutorial}
-                    className="tap-card tap-card-yellow inline-flex min-h-[34px] sm:min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs sm:text-sm font-bold text-[#231710] whitespace-nowrap shrink-0"
+                    className="tap-card tap-card-yellow inline-flex min-h-[36px] sm:min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl px-4 py-1 text-xs sm:text-sm font-bold text-[#231710] whitespace-nowrap shrink-0"
                   >
                     <HelpCircle
                       className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#231710] shrink-0"
@@ -517,7 +520,7 @@ export function HomePage({
                     whileTap={{ scale: 0.94 }}
                     transition={IOS_SPRING}
                     onClick={onOpenCommute}
-                    className="tap-card inline-flex min-h-[34px] sm:min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0"
+                    className="tap-card inline-flex min-h-[36px] sm:min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl px-4 py-1 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0"
                   >
                     <Bus
                       className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#8A5300] shrink-0"
@@ -533,7 +536,7 @@ export function HomePage({
                       transition={IOS_SPRING}
                       onClick={onOpenShortlist}
                       aria-label={`Open ${savedCount} saved courses`}
-                      className="tap-card inline-flex min-h-[34px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-full px-3 py-1 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0"
+                      className="tap-card inline-flex min-h-[36px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-1 text-xs sm:text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0"
                     >
                       <Bookmark
                         className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#8A5300]"
@@ -548,68 +551,96 @@ export function HomePage({
           </HeroInfographic>
         </motion.div>
 
-        {/* Gentle Scroll Cue at the Bottom of First Fold */}
+        {/* Bottom Zone ("Blue Box"): Compact Quick Pathway Bar + Subtle Scroll Cue */}
         <motion.div
-          className="pt-1.5 text-center"
-          initial={{ opacity: 0, y: 8 }}
+          className="pt-2.5 text-center"
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ ...SPRING.gentle, delay: 0.8 }}
+          transition={{ ...SPRING.gentle, delay: 0.45 }}
         >
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#FAF4E8]/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+          <div className="mx-auto mb-2.5 flex max-w-xl flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#F4B400]/35 bg-[#23140A]/62 px-2.5 py-1.5 backdrop-blur-xs">
+            {[
+              {
+                label: lang === 'fil' ? 'Kolehiyo' : 'Colleges',
+                Icon: Building2,
+                onClick: () => onNavigate({ view: 'universities' }),
+              },
+              {
+                label: 'TESDA',
+                Icon: Wrench,
+                onClick: () => onNavigate({ view: 'tesda' }),
+              },
+              {
+                label: lang === 'fil' ? 'Trabaho at Grants' : 'Jobs & Grants',
+                Icon: Briefcase,
+                onClick: () => onNavigate({ view: 'work-business' }),
+              },
+              {
+                label: lang === 'fil' ? 'QR Poster' : 'QR Poster',
+                Icon: QrCode,
+                onClick: onOpenQrPoster,
+              },
+            ].map((quick) => {
+              const QuickIcon = quick.Icon;
+              return (
+                <button
+                  key={quick.label}
+                  type="button"
+                  onClick={quick.onClick}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-[#FFFDF9]/92 transition-colors hover:bg-[#F4B400]/20 hover:text-[#FFE27A] cursor-pointer"
+                >
+                  <QuickIcon className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                  <span>{quick.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FFFDF9]/95 drop-shadow-[0_1px_6px_rgba(14,8,4,0.92)]">
             <span>{t.home.scrollHint}</span>
             <ChevronDown className="scroll-cue h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
           </div>
         </motion.div>
       </section>
 
-      {/* One-Scroll Website Features Summary & 4 DepEd Exits Hub */}
+      {/* Instant-Reveal Minimal Website Summary & 4 DepEd Exits Hub */}
       <section
         aria-labelledby="home-showcase-heading"
-        className="relative z-10 py-10 sm:py-16"
+        className="relative z-10 pt-2 pb-10 sm:pt-4 sm:pb-14"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="relative mx-auto overflow-hidden rounded-[28px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9]/96 p-5 shadow-[0_3px_0_#D8C8B4,0_14px_30px_-16px_rgba(35,23,16,0.14)] sm:p-8"
-            variants={REVEAL_VARIANTS}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.25 }}
-          >
+          <div className="relative mx-auto overflow-hidden rounded-[26px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9]/97 p-5 shadow-[0_3px_0_#D8C8B4,0_14px_30px_-16px_rgba(35,23,16,0.14)] sm:p-7">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#D99B00]/80 via-[#F4B400] to-[#B8741A]/75"
             />
 
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="inline-flex items-center justify-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#8A5300]">
-                <JoestarBirthmarkIcon className="h-3.5 w-3.5" />
+            <div className="mx-auto max-w-xl text-center">
+              <p className="inline-flex items-center justify-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#8A5300]">
+                <CompassNorthStarIcon className="h-5 w-5" />
                 <span>
                   {lang === 'fil'
-                    ? 'Buod ng mga Feature · 4 na DepEd SHS Exits'
-                    : 'Website Features Summary · 4 DepEd SHS Exits'}
+                    ? '4 DepEd SHS Exits · Libreng Gabay'
+                    : '4 DepEd SHS Exits · At a Glance'}
                 </span>
               </p>
               <h2
                 id="home-showcase-heading"
-                className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#231710] sm:text-4xl"
+                className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#231710] sm:text-3xl"
               >
                 {t.home.showcaseIntroTitle}
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#5C4738] sm:text-base">
-                {t.home.showcaseIntroSub}
-              </p>
             </div>
 
             {/* Row 1: All 4 Official DepEd SHS Exits Quick Access Grid */}
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
               {[
                 {
                   id: 'exit-college',
                   num: 'Exit 1',
                   title: lang === 'fil' ? 'Kolehiyo' : 'Higher Ed',
                   sub: lang === 'fil' ? `${courseProfileCount} Kurso` : `${courseProfileCount} Courses`,
-                  Icon: GraduationCap,
-                  motif: null as 'mora' | 'stand' | null,
+                  motif: <GradCapDiplomaIcon className="h-10 w-10 shrink-0" />,
                   route: { view: 'universities' } as AppRoute,
                 },
                 {
@@ -617,8 +648,7 @@ export function HomePage({
                   num: 'Exit 2',
                   title: 'TESDA Skills',
                   sub: 'NC II / NC III · PQF 5',
-                  Icon: Wrench,
-                  motif: 'stand' as const,
+                  motif: <TesdaWrenchGearIcon className="h-10 w-10 shrink-0" />,
                   route: { view: 'tesda' } as AppRoute,
                 },
                 {
@@ -626,8 +656,7 @@ export function HomePage({
                   num: 'Exit 3',
                   title: lang === 'fil' ? 'Trabaho' : 'Employment',
                   sub: 'AFAB · Clark · DOLE',
-                  Icon: Briefcase,
-                  motif: null,
+                  motif: <CareerBriefcaseIcon className="h-10 w-10 shrink-0" />,
                   route: { view: 'work-business', exitType: 'employment' } as AppRoute,
                 },
                 {
@@ -635,144 +664,123 @@ export function HomePage({
                   num: 'Exit 4',
                   title: lang === 'fil' ? 'Negosyo' : 'Business',
                   sub: 'DTI · DA · DOST Grants',
-                  Icon: Store,
-                  motif: 'mora' as const,
+                  motif: <MoraTriquetraIcon className="h-10 w-10 shrink-0" />,
                   route: { view: 'work-business', exitType: 'entrepreneurship' } as AppRoute,
                 },
-              ].map((exitItem) => {
-                const ExitIcon = exitItem.Icon;
-                return (
-                  <button
-                    key={exitItem.id}
-                    type="button"
-                    onClick={() => onNavigate(exitItem.route)}
-                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DFD2BE] bg-[#FAF4E8] p-3.5 text-left transition-all hover:border-[#D99B00] hover:bg-[#FEF7E0] active:scale-[0.98] cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A5300]">
-                        {exitItem.num}
-                      </span>
-                      {exitItem.motif === 'mora' ? (
-                        <MoraTriquetraIcon className="h-4 w-4 shrink-0" />
-                      ) : exitItem.motif === 'stand' ? (
-                        <StandArrowIcon className="h-4 w-4 shrink-0" />
-                      ) : (
-                        <ExitIcon
-                          className="h-4 w-4 text-[#5C3A21] transition-transform group-hover:scale-110"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                    <p className="mt-2 font-display text-sm font-bold leading-tight text-[#231710] sm:text-base">
+              ].map((exitItem) => (
+                <button
+                  key={exitItem.id}
+                  type="button"
+                  onClick={() => onNavigate(exitItem.route)}
+                  className="group relative flex items-center justify-between gap-2 overflow-hidden rounded-2xl border border-[#DFD2BE] bg-[#FAF4E8] p-3.5 text-left transition-all hover:border-[#D99B00] hover:bg-[#FEF7E0] active:scale-[0.98] cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#8A5300]">
+                      {exitItem.num}
+                    </span>
+                    <p className="mt-1 font-display text-sm font-bold leading-tight text-[#231710] sm:text-base">
                       {exitItem.title}
                     </p>
-                    <p className="mt-0.5 text-[11px] font-medium text-[#5C4738]">
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#5C4738]">
                       {exitItem.sub}
                     </p>
-                  </button>
-                );
-              })}
+                  </div>
+                  <span className="transition-transform duration-200 group-hover:scale-110">
+                    {exitItem.motif}
+                  </span>
+                </button>
+              ))}
             </div>
 
-            {/* Row 2: Organized Summary of All Features Offered to Users */}
-            <div className="mt-6 border-t border-[#5C3A21]/10 pt-5">
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            {/* Row 2: Ultra-Simple Self-Explanatory Summary of What the Site Offers */}
+            <div className="mt-5 border-t border-[#5C3A21]/10 pt-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="font-display text-xs font-extrabold uppercase tracking-[0.12em] text-[#5C3A21]">
                   {lang === 'fil'
-                    ? 'Lahat ng Magagawa Mo Dito'
-                    : 'What This Website Offers Grade 12 Students'}
+                    ? 'Ano ang Nasa Website'
+                    : 'What You Can Do Here'}
                 </p>
                 <span className="text-[11px] font-semibold text-[#8A5300]">
-                  {lang === 'fil'
-                    ? 'Lahat ng tools ay libre at madaling i-tap'
-                    : 'Free · Mobile-ready · Bataan & Pampanga'}
+                  Bataan &amp; Pampanga
                 </span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-left">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-left">
                 {[
                   {
                     id: 'feat-tracks',
-                    eyebrow: lang === 'fil' ? 'Curriculum & Strands' : 'Curriculum Explorer',
+                    eyebrow: lang === 'fil' ? 'Tracks at Strands' : 'Curriculum',
                     title: lang === 'fil'
-                      ? 'Strengthened SHS at 10 Dating Strand'
-                      : 'Strengthened SHS & 10 Classic Strands',
-                    desc: lang === 'fil'
-                      ? 'Academic (5) at TechPro (10) elective clusters, kasama ang lahat ng 10 lumang strand (ABM, HUMSS, STEM, GAS, HE, ICT, AFA, IA, Sports, Arts & Design).'
-                      : 'Compare Academic (5) & TechPro (10) elective clusters—or browse all 10 previous-curriculum strands from GAS & AFA/IA to Arts & Design.',
-                    cta: lang === 'fil' ? 'Buksan ang Strands' : 'Browse All 10 Strands',
+                      ? '2 Tracks · 10 Strands'
+                      : 'Tracks & 10 Strands',
+                    keywords: lang === 'fil'
+                      ? 'Academic · TechPro · Classic'
+                      : 'Academic · TechPro · Classic',
                     Icon: Layers,
-                    accent: <SaikiKLimitersIcon className="h-4 w-4 shrink-0" />,
+                    accent: <TrackForkCompassIcon className="h-11 w-11 shrink-0" />,
                     onClick: onOpenPreviousPathways,
                   },
                   {
                     id: 'feat-courses',
-                    eyebrow: lang === 'fil' ? 'Kolehiyo at Tuition' : 'Courses & Schools',
+                    eyebrow: lang === 'fil' ? 'Mga Paaralan' : 'Higher Education',
                     title: lang === 'fil'
-                      ? `${courseProfileCount} Kurso at Bataan/Pampanga Schools`
-                      : `${courseProfileCount} Courses & Local Schools`,
-                    desc: lang === 'fil'
-                      ? 'Gabay sa PRC board exam, paksa, at listahan ng SUCs, city colleges, at pribadong kolehiyo na may RA 10931 & PEAC notes.'
-                      : 'Detailed course outlines, PRC board exam readiness, and CHED-listed public & private schools with RA 10931 free-tuition notes.',
-                    cta: lang === 'fil' ? 'Tingnan ang Paaralan' : 'Explore Schools',
+                      ? `${courseProfileCount} Kurso at Kolehiyo`
+                      : `${courseProfileCount} Courses & Schools`,
+                    keywords: lang === 'fil'
+                      ? 'SUC · Private · Free Tuition'
+                      : 'Degrees · PRC · Free Tuition',
                     Icon: Building2,
-                    accent: null,
+                    accent: <CampusHallIcon className="h-11 w-11 shrink-0" />,
                     onClick: () => onNavigate({ view: 'universities' }),
                   },
                   {
                     id: 'feat-tesda',
-                    eyebrow: 'TESDA & PQF Level 5',
+                    eyebrow: 'TESDA · PQF 5',
                     title: lang === 'fil'
-                      ? 'NC II / NC III at Ladderized Bridges'
-                      : 'TESDA NC II–III & Ladderized Credit',
-                    desc: lang === 'fil'
-                      ? 'Mga akreditadong center sa Bataan at Pampanga, UAQTEA/TWSP/STEP scholarship info, at mga diploma papuntang kolehiyo.'
-                      : 'Find Bataan & Pampanga training centers, scholarship programs (UAQTEA, TWSP, STEP), and PQF Level 5 college credit bridges.',
-                    cta: lang === 'fil' ? 'Tingnan ang TESDA' : 'Open TESDA Hub',
+                      ? 'TESDA Skills at Credit'
+                      : 'TESDA NC II–III & Credit',
+                    keywords: lang === 'fil'
+                      ? 'Centers · Scholarships · Bridge'
+                      : 'Centers · Scholarships · Bridge',
                     Icon: Wrench,
-                    accent: <StandArrowIcon className="h-4 w-4 shrink-0" />,
+                    accent: <NcCertificateBadgeIcon className="h-11 w-11 shrink-0" />,
                     onClick: () => onNavigate({ view: 'tesda' }),
                   },
                   {
                     id: 'feat-work',
-                    eyebrow: lang === 'fil' ? 'Trabaho at Negosyo' : 'Work & Business Hub',
+                    eyebrow: lang === 'fil' ? 'Work & Biz' : 'Work & Business',
                     title: lang === 'fil'
-                      ? 'Direct Hiring at Youth Startup Grants'
-                      : 'Local Jobs & Youth Business Grants',
-                    desc: lang === 'fil'
-                      ? 'AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO, at DICT Digital Jobs—plus DTI Negosyo Center, DA YFC, at DOST SETUP.'
-                      : 'Connect with AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO & DICT Digital Jobs—or launch micro-ventures via DTI, DA YFC & DOST.',
-                    cta: lang === 'fil' ? 'Buksan Work & Biz' : 'Open Work & Biz',
+                      ? 'Trabaho at Youth Grants'
+                      : 'Jobs & Business Grants',
+                    keywords: 'AFAB · Clark · DTI · DOST',
                     Icon: Briefcase,
-                    accent: <MoraTriquetraIcon className="h-4 w-4 shrink-0" />,
+                    accent: <StartupSproutCoinIcon className="h-11 w-11 shrink-0" />,
                     onClick: () => onNavigate({ view: 'work-business' }),
                   },
                   {
                     id: 'feat-commute',
-                    eyebrow: lang === 'fil' ? 'Pamasahe at Ruta' : 'Commute & Fares',
+                    eyebrow: lang === 'fil' ? 'Pamasahe' : 'Commute',
                     title: lang === 'fil'
-                      ? '20% Student Fare & GPS Planner'
-                      : 'GPS Commute & 20% Student Fares',
-                    desc: lang === 'fil'
-                      ? 'Tantiyahin ang isang biyahe, balikan, at buwanang pamasahe mula sa iyong barangay na may direksyon sa Google Maps.'
-                      : 'Detect GPS or pick your town to estimate one-way, round-trip, and monthly transit costs plus Google Maps directions.',
-                    cta: lang === 'fil' ? 'Kwentahin ang Biyahe' : 'Plan Commute',
+                      ? 'GPS Commute at 20% Off'
+                      : 'GPS Commute & Fares',
+                    keywords: lang === 'fil'
+                      ? 'Est. Pamasahe · Google Maps'
+                      : '20% Student Fare · Routes',
                     Icon: Bus,
-                    accent: <JoestarBirthmarkIcon className="h-3.5 w-3.5 shrink-0" />,
+                    accent: <JeepneyRoutePinIcon className="h-11 w-11 shrink-0" />,
                     onClick: onOpenCommute,
                   },
                   {
                     id: 'feat-tools',
-                    eyebrow: lang === 'fil' ? 'Compare & Printout' : 'Shortlist & QR Poster',
+                    eyebrow: lang === 'fil' ? 'Compare & QR' : 'Compare & Print',
                     title: lang === 'fil'
-                      ? 'I-compare ang Kurso at School QR Poster'
-                      : 'Shortlist Compare & A4 QR Poster',
-                    desc: lang === 'fil'
-                      ? 'I-save ang paboritong kurso para ikumpara ang gastusin ng pamilya at i-download o i-print ang opisyal na QR poster ng MMDBCSI.'
-                      : 'Save favorite programs to compare monthly budgets side-by-side and print or download the official MMDBCSI school QR poster.',
-                    cta: savedCount > 0 ? `Compare (${savedCount})` : (lang === 'fil' ? 'Kunin ang QR Poster' : 'Open A4 QR Poster'),
+                      ? 'Shortlist at A4 QR Poster'
+                      : 'Shortlist & QR Poster',
+                    keywords: savedCount > 0
+                      ? `${savedCount} Saved · Side-by-Side`
+                      : (lang === 'fil' ? 'Ikumpara · Print A4 Poster' : 'Compare Costs · A4 Print'),
                     Icon: QrCode,
-                    accent: <SaikiKCoffeeJellyIcon className="h-4 w-4 shrink-0" />,
+                    accent: <CompareChecklistQrIcon className="h-11 w-11 shrink-0" />,
                     onClick: savedCount > 0 ? onOpenShortlist : onOpenQrPoster,
                   },
                 ].map((feat) => {
@@ -782,35 +790,32 @@ export function HomePage({
                       key={feat.id}
                       type="button"
                       onClick={feat.onClick}
-                      className="group flex flex-col justify-between rounded-2xl border border-[#DFD2BE] bg-[#FAF4E8]/75 p-4 text-left transition-all hover:border-[#D99B00] hover:bg-[#FFFDF9] cursor-pointer"
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-[#DFD2BE] bg-[#FAF4E8]/80 px-4 py-3.5 text-left transition-all hover:border-[#D99B00] hover:bg-[#FFFDF9] active:scale-[0.99] cursor-pointer"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8A5300]">
-                            <FeatIcon className="h-3.5 w-3.5 text-[#5C3A21]" aria-hidden="true" />
-                            <span>{feat.eyebrow}</span>
-                          </span>
-                          {feat.accent}
-                        </div>
-                        <h3 className="mt-2 font-display text-sm font-extrabold text-[#231710] group-hover:text-[#5C3A21] sm:text-base">
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8A5300]">
+                          <FeatIcon className="h-3.5 w-3.5 text-[#5C3A21]" aria-hidden="true" />
+                          <span>{feat.eyebrow}</span>
+                        </span>
+                        <h3 className="mt-1 font-display text-[15px] font-extrabold leading-snug text-[#231710] group-hover:text-[#5C3A21] sm:text-base">
                           {feat.title}
                         </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#5C4738]">
-                          {feat.desc}
+                        <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C4738]">
+                          <span>{feat.keywords}</span>
+                          <ArrowRight className="h-3 w-3 text-[#8A5300] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                         </p>
                       </div>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#8A5300] group-hover:text-[#231710]">
-                        <span>{feat.cta}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                        {feat.accent}
                       </span>
                     </button>
                   );
                 })}
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          <div className="mt-12 space-y-8 sm:space-y-10">
+          <div className="mt-8 space-y-5 sm:space-y-6">
             {t.home.showcaseItems.map((item, idx) => {
               const reversed = idx % 2 === 1;
               return (
@@ -819,13 +824,33 @@ export function HomePage({
                   variants={REVEAL_VARIANTS}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.25 }}
-                  className={`group relative grid items-center gap-6 overflow-hidden rounded-[30px] border-[1.5px] border-[#DFD2BE] p-6 sm:grid-cols-12 sm:p-9 shadow-[0_3px_0_#D8C8B4,0_12px_28px_-16px_rgba(35,23,16,0.13)] ${
+                  viewport={{ once: true, amount: 0.04 }}
+                  className={`group relative grid items-center gap-5 overflow-hidden rounded-[26px] border-[1.5px] border-[#DFD2BE] p-5 sm:grid-cols-12 sm:p-7 shadow-[0_3px_0_#D8C8B4,0_12px_28px_-16px_rgba(35,23,16,0.13)] ${
                     reversed
                       ? 'bg-gradient-to-br from-[#FFFDF9]/95 via-[#FCF6EA]/95 to-[#F7ECDA]/95'
                       : 'bg-gradient-to-br from-[#FFFDF9]/96 to-[#FBF3E4]/95'
                   }`}
                 >
+                  {/* Subtle hidden Easter egg motif opposite the corner ornament */}
+                  {(() => {
+                    const ShowcaseEgg = [
+                      StandArrowIcon,
+                      GojoGlassesIcon,
+                      SaikiKLimitersIcon,
+                      SanjiChefIcon,
+                    ][idx % 4];
+                    return (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute ${
+                          reversed ? 'top-2.5 right-3' : 'bottom-2.5 right-3'
+                        } opacity-30 transition-all duration-200 group-hover:scale-125 group-hover:opacity-85`}
+                      >
+                        <ShowcaseEgg className="h-5.5 w-5.5" />
+                      </span>
+                    );
+                  })()}
+
                   {/* Unique subtle decorative corner ornament per showcase item */}
                   <svg
                     aria-hidden="true"
@@ -833,7 +858,7 @@ export function HomePage({
                     fill="none"
                     className={`pointer-events-none absolute ${
                       reversed ? '-bottom-3 -left-3' : '-top-3 -right-3'
-                    } h-28 w-28 text-[#B8741A]/15`}
+                    } h-24 w-24 text-[#B8741A]/15`}
                   >
                     {idx === 0 && (
                       <>
@@ -868,13 +893,13 @@ export function HomePage({
                       reversed ? 'sm:order-2' : 'sm:order-1'
                     }`}
                   >
-                    <div className="rounded-[22px] border border-[#DFD2BE] bg-[#FAF4E8]/90 p-5 text-center">
+                    <div className="rounded-[20px] border border-[#DFD2BE] bg-[#FAF4E8]/90 p-4 text-center">
                       <ShowcaseArtwork index={idx} />
-                      <div className="mt-3 border-t border-[#5C3A21]/[0.08] pt-3">
+                      <div className="mt-2.5 border-t border-[#5C3A21]/[0.08] pt-2.5">
                         <p className="text-[11px] font-medium text-[#756153]">
                           {item.statLabel}
                         </p>
-                        <p className="font-display text-lg font-bold text-[#5C3A21] tabular-nums">
+                        <p className="font-display text-base font-bold text-[#5C3A21] tabular-nums">
                           {withCourseCount(item.statValue)}
                         </p>
                       </div>
@@ -889,10 +914,10 @@ export function HomePage({
                     <p className="font-sans text-xs font-semibold text-[#8A5300]">
                       {item.eyebrow}
                     </p>
-                    <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-[#231710] sm:text-3xl">
+                    <h3 className="mt-1.5 font-display text-xl font-bold tracking-[-0.025em] text-[#231710] sm:text-2xl">
                       {withCourseCount(item.title)}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#433227] sm:text-base">
+                    <p className="mt-2 text-sm leading-relaxed text-[#433227]">
                       {item.subtitle}
                     </p>
                   </div>
@@ -906,8 +931,8 @@ export function HomePage({
             variants={REVEAL_VARIANTS}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            className="relative mt-12 overflow-hidden rounded-[30px] border border-[#D99B00]/30 bg-gradient-to-br from-[#4D301A] via-[#5C3A21] to-[#3A2312] px-6 py-10 text-center text-white shadow-[0_18px_40px_-16px_rgba(92,58,33,0.45)] sm:px-10"
+            viewport={{ once: true, amount: 0.04 }}
+            className="relative mt-10 overflow-hidden rounded-[28px] border border-[#D99B00]/30 bg-gradient-to-br from-[#4D301A] via-[#5C3A21] to-[#3A2312] px-6 py-9 text-center text-white shadow-[0_18px_40px_-16px_rgba(92,58,33,0.45)] sm:px-10"
           >
             <svg
               aria-hidden="true"
@@ -920,6 +945,12 @@ export function HomePage({
               <circle cx="546" cy="144" r="78" stroke="#FFE27A" strokeWidth="1" strokeDasharray="4 7" />
               <path d="M 526 36 Q 529 44 537 46 Q 529 48 526 56 Q 523 48 515 46 Q 523 44 526 36 Z" fill="#FFE27A" />
             </svg>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-4 opacity-35"
+            >
+              <JoestarBirthmarkIcon className="h-5 w-5" />
+            </span>
             <div className="relative z-10">
               <h2 className="font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
                 {t.home.closingTitle}
@@ -1146,7 +1177,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={() => setShowAllReviews((prev) => !prev)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-[#FAF4E8] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FEF7E0] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
                     >
                       {showAllReviews
                         ? lang === 'fil'
@@ -1160,7 +1191,13 @@ export function HomePage({
                 )}
 
                 {/* Support Us Panel */}
-                <div className="rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-4 sm:p-5">
+                <div className="relative overflow-hidden rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0] p-4 sm:p-5">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2.5 bottom-2 opacity-35"
+                  >
+                    <SaikiKCoffeeJellyIcon className="h-5.5 w-5.5" />
+                  </span>
                   <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710]">
                       <Heart className="h-5 w-5" aria-hidden="true" />
@@ -1176,7 +1213,7 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={handleSharePortal}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
                         >
                           {linkCopied ? (
                             <>
@@ -1193,7 +1230,7 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={onOpenQrPoster}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#F4B400] bg-[#4A2E1A] px-3.5 py-1.5 text-xs font-bold text-[#FFE27A] shadow-[0_2px_0_#2A190D] transition-colors hover:bg-[#3A2312]"
                         >
                           <QrCode className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
                           <span>Print School QR Poster</span>
@@ -1201,7 +1238,7 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={onOpenAbout}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
                         >
                           <span>Credits &amp; Team</span>
                         </button>
@@ -1384,9 +1421,9 @@ export function HomePage({
                   <button
                     type="submit"
                     disabled={isSubmittingFeedback || !authUser}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815] disabled:cursor-not-allowed disabled:opacity-55"
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A] disabled:cursor-not-allowed disabled:opacity-55"
                   >
-                    <Send className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {isSubmittingFeedback
                         ? lang === 'fil'
@@ -1404,9 +1441,9 @@ export function HomePage({
                       sectionOrRole: sectionInput,
                       comment: commentInput,
                     })}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FEF7E0] px-3.5 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
                   >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Mail className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
                     <span>Email the Team</span>
                   </a>
                 </div>

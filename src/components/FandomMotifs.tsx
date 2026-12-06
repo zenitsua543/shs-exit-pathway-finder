@@ -169,25 +169,170 @@ export function ZoltraakMagicCircle({
   );
 }
 
-/** Genshin Impact — Mora coin official asset */
+/** Genshin Impact — Vector Metallic Mora Coin (Bevel Rim, 6-Pointed Star & Woven Triquetra Knot) */
 export function MoraTriquetraIcon({
   muted = false,
   className = 'h-7 w-7',
   style,
 }: MotifProps) {
+  const uid = useId().replace(/:/g, '');
+  const rimGradId = `mora-rim-${uid}`;
+  const dishGradId = `mora-dish-${uid}`;
+  const knotGradId = `mora-knot-${uid}`;
+  const clipDishId = `mora-clip-${uid}`;
+
   return (
-    <img
-      src="/assets/aistudio/360_b11e84cc.webp"
-      alt=""
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
       aria-hidden="true"
-      draggable={false}
       style={{
-        opacity: muted ? 0.45 : 1,
-        filter: muted ? 'grayscale(1)' : undefined,
+        opacity: muted ? 0.5 : 1,
         ...style,
       }}
-      className={`select-none object-contain ${className}`}
-    />
+      className={`select-none shrink-0 ${className}`}
+    >
+      <defs>
+        <linearGradient id={rimGradId} x1="12%" y1="10%" x2="88%" y2="92%">
+          <stop offset="0%" stopColor="#FFFDE7" />
+          <stop offset="28%" stopColor="#FDE047" />
+          <stop offset="65%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#9A6008" />
+        </linearGradient>
+        <radialGradient id={dishGradId} cx="36%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="52%" stopColor="#E0A106" />
+          <stop offset="100%" stopColor="#854D0E" />
+        </radialGradient>
+        <linearGradient id={knotGradId} x1="18%" y1="12%" x2="84%" y2="88%">
+          <stop offset="0%" stopColor="#FFF7B2" />
+          <stop offset="42%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#B47209" />
+        </linearGradient>
+        <clipPath id={clipDishId}>
+          <circle cx="18" cy="18" r="13.2" />
+        </clipPath>
+      </defs>
+
+      <g transform="translate(18 18) scale(0.76) translate(-18 -18)">
+      {/* Outer Metallic Coin Rim */}
+      <circle
+        cx="18"
+        cy="18"
+        r="16.4"
+        fill={muted ? 'currentColor' : `url(#${rimGradId})`}
+        fillOpacity={muted ? 0.18 : 1}
+        stroke={muted ? 'currentColor' : '#6B3E07'}
+        strokeWidth="1.15"
+      />
+      {/* Rim Specular Glints (Top-Left & Bottom-Right like Mora coin) */}
+      {!muted && (
+        <>
+          <path
+            d="M 4.4 13.6 A 14.5 14.5 0 0 1 13.6 4.4"
+            stroke="#FFFFFF"
+            strokeOpacity="0.88"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 22.8 31.4 A 14.5 14.5 0 0 0 28.6 26.8"
+            stroke="#FFFBEB"
+            strokeOpacity="0.72"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+
+      {/* Recessed Inner Coin Dish */}
+      <circle
+        cx="18"
+        cy="18"
+        r="13.2"
+        fill={muted ? 'currentColor' : `url(#${dishGradId})`}
+        fillOpacity={muted ? 0.12 : 1}
+        stroke={muted ? 'currentColor' : '#784606'}
+        strokeWidth="0.95"
+      />
+
+      {/* Embossed 6-Pointed Star Behind the Triquetra */}
+      <g clipPath={`url(#${clipDishId})`}>
+        <polygon
+          points="18,6.2 28.2,23.8 7.8,23.8"
+          fill={muted ? 'none' : `url(#${knotGradId})`}
+          stroke={muted ? 'currentColor' : '#784606'}
+          strokeWidth="0.95"
+          strokeLinejoin="round"
+        />
+        <polygon
+          points="18,29.8 7.8,12.2 28.2,12.2"
+          fill={muted ? 'none' : `url(#${knotGradId})`}
+          stroke={muted ? 'currentColor' : '#784606'}
+          strokeWidth="0.95"
+          strokeLinejoin="round"
+        />
+        {/* Subtle inner bevel highlight on the star */}
+        {!muted && (
+          <polygon
+            points="18,27.8 9.6,13.2 26.4,13.2"
+            fill="none"
+            stroke="#FEF9C3"
+            strokeOpacity="0.55"
+            strokeWidth="0.65"
+            strokeLinejoin="round"
+          />
+        )}
+      </g>
+
+      {/* Interlocking 3-Loop Woven Triquetra (Even-Odd Rings + Over/Under Crossings) */}
+      <g>
+        {[0, 120, 240].map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 18 18.4)`}>
+            <path
+              fillRule="evenodd"
+              d="M 18 3.6 C 23.6 7.5 23.8 14.8 18 18.8 C 12.2 14.8 12.4 7.5 18 3.6 Z M 18 6.9 C 15.1 9.5 15 13.7 18 16.2 C 21 13.7 20.9 9.5 18 6.9 Z"
+              fill={muted ? 'currentColor' : `url(#${knotGradId})`}
+              fillOpacity={muted ? 0.35 : 1}
+              stroke={muted ? 'currentColor' : '#6B3E07'}
+              strokeWidth="0.9"
+              strokeLinejoin="round"
+            />
+          </g>
+        ))}
+
+        {/* Overpass Bands (120° symmetric weave: each ring's right arc passes OVER the adjacent ring's left arc) */}
+        {[0, 120, 240].map((deg) => (
+          <g key={`over-${deg}`} transform={`rotate(${deg} 18 18.4)`}>
+            {/* Dark bronze seam under-border separating the overpass */}
+            <path
+              d="M 21.8 12.6 C 21.4 15 20.2 17.1 18 18.8"
+              stroke={muted ? 'currentColor' : '#6B3E07'}
+              strokeWidth="4.2"
+              strokeLinecap="butt"
+            />
+            {/* Raised metallic gold overpass ribbon */}
+            <path
+              d="M 22.1 12.1 C 21.6 14.8 20.3 17.1 17.6 19.1"
+              stroke={muted ? 'currentColor' : `url(#${knotGradId})`}
+              strokeWidth="2.55"
+              strokeLinecap="butt"
+            />
+            {/* Crisp specular ridge along outer edge of overpass */}
+            {!muted && (
+              <path
+                d="M 22.4 12.3 C 21.9 14.7 20.7 16.8 18.4 18.5"
+                stroke="#FFFDE7"
+                strokeOpacity="0.65"
+                strokeWidth="0.55"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
+        ))}
+      </g>
+      </g>
+    </svg>
   );
 }
 
@@ -670,42 +815,106 @@ export function NoFaceIcon({ muted = false, ...props }: SvgMotifProps) {
 
 /** Attack on Titan — Survey Corps Wings of Freedom Shield */
 export function WingsOfFreedomIcon({ muted = false, ...props }: SvgMotifProps) {
+  const shieldBg = muted ? 'currentColor' : '#FFFFFF';
+  const shieldQuad = muted ? 'currentColor' : '#C4C7CE';
+  const shieldTrim = muted ? 'currentColor' : '#52525B';
+  const blueWing = muted ? 'currentColor' : '#00428A';
+  const whiteWing = muted ? 'currentColor' : '#FFFFFF';
+  const featherInk = muted ? 'currentColor' : '#111827';
+
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Heraldic Shield Frame & White Cross Quadrants */}
+      {/* Flat-Top Heraldic White Shield Frame & Thin Dark-Gray Perimeter */}
       <path
-        d="M 7.5 6 H 28.5 V 24.2 L 18 31.2 L 7.5 24.2 Z"
-        fill={muted ? 'currentColor' : '#F8FAFC'}
+        d="M 5.4 4.8 H 30.6 V 27.3 L 18 33.1 L 5.4 27.3 Z"
+        fill={shieldBg}
         fillOpacity={muted ? 0.14 : 1}
-        stroke={muted ? 'currentColor' : '#1E293B'}
-        strokeWidth="1.2"
+        stroke={shieldTrim}
+        strokeWidth="0.65"
         strokeLinejoin="round"
       />
-      {/* 4 Pale Slate Inner Quadrants */}
+
+      {/* 4 Cool-Gray Inner Quadrants Separated by White Crossbars */}
       {!muted && (
-        <g fill="#9BB6CE">
-          <rect x="9.2" y="7.8" width="7.8" height="8" />
-          <rect x="19" y="7.8" width="7.8" height="8" />
-          <path d="M 9.2 17.5 H 17 V 27.6 L 9.2 22.8 Z" />
-          <path d="M 19 17.5 H 26.8 V 22.8 L 19 27.6 Z" />
+        <g fill={shieldQuad} stroke={shieldTrim} strokeWidth="0.38" strokeLinejoin="round">
+          <rect x="6.4" y="5.8" width="10.9" height="9.2" />
+          <rect x="18.7" y="5.8" width="10.9" height="9.2" />
+          <path d="M 6.4 16.5 H 17.3 V 31.1 L 6.4 26.2 Z" />
+          <path d="M 18.7 16.5 H 29.6 V 26.2 L 18.7 31.1 Z" />
         </g>
       )}
-      {/* Left Deep-Navy Overlapping Feather Wing */}
-      <path
-        d="M 9.5 4.2 C 13 8.2 15.8 11.4 17.5 14.5 C 16 14 14 12.6 11.8 10.6 C 14.2 13.8 15.6 16.5 16.5 19.2 C 14.6 18 12.2 15.8 9.2 12.8 C 11.5 16.8 13.8 19.8 15.8 22.5 C 13.4 21.4 11.5 19.5 9.8 17.2 C 11.4 21.4 13.5 24.8 16.2 27.6 C 18.6 29.2 20.6 30.8 22.4 31.8 C 19.6 28.2 17.6 24.8 17 20.8 C 16.8 16.5 17.4 12.8 18 10.8 C 15.6 8.2 12.8 6 9.5 4.2 Z"
-        fill={muted ? 'currentColor' : '#0F2A56'}
-        stroke={muted ? 'currentColor' : '#091B3A'}
-        strokeWidth="0.7"
+
+      {/* LEFT WING: Deep Cobalt Blue Segmented Feathers (Behind White Wing) */}
+      <g
+        fill={blueWing}
+        fillOpacity={muted ? 0.42 : 1}
+        stroke={featherInk}
+        strokeWidth="0.52"
         strokeLinejoin="round"
-      />
-      {/* Right Crisp-White Overlapping Feather Wing */}
-      <path
-        d="M 26.5 4.2 C 23 8.2 20.2 11.4 18.5 14.5 C 20 14 22 12.6 24.2 10.6 C 21.8 13.8 20.4 16.5 19.5 19.2 C 21.4 18 23.8 15.8 26.8 12.8 C 24.5 16.8 22.2 19.8 20.2 22.5 C 22.6 21.4 24.5 19.5 26.2 17.2 C 24.6 21.4 22.5 24.8 19.8 27.6 C 17.4 29.2 15.4 30.8 13.6 31.8 C 16.4 28.2 18.4 24.8 19 20.8 C 19.2 16.5 18.6 12.8 18 10.8 C 20.4 8.2 23.2 6 26.5 4.2 Z"
-        fill={muted ? 'currentColor' : '#FFFFFF'}
-        stroke={muted ? 'currentColor' : '#1E293B'}
-        strokeWidth="0.75"
+      >
+        {/* Bottom-Right Diagonal Crossing Blue Tail Tip */}
+        <path d="M 20.8 29.5 L 22.9 29.4 L 26.3 32.5 Z" />
+
+        {/* Outer Primary Blue Feathers */}
+        <path d="M 7.8 2.9 C 9.4 3.9 11.4 5.4 13.0 7.1 L 12.6 8.3 C 10.6 6.8 9.0 5.3 7.8 2.9 Z" />
+        <path d="M 6.2 6.2 C 8.3 7.1 10.6 8.6 12.7 10.5 L 12.3 11.9 C 10.0 10.2 8.0 8.5 6.2 6.2 Z" />
+        <path d="M 5.9 9.7 C 8.2 10.3 10.7 11.6 13.0 13.4 L 12.6 14.8 C 10.1 13.2 7.8 11.8 5.9 9.7 Z" />
+        <path d="M 6.2 12.7 C 8.7 13.1 11.2 14.3 13.5 16.0 L 13.1 17.4 C 10.5 15.9 8.1 14.6 6.2 12.7 Z" />
+        <path d="M 6.3 16.3 C 8.8 16.4 11.4 17.4 13.8 18.9 L 13.4 20.3 C 10.8 19.0 8.3 17.9 6.3 16.3 Z" />
+        <path d="M 6.9 19.4 C 9.3 19.5 11.8 20.3 14.0 21.6 L 13.6 22.9 C 11.2 21.8 8.9 20.9 6.9 19.4 Z" />
+        <path d="M 7.7 22.4 C 9.9 22.3 12.1 23.0 14.1 24.1 L 13.7 25.2 C 11.5 24.5 9.5 23.7 7.7 22.4 Z" />
+        <path d="M 8.8 25.0 C 10.7 24.9 12.5 25.4 14.2 26.3 L 13.7 27.3 C 12.0 26.8 10.2 26.1 8.8 25.0 Z" />
+        <path d="M 10.3 27.4 C 11.7 27.2 13.1 27.5 14.2 28.2 L 13.4 29.4 C 12.2 29.0 11.2 28.4 10.3 27.4 Z" />
+
+        {/* Inner Secondary Blue Feathers */}
+        <path d="M 13.4 7.3 C 15.2 8.7 16.8 10.2 18.1 11.6 L 16.2 13.3 C 14.9 11.6 13.8 9.9 13.0 8.5 Z" />
+        <path d="M 13.1 10.7 C 14.5 11.8 15.6 13.0 16.2 13.8 L 15.2 15.3 C 14.3 14.0 13.4 12.9 12.7 12.1 Z" />
+        <path d="M 13.4 13.6 C 14.4 14.5 15.0 15.3 15.5 16.0 L 15.0 17.5 C 14.2 16.4 13.6 15.6 13.0 15.0 Z" />
+        <path d="M 13.8 16.3 C 14.5 17.1 14.9 17.8 15.3 18.5 L 14.9 20.0 C 14.3 19.1 13.9 18.3 13.4 17.6 Z" />
+        <path d="M 14.1 19.1 C 14.6 19.9 14.9 20.6 15.2 21.2 L 14.8 22.7 C 14.3 21.9 14.0 21.1 13.7 20.4 Z" />
+        <path d="M 14.2 21.8 C 14.6 22.5 14.8 23.1 15.0 23.7 L 14.6 25.1 C 14.2 24.4 14.0 23.7 13.8 23.0 Z" />
+        <path d="M 14.3 24.4 C 14.6 25.0 14.8 25.6 14.9 26.2 L 14.3 27.6 C 14.0 26.8 13.9 26.1 13.8 25.3 Z" />
+      </g>
+
+      {/* RIGHT WING: Crisp Pure White Segmented Feathers (Overlapping Left Wing Base) */}
+      <g
+        fill={whiteWing}
+        fillOpacity={muted ? 0.92 : 1}
+        stroke={featherInk}
+        strokeWidth="0.52"
         strokeLinejoin="round"
-      />
+      >
+        {/* Outer Primary White Feathers */}
+        <path d="M 28.5 3.1 C 26.7 4.4 24.8 6.1 23.3 8.0 L 23.6 9.5 C 25.4 7.8 27.1 6.0 28.5 3.1 Z" />
+        <path d="M 30.1 6.4 C 27.9 7.6 25.7 9.3 23.8 11.3 L 24.1 12.7 C 26.3 11.0 28.3 9.1 30.1 6.4 Z" />
+        <path d="M 30.5 9.8 C 28.2 10.6 25.7 12.2 23.6 14.1 L 23.9 15.6 C 26.3 13.8 28.6 12.1 30.5 9.8 Z" />
+        <path d="M 30.1 12.8 C 27.7 13.4 25.2 14.8 23.0 16.7 L 23.3 18.1 C 25.8 16.5 28.2 15.0 30.1 12.8 Z" />
+        <path d="M 30.0 16.5 C 27.5 16.8 24.9 17.9 22.6 19.6 L 22.9 21.0 C 25.5 19.6 27.9 18.3 30.0 16.5 Z" />
+        <path d="M 29.4 19.6 C 27.0 19.8 24.5 20.8 22.2 22.2 L 22.5 23.5 C 24.9 22.4 27.4 21.2 29.4 19.6 Z" />
+        <path d="M 28.6 22.6 C 26.3 22.6 23.9 23.4 21.7 24.6 L 22.0 25.8 C 24.3 25.0 26.7 24.0 28.6 22.6 Z" />
+        <path d="M 27.4 25.2 C 25.3 25.2 23.2 25.8 21.2 26.7 L 21.5 27.8 C 23.6 27.2 25.7 26.4 27.4 25.2 Z" />
+        <path d="M 25.9 27.5 C 24.1 27.5 22.3 27.9 20.6 28.6 L 20.9 29.5 C 22.8 29.2 24.4 28.6 25.9 27.5 Z" />
+
+        {/* Middle Secondary White Feather Column */}
+        <path d="M 23.0 8.3 C 21.4 9.7 19.8 11.2 18.6 12.6 L 18.9 14.3 C 20.4 12.7 21.9 11.1 23.3 9.7 Z" />
+        <path d="M 23.5 11.6 C 21.8 13.0 20.1 14.4 18.8 15.8 L 19.1 17.4 C 20.6 15.8 22.2 14.3 23.8 13.0 Z" />
+        <path d="M 23.3 14.4 C 21.6 15.7 19.9 17.0 18.5 18.3 L 18.8 19.8 C 20.4 18.3 22.0 16.9 23.6 15.8 Z" />
+        <path d="M 22.7 17.0 C 21.0 18.1 19.4 19.3 18.1 20.5 L 18.4 21.9 C 20.0 20.6 21.5 19.4 23.0 18.3 Z" />
+        <path d="M 22.3 19.8 C 20.6 20.8 19.1 21.8 17.8 22.9 L 18.1 24.2 C 19.7 23.1 21.2 22.0 22.6 21.2 Z" />
+        <path d="M 21.9 22.4 C 20.3 23.2 18.8 24.1 17.5 25.0 L 17.8 26.2 C 19.3 25.3 20.8 24.4 22.2 23.7 Z" />
+        <path d="M 21.4 24.8 C 19.9 25.4 18.5 26.1 17.3 26.9 L 17.5 27.9 C 19.0 27.2 20.3 26.6 21.7 26.0 Z" />
+        <path d="M 20.9 26.9 C 19.5 27.3 18.3 27.8 17.1 28.4 L 17.3 29.4 C 18.7 29.0 19.9 28.5 21.2 28.0 Z" />
+
+        {/* Inner Spine White Feathers & Signature Crossing Tail Point */}
+        <path d="M 18.3 12.9 C 17.1 14.1 16.1 15.3 15.4 16.4 L 15.5 18.2 C 16.4 17.1 17.4 15.9 18.6 14.6 Z" />
+        <path d="M 18.4 16.1 C 17.2 17.2 16.1 18.3 15.3 19.3 L 15.2 20.9 C 16.2 19.8 17.3 18.8 18.6 17.6 Z" />
+        <path d="M 18.1 18.6 C 16.9 19.6 15.8 20.6 15.0 21.6 L 14.9 23.1 C 15.9 22.1 17.0 21.1 18.2 20.0 Z" />
+        <path d="M 17.7 20.8 C 16.5 21.7 15.5 22.7 14.7 23.6 L 14.5 25.0 C 15.5 24.1 16.7 23.1 17.9 22.1 Z" />
+        <path d="M 17.4 23.1 C 16.2 23.9 15.2 24.7 14.4 25.5 L 14.1 26.8 C 15.2 26.0 16.3 25.2 17.6 24.4 Z" />
+        <path d="M 17.1 25.2 C 15.9 25.8 14.9 26.5 14.0 27.2 L 13.6 28.4 C 14.8 27.8 16.0 27.1 17.3 26.4 Z" />
+        <path d="M 16.8 27.0 C 15.6 27.5 14.5 28.0 13.5 28.6 L 12.9 29.7 C 14.3 29.3 15.6 28.7 17.0 28.1 Z" />
+        <path d="M 16.9 28.5 C 15.1 28.9 13.6 29.4 12.6 30.1 L 9.8 32.8 L 14.8 30.2 C 15.9 29.7 16.8 29.5 20.4 29.5 L 20.3 28.6 C 18.9 28.7 17.8 28.6 16.9 28.5 Z" />
+      </g>
     </svg>
   );
 }
@@ -820,21 +1029,30 @@ export function SaikiKGlassesIcon({ muted = false, ...props }: SvgMotifProps) {
 
 /** The Disastrous Life of Saiki K. — Pink Psychic Limiter Hairpins */
 export function SaikiKLimitersIcon({ muted = false, ...props }: SvgMotifProps) {
+  const uid = useId().replace(/:/g, '');
+  const orbId = `saiki-lim-${uid}`;
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Left Pin */}
-      <g transform="rotate(-14 11 18)">
-        <rect x="9.2" y="18.5" width="4.5" height="9" rx="1.2" fill={muted ? 'currentColor' : '#BAE6FD'} stroke={muted ? 'currentColor' : '#0284C7'} strokeWidth="1.15" />
-        <line x1="11.5" y1="18.5" x2="11.5" y2="11.5" stroke={muted ? 'currentColor' : '#94A3B8'} strokeWidth="1.5" />
-        <circle cx="11.5" cy="9.5" r="4.2" fill={muted ? 'currentColor' : '#EC4899'} fillOpacity={muted ? 0.35 : 1} stroke={muted ? 'currentColor' : '#831843'} strokeWidth="1.15" />
-        {!muted && <circle cx="10" cy="8.1" r="1.2" fill="#FBCFE8" />}
+      <defs>
+        <radialGradient id={orbId} cx="35%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#FBCFE8" />
+          <stop offset="45%" stopColor="#EC4899" />
+          <stop offset="100%" stopColor="#9D174D" />
+        </radialGradient>
+      </defs>
+      {/* Left Limiter Pin */}
+      <g transform="rotate(-14 11 19)">
+        <rect x="8.8" y="18.2" width="5.2" height="10.2" rx="1.6" fill={muted ? 'currentColor' : '#BAE6FD'} stroke={muted ? 'currentColor' : '#0369A1'} strokeWidth="1.15" />
+        <line x1="11.4" y1="18.2" x2="11.4" y2="11.8" stroke={muted ? 'currentColor' : '#64748B'} strokeWidth="1.6" />
+        <circle cx="11.4" cy="9.2" r="4.4" fill={muted ? 'currentColor' : `url(#${orbId})`} fillOpacity={muted ? 0.35 : 1} stroke={muted ? 'currentColor' : '#831843'} strokeWidth="1.15" />
+        {!muted && <circle cx="9.8" cy="7.7" r="1.2" fill="#FFF1F2" />}
       </g>
-      {/* Right Pin */}
-      <g transform="rotate(14 25 18)">
-        <rect x="22.3" y="18.5" width="4.5" height="9" rx="1.2" fill={muted ? 'currentColor' : '#BAE6FD'} stroke={muted ? 'currentColor' : '#0284C7'} strokeWidth="1.15" />
-        <line x1="24.5" y1="18.5" x2="24.5" y2="11.5" stroke={muted ? 'currentColor' : '#94A3B8'} strokeWidth="1.5" />
-        <circle cx="24.5" cy="9.5" r="4.2" fill={muted ? 'currentColor' : '#EC4899'} fillOpacity={muted ? 0.35 : 1} stroke={muted ? 'currentColor' : '#831843'} strokeWidth="1.15" />
-        {!muted && <circle cx="23" cy="8.1" r="1.2" fill="#FBCFE8" />}
+      {/* Right Limiter Pin */}
+      <g transform="rotate(14 25 19)">
+        <rect x="22" y="18.2" width="5.2" height="10.2" rx="1.6" fill={muted ? 'currentColor' : '#BAE6FD'} stroke={muted ? 'currentColor' : '#0369A1'} strokeWidth="1.15" />
+        <line x1="24.6" y1="18.2" x2="24.6" y2="11.8" stroke={muted ? 'currentColor' : '#64748B'} strokeWidth="1.6" />
+        <circle cx="24.6" cy="9.2" r="4.4" fill={muted ? 'currentColor' : `url(#${orbId})`} fillOpacity={muted ? 0.35 : 1} stroke={muted ? 'currentColor' : '#831843'} strokeWidth="1.15" />
+        {!muted && <circle cx="23" cy="7.7" r="1.2" fill="#FFF1F2" />}
       </g>
     </svg>
   );
@@ -844,16 +1062,26 @@ export function SaikiKLimitersIcon({ muted = false, ...props }: SvgMotifProps) {
 export function SaikiKCoffeeJellyIcon({ muted = false, ...props }: SvgMotifProps) {
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Footed Sundae Cup */}
-      <path d="M 18 23.5 V 30 M 13 30.5 H 23" stroke={muted ? 'currentColor' : '#64748B'} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M 9 16 C 9.6 22 13 24 18 24 C 23 24 26.4 22 27 16 Z" fill={muted ? 'currentColor' : '#E0F2FE'} fillOpacity={muted ? 0.2 : 0.7} stroke={muted ? 'currentColor' : '#64748B'} strokeWidth="1.25" />
-      {/* Glossy Espresso Coffee Jelly Mound */}
-      <path d="M 11 16 L 12.6 9.5 C 13 8.2 23 8.2 23.4 9.5 L 25 16 Z" fill={muted ? 'currentColor' : '#4A2511'} fillOpacity={muted ? 0.45 : 1} stroke={muted ? 'currentColor' : '#231710'} strokeWidth="1.2" strokeLinejoin="round" />
-      {/* Whipped Cream Swirl & Cherry/Syrup Highlight */}
+      {/* Silver Dessert Spoon Tucked on Rim */}
+      {!muted && (
+        <path
+          d="M 22.8 14.5 L 28.4 6.4"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      )}
+      {/* Footed Glass Sundae Dish */}
+      <path d="M 18 24 V 30 M 12.8 30.8 H 23.2" stroke={muted ? 'currentColor' : '#475569'} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M 8.6 16.5 C 9.2 22.4 13 24.4 18 24.4 C 23 24.4 26.8 22.4 27.4 16.5 Z" fill={muted ? 'currentColor' : '#E0F2FE'} fillOpacity={muted ? 0.2 : 0.72} stroke={muted ? 'currentColor' : '#475569'} strokeWidth="1.25" />
+      {/* Glossy Dark Espresso Coffee Jelly Mound */}
+      <path d="M 11.2 16.5 L 12.8 10 C 13.2 8.7 22.8 8.7 23.2 10 L 24.8 16.5 Z" fill={muted ? 'currentColor' : '#3E1E0D'} fillOpacity={muted ? 0.45 : 1} stroke={muted ? 'currentColor' : '#1E0D05'} strokeWidth="1.2" strokeLinejoin="round" />
+      {/* Whipped Cream Swirl + Cherry + Caramel Sheen */}
       {!muted && (
         <>
-          <path d="M 13.5 9.2 C 13.5 6.8 16 5.5 18 5.5 C 20 5.5 22.5 6.8 22.5 9.2 Z" fill="#FFFDF9" stroke="#C7B39B" strokeWidth="1" />
-          <path d="M 13.6 12.8 L 14.3 10.6" stroke="#A8794B" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M 13.5 9.8 C 13.4 7.4 15.8 6.2 18 6.2 C 20.2 6.2 22.6 7.4 22.5 9.8 Z" fill="#FFFDF9" stroke="#C7B39B" strokeWidth="1" />
+          <circle cx="18" cy="5.8" r="1.45" fill="#DC2626" stroke="#7F1D1D" strokeWidth="0.7" />
+          <path d="M 13.8 13.5 L 14.5 11.1" stroke="#A8794B" strokeWidth="1.15" strokeLinecap="round" />
         </>
       )}
     </svg>
@@ -864,18 +1092,21 @@ export function SaikiKCoffeeJellyIcon({ muted = false, ...props }: SvgMotifProps
 export function JoestarBirthmarkIcon({ muted = false, ...props }: SvgMotifProps) {
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Iconic 5-Pointed Joestar Birthmark Star */}
       <polygon
         points="18,6.5 21.1,13.6 28.8,14.3 22.9,19.4 24.7,27 18,22.9 11.3,27 13.1,19.4 7.2,14.3 14.9,13.6"
         fill={muted ? 'currentColor' : '#BE185D'}
-        fillOpacity={muted ? 0.35 : 0.92}
+        fillOpacity={muted ? 0.35 : 0.94}
         stroke={muted ? 'currentColor' : '#500724'}
         strokeWidth="1.35"
         strokeLinejoin="round"
       />
       {!muted && (
         <>
-          {/* Stylized Menacing Katakana ("Go") Accents */}
+          <polygon
+            points="18,9.8 19.9,14.2 24.6,14.7 21,17.9 22.1,22.5 18,20 13.9,22.5 15,17.9 11.4,14.7 16.1,14.2"
+            fill="#F472B6"
+            fillOpacity="0.28"
+          />
           <path d="M 27.5 6 H 31.5 V 9.8 H 27.5 M 32.5 4.6 V 6 M 34 4.6 V 6" stroke="#7E22CE" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M 4 25.5 H 7.5 V 29 H 4 M 8.5 24.2 V 25.4" stroke="#7E22CE" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </>
@@ -884,131 +1115,207 @@ export function JoestarBirthmarkIcon({ muted = false, ...props }: SvgMotifProps)
   );
 }
 
-/** JoJo's Bizarre Adventure — Canonical Part 5 Stand Arrow (Heart Cutout, Filigree, Dual Torus Rings, Splintered Wood Shaft) */
+/** JoJo's Bizarre Adventure: Vento Aureo — Faithful Part 5 Stand Arrow (V-Slit Club Cutout, Eyelet Rivet, Embossed Filigree, Double Torus Ring & Splintered Wood Shaft) */
 export function StandArrowIcon({ muted = false, ...props }: SvgMotifProps) {
   const uid = useId().replace(/:/g, '');
   const goldGradId = `stand-arrow-gold-${uid}`;
-  const bevelGradId = `stand-arrow-bevel-${uid}`;
+  const bevelTopId = `stand-arrow-bevel-top-${uid}`;
+  const bevelBotId = `stand-arrow-bevel-bot-${uid}`;
+  const collarGradId = `stand-arrow-collar-${uid}`;
   const woodGradId = `stand-arrow-wood-${uid}`;
+
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" {...props}>
       <defs>
-        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="35%" stopColor="#FACC15" />
-          <stop offset="70%" stopColor="#EAB308" />
-          <stop offset="100%" stopColor="#CA8A04" />
+        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#E6C65A" />
+          <stop offset="46%" stopColor="#D6AD42" />
+          <stop offset="54%" stopColor="#BC912E" />
+          <stop offset="100%" stopColor="#9C7521" />
         </linearGradient>
-        <linearGradient id={bevelGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#D97706" />
-          <stop offset="100%" stopColor="#78350F" />
+        <linearGradient id={bevelTopId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#C99E30" />
+          <stop offset="100%" stopColor="#946D1B" />
+        </linearGradient>
+        <linearGradient id={bevelBotId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#A67D20" />
+          <stop offset="100%" stopColor="#724F10" />
+        </linearGradient>
+        <linearGradient id={collarGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#C29C3B" />
+          <stop offset="35%" stopColor="#FFF0A8" />
+          <stop offset="68%" stopColor="#D5AF4A" />
+          <stop offset="100%" stopColor="#7A5616" />
         </linearGradient>
         <linearGradient id={woodGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#78350F" />
-          <stop offset="45%" stopColor="#542B10" />
-          <stop offset="100%" stopColor="#2E1508" />
+          <stop offset="0%" stopColor="#5C3114" />
+          <stop offset="36%" stopColor="#8A4F22" />
+          <stop offset="72%" stopColor="#4F260D" />
+          <stop offset="100%" stopColor="#261005" />
         </linearGradient>
       </defs>
-      <g transform="translate(24, 24) rotate(-38) scale(0.64) translate(-38, -16)">
-        {/* Splintered Hardwood Shaft */}
+
+      <g transform="translate(24, 24) rotate(-38) scale(0.57) translate(-41, -18)">
+        {/* Straight Dark Hardwood Shaft with Angled Splintered Break */}
         <path
-          d="M 42 13 H 70 L 73 15 L 68 16.5 L 75 18 L 71 19.5 H 42 Z"
+          d="M 48.2 14.3 L 73.5 14.8 L 76.2 17.8 L 72 17.8 L 77.8 20.6 L 48.2 21.4 Z"
           fill={muted ? 'currentColor' : `url(#${woodGradId})`}
-          stroke={muted ? 'currentColor' : '#271206'}
+          fillOpacity={muted ? 0.5 : 1}
+          stroke={muted ? 'currentColor' : '#1F0D04'}
+          strokeWidth="0.95"
+          strokeLinejoin="round"
+        />
+        {/* Dark Ferrule Band at Collar-to-Wood Join */}
+        <rect
+          x="48.2"
+          y="14.2"
+          width="2.1"
+          height="7.3"
+          fill={muted ? 'currentColor' : '#3C1D0B'}
+          stroke={muted ? 'currentColor' : '#1F0D04'}
+          strokeWidth="0.65"
+        />
+
+        {/* Double Gold Torus Rings (Left medium + Right taller) */}
+        <ellipse
+          cx="45.6"
+          cy="17.8"
+          rx="1.55"
+          ry="4.9"
+          fill={muted ? 'currentColor' : `url(#${collarGradId})`}
+          stroke={muted ? 'currentColor' : '#4A2B09'}
+          strokeWidth="0.85"
+        />
+        <ellipse
+          cx="47.4"
+          cy="17.8"
+          rx="1.65"
+          ry="5.5"
+          fill={muted ? 'currentColor' : `url(#${collarGradId})`}
+          stroke={muted ? 'currentColor' : '#4A2B09'}
+          strokeWidth="0.85"
+        />
+
+        {/* Smooth Tapered Gold Neck Collar */}
+        <path
+          d="M 37.6 14.8 L 44.4 14.2 V 21.4 L 37.6 20.8 Z"
+          fill={muted ? 'currentColor' : `url(#${collarGradId})`}
+          stroke={muted ? 'currentColor' : '#4A2B09'}
           strokeWidth="0.85"
           strokeLinejoin="round"
         />
-        {/* Gold Shaft Ferrule Band */}
-        <rect
-          x="41.5"
-          y="12.6"
-          width="2.5"
-          height="7.2"
-          rx="0.5"
-          fill={muted ? 'currentColor' : '#D97706'}
-          stroke={muted ? 'currentColor' : '#78350F'}
-          strokeWidth="0.6"
-        />
-        {/* Large Golden Torus Ring */}
-        <ellipse
-          cx="40.5"
-          cy="16.2"
-          rx="1.6"
-          ry="4.8"
-          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
-          stroke={muted ? 'currentColor' : '#78350F'}
-          strokeWidth="0.75"
-        />
-        {/* Golden Neck Collar */}
-        <rect
-          x="33.8"
-          y="13.6"
-          width="6.8"
-          height="5.2"
-          fill={muted ? 'currentColor' : '#FEF08A'}
-          stroke={muted ? 'currentColor' : '#92400E'}
-          strokeWidth="0.6"
-        />
-        {/* Small Golden Torus Ring */}
-        <ellipse
-          cx="33.5"
-          cy="16.2"
-          rx="1.2"
-          ry="3.6"
-          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
-          stroke={muted ? 'currentColor' : '#78350F'}
-          strokeWidth="0.75"
-        />
-        {/* Fluted Pyramidal Transition Socket */}
-        <path
-          d="M 27 12.4 L 32.5 13.6 V 18.8 L 27 20 Z"
-          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
-          stroke={muted ? 'currentColor' : '#78350F'}
-          strokeWidth="0.8"
-          strokeLinejoin="round"
-        />
-        <line x1="27" y1="16.2" x2="32.5" y2="16.2" stroke={muted ? 'currentColor' : '#78350F'} strokeWidth="0.7" />
 
-        {/* Outer Dark Gold Beveled Blade Edge */}
-        <path
-          d="M 4 16.2 L 29 2 C 26 6 23 8 20 10 L 22 7 L 17 11.5 L 6 16.2 L 17 20.9 L 22 25.4 L 20 22.4 C 23 24.4 26 26.4 29 30.4 Z"
-          fill={muted ? 'currentColor' : `url(#${bevelGradId})`}
-          stroke={muted ? 'currentColor' : '#451A03'}
-          strokeWidth="0.75"
-          strokeLinejoin="round"
+        {/* First Small Gold Torus Ring */}
+        <ellipse
+          cx="36.6"
+          cy="17.8"
+          rx="1.45"
+          ry="4.3"
+          fill={muted ? 'currentColor' : `url(#${collarGradId})`}
+          stroke={muted ? 'currentColor' : '#4A2B09'}
+          strokeWidth="0.85"
         />
 
-        {/* Main Golden Arrowhead Body with Recurved Barbs */}
+        {/* Faceted Pyramidal Socket Transition */}
         <path
-          d="M 5 16.2 L 28 3.5 C 25.5 8 22 9.5 18 10 C 23.5 10.5 27 13.2 27 16.2 C 27 19.2 23.5 21.9 18 22.4 C 22 22.9 25.5 24.4 28 28.9 Z"
-          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
-          stroke={muted ? 'currentColor' : '#78350F'}
+          d="M 29.2 14.6 C 31.6 14.4 33.4 13.6 35.3 12.6 L 35.6 23 C 33.4 22 31.6 21.2 29.2 21 Z"
+          fill={muted ? 'currentColor' : `url(#${collarGradId})`}
+          stroke={muted ? 'currentColor' : '#4A2B09'}
+          strokeWidth="0.85"
+          strokeLinejoin="round"
+        />
+        <line
+          x1="29.4"
+          y1="17.8"
+          x2="35.3"
+          y2="17.8"
+          stroke={muted ? 'currentColor' : '#6B4610'}
+          strokeWidth="0.75"
+        />
+
+        {/* Outer Beveled Dark-Bronze Blade Rim (Top & Bottom Wing Halves) */}
+        <path
+          d="M 2.5 17.8 C 10.2 10.6 20.4 5.2 32.8 2.4 L 30.2 10.2 L 26.8 9.2 C 22 9.4 18.8 12.2 18.8 14.8 L 28.4 14.8 L 29.4 17.8 L 2.5 17.8 Z"
+          fill={muted ? 'currentColor' : `url(#${bevelTopId})`}
+          fillOpacity={muted ? 0.38 : 1}
+          stroke={muted ? 'currentColor' : '#3E2207'}
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 2.5 17.8 C 10.2 25 20.4 30.4 32.8 33.2 L 30.2 25.4 L 26.8 26.4 C 22 26.2 18.8 23.4 18.8 20.8 L 28.4 20.8 L 29.4 17.8 L 2.5 17.8 Z"
+          fill={muted ? 'currentColor' : `url(#${bevelBotId})`}
+          fillOpacity={muted ? 0.38 : 1}
+          stroke={muted ? 'currentColor' : '#3E2207'}
           strokeWidth="0.9"
           strokeLinejoin="round"
         />
 
-        {/* Canonical Heart Cutout Near Tip */}
+        {/* Inner Matte-Gold Recurved Wing Face (leaving wide faceted outer bevel) */}
         <path
-          d="M 8.2 16.2 C 9.5 14.8 11.8 13.8 13.6 14.6 C 14.8 15.1 15 16.2 14.2 16.2 C 15 16.2 14.8 17.3 13.6 17.8 C 11.8 18.6 9.5 17.6 8.2 16.2 Z"
-          fill={muted ? '#1E293B' : '#180E07'}
-          stroke={muted ? 'currentColor' : '#451A03'}
+          d="M 6.8 17.8 C 13.4 12.2 21.4 7.6 30.6 5.1 L 29.2 9.7 C 21.6 8.2 18 11.4 18 14.8 L 29.4 14.8 L 29.4 20.8 L 18 20.8 C 18 24.2 21.6 27.4 29.2 25.9 L 30.6 30.5 C 21.4 28 13.4 23.4 6.8 17.8 Z"
+          fill={muted ? 'currentColor' : `url(#${goldGradId})`}
+          fillOpacity={muted ? 0.65 : 1}
+          stroke={muted ? 'currentColor' : '#57360B'}
           strokeWidth="0.75"
           strokeLinejoin="round"
         />
+        {/* Chamfered Ridge Lines from Outer Wing Corners to Inner Barbs */}
+        <path
+          d="M 32.8 2.4 L 30.6 5.1 M 32.8 33.2 L 30.6 30.5 M 2.5 17.8 L 6.8 17.8"
+          stroke={muted ? 'currentColor' : '#3E2207'}
+          strokeWidth="0.75"
+          strokeLinecap="round"
+        />
 
-        {/* Center Split Seam Line & Pierced Eyelet Rivet */}
-        <line x1="14.2" y1="16.2" x2="27" y2="16.2" stroke={muted ? 'currentColor' : '#451A03'} strokeWidth="0.85" />
-        <circle cx="17.6" cy="16.2" r="1.1" fill={muted ? '#1E293B' : '#180E07'} stroke={muted ? 'currentColor' : '#451A03'} strokeWidth="0.6" />
+        {/* Tip V-Slit + Canonical 3-Lobed Club/Spade Cutout */}
+        <path
+          d="M 5.4 17.8 L 11.8 16.5 C 12.1 14.2 14.9 13.4 16.4 15.1 C 17 15.8 16.9 16.9 15.8 17.8 C 16.9 18.7 17 19.8 16.4 20.5 C 14.9 22.2 12.1 21.4 11.8 19.1 Z"
+          fill={muted ? '#0F172A' : '#180E07'}
+          stroke={muted ? 'currentColor' : '#3E2207'}
+          strokeWidth="0.8"
+          strokeLinejoin="round"
+        />
 
-        {/* Intricate Filigree Vine Scrollwork Engravings on Gold Wings */}
+        {/* Central Midrib Seam & Pierced White-Rimmed Eyelet Rivet */}
+        <line
+          x1="15.8"
+          y1="17.8"
+          x2="29.4"
+          y2="17.8"
+          stroke={muted ? 'currentColor' : '#2E1804'}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <circle
+          cx="20.4"
+          cy="17.8"
+          r="1.3"
+          fill={muted ? 'currentColor' : '#FFFDF9'}
+          stroke={muted ? 'currentColor' : '#3E2207'}
+          strokeWidth="0.6"
+        />
+        <circle cx="20.4" cy="17.8" r="0.58" fill="#180E07" />
+
+        {/* Embossed Dark-Gold Wing Filigree Scrollwork */}
         {!muted && (
-          <g stroke="#92400E" strokeWidth="0.65" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85">
-            {/* Upper Wing Vine */}
-            <path d="M 16 13.5 C 18 11.5 20.5 11 23 12 C 21.5 13 19 12.8 17.5 14" />
-            <path d="M 19 11.5 C 20.5 9.5 23 8.5 24.5 9" />
-            {/* Lower Wing Vine */}
-            <path d="M 16 18.9 C 18 20.9 20.5 21.4 23 20.4 C 21.5 19.4 19 19.6 17.5 18.4" />
-            <path d="M 19 20.9 C 20.5 22.9 23 23.9 24.5 23.4" />
+          <g
+            stroke="#6E490F"
+            strokeWidth="0.95"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          >
+            {/* Upper Wing Filigree Vine */}
+            <path d="M 16.5 15.6 C 17.8 12.8 20.4 11.4 23.6 10.2" />
+            <path d="M 19.4 12.5 C 18.2 10.6 19.6 8.8 21.8 9.2" />
+            <path d="M 22.8 10.5 C 24.4 8.5 26.8 7.8 29 8.4" />
+            <path d="M 24.5 9.4 C 25.2 10.4 27 10.3 28.4 9.5" />
+            {/* Lower Wing Filigree Vine */}
+            <path d="M 16.5 20 C 17.8 22.8 20.4 24.2 23.6 25.4" />
+            <path d="M 19.4 23.1 C 18.2 25 19.6 26.8 21.8 26.4" />
+            <path d="M 22.8 25.1 C 24.4 27.1 26.8 27.8 29 27.2" />
+            <path d="M 24.5 26.2 C 25.2 25.2 27 25.3 28.4 26.1" />
           </g>
         )}
       </g>
@@ -1016,63 +1323,71 @@ export function StandArrowIcon({ muted = false, ...props }: SvgMotifProps) {
   );
 }
 
-/** One Piece — Sanji Chef Swirl Eyebrow & Black Leg Flame Motif */
+/** One Piece — Vinsmoke Sanji's Golden Swirl Eyebrow & Diable Jambe Flame Kick */
 export function SanjiChefIcon({ muted = false, ...props }: SvgMotifProps) {
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Black Shoe & Orange Flame */}
-      <path d="M 10 28 C 12 24 18 22 24 24 C 28 25.5 30 29 28 32 C 24 33 14 33 10 28 Z" fill={muted ? 'currentColor' : '#18181B'} stroke={muted ? 'currentColor' : '#09090B'} strokeWidth="1.2" />
-      <path d="M 18 23 C 21 17 19 11 26 6 C 23 12 25 17 21 21 Z" fill={muted ? 'currentColor' : '#F97316'} stroke={muted ? 'currentColor' : '#C2410C'} strokeWidth="1.1" strokeLinejoin="round" />
-      {/* Sanji Spiral Eyebrow */}
+      {/* Diable Jambe Rising Flame Aura */}
+      {!muted && (
+        <path
+          d="M 18 22 C 20.2 16 19.2 10.6 25.5 5.4 C 24.6 10.6 27.6 14 25.2 19.2 C 28 16.8 29.8 14.2 30.2 11.5 C 32.5 16.8 29.4 23.6 23.2 25.2 Z"
+          fill="#FB923C"
+          stroke="#C2410C"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+      )}
+      {/* Sleek Black-Leg Dress Suit Trouser Cuff & Polished Shoe */}
       <path
-        d="M 13 14 C 15 11 19 11 20 14 C 21 17 16 19 14 16 C 13 14.5 14.5 13.5 15.5 14"
-        stroke={muted ? 'currentColor' : '#F4B400'}
-        strokeWidth="1.8"
+        d="M 8.5 24.5 L 15.8 21.2 L 19 25.8 L 28.4 26.2 C 29.8 26.4 30.4 28.8 28.8 30.2 C 24.8 31.8 14.5 32.2 8.2 30 Z"
+        fill={muted ? 'currentColor' : '#18181B'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#09090B'}
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      {/* Crisp White Dress Shirt & Thin Black Tie */}
+      {!muted && (
+        <path
+          d="M 15.6 21.5 L 17.4 24.8 L 19.2 22"
+          stroke="#F8FAFC"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+        />
+      )}
+      {/* Iconic Golden Curled Swirl Eyebrow */}
+      <path
+        d="M 6.8 15.2 C 9.2 11 15.4 9.8 18.2 13 C 19.8 14.8 18.6 18.2 15.6 17.6 C 13.6 17.2 13.5 14.8 15 14.2 C 16 13.8 16.8 14.7 16.2 15.5"
+        stroke={muted ? 'currentColor' : '#EAB308'}
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
     </svg>
   );
 }
 
-/** Attack on Titan — Wings of Freedom (Survey Corps) Clean Emblem */
+/** Attack on Titan — Wings of Freedom (Survey Corps) Full Heraldic Emblem */
 export function AotWingsIcon({ muted = false, ...props }: SvgMotifProps) {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
-      {/* Shield Outline */}
-      <path
-        d="M 18 4 L 30 7.5 V 19 C 30 26 24 31.5 18 34 C 12 31.5 6 26 6 19 V 7.5 Z"
-        fill={muted ? 'currentColor' : '#94A3B8'}
-        fillOpacity={muted ? 0.2 : 0.85}
-        stroke={muted ? 'currentColor' : '#1E293B'}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path d="M 18 4 V 34 M 6 17.5 H 30" stroke={muted ? 'currentColor' : '#1E293B'} strokeWidth="1.2" />
-      {/* Left Blue Wing Feather Cluster */}
-      <path d="M 17 9 C 13 12 8 16 7 21 C 11 20 14 17 17 13 Z" fill={muted ? 'currentColor' : '#1E3A8A'} stroke={muted ? 'currentColor' : '#0F172A'} strokeWidth="1.1" />
-      {/* Right White Wing Feather Cluster */}
-      <path d="M 19 9 C 23 12 28 16 29 21 C 25 20 22 17 19 13 Z" fill={muted ? 'currentColor' : '#FFFFFF'} stroke={muted ? 'currentColor' : '#1E293B'} strokeWidth="1.1" />
-    </svg>
-  );
+  return <WingsOfFreedomIcon muted={muted} {...props} />;
 }
 
-/** JoJo's Bizarre Adventure — Jotaro Cap Golden Palm & Anchor Medallion */
+/** JoJo's Bizarre Adventure — Jotaro Cap Golden Palm & Rim Medallion */
 export function JotaroBadgeIcon({ muted = false, ...props }: SvgMotifProps) {
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
       <circle
         cx="18"
         cy="18"
-        r="13.5"
+        r="13.8"
         fill={muted ? 'currentColor' : '#18181B'}
         fillOpacity={muted ? 0.25 : 1}
-        stroke={muted ? 'currentColor' : '#D99B00'}
-        strokeWidth="2"
+        stroke={muted ? 'currentColor' : '#EAB308'}
+        strokeWidth="2.1"
       />
-      <circle cx="18" cy="18" r="10.4" fill="none" stroke={muted ? 'currentColor' : '#FFE27A'} strokeWidth="0.9" strokeOpacity="0.65" />
+      <circle cx="18" cy="18" r="10.8" fill="none" stroke={muted ? 'currentColor' : '#FEF08A'} strokeWidth="0.95" strokeOpacity="0.72" />
       <path
-        d="M 15.2 25.5 V 17.5 C 14.2 17.2 13.5 16.2 13.5 14.6 V 11.4 C 13.5 10.6 14.5 10.6 14.5 11.4 V 14.5 H 15.6 V 9.4 C 15.6 8.6 16.7 8.6 16.7 9.4 V 14.2 H 17.9 V 8.8 C 17.9 8 19 8 19 8.8 V 14.2 H 20.2 V 9.8 C 20.2 9 21.3 9 21.3 9.8 V 15.4 L 22.8 14 C 23.4 13.4 24.3 14.2 23.7 15 L 20.8 19.6 V 25.5 Z"
-        fill={muted ? 'currentColor' : '#F4B400'}
+        d="M 14.8 26 V 17.6 C 13.6 17.3 12.8 16.2 12.8 14.6 V 11.2 C 12.8 10.3 14 10.3 14 11.2 V 14.5 H 15.2 V 9.2 C 15.2 8.3 16.5 8.3 16.5 9.2 V 14.2 H 17.8 V 8.5 C 17.8 7.6 19.1 7.6 19.1 8.5 V 14.2 H 20.4 V 9.6 C 20.4 8.7 21.7 8.7 21.7 9.6 V 15.5 L 23.4 13.9 C 24 13.3 25 14.1 24.3 15 L 21.2 19.8 V 26 Z"
+        fill={muted ? 'currentColor' : '#FACC15'}
         stroke={muted ? 'currentColor' : '#78350F'}
         strokeWidth="0.85"
         strokeLinejoin="round"
@@ -1080,3 +1395,597 @@ export function JotaroBadgeIcon({ muted = false, ...props }: SvgMotifProps) {
     </svg>
   );
 }
+
+/** Dr. STONE — Senku's Bubbling Emerald Science Flask (E=mc²) */
+export function DrStoneFlaskIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M 13.5 5 H 22.5 M 15.8 5 V 11.2 L 7.6 27.2 C 6.8 29.2 8.6 31.2 11.6 31.2 H 24.4 C 27.4 31.2 29.2 29.2 28.4 27.2 L 20.2 11.2 V 5"
+        fill={muted ? 'currentColor' : '#F8FAFC'}
+        fillOpacity={muted ? 0.2 : 1}
+        stroke={muted ? 'currentColor' : '#0F172A'}
+        strokeWidth="1.55"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 9.2 25.2 C 12.2 23.6 23.8 23.6 26.8 25.2 C 27.8 28 25.2 29.6 18 29.6 C 10.8 29.6 8.2 28 9.2 25.2 Z"
+        fill={muted ? 'currentColor' : '#22C55E'}
+        fillOpacity={muted ? 0.35 : 0.92}
+      />
+      {!muted && (
+        <>
+          <circle cx="15" cy="26.8" r="1" fill="#DCFCE7" />
+          <circle cx="20.6" cy="27.4" r="0.8" fill="#DCFCE7" />
+          <circle cx="18" cy="22.4" r="0.9" fill="#4ADE80" />
+        </>
+      )}
+      <text
+        x="18"
+        y="20"
+        fill={muted ? 'currentColor' : '#0F172A'}
+        fontSize="6.4"
+        fontWeight="bold"
+        fontFamily="monospace"
+        textAnchor="middle"
+      >
+        E=mc²
+      </text>
+    </svg>
+  );
+}
+
+/* ============================================================================
+   BESPOKE DOMAIN-AUTHENTIC ICONS (Zero Forced or Repetitive Motifs)
+   ============================================================================ */
+
+/** Geometric 4-Point Compass Star Emblem (Clean Editorial Wayfinder) */
+export function CompassNorthStarIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <circle
+        cx="18"
+        cy="18"
+        r="12.5"
+        stroke={muted ? 'currentColor' : '#B8741A'}
+        strokeOpacity={muted ? 0.3 : 0.45}
+        strokeWidth="1.2"
+        strokeDasharray="2.5 3"
+      />
+      <path
+        d="M 18 4.2 L 21.2 14.8 L 31.8 18 L 21.2 21.2 L 18 31.8 L 14.8 21.2 L 4.2 18 L 14.8 14.8 Z"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <circle cx="18" cy="18" r="2.6" fill={muted ? 'currentColor' : '#FFFDF9'} stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** Higher Education — Graduation Mortarboard Cap & Gold-Tied Diploma Scroll */
+export function GradCapDiplomaIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Rolled Diploma Scroll Underneath */}
+      <rect
+        x="8.5"
+        y="24"
+        width="19"
+        height="5.6"
+        rx="2.6"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.25"
+      />
+      <rect
+        x="16.2"
+        y="23.6"
+        width="3.6"
+        height="6.4"
+        rx="0.9"
+        fill={muted ? 'currentColor' : '#DC2626'}
+        stroke={muted ? 'currentColor' : '#7F1D1D'}
+        strokeWidth="0.85"
+      />
+      {/* Mortarboard Crown */}
+      <path
+        d="M 10.5 14.6 V 20.6 C 10.5 22.4 14 23.6 18 23.6 C 22 23.6 25.5 22.4 25.5 20.6 V 14.6 Z"
+        fill={muted ? 'currentColor' : '#3A2312'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      {/* Flat Diamond Mortarboard Top */}
+      <polygon
+        points="18,6.5 31.5,12.5 18,18.5 4.5,12.5"
+        fill={muted ? 'currentColor' : '#5C3A21'}
+        fillOpacity={muted ? 0.4 : 1}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      {/* Hanging Gold Tassel */}
+      <path
+        d="M 18 12.5 L 27.6 15.2 V 21.8"
+        stroke={muted ? 'currentColor' : '#F4B400'}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="27.6" cy="22.8" r="1.7" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#8A5300'} strokeWidth="0.7" />
+    </svg>
+  );
+}
+
+/** TESDA Technical Skills — Precision Wrench & Bronze Gear */
+export function TesdaWrenchGearIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Precision Bronze Gear (Upper Right) */}
+      <g transform="translate(11, 4) scale(0.55)">
+        <path
+          d="M 18 3 H 24 L 25.2 7.2 A 11 11 0 0 1 28.6 8.8 L 32 6.8 L 35.8 10.6 L 33.8 14 A 11 11 0 0 1 35.4 17.4 L 39.6 18.6 V 24.6 L 35.4 25.8 A 11 11 0 0 1 33.8 29.2 L 35.8 32.6 L 32 36.4 L 28.6 34.4 A 11 11 0 0 1 25.2 36 L 24 40.2 H 18 L 16.8 36 A 11 11 0 0 1 13.4 34.4 L 10 36.4 L 6.2 32.6 L 8.2 29.2 A 11 11 0 0 1 6.6 25.8 L 2.4 24.6 V 18.6 L 6.6 17.4 A 11 11 0 0 1 8.2 14 L 6.2 10.6 L 10 6.8 L 13.4 8.8 A 11 11 0 0 1 16.8 7.2 Z"
+          fill={muted ? 'currentColor' : '#F4B400'}
+          fillOpacity={muted ? 0.25 : 1}
+          stroke={muted ? 'currentColor' : '#784606'}
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        <circle cx="21" cy="21.6" r="6" fill={muted ? 'currentColor' : '#FFFDF9'} stroke={muted ? 'currentColor' : '#784606'} strokeWidth="2" />
+      </g>
+      {/* Crossed Open-End Steel Mechanic Wrench */}
+      <path
+        d="M 11.4 15.6 C 7.2 15.8 4.4 12.6 5.4 8.4 L 8.8 11.8 L 12.2 10.8 L 13.2 7.4 L 9.8 4 C 14 3 17.2 5.8 17 10 C 17 11.6 16.4 13 15.4 14.2 L 26.8 25.6 C 28.2 27 28.2 29.2 26.8 30.6 C 25.4 32 23.2 32 21.8 30.6 L 10.4 19.2 C 11 18.1 11.4 16.8 11.4 15.6 Z"
+        fill={muted ? 'currentColor' : '#E2E8F0'}
+        fillOpacity={muted ? 0.35 : 1}
+        stroke={muted ? 'currentColor' : '#334155'}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <circle cx="24.3" cy="28.1" r="1.4" fill={muted ? 'currentColor' : '#475569'} />
+    </svg>
+  );
+}
+
+/** TESDA Certification & Ladderized Credit — National Certificate Ribbon Seal */
+export function NcCertificateBadgeIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Ribbon Tails */}
+      <path
+        d="M 13.5 21.5 L 11 32 L 15.5 29.4 L 18 32.5 V 22 Z"
+        fill={muted ? 'currentColor' : '#B91C1C'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#7F1D1D'}
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 22.5 21.5 L 25 32 L 20.5 29.4 L 18 32.5 V 22 Z"
+        fill={muted ? 'currentColor' : '#DC2626'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#7F1D1D'}
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      {/* Scalloped Rosette Gold Seal */}
+      <circle
+        cx="18"
+        cy="14.5"
+        r="10.2"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        fillOpacity={muted ? 0.25 : 1}
+        stroke={muted ? 'currentColor' : '#784606'}
+        strokeWidth="1.35"
+      />
+      <circle
+        cx="18"
+        cy="14.5"
+        r="7.4"
+        fill={muted ? 'none' : '#FFFDF9'}
+        stroke={muted ? 'currentColor' : '#8A5300'}
+        strokeWidth="1"
+      />
+      {/* Bold Verified Checkmark inside Seal */}
+      <path
+        d="M 14.4 14.7 L 17 17.3 L 22 11.8"
+        stroke={muted ? 'currentColor' : '#15803D'}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Employment — Tailored Leather Work Briefcase & Brass Clasps */
+export function CareerBriefcaseIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Leather Handle */}
+      <path
+        d="M 13.5 11.5 V 8.6 C 13.5 7.4 14.5 6.5 15.8 6.5 H 20.2 C 21.5 6.5 22.5 7.4 22.5 8.6 V 11.5"
+        stroke={muted ? 'currentColor' : '#3A2312'}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Main Briefcase Body */}
+      <rect
+        x="5"
+        y="11.5"
+        width="26"
+        height="17.5"
+        rx="3.4"
+        fill={muted ? 'currentColor' : '#7C4A26'}
+        fillOpacity={muted ? 0.25 : 1}
+        stroke={muted ? 'currentColor' : '#3A2312'}
+        strokeWidth="1.35"
+      />
+      {/* Flap Contour */}
+      <path
+        d="M 5 16.5 C 11.5 19.6 24.5 19.6 31 16.5"
+        stroke={muted ? 'currentColor' : '#3A2312'}
+        strokeWidth="1.3"
+        fill={muted ? 'none' : '#5C3A21'}
+        fillOpacity="0.45"
+      />
+      {/* Center Brass Buckle Lock */}
+      <rect
+        x="15.8"
+        y="16.8"
+        width="4.4"
+        height="4.6"
+        rx="1"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        stroke={muted ? 'currentColor' : '#3A2312'}
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+/** Youth Business Grants — Growing Green Sprout from Gold Seedbed */
+export function StartupSproutCoinIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Curved Golden Planter / Coin Pedestal */}
+      <path
+        d="M 9 23.5 H 27 C 26 28.5 22.6 31 18 31 C 13.4 31 10 28.5 9 23.5 Z"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        fillOpacity={muted ? 0.25 : 1}
+        stroke={muted ? 'currentColor' : '#784606'}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      {/* Rising Stem */}
+      <path
+        d="M 18 23.5 V 11.5"
+        stroke={muted ? 'currentColor' : '#15803D'}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* Left & Right Fresh Sprout Leaves */}
+      <path
+        d="M 18 16.5 C 12 16.5 8.5 13.4 9 8.6 C 14 8.6 17.6 11.5 18 16.5 Z"
+        fill={muted ? 'currentColor' : '#22C55E'}
+        fillOpacity={muted ? 0.35 : 1}
+        stroke={muted ? 'currentColor' : '#14532D'}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 18 13.8 C 23.4 13.8 26.8 11 26.4 6.6 C 21.8 6.8 18.4 9.4 18 13.8 Z"
+        fill={muted ? 'currentColor' : '#4ADE80'}
+        fillOpacity={muted ? 0.35 : 1}
+        stroke={muted ? 'currentColor' : '#14532D'}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Curriculum Pathways — Open Book Folio with Bifurcating Track Arrows */
+export function TrackForkCompassIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Open Syllabus Folio Base */}
+      <path
+        d="M 5.5 11.5 C 10.5 10.2 14.8 11.2 18 13.6 C 21.2 11.2 25.5 10.2 30.5 11.5 V 28.2 C 25.5 26.8 21.2 27.6 18 30 C 14.8 27.6 10.5 26.8 5.5 28.2 Z"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        fillOpacity={muted ? 0.2 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <line x1="18" y1="13.6" x2="18" y2="29.8" stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1.2" />
+      {/* Academic vs TechPro Dual-Track Accent Lines */}
+      <path d="M 9 16.4 H 14.8 M 9 20.2 H 14.8 M 9 24 H 13.5" stroke={muted ? 'currentColor' : '#D99B00'} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M 21.2 16.4 H 27 M 21.2 20.2 H 27 M 21.2 24 H 25.5" stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1.6" strokeLinecap="round" />
+      {/* Gold Pathway Bookmark Ribbon */}
+      <path d="M 16.4 6 H 19.6 V 13 L 18 11.4 L 16.4 13 Z" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#784606'} strokeWidth="0.9" />
+    </svg>
+  );
+}
+
+/** Higher Ed & Schools Directory — Classical Campus Hall with Clock & Columns */
+export function CampusHallIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Classical Triangular Pediment */}
+      <polygon
+        points="18,6.5 31.5,14 4.5,14"
+        fill={muted ? 'currentColor' : '#5C3A21'}
+        fillOpacity={muted ? 0.35 : 1}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <circle cx="18" cy="11.2" r="1.8" fill={muted ? 'currentColor' : '#F4B400'} />
+      {/* Facade & Columns */}
+      <rect
+        x="7"
+        y="14"
+        width="22"
+        height="14.5"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        fillOpacity={muted ? 0.16 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.2"
+      />
+      <path d="M 10.5 14 V 28.5 M 14.5 14 V 28.5 M 21.5 14 V 28.5 M 25.5 14 V 28.5" stroke={muted ? 'currentColor' : '#8A5300'} strokeWidth="1.6" />
+      {/* Central Gold Arch Doorway */}
+      <path d="M 16 28.5 V 22 C 16 20.6 20 20.6 20 22 V 28.5 Z" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1" />
+      {/* Base Steps */}
+      <rect x="4.5" y="28.5" width="27" height="2.6" rx="0.8" fill={muted ? 'currentColor' : '#8A5300'} />
+    </svg>
+  );
+}
+
+/** Commute & Fares — Compact Philippine Jeepney Front & GPS Map Pin */
+export function JeepneyRoutePinIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Front Silhouette of Iconic Jeepney */}
+      <path
+        d="M 8 11.5 C 8 9.2 10 8 12.5 8 H 23.5 C 26 8 28 9.2 28 11.5 V 26.5 C 28 27.6 27.1 28.5 26 28.5 H 10 C 8.9 28.5 8 27.6 8 26.5 Z"
+        fill={muted ? 'currentColor' : '#5C3A21'}
+        fillOpacity={muted ? 0.28 : 1}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.25"
+      />
+      {/* Top Route Signboard */}
+      <rect x="12.5" y="5.5" width="11" height="3.2" rx="1.2" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#3A2312'} strokeWidth="0.9" />
+      {/* Split Windshield */}
+      <rect x="10.2" y="10.6" width="7.1" height="6.8" rx="1.2" fill={muted ? 'currentColor' : '#E0F2FE'} stroke={muted ? 'currentColor' : '#231710'} strokeWidth="0.85" />
+      <rect x="18.7" y="10.6" width="7.1" height="6.8" rx="1.2" fill={muted ? 'currentColor' : '#E0F2FE'} stroke={muted ? 'currentColor' : '#231710'} strokeWidth="0.85" />
+      {/* Chrome Grille & Bright Yellow Bumper/Headlights */}
+      <rect x="13" y="20.4" width="10" height="4.2" rx="1" fill={muted ? 'currentColor' : '#CBD5E1'} stroke={muted ? 'currentColor' : '#334155'} strokeWidth="0.8" />
+      <circle cx="10.4" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#FDE047'} />
+      <circle cx="25.6" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#FDE047'} />
+      <rect x="6.5" y="26.2" width="23" height="2.6" rx="1.1" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#3A2312'} strokeWidth="0.8" />
+      {/* Wheels */}
+      <rect x="9.5" y="28.8" width="3.6" height="2.6" rx="0.8" fill="#1E140E" />
+      <rect x="22.9" y="28.8" width="3.6" height="2.6" rx="0.8" fill="#1E140E" />
+    </svg>
+  );
+}
+
+/** Shortlist Compare & A4 QR Poster — Comparison Cards + Mini QR Code */
+export function CompareChecklistQrIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      {/* Left Comparison Sheet */}
+      <rect
+        x="5"
+        y="6.5"
+        width="17"
+        height="22"
+        rx="2.6"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        fillOpacity={muted ? 0.2 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.25"
+      />
+      <path d="M 8.5 11.5 H 18.5 M 8.5 16 H 16.5 M 8.5 20.5 H 15" stroke={muted ? 'currentColor' : '#8A5300'} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M 8.5 24.5 L 10.2 26 L 13.5 22.8" stroke={muted ? 'currentColor' : '#15803D'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Overlapping Mini QR Code Card */}
+      <rect
+        x="16.5"
+        y="15"
+        width="14.5"
+        height="14.5"
+        rx="2.6"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        fillOpacity={muted ? 0.35 : 1}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.25"
+      />
+      <rect x="18.8" y="17.3" width="3.8" height="3.8" rx="0.6" stroke="#231710" strokeWidth="1.2" fill="#FFFDF9" />
+      <rect x="24.8" y="17.3" width="3.8" height="3.8" rx="0.6" stroke="#231710" strokeWidth="1.2" fill="#FFFDF9" />
+      <rect x="18.8" y="23.3" width="3.8" height="3.8" rx="0.6" stroke="#231710" strokeWidth="1.2" fill="#FFFDF9" />
+      <rect x="25.2" y="23.8" width="1.6" height="1.6" fill="#231710" />
+      <rect x="27.2" y="25.8" width="1.6" height="1.6" fill="#231710" />
+    </svg>
+  );
+}
+
+/** ICT Support & Programming — Clean Dark Code Terminal </> & Circuit Pin */
+export function CodeTerminalChipIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <rect
+        x="4.5"
+        y="7.5"
+        width="27"
+        height="21"
+        rx="3.4"
+        fill={muted ? 'currentColor' : '#1E140E'}
+        fillOpacity={muted ? 0.3 : 1}
+        stroke={muted ? 'currentColor' : '#3A2312'}
+        strokeWidth="1.35"
+      />
+      <path d="M 4.5 13 H 31.5" stroke={muted ? 'currentColor' : '#3A2312'} strokeWidth="1.15" />
+      {!muted && (
+        <>
+          <circle cx="8.2" cy="10.2" r="1.05" fill="#EF4444" />
+          <circle cx="11.6" cy="10.2" r="1.05" fill="#F4B400" />
+          <circle cx="15" cy="10.2" r="1.05" fill="#4ADE80" />
+        </>
+      )}
+      <path
+        d="M 12.8 18 L 9.5 21 L 12.8 24 M 23.2 18 L 26.5 21 L 23.2 24 M 19.4 17 L 16.6 25"
+        stroke={muted ? 'currentColor' : '#F4B400'}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** STEM — Erlenmeyer Laboratory Flask & Orbital Atom Ring */
+export function StemAtomFlaskIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <ellipse
+        cx="18"
+        cy="19"
+        rx="13.2"
+        ry="5.2"
+        transform="rotate(-24 18 19)"
+        stroke={muted ? 'currentColor' : '#16A34A'}
+        strokeOpacity={muted ? 0.45 : 0.72}
+        strokeWidth="1.35"
+      />
+      <path
+        d="M 14.5 6.5 H 21.5 M 16 6.5 V 12.5 L 9.6 25.8 C 8.8 27.6 10.2 29.5 12.6 29.5 H 23.4 C 25.8 29.5 27.2 27.6 26.4 25.8 L 20 12.5 V 6.5"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        fillOpacity={muted ? 0.2 : 0.92}
+        stroke={muted ? 'currentColor' : '#1E293B'}
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 11.2 23.5 C 14.2 22 21.8 22 24.8 23.5 C 25.6 26.2 24.2 28 18 28 C 11.8 28 10.4 26.2 11.2 23.5 Z"
+        fill={muted ? 'currentColor' : '#22C55E'}
+        fillOpacity={muted ? 0.38 : 0.9}
+      />
+      <circle cx="15.8" cy="24.5" r="1.1" fill="#DCFCE7" />
+      <circle cx="20.2" cy="25.6" r="0.85" fill="#DCFCE7" />
+    </svg>
+  );
+}
+
+/** Arts, Social Sciences & Humanities — Open Scholar Book & Brass Quill */
+export function ScholarGrimoireIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M 6.5 11 C 11.2 9.8 15 10.8 18 13.2 C 21 10.8 24.8 9.8 29.5 11 V 26.8 C 24.8 25.6 21 26.4 18 28.6 C 15 26.4 11.2 25.6 6.5 26.8 Z"
+        fill={muted ? 'currentColor' : '#FFFDF9'}
+        fillOpacity={muted ? 0.2 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <line x1="18" y1="13.2" x2="18" y2="28.4" stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1.15" />
+      <path d="M 9.6 15.6 H 14.8 M 9.6 19.2 H 14.8 M 21.2 15.6 H 26.4 M 21.2 19.2 H 25.2" stroke={muted ? 'currentColor' : '#B8741A'} strokeWidth="1.35" strokeLinecap="round" />
+      {/* Gold Feather Quill */}
+      <path
+        d="M 19.5 23 L 28.5 7.5 C 31.2 9.2 31.4 14 27.6 17.8 L 22 22.8 Z"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Creative Arts & Design — Wooden Artist Palette, Paint Wells & Brush */
+export function CreativePaletteIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M 18 6.5 C 11.2 6.5 5.8 11.6 5.8 18 C 5.8 24.4 11.2 29.5 18 29.5 C 21 29.5 22.8 28.2 22.8 26.4 C 22.8 25.2 21.8 24.3 21.8 23.2 C 21.8 21.8 23 20.8 24.8 20.8 H 27.2 C 29.4 20.8 30.8 19.2 30.8 16.8 C 30.8 11.1 25 6.5 18 6.5 Z"
+        fill={muted ? 'currentColor' : '#FDE68A'}
+        fillOpacity={muted ? 0.22 : 1}
+        stroke={muted ? 'currentColor' : '#5C3A21'}
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <circle cx="11.5" cy="14" r="2.1" fill={muted ? 'currentColor' : '#DC2626'} />
+      <circle cx="17.5" cy="11.2" r="2.1" fill={muted ? 'currentColor' : '#2563EB'} />
+      <circle cx="23.8" cy="13.5" r="2.1" fill={muted ? 'currentColor' : '#9333EA'} />
+      <circle cx="11.2" cy="20.6" r="2.1" fill={muted ? 'currentColor' : '#16A34A'} />
+      <circle cx="25.6" cy="24.2" r="2" fill={muted ? 'currentColor' : '#FFFDF9'} stroke={muted ? 'currentColor' : '#5C3A21'} strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** Hospitality & Tourism — Brass Concierge Service Bell */
+export function HospitalityKeyBellIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <line x1="18" y1="9" x2="18" y2="12" stroke={muted ? 'currentColor' : '#784606'} strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="18" cy="8.5" r="2" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#784606'} strokeWidth="1" />
+      <path
+        d="M 7.5 24 C 7.5 16.8 12.2 12 18 12 C 23.8 12 28.5 16.8 28.5 24 Z"
+        fill={muted ? 'currentColor' : '#F4B400'}
+        fillOpacity={muted ? 0.28 : 1}
+        stroke={muted ? 'currentColor' : '#784606'}
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      {!muted && (
+        <path d="M 11.2 20.4 C 11.8 17.2 13.8 15.2 16.2 14.5" stroke="#FFFBEB" strokeWidth="1.6" strokeLinecap="round" />
+      )}
+      <rect
+        x="5"
+        y="24"
+        width="26"
+        height="4.2"
+        rx="1.6"
+        fill={muted ? 'currentColor' : '#5C3A21'}
+        stroke={muted ? 'currentColor' : '#231710'}
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+/** Industrial Technologies — Interlocked Precision Twin Gears */
+export function IndustrialGearsIcon({ muted = false, ...props }: SvgMotifProps) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" {...props}>
+      <g transform="translate(4, 4) scale(0.56)">
+        <path
+          d="M 18 3 H 24 L 25.2 7.2 A 11 11 0 0 1 28.6 8.8 L 32 6.8 L 35.8 10.6 L 33.8 14 A 11 11 0 0 1 35.4 17.4 L 39.6 18.6 V 24.6 L 35.4 25.8 A 11 11 0 0 1 33.8 29.2 L 35.8 32.6 L 32 36.4 L 28.6 34.4 A 11 11 0 0 1 25.2 36 L 24 40.2 H 18 L 16.8 36 A 11 11 0 0 1 13.4 34.4 L 10 36.4 L 6.2 32.6 L 8.2 29.2 A 11 11 0 0 1 6.6 25.8 L 2.4 24.6 V 18.6 L 6.6 17.4 A 11 11 0 0 1 8.2 14 L 6.2 10.6 L 10 6.8 L 13.4 8.8 A 11 11 0 0 1 16.8 7.2 Z"
+          fill={muted ? 'currentColor' : '#475569'}
+          fillOpacity={muted ? 0.3 : 1}
+          stroke={muted ? 'currentColor' : '#1E293B'}
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        <circle cx="21" cy="21.6" r="5.5" fill={muted ? 'currentColor' : '#FFFDF9'} stroke={muted ? 'currentColor' : '#1E293B'} strokeWidth="2" />
+      </g>
+      <g transform="translate(15.5, 14.5) scale(0.42)">
+        <path
+          d="M 18 3 H 24 L 25.2 7.2 A 11 11 0 0 1 28.6 8.8 L 32 6.8 L 35.8 10.6 L 33.8 14 A 11 11 0 0 1 35.4 17.4 L 39.6 18.6 V 24.6 L 35.4 25.8 A 11 11 0 0 1 33.8 29.2 L 35.8 32.6 L 32 36.4 L 28.6 34.4 A 11 11 0 0 1 25.2 36 L 24 40.2 H 18 L 16.8 36 A 11 11 0 0 1 13.4 34.4 L 10 36.4 L 6.2 32.6 L 8.2 29.2 A 11 11 0 0 1 6.6 25.8 L 2.4 24.6 V 18.6 L 6.6 17.4 A 11 11 0 0 1 8.2 14 L 6.2 10.6 L 10 6.8 L 13.4 8.8 A 11 11 0 0 1 16.8 7.2 Z"
+          fill={muted ? 'currentColor' : '#F4B400'}
+          fillOpacity={muted ? 0.3 : 1}
+          stroke={muted ? 'currentColor' : '#784606'}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <circle cx="21" cy="21.6" r="5.5" fill={muted ? 'currentColor' : '#FFFDF9'} stroke={muted ? 'currentColor' : '#784606'} strokeWidth="2.2" />
+      </g>
+    </svg>
+  );
+}
+

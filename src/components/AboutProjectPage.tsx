@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
+import type { User } from 'firebase/auth';
 import { SPRING } from '../utils/motion';
 import {
   Award,
@@ -11,6 +12,8 @@ import {
   Heart,
   HelpCircle,
   Info,
+  LogIn,
+  LogOut,
   Mail,
   MapPin,
   QrCode,
@@ -30,8 +33,16 @@ import {
   buildDeveloperMailto,
   computeFeedbackSummary,
   loadFeedbackEntries,
-  saveUserFeedbackEntry,
+  type FeedbackEntry,
 } from '../utils/feedback';
+import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
+import {
+  signInWithGoogleForFeedback,
+  signOutFeedbackUser,
+  submitPublicFeedback,
+  subscribeFeedbackAuth,
+  subscribePublicFeedback,
+} from '../utils/feedbackRemote';
 import {
   downloadProjectSourceZip,
   getExportableFilePaths,
@@ -39,6 +50,25 @@ import {
 } from '../utils/projectExport';
 import { copyTextSafely } from '../utils/features';
 import { Breadcrumbs } from './Breadcrumbs';
+import {
+  BlueMoonWeedIcon,
+  DrStoneFlaskIcon,
+  FrierenStaffIcon,
+  GojoGlassesIcon,
+  HaikyuuVolleyballIcon,
+  JoestarBirthmarkIcon,
+  JotaroBadgeIcon,
+  MoraTriquetraIcon,
+  NoFaceIcon,
+  SaikiKCoffeeJellyIcon,
+  SaikiKGlassesIcon,
+  SaikiKLimitersIcon,
+  SanjiChefIcon,
+  StandArrowIcon,
+  SteelBallIcon,
+  StrawHatIcon,
+  WingsOfFreedomIcon,
+} from './FandomMotifs';
 
 interface AboutProjectPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -61,11 +91,66 @@ export function AboutProjectPage({
   const [author, setAuthor] = useState('');
   const [sectionOrRole, setSectionOrRole] = useState('');
   const [comment, setComment] = useState('');
-  const [submittedNote, setSubmittedNote] = useState<string | null>(null);
-  const [summary, setSummary] = useState(() =>
-    computeFeedbackSummary(loadFeedbackEntries()),
+  const [submittedNote, setSubmittedNote] = useState<{
+    type: 'error' | 'success';
+    text: string;
+  } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [feedbackEntries, setFeedbackEntries] = useState<FeedbackEntry[]>(() =>
+    loadFeedbackEntries(),
   );
+  const summary = computeFeedbackSummary(feedbackEntries);
   const sourceFiles = getExportableFilePaths();
+
+  useEffect(() => {
+    const unsubAuth = subscribeFeedbackAuth(({ user, ready }) => {
+      setAuthUser(user);
+      setAuthReady(ready);
+      if (user?.displayName) {
+        setAuthor((prev) => prev || user.displayName || '');
+      }
+    });
+    const unsubFeedback = subscribePublicFeedback((entries) => {
+      setFeedbackEntries(entries);
+    });
+    return () => {
+      unsubAuth();
+      unsubFeedback();
+    };
+  }, []);
+
+  const handleGoogleSignIn = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    setSubmittedNote(null);
+    try {
+      const signedIn = await signInWithGoogleForFeedback();
+      if (signedIn.displayName) {
+        setAuthor((prev) => prev || signedIn.displayName || '');
+      }
+    } catch {
+      setSubmittedNote({
+        type: 'error',
+        text: 'Google Sign-In was cancelled or blocked. Please try again.',
+      });
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await signOutFeedbackUser();
+      setSubmittedNote(null);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleDownloadSource = async () => {
     setDownloading(true);
@@ -96,26 +181,73 @@ export function AboutProjectPage({
     }
   };
 
-  const handleAboutFeedbackSubmit = (event: FormEvent) => {
+  const handleAboutFeedbackSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!comment.trim()) {
-      setSubmittedNote('Please enter a brief feedback message first.');
+    if (isSubmitting) return;
+
+    if (!authUser) {
+      setSubmittedNote({
+        type: 'error',
+        text: 'Please sign in with Google first before posting a review.',
+      });
       return;
     }
-    const updated = saveUserFeedbackEntry({
+
+    if (!authUser.emailVerified) {
+      setSubmittedNote({
+        type: 'error',
+        text: 'Your Google account email must be verified before posting.',
+      });
+      return;
+    }
+
+    const moderation = moderateFeedbackSubmission({
       author,
       sectionOrRole,
-      rating,
       comment,
     });
-    setSummary(computeFeedbackSummary(updated));
-    setAuthor('');
-    setSectionOrRole('');
-    setComment('');
-    setRating(5);
-    setSubmittedNote(
-      'Feedback saved! Your star rating is now featured at the bottom of the homepage.',
-    );
+
+    if (!moderation.allowed) {
+      setSubmittedNote({
+        type: 'error',
+        text:
+          moderation.reason === 'empty'
+            ? 'Please enter a brief feedback message first.'
+            : moderation.reason === 'inappropriate'
+              ? 'Your feedback contains inappropriate language and cannot be posted.'
+              : 'Your review exceeds the 280-character limit.',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmittedNote(null);
+    try {
+      const saved = await submitPublicFeedback({
+        author,
+        sectionOrRole,
+        rating,
+        comment,
+      });
+      setFeedbackEntries((prev) => [
+        saved,
+        ...prev.filter((item) => item.id !== saved.id),
+      ]);
+      setSectionOrRole('');
+      setComment('');
+      setRating(5);
+      setSubmittedNote({
+        type: 'success',
+        text: 'Thank you! Your verified star rating and feedback are now live.',
+      });
+    } catch {
+      setSubmittedNote({
+        type: 'error',
+        text: 'Could not publish your feedback. Make sure you are signed in and keep wording respectful.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -194,15 +326,15 @@ export function AboutProjectPage({
                 href="https://www.facebook.com/share/1EWYbU6Aw7/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#F4B400]/80 bg-[#5C3A21] px-4 py-2 text-xs font-bold text-[#FFFDF9] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#432815]"
               >
                 <span>Visit MMDBCSI Official Facebook Page</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
               </a>
               <button
                 type="button"
                 onClick={onOpenQrPoster}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
               >
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Print School QR Poster</span>
@@ -210,7 +342,7 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-[#FEF7E0]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#D99B00]/65 bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
               >
                 <HelpCircle className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
                 <span>Open Tutorial</span>
@@ -429,7 +561,7 @@ export function AboutProjectPage({
             <a
               href="/downloads/shs-exit-website-source.zip"
               download="shs-exit-website-source.zip"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#432815]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#F4B400]/80 bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#432815]"
             >
               <Download className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
               <span>Download Website Files (.zip)</span>
@@ -506,41 +638,87 @@ export function AboutProjectPage({
 
         {/* Full Team Roster Grid */}
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {TEAM_CREDITS.map((member) => (
-            <div
-              key={member.name}
-              className="rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4"
-            >
-              <p className="text-[11px] font-bold uppercase tracking-wide text-[#8A5300]">
-                {member.role}
-              </p>
-              <h3 className="mt-1 font-display text-base font-extrabold text-[#231710]">
-                {member.name}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#433227]">
-                {member.detail}
-              </p>
-            </div>
-          ))}
+          {TEAM_CREDITS.map((member, idx) => {
+            const MemberMotif = [
+              StandArrowIcon,
+              BlueMoonWeedIcon,
+              WingsOfFreedomIcon,
+              GojoGlassesIcon,
+              MoraTriquetraIcon,
+              FrierenStaffIcon,
+            ][idx % 6];
+            return (
+              <div
+                key={member.name}
+                className="rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#8A5300]">
+                  {member.role}
+                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-extrabold text-[#231710]">
+                    {member.name}
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D99B00]/35 bg-[#FFFDF9] p-1 shadow-xs"
+                  >
+                    <MemberMotif className="h-6 w-6" />
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#433227]">
+                  {member.detail}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Grade 12 Sections & Contact Strip */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FEF7E0] px-5 py-4 text-xs text-[#433227]">
-          <div>
-            <p className="font-display text-sm font-bold text-[#231710]">
-              Grade 12 St. Stephen (TVL) &amp; Grade 12 St. Roch (Sports)
-            </p>
-            <p className="mt-0.5">
-              With gratitude to all classmates and contributors of {DEVELOPER_CREDITS.school} ({DEVELOPER_CREDITS.schoolShort}).
-            </p>
+        {/* Grade 12 Sections, Collectible Motif Tribute & Contact Strip */}
+        <div className="mt-4 rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-4 sm:px-5 sm:py-4 text-xs text-[#433227]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-display text-sm font-bold text-[#231710]">
+                Grade 12 St. Stephen (TVL) &amp; Grade 12 St. Roch (Sports)
+              </p>
+              <p className="mt-1 leading-relaxed">
+                With gratitude to all classmates and contributors of {DEVELOPER_CREDITS.school} ({DEVELOPER_CREDITS.schoolShort}).
+              </p>
+            </div>
+            <a
+              href={`mailto:${DEVELOPER_CREDITS.email}`}
+              className="inline-flex min-h-[38px] shrink-0 self-start sm:self-center items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{DEVELOPER_CREDITS.email}</span>
+            </a>
           </div>
-          <a
-            href={`mailto:${DEVELOPER_CREDITS.email}`}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+
+          <div
+            aria-hidden="true"
+            className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#D99B00]/25 pt-3"
           >
-            <Mail className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
-            <span>{DEVELOPER_CREDITS.email}</span>
-          </a>
+            {[
+              SanjiChefIcon,
+              DrStoneFlaskIcon,
+              SteelBallIcon,
+              NoFaceIcon,
+              SaikiKGlassesIcon,
+              SaikiKLimitersIcon,
+              SaikiKCoffeeJellyIcon,
+              JoestarBirthmarkIcon,
+              JotaroBadgeIcon,
+              StrawHatIcon,
+              HaikyuuVolleyballIcon,
+            ].map((MotifIcon, i) => (
+              <span
+                key={i}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/25 bg-[#FFFDF9]/90 p-1 opacity-85 transition-all duration-200 hover:scale-125 hover:opacity-100"
+              >
+                <MotifIcon className="h-5.5 w-5.5" />
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
@@ -561,31 +739,31 @@ export function AboutProjectPage({
                   <button
                     type="button"
                     onClick={onOpenQrPoster}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
                   >
-                    <QrCode className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print School QR Poster</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyPortalLink}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:bg-[#FDE68A]"
                   >
                     {linkCopied ? (
                       <>
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
                         <span>Link Copied!</span>
                       </>
                     ) : (
                       <>
-                        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Share2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
                         <span>Share SHS Exit</span>
                       </>
                     )}
                   </button>
                   <a
                     href={buildDeveloperMailto({ subject: 'Support & Feedback for SHS Exit' })}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FEF7E0]"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
                     <span>Email the Team</span>
@@ -604,8 +782,52 @@ export function AboutProjectPage({
               Send Feedback &amp; Star Rating
             </h3>
             <p className="mt-1 text-xs text-[#5C4738]">
-              Ratings submitted here also appear in the feedback showcase at the bottom of the homepage.
+              Verified Google Sign-In is required; published ratings sync live with the homepage showcase.
             </p>
+
+            {/* Google Auth Verification Strip */}
+            <div className="mt-3 rounded-xl border border-[#5C3A21]/15 bg-[#FFFDF9] p-2.5">
+              {!authReady ? (
+                <p className="text-[11px] font-medium text-[#756153]">
+                  Checking sign-in status...
+                </p>
+              ) : authUser ? (
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-bold text-[#231710]">
+                      Signed in: {authUser.displayName || authUser.email}
+                    </p>
+                    <p className="text-[10px] font-medium text-[#8A5300]">
+                      Verified Reviewer Account
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleGoogleSignOut()}
+                    disabled={authBusy}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#5C3A21]/20 bg-[#FAF4E8] px-2.5 py-1 text-[11px] font-bold text-[#5C3A21] hover:border-[#D99B00]"
+                  >
+                    <LogOut className="h-3 w-3" aria-hidden="true" />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#5C4738]">
+                    Sign in to post a review
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleGoogleSignIn()}
+                    disabled={authBusy}
+                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#B88200] bg-[#F4B400] px-3 py-1 text-[11px] font-bold text-[#231710] hover:bg-[#FFC21A] disabled:opacity-60"
+                  >
+                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className="mt-3 flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((value) => (
@@ -662,29 +884,45 @@ export function AboutProjectPage({
               maxLength={280}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Write your feedback or suggestions for the MMDBCSI team..."
+              placeholder={
+                authUser
+                  ? 'Write your feedback or suggestions for the MMDBCSI team...'
+                  : 'Sign in with Google above to share your review...'
+              }
               aria-label="Feedback message"
               className="mt-2.5 w-full resize-none rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-2 text-xs text-[#231710] placeholder:text-[#8B7765] focus:border-[#D99B00] focus:outline-none"
             />
 
             {submittedNote && (
-              <p className="mt-2 text-xs font-semibold text-[#8A5300]">
-                {submittedNote}
+              <p
+                role={submittedNote.type === 'error' ? 'alert' : 'status'}
+                className={`mt-2 text-xs font-semibold ${
+                  submittedNote.type === 'error' ? 'text-[#9A3412]' : 'text-[#8A5300]'
+                }`}
+              >
+                {submittedNote.text}
               </p>
             )}
 
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="submit"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#432815]"
+                disabled={isSubmitting || !authUser}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A] disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <Send className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
-                <span>Submit Rating</span>
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {isSubmitting
+                    ? 'Posting...'
+                    : authUser
+                      ? 'Submit Rating'
+                      : 'Sign in Required'}
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'home' })}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-[#FEF7E0]"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
               >
                 <span>View on Homepage</span>
               </button>

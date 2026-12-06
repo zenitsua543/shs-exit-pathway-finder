@@ -34,6 +34,7 @@ import {
 import type { AppRoute, Province, StrandId } from '../types/directory';
 import { getAllStrands, getStrandById } from '../utils/directory';
 import { Breadcrumbs } from './Breadcrumbs';
+import { StrawHatIcon } from './FandomMotifs';
 
 interface TesdaDirectoryPageProps {
   initialTrackId?: StrandId;
@@ -314,7 +315,7 @@ export function TesdaDirectoryPage({
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
               >
                 Show All TESDA Courses
               </button>
@@ -418,12 +419,12 @@ export function TesdaDirectoryPage({
                             aria-pressed={isSaved}
                             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors ${
                               isSaved
-                                ? 'border-[#3A2312] bg-[#5C3A21] text-white'
-                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-white'
+                                ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FEF7E0]'
                             }`}
                           >
                             <Bookmark
-                              className={`h-3 w-3 ${isSaved ? 'fill-white' : 'text-[#8A5300]'}`}
+                              className={`h-3 w-3 ${isSaved ? 'fill-[#231710]' : 'text-[#8A5300]'}`}
                               aria-hidden="true"
                             />
                             <span>{isSaved ? 'Saved' : '+ Save'}</span>
@@ -454,7 +455,13 @@ export function TesdaDirectoryPage({
           )}
 
           {/* Bottom Banner linking to Scholarships & Requirements */}
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-5">
+          <div className="relative mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 overflow-hidden rounded-[24px] border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-5">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 bottom-1 opacity-30"
+            >
+              <StrawHatIcon className="h-6 w-6" />
+            </span>
             <div className="text-center sm:text-left">
               <p className="font-display text-base font-bold text-[#231710]">
                 Can you study at TESDA for free?
@@ -466,7 +473,7 @@ export function TesdaDirectoryPage({
             <button
               type="button"
               onClick={() => setActiveTab('guide')}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+              className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
             >
               <Award className="h-4 w-4" aria-hidden="true" />
               <span>View Scholarships &amp; Requirements</span>
@@ -709,7 +716,7 @@ export function TesdaDirectoryPage({
                   href="https://www.tesda.gov.ph/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                 >
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Official TESDA Portal</span>

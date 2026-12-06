@@ -104,7 +104,7 @@ export function ProgramDirectoryPage({
                 aria-pressed={isCurrent}
                 className={`relative min-h-[38px] rounded-xl px-3.5 py-1.5 font-sans text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isCurrent
-                    ? 'bg-[#F4B400]/35 border border-[#D99B00]/50 text-[#231710] shadow-sm'
+                    ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm font-bold'
                     : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
                 }`}
               >
@@ -157,7 +157,7 @@ export function ProgramDirectoryPage({
               aria-pressed={selectedCategory === ''}
               className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                 selectedCategory === ''
-                  ? 'bg-[#5C3A21] text-white'
+                  ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
                   : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
               }`}
             >
@@ -178,7 +178,7 @@ export function ProgramDirectoryPage({
                   aria-pressed={isSelected}
                   className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'bg-[#5C3A21] text-white'
+                      ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
                       : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
                   }`}
                 >
@@ -217,7 +217,7 @@ export function ProgramDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
             >
               Show All {strand.code} Courses
             </button>
@@ -322,10 +322,10 @@ export function ProgramDirectoryPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'tesda', strandId: strand.id })}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#2A190D] hover:bg-[#432815] cursor-pointer"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
         >
           <span>View {strand.code} TESDA Courses</span>
-          <ArrowRight className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
     </section>

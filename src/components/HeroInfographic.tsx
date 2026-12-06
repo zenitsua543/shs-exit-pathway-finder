@@ -115,14 +115,28 @@ const HEXAGRAM_EDGES: readonly [number, number][] = [
 
 /** Orbiting Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate") */
 const FATE_PARTICLES = [
-  { radius: 52, speed: 0.42, phase: 0.1, size: 2.2, color: '#FFFBEB' },
+  { radius: 42, speed: 0.48, phase: 0.05, size: 1.7, color: '#FFFDF9' },
+  { radius: 52, speed: 0.42, phase: 0.35, size: 2.2, color: '#FFFBEB' },
+  { radius: 60, speed: -0.36, phase: 1.25, size: 1.6, color: '#FDE68A' },
   { radius: 68, speed: -0.32, phase: 0.8, size: 2.6, color: '#FACC15' },
-  { radius: 86, speed: 0.25, phase: 1.7, size: 2.0, color: '#FDE68A' },
-  { radius: 104, speed: -0.22, phase: 2.4, size: 2.9, color: '#FFFBEB' },
-  { radius: 120, speed: 0.28, phase: 3.1, size: 2.3, color: '#F59E0B' },
-  { radius: 136, speed: -0.18, phase: 4.2, size: 2.5, color: '#FACC15' },
   { radius: 76, speed: 0.35, phase: 5.0, size: 1.9, color: '#FEF08A' },
+  { radius: 82, speed: -0.27, phase: 3.65, size: 1.5, color: '#FFF4D6' },
+  { radius: 86, speed: 0.25, phase: 1.7, size: 2.0, color: '#FDE68A' },
+  { radius: 94, speed: 0.31, phase: 4.55, size: 1.8, color: '#FACC15' },
   { radius: 98, speed: -0.29, phase: 5.8, size: 2.4, color: '#FFF8EE' },
+  { radius: 104, speed: -0.22, phase: 2.4, size: 2.9, color: '#FFFBEB' },
+  { radius: 112, speed: 0.24, phase: 0.65, size: 1.6, color: '#FDE68A' },
+  { radius: 120, speed: 0.28, phase: 3.1, size: 2.3, color: '#F59E0B' },
+  { radius: 126, speed: -0.21, phase: 1.95, size: 1.7, color: '#FFFDF9' },
+  { radius: 136, speed: -0.18, phase: 4.2, size: 2.5, color: '#FACC15' },
+  { radius: 142, speed: 0.19, phase: 2.85, size: 1.8, color: '#FEF08A' },
+  { radius: 148, speed: -0.16, phase: 0.4, size: 2.1, color: '#FFE27A' },
+  { radius: 152, speed: 0.15, phase: 5.35, size: 1.5, color: '#FFF8EE' },
+  { radius: 156, speed: -0.14, phase: 3.9, size: 1.9, color: '#F59E0B' },
+  { radius: 46, speed: -0.44, phase: 2.15, size: 1.5, color: '#FFE27A' },
+  { radius: 64, speed: 0.38, phase: 4.85, size: 1.7, color: '#FFFDF9' },
+  { radius: 90, speed: -0.33, phase: 0.95, size: 1.6, color: '#FACC15' },
+  { radius: 130, speed: 0.22, phase: 5.55, size: 2.0, color: '#FFF4D6' },
 ];
 
 const ATOM_ELLIPSES = [
@@ -889,8 +903,12 @@ export function HeroInfographic({
     return () => window.cancelAnimationFrame(rafId);
   }, [lang, reduceMotion]);
 
-  // Circular wheel-spin drag & click handling around hub center
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+  // Track active pointer drag globally on window so fast iOS/Android/Desktop spins never cancel when leaving SVG edges
+  const dragPointerMoveRef = useRef<(e: PointerEvent) => void>(() => {});
+  const dragPointerUpRef = useRef<(e: PointerEvent) => void>(() => {});
+
+  const handleWheelPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     const state = animStateRef.current;
     const hub = getHubClientCoords(svgRef.current);
     const downTarget = e.target as Element | null;
@@ -916,28 +934,22 @@ export function HeroInfographic({
     setIsDragging(true);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const applyWheelPointerMove = (clientX: number, clientY: number, pointerId: number) => {
     const state = animStateRef.current;
-    if (!state.dragging || state.dragPointerId !== e.pointerId) return;
-    const dx = e.clientX - state.dragStartX;
-    const dy = e.clientY - state.dragStartY;
-    if (!state.dragMoved && Math.hypot(dx, dy) > 6) {
+    if (!state.dragging || state.dragPointerId !== pointerId) return;
+    const dx = clientX - state.dragStartX;
+    const dy = clientY - state.dragStartY;
+    if (!state.dragMoved && Math.hypot(dx, dy) > 5) {
       state.dragMoved = true;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore synthetic capture error
-      }
     }
 
     const hub = getHubClientCoords(svgRef.current);
     if (!hub) return;
 
-    // Avoid chaotic jumps right on the exact center pixel of the emblem
-    const radiusFromHub = Math.hypot(e.clientX - hub.x, e.clientY - hub.y);
+    const radiusFromHub = Math.hypot(clientX - hub.x, clientY - hub.y);
     if (radiusFromHub < 8) return;
 
-    const currentAngle = getPointerAngleDeg(e.clientX - hub.x, e.clientY - hub.y);
+    const currentAngle = getPointerAngleDeg(clientX - hub.x, clientY - hub.y);
     const deltaAngle = wrapAngleDelta(state.lastPointerAngleDeg, currentAngle);
     const now = performance.now();
 
@@ -953,20 +965,18 @@ export function HeroInfographic({
     state.lastPointerTime = now;
   };
 
-  const finishPointerDrag = (e: React.PointerEvent<SVGSVGElement>, isCancel = false) => {
+  const finishWheelPointerDrag = (
+    clientX: number,
+    clientY: number,
+    pointerId: number,
+    targetEl: EventTarget | null,
+    isCancel = false,
+  ) => {
     const state = animStateRef.current;
-    if (!state.dragging || state.dragPointerId !== e.pointerId) return;
+    if (!state.dragging || state.dragPointerId !== pointerId) return;
     state.dragging = false;
     state.dragPointerId = -1;
     setIsDragging(false);
-
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore release errors
-    }
 
     const downStar = state.downStarIndex;
     const downBranch = state.downBranchHref;
@@ -979,22 +989,20 @@ export function HeroInfographic({
     }
 
     const now = performance.now();
-    // If pointer stalled cleanly before release, zero out residual tiny velocity
     if (now - state.lastPointerTime > 85) {
       state.angularVelocity = 0;
     }
 
-    state.suppressClickUntil = now + 180;
+    state.suppressClickUntil = now + 220;
 
     if (state.dragMoved) {
-      // Wheel coasts smoothly under angular inertia; keep active star lit & linked to nearest sector
       return;
     }
 
-    const target = e.target as Element | null;
+    const target = targetEl instanceof Element ? targetEl : null;
     const upEl =
-      typeof document !== 'undefined' && (e.clientX !== 0 || e.clientY !== 0)
-        ? document.elementFromPoint(e.clientX, e.clientY)
+      typeof document !== 'undefined' && (clientX !== 0 || clientY !== 0)
+        ? document.elementFromPoint(clientX, clientY)
         : null;
     const starAttr =
       downStar !== null
@@ -1017,6 +1025,27 @@ export function HeroInfographic({
     }
   };
 
+  dragPointerMoveRef.current = (e: PointerEvent) => {
+    applyWheelPointerMove(e.clientX, e.clientY, e.pointerId);
+  };
+  dragPointerUpRef.current = (e: PointerEvent) => {
+    finishWheelPointerDrag(e.clientX, e.clientY, e.pointerId, e.target, e.type === 'pointercancel');
+  };
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const onMove = (e: PointerEvent) => dragPointerMoveRef.current(e);
+    const onEnd = (e: PointerEvent) => dragPointerUpRef.current(e);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+    };
+  }, [isDragging]);
+
   return (
     <div ref={rootRef} className="relative w-full">
       <span className="sr-only" data-testid="active-constellation-category">
@@ -1024,12 +1053,18 @@ export function HeroInfographic({
       </span>
 
       {/* =====================================================================
-          HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Top of First Fold)
+          HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Large Wheel Behind Lower Title)
          ===================================================================== */}
-      <figure className="relative z-10 m-0 -mt-1 -mb-4 flex w-full flex-col items-center justify-center overflow-visible sm:-mt-2 sm:-mb-7">
+      <figure className="relative z-10 m-0 flex w-full flex-col items-center justify-center overflow-visible">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
-        <div className="relative z-10 w-full max-w-[260px] sm:max-w-[356px] lg:max-w-[388px]">
+        <div
+          onPointerDown={handleWheelPointerDown}
+          style={{ touchAction: 'none' }}
+          className={`relative z-10 w-[356px] max-w-[95vw] sm:w-[464px] lg:w-[508px] select-none rounded-full ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
           {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited PNG, 60fps) */}
           <img
             src="/assets/fandom/zoltraak-outer.png"
@@ -1059,15 +1094,11 @@ export function HeroInfographic({
             viewBox="0 0 340 380"
             role="img"
             aria-label="Grade 12 Stellar Constellation Emblem"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={(e) => finishPointerDrag(e, false)}
-            onPointerCancel={(e) => finishPointerDrag(e, true)}
             style={{ touchAction: 'none' }}
-            className={`relative z-10 h-auto w-full select-none overflow-visible ${
-              isDragging ? 'cursor-grabbing' : 'cursor-grab'
-            }`}
+            className="relative z-10 h-auto w-full select-none overflow-visible"
           >
+            {/* Full circular pointer hit surface so iOS WebKit & mobile browsers catch spin drags anywhere */}
+            <circle cx={CX} cy={CY} r="176" fill="#000000" fillOpacity="0.001" pointerEvents="all" />
             <title>SHS Exit Grade 12 Stellar Constellation</title>
             <desc>
               Interactive rotating constellation emblem with Academic, TechPro, College,
@@ -1752,9 +1783,13 @@ export function HeroInfographic({
       </figure>
 
       {/* =====================================================================
-          OVERLAPPING CTA BUTTONS ("Pick your curriculum" layered over lower wheel)
+          OVERLAPPING HERO TEXT & CTA BUTTONS (Layered cleanly over lower wheel)
          ===================================================================== */}
-      {children && <div className="relative z-20 w-full">{children}</div>}
+      {children && (
+        <div className="pointer-events-none relative z-20 -mt-20 w-full sm:-mt-24 lg:-mt-28">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

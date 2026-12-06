@@ -1,7 +1,6 @@
 import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Bookmark } from 'lucide-react';
-import QRCode from 'qrcode';
 import { BottomNavBar } from './components/BottomNavBar';
 import { EditorialWarmBackdrop } from './components/EditorialWarmBackdrop';
 import { Footer } from './components/Footer';
@@ -199,15 +198,6 @@ export default function App() {
   const [shortlistOpen, setShortlistOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [qrPosterOpen, setQrPosterOpen] = useState(false);
-  const [qrTargetUrl, setQrTargetUrl] = useState<string>(() =>
-    typeof window !== 'undefined'
-      ? window.location.origin + window.location.pathname
-      : 'https://shs-exit.vercel.app/',
-  );
-  const [qrTagline, setQrTagline] = useState(
-    'Scan to Visit the SHS Exit Website for Tracks, Courses & Schools',
-  );
-  const [printQrDataUrl, setPrintQrDataUrl] = useState('');
   const [printMode, setPrintMode] = useState<'family-summary' | 'qr-poster'>(
     'family-summary',
   );
@@ -228,26 +218,6 @@ export default function App() {
   const commuteMounted = useHasOpened(commuteOpen);
   const admissionMounted = useHasOpened(admissionGuideOpen);
   const tutorialMounted = useHasOpened(tutorialOpen);
-
-  useEffect(() => {
-    if (!qrPosterOpen && printMode !== 'qr-poster') return;
-    let active = true;
-    QRCode.toDataURL(qrTargetUrl || 'https://shs-exit.vercel.app/', {
-      width: 640,
-      margin: 2,
-      color: { dark: '#000000', light: '#FFFFFF' },
-      errorCorrectionLevel: 'M',
-    })
-      .then((url) => {
-        if (active) setPrintQrDataUrl(url);
-      })
-      .catch(() => {
-        if (active) setPrintQrDataUrl('');
-      });
-    return () => {
-      active = false;
-    };
-  }, [qrPosterOpen, printMode, qrTargetUrl]);
 
   useEffect(() => {
     const handleAfterPrint = () => {
@@ -449,13 +419,8 @@ export default function App() {
         )}
 
         {printMode === 'qr-poster' && (
-          <div className="hidden print:block bg-white p-4">
-            <QrPosterSheet
-              targetUrl={qrTargetUrl}
-              tagline={qrTagline}
-              qrDataUrl={printQrDataUrl}
-              forPrint
-            />
+          <div className="hidden print:block bg-white p-2">
+            <QrPosterSheet forPrint />
           </div>
         )}
 
@@ -470,6 +435,7 @@ export default function App() {
             onNavigate={navigateTo}
             onOpenQuickSearch={() => setQuickSearchOpen(true)}
             onStartExplore={handleStartExplore}
+            onOpenCommute={() => handleOpenCommute('bpsu')}
           />
 
           <main className="relative flex-1 overflow-x-clip">
@@ -706,10 +672,6 @@ export default function App() {
           <QrPosterModal
             isOpen={qrPosterOpen}
             onClose={() => setQrPosterOpen(false)}
-            targetUrl={qrTargetUrl}
-            tagline={qrTagline}
-            onChangeTargetUrl={setQrTargetUrl}
-            onChangeTagline={setQrTagline}
             onPrintPoster={handlePrintQrPoster}
           />
           </Suspense>

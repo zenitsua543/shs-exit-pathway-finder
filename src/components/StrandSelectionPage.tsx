@@ -13,6 +13,7 @@ import {
 } from '../utils/directory';
 import { SPRING, STAGGER_CONTAINER, STAGGER_ITEM } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
+import { FrierenStaffIcon } from './FandomMotifs';
 import { StrandArtwork } from './StrandArtwork';
 
 interface StrandSelectionPageProps {
@@ -302,7 +303,7 @@ export function StrandSelectionPage({
                 onClick={() => setFamilyFilter(tab.id)}
                 className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 sm:flex-initial cursor-pointer ${
                   active
-                    ? 'bg-[#FFFDF9] text-[#231710] shadow-[0_2px_6px_-1px_rgba(35,23,16,0.16)]'
+                    ? 'border border-[#B88200] bg-[#F4B400] text-[#231710] shadow-[0_2px_6px_-1px_rgba(184,130,0,0.3)]'
                     : 'text-[#5C4738] hover:text-[#231710]'
                 }`}
               >
@@ -326,7 +327,7 @@ export function StrandSelectionPage({
         </p>
       </div>
 
-      {/* Redesigned 6 Strand Folio Cards Grid */}
+      {/* 10 Previous-Curriculum Strand Folio Cards Grid */}
       <div className="mt-5 grid flex-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleStrands.map((strand, index) => {
           const stats = getStrandSummaryStats(strand.id);
@@ -424,7 +425,13 @@ export function StrandSelectionPage({
       </div>
 
       {/* Bottom Reference Note & Strengthened Curriculum Cross-Link */}
-      <footer className="mt-8 flex flex-col gap-4 rounded-[22px] border border-[#5C3A21]/12 bg-[#FAF4E8] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="relative mt-8 flex flex-col gap-4 overflow-hidden rounded-[22px] border border-[#D99B00]/35 bg-[#FAF4E8] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 bottom-1 opacity-30"
+        >
+          <FrierenStaffIcon className="h-6 w-6" />
+        </span>
         <p className="max-w-3xl text-xs leading-relaxed text-[#5C4738]">
           {fil
             ? 'Kasama rito ang lahat ng sampung dating SHS pathway: Academic (ABM, HUMSS, STEM, GAS), TVL (HE, ICT, AFA, IA), Sports Track, at Arts & Design Track para sa mga Grade 12 sa lumang curriculum.'
@@ -434,7 +441,7 @@ export function StrandSelectionPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'tracks' })}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#5C3A21] transition hover:border-[#D99B00] hover:bg-[#FEF7E0] whitespace-nowrap cursor-pointer"
+          className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition hover:bg-[#F4B400] whitespace-nowrap cursor-pointer"
         >
           <Layers className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
           <span>

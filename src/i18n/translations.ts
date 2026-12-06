@@ -6,6 +6,7 @@ export interface TranslationBundle {
   nav: {
     home: string;
     tracks: string;
+    tracksShort: string;
     schools: string;
     tesda: string;
     work: string;
@@ -13,6 +14,7 @@ export interface TranslationBundle {
     about: string;
     explore: string;
     commute: string;
+    menu: string;
     searchPlaceholder: string;
     searchShortPlaceholder: string;
     openMenu: string;
@@ -142,6 +144,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
     nav: {
       home: 'Home',
       tracks: 'Tracks & Clusters',
+      tracksShort: 'Tracks',
       schools: 'Schools',
       tesda: 'TESDA',
       work: 'Work & Biz',
@@ -149,6 +152,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       about: 'About',
       explore: 'Explore Pathways',
       commute: 'Commute',
+      menu: 'Menu',
       searchPlaceholder: 'Search courses, TESDA, work, schools...',
       searchShortPlaceholder: 'Search courses, work...',
       openMenu: 'Open navigation menu',
@@ -375,6 +379,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
     nav: {
       home: 'Home',
       tracks: 'Mga Track at Cluster',
+      tracksShort: 'Mga Track',
       schools: 'Mga Paaralan',
       tesda: 'TESDA',
       work: 'Trabaho at Negosyo',
@@ -382,6 +387,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       about: 'Tungkol',
       explore: 'Tuklasin ang mga Landas',
       commute: 'Biyahe',
+      menu: 'Menu',
       searchPlaceholder: 'Maghanap ng kurso, TESDA, trabaho, o paaralan...',
       searchShortPlaceholder: 'Hanapin ang kurso o trabaho...',
       openMenu: 'Buksan ang menu',

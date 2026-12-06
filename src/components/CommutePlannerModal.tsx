@@ -19,7 +19,7 @@ import {
   getAllCommuteTargets,
   getCommuteTargetById,
 } from '../utils/pathwaysExtras';
-import { TeleportWaypointIcon } from './FandomMotifs';
+import { SteelBallIcon, TeleportWaypointIcon } from './FandomMotifs';
 
 interface CommutePlannerModalProps {
   isOpen: boolean;
@@ -174,14 +174,22 @@ export function CommutePlannerModal({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close commute planner"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex opacity-40 transition-all duration-200 hover:scale-125 hover:rotate-90 hover:opacity-100"
+                >
+                  <SteelBallIcon className="h-5 w-5" />
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close commute planner"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">

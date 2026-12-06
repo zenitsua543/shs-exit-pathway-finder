@@ -49,6 +49,7 @@ import {
 } from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
 import { CampusMapSection } from './CampusMapSection';
+import { JotaroBadgeIcon, TeleportWaypointIcon } from './FandomMotifs';
 
 interface UniversityDirectoryPageProps {
   initialProgramId?: string;
@@ -406,7 +407,7 @@ export function UniversityDirectoryPage({
             onClick={() => handleTabSwitch('school-detail')}
             className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'school-detail'
-                ? 'bg-[#5C3A21] border border-[#3A2312] text-[#F4B400] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -563,7 +564,7 @@ export function UniversityDirectoryPage({
                         aria-pressed={isSelected}
                         className={`min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           isSelected
-                            ? 'bg-[#5C3A21] text-[#F4B400] shadow-sm'
+                            ? 'border border-[#B88200] bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                             : 'border border-[#5C3A21]/15 bg-white text-[#433227] hover:border-[#D99B00]'
                         }`}
                       >
@@ -582,11 +583,11 @@ export function UniversityDirectoryPage({
                   href={detailWebsiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#3A2312] hover:bg-[#4A2E1A]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#F4B400]/80 bg-[#5C3A21] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#966A00] hover:bg-[#4A2E1A]"
                 >
                   <Globe className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
                   <span>Official Website</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
                 </a>
               ) : (
                 <span className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-4 py-2.5 text-xs font-semibold text-[#5C4738]">
@@ -658,7 +659,13 @@ export function UniversityDirectoryPage({
           {/* 2. Contacts + How to Get In & Requirements */}
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Contacts & Direct Links */}
-            <div className="lg:col-span-5 rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+            <div className="relative overflow-hidden lg:col-span-5 rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_10px_24px_-14px_rgba(35,23,16,0.14)]">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-2.5 opacity-30"
+              >
+                <JotaroBadgeIcon className="h-5 w-5" />
+              </span>
               <div className="flex items-center gap-2 border-b border-[#5C3A21]/10 pb-3.5">
                 <Phone className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
                 <h3 className="font-display text-lg font-bold text-[#231710]">
@@ -847,9 +854,9 @@ export function UniversityDirectoryPage({
                     href={detailCommute.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#432815]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                   >
-                    <Navigation className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                    <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Google Maps Transit</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
@@ -1147,9 +1154,9 @@ export function UniversityDirectoryPage({
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={handleReset}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-2 text-sm font-bold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#EFE4D2]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#D99B00]/65 bg-[#FEF7E0] px-3 py-2 text-sm font-bold text-[#5C3A21] whitespace-nowrap transition-colors hover:bg-[#FDE68A]"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <RotateCcw className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
                   <span>Reset Filters</span>
                 </motion.button>
               </div>
@@ -1169,7 +1176,7 @@ export function UniversityDirectoryPage({
                 <button
                   type="button"
                   onClick={() => handleOpenSchoolDetail(activeInstitutionObj.id)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#B88200] bg-[#F4B400] px-3 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                 >
                   <span>Open School Profile</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1225,7 +1232,7 @@ export function UniversityDirectoryPage({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                   >
                     Reset Directory Filters
                   </button>
@@ -1428,11 +1435,11 @@ export function UniversityDirectoryPage({
                                   entry.branchIds?.[0],
                                 )
                               }
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                             >
                               <span>School Profile &amp; Apply</span>
                               <ArrowRight
-                                className="h-3.5 w-3.5 text-[#F4B400]"
+                                className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
                             </button>
@@ -1470,7 +1477,7 @@ export function UniversityDirectoryPage({
                             (prev) => prev + OFFERINGS_PAGE_SIZE,
                           )
                         }
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border-2 border-[#5C3A21]/20 bg-[#FFFDF9] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_3px_0_#D99B00] hover:bg-[#F4B400]"
                       >
                         Show More Offerings (
                         {filteredEntries.length - visibleEntries.length}{' '}
@@ -1483,7 +1490,13 @@ export function UniversityDirectoryPage({
             </>
           ) : (
             <>
-              <div className="mt-6">
+              <div className="relative mt-6">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-3 z-10 opacity-35"
+                >
+                  <TeleportWaypointIcon className="h-5.5 w-5.5" />
+                </span>
                 <CampusMapSection
                   onSelectInstitution={(id) => handleOpenSchoolDetail(id)}
                   onOpenCommute={(id) => onOpenCommute(id)}
@@ -1516,7 +1529,7 @@ export function UniversityDirectoryPage({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                   >
                     Reset Directory Filters
                   </button>
@@ -1755,11 +1768,11 @@ export function UniversityDirectoryPage({
                             onClick={() =>
                               handleOpenSchoolDetail(inst.id, activeBranch?.id)
                             }
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                           >
                             <span>Open School Profile, Contacts &amp; Apply</span>
                             <ArrowRight
-                              className="h-3.5 w-3.5 text-[#F4B400]"
+                              className="h-3.5 w-3.5"
                               aria-hidden="true"
                             />
                           </button>

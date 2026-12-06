@@ -42,6 +42,7 @@ import {
   getProgramCareerAndLicenseNote,
 } from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
+import { BlueMoonWeedIcon } from './FandomMotifs';
 
 interface ProgramDetailPageProps {
   programId: string;
@@ -642,8 +643,14 @@ export function ProgramDetailPage({
           )}
 
           {/* Grade 12 Next-Step Checklist + Admission Letter Trigger */}
-          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
-            <h3 className="font-display text-base font-bold text-[#231710]">
+          <div className="relative overflow-hidden rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-3.5 right-3.5 opacity-35"
+            >
+              <BlueMoonWeedIcon className="h-5.5 w-5.5" />
+            </span>
+            <h3 className="font-display text-base font-bold text-[#231710] pr-7">
               {t.programDetail.checklistTitle}
             </h3>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#433227]">
@@ -684,9 +691,9 @@ export function ProgramDetailPage({
                     pampangaItems[0]?.institution.name,
                 })
               }
-              className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#2A190D] hover:bg-[#432815] cursor-pointer"
+              className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
             >
-              <FileText className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.programDetail.checklistCta}</span>
             </button>
           </div>
@@ -750,7 +757,7 @@ export function ProgramDetailPage({
                         onClick={() => setProvinceFilter(prov)}
                         className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                           provinceFilter === prov
-                            ? 'bg-white text-[#231710] shadow-sm font-semibold'
+                            ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                             : 'text-[#5C4738] hover:text-[#231710]'
                         }`}
                       >
@@ -767,7 +774,7 @@ export function ProgramDetailPage({
                         onClick={() => setSectorFilter(sec)}
                         className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                           sectorFilter === sec
-                            ? 'bg-white text-[#231710] shadow-sm font-semibold'
+                            ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                             : 'text-[#5C4738] hover:text-[#231710]'
                         }`}
                       >
@@ -828,7 +835,7 @@ export function ProgramDetailPage({
                     strandId: program.strandId,
                   })
                 }
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(92,58,33,0.26)] transition-colors hover:bg-[#432815]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] shadow-[0_3px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
               >
                 <span>Open Full University Directory (Filtered)</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

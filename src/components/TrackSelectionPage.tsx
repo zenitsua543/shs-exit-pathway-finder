@@ -22,6 +22,7 @@ import {
 import { SPRING, STAGGER_CONTAINER, STAGGER_ITEM } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
+import { DrStoneFlaskIcon } from './FandomMotifs';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface TrackSelectionPageProps {
@@ -207,8 +208,14 @@ export function TrackSelectionPage({
       {/* Subtle Previous Curriculum Cross-Link Strip */}
       <section
         aria-labelledby="previous-curriculum-title"
-        className="mt-6 flex flex-col gap-3 rounded-[22px] border border-[#D99B00]/35 bg-[#FAF4E8] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
+        className="relative mt-6 flex flex-col gap-3 overflow-hidden rounded-[22px] border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 bottom-1 opacity-30"
+        >
+          <DrStoneFlaskIcon className="h-6 w-6" />
+        </span>
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710] shadow-xs">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -222,18 +229,18 @@ export function TrackSelectionPage({
             </h2>
             <p className="mt-0.5 text-xs leading-relaxed text-[#5C4738]">
               {fil
-                ? 'ABM, HUMSS, STEM, HE, ICT, at Sports — para sa kasalukuyang Grade 12 na nasa lumang curriculum.'
-                : 'ABM, HUMSS, STEM, HE, ICT, and Sports — open the 6-strand directory if your batch uses the previous curriculum.'}
+                ? 'ABM, HUMSS, STEM, GAS, TVL (HE, ICT, AFA, IA), Sports, at Arts & Design — para sa Grade 12 na nasa lumang curriculum.'
+                : 'ABM, HUMSS, STEM, GAS, TVL (HE, ICT, AFA, IA), Sports, and Arts & Design — open the 10-strand directory for the previous curriculum.'}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#3A2312] bg-[#5C3A21] px-4 text-xs font-bold text-white shadow-[0_2px_0_#2A190D] transition hover:bg-[#432815] whitespace-nowrap cursor-pointer"
+          className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition hover:bg-[#FFC21A] whitespace-nowrap cursor-pointer"
         >
           <span>{t.strands.browse}</span>
-          <ArrowRight className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </section>
 
@@ -381,7 +388,7 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'about' })}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#432815] cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
               >
                 <span>{fil ? 'Buong Gabay sa PEAC' : 'Read PEAC Guide'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -31,6 +31,7 @@ import type {
 import { getAllStrands, getStrandById } from '../utils/directory';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, SPRING } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
+import { NoFaceIcon } from './FandomMotifs';
 import { InteractiveCard } from './InteractiveCard';
 
 interface WorkBusinessDirectoryPageProps {
@@ -354,10 +355,18 @@ export function WorkBusinessDirectoryPage({
 
       {/* Results Header */}
       <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
-        <span>
-          {selectedStrand
-            ? `Matched for ${getStrandById(selectedStrand)?.code ?? selectedStrand.toUpperCase()} graduates`
-            : 'Verified government & regional hiring, internship, and youth business portals'}
+        <span className="inline-flex items-center gap-2">
+          <span>
+            {selectedStrand
+              ? `Matched for ${getStrandById(selectedStrand)?.code ?? selectedStrand.toUpperCase()} graduates`
+              : 'Verified government & regional hiring, internship, and youth business portals'}
+          </span>
+          <span
+            aria-hidden="true"
+            className="inline-flex opacity-35 transition-all duration-200 hover:scale-125 hover:opacity-100"
+          >
+            <NoFaceIcon className="h-4.5 w-4.5" />
+          </span>
         </span>
         <span
           className="font-sans font-semibold tabular-nums text-[#231710]"
@@ -380,7 +389,7 @@ export function WorkBusinessDirectoryPage({
           <button
             type="button"
             onClick={handleReset}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
           >
             Show All Work &amp; Business Pathways
           </button>
@@ -649,7 +658,7 @@ export function WorkBusinessDirectoryPage({
                   href={activeDetail.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#5C3A21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#432815]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
                 >
                   <span>{activeDetail.officialLabel}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

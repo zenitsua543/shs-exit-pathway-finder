@@ -13,6 +13,8 @@ import {
   GeoElementIcon,
   HydroElementIcon,
   PyroElementIcon,
+  SaikiKGlassesIcon,
+  SteelBallIcon,
 } from './FandomMotifs';
 
 interface FooterProps {
@@ -119,7 +121,13 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
           aria-hidden="true"
           className="mt-5 flex items-center justify-center gap-2 text-[#756153] sm:gap-3"
         >
-          <span className="hidden h-px w-10 bg-[#5C3A21]/14 sm:block md:w-14" />
+          <span className="hidden h-px w-8 bg-[#5C3A21]/14 sm:block md:w-12" />
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-all duration-200 hover:scale-125 hover:rotate-12 hover:opacity-100"
+          >
+            <SteelBallIcon className="h-5 w-5" />
+          </span>
           <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-2">
             {GENSHIN_FOOTER_ELEMENTS.map(({ id, Icon, glow }) => {
               const isLit = Boolean(litIds[id]);
@@ -145,7 +153,13 @@ export function Footer({ onNavigate, bottomBarVisible = false }: FooterProps) {
               );
             })}
           </div>
-          <span className="hidden h-px w-10 bg-[#5C3A21]/14 sm:block md:w-14" />
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-all duration-200 hover:scale-125 hover:-rotate-6 hover:opacity-100"
+          >
+            <SaikiKGlassesIcon className="h-5 w-5" />
+          </span>
+          <span className="hidden h-px w-8 bg-[#5C3A21]/14 sm:block md:w-12" />
         </div>
 
         <div className="mt-4 pt-1 text-xs text-[#433227]">

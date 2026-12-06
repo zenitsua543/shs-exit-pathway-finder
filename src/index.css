@@ -240,10 +240,10 @@
 /* Solid tactile button surface: solid opacity, clear border, and lifted bottom edge.
    Glass effects are reserved strictly for sliding navigation bars and tablist tracks. */
 .tap-card {
-  background-color: #fffaf0;
-  border: 1.5px solid #d9cbb8;
+  background-color: #fef7e0;
+  border: 1.5px solid #dfb54c;
   box-shadow:
-    0 3px 0 #cbb89d,
+    0 3px 0 #c49324,
     0 8px 18px -10px rgba(35, 23, 16, 0.22);
   transition:
     transform 95ms cubic-bezier(0.32, 0, 0.2, 1),
@@ -256,10 +256,10 @@
 
 .tap-card-primary {
   background-color: #5c3a21;
-  border-color: #3a2312;
+  border-color: #f4b400;
   color: #fdf6ec;
   box-shadow:
-    0 3px 0 #3a2312,
+    0 3px 0 #8a5300,
     0 10px 22px -10px rgba(92, 58, 33, 0.48);
 }
 
@@ -284,12 +284,12 @@
 @media (hover: hover) {
   .tap-card:hover {
     transform: translate3d(0, -2px, 0);
-    background-color: #ffffff;
-    border-color: #d99b00;
+    background-color: #fffbef;
+    border-color: #b88200;
   }
   .tap-card-primary:hover {
     background-color: #4a2e1a;
-    border-color: #2c1a0e;
+    border-color: #ffc21a;
   }
   .tap-card-yellow:hover {
     background-color: #ffc21a;
@@ -303,7 +303,7 @@
 .tap-card:active {
   transform: translate3d(0, 2px, 0) scale(0.955);
   border-color: #231710;
-  background-color: #fef3c7;
+  background-color: #fde68a;
   box-shadow:
     0 0 0 3px #f4b400,
     0 1px 0 #231710;

@@ -297,7 +297,7 @@ export function AdmissionGuideModal({
               <button
                 type="button"
                 onClick={handleCopyLetter}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl bg-[#5C3A21] px-4 py-2 font-sans text-xs font-semibold text-white shadow-[0_6px_16px_rgba(92,58,33,0.26)] hover:bg-[#432815]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 font-sans text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
               >
                 {copied ? (
                   <>

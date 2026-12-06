@@ -137,7 +137,7 @@ export function ClusterDirectoryPage({
                 aria-pressed={isCurrent}
                 className={`min-h-[36px] rounded-xl px-3 py-1.5 font-sans text-xs font-semibold transition-colors ${
                   isCurrent
-                    ? 'bg-[#5C3A21] text-white shadow-sm'
+                    ? 'border border-[#B88200] bg-[#F4B400] text-[#231710] shadow-sm'
                     : 'bg-[#FFFDF9] text-[#433227] border border-[#5C3A21]/12 hover:border-[#D99B00]'
                 }`}
               >
@@ -194,7 +194,7 @@ export function ClusterDirectoryPage({
               aria-pressed={selectedCategory === ''}
               className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                 selectedCategory === ''
-                  ? 'bg-[#5C3A21] text-white'
+                  ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
                   : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
               }`}
             >
@@ -215,7 +215,7 @@ export function ClusterDirectoryPage({
                   aria-pressed={isSelected}
                   className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'bg-[#5C3A21] text-white'
+                      ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
                       : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
                   }`}
                 >
@@ -257,7 +257,7 @@ export function ClusterDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white hover:bg-[#432815]"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
             >
               Show All Aligned Courses
             </button>
@@ -417,7 +417,7 @@ export function ClusterDirectoryPage({
         </div>
       )}
 
-      {/* Optional Reference Link to Old 6-Strand Directory */}
+      {/* Optional Reference Link to Previous 10-Strand Directory */}
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#5C3A21]/15 bg-[#EFE6D7] p-5">
         <div className="flex items-start gap-3 text-left">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#5C3A21] text-[#F4B400]">
@@ -426,20 +426,20 @@ export function ClusterDirectoryPage({
           <div>
             <p className="font-display text-base font-bold text-[#231710]">
               {fil
-                ? 'Naghahanap ng lumang 6-strand curriculum directory?'
-                : 'Looking for the previous 6-strand curriculum directory?'}
+                ? 'Naghahanap ng lumang 10-strand curriculum directory?'
+                : 'Looking for the previous 10-strand curriculum directory?'}
             </p>
             <p className="mt-1 text-xs text-[#433227]">
               {fil
-                ? 'Kung ang iyong batch ay nasa ABM, HUMSS, STEM, HE, ICT, o Sports pa, maaari mo pa ring buksan ang hiwalay na dating pathway directory.'
-                : 'If your school year still follows ABM, HUMSS, STEM, HE, ICT, or Sports, you can still browse the separate previous-curriculum directory anytime.'}
+                ? 'Kung ang iyong batch ay nasa ABM, HUMSS, STEM, GAS, TVL (HE, ICT, AFA, IA), Sports, o Arts & Design pa, maaari mo pa ring buksan ang hiwalay na dating pathway directory.'
+                : 'If your school year still follows ABM, HUMSS, STEM, GAS, TVL (HE, ICT, AFA, IA), Sports, or Arts & Design, you can still browse the separate previous-curriculum directory anytime.'}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-[#5C3A21] px-4 py-2 text-xs font-bold text-white hover:bg-[#432815]"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
         >
           <span>Browse Previous Pathways</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

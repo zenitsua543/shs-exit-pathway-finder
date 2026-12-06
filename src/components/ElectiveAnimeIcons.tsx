@@ -1,11 +1,13 @@
 import type { ClusterId } from '../types/directory';
 import {
-  FrierenStaffIcon,
-  GojoGlassesIcon,
+  CodeTerminalChipIcon,
+  CreativePaletteIcon,
   HaikyuuVolleyballIcon,
+  HospitalityKeyBellIcon,
+  IndustrialGearsIcon,
   MoraTriquetraIcon,
-  NoFaceIcon,
-  SteelBallIcon,
+  ScholarGrimoireIcon,
+  StemAtomFlaskIcon,
   StrawHatIcon,
   WingsOfFreedomIcon,
 } from './FandomMotifs';
@@ -18,19 +20,19 @@ export function ElectiveAnimeIcon({
   className?: string;
 }) {
   switch (clusterId) {
-    /* 1. Arts, Social Sciences, and Humanities -> Ornate Frieren Staff & Crimson Ruby */
+    /* 1. Arts, Social Sciences, and Humanities -> Scholar Book & Brass Quill */
     case 'arts-social-sciences-humanities':
-      return <FrierenStaffIcon className={className} />;
+      return <ScholarGrimoireIcon className={className} />;
 
     /* 2. Business and Entrepreneurship -> Genshin Mora Triquetra Coin */
     case 'business-entrepreneurship':
       return <MoraTriquetraIcon className={className} />;
 
-    /* 3. STEM -> JoJo SBR Gyro Zeppeli's Steel Ball */
+    /* 3. STEM -> Atom Orbit & Laboratory Flask */
     case 'stem':
-      return <SteelBallIcon className={className} />;
+      return <StemAtomFlaskIcon className={className} />;
 
-    /* 4. Sports, Health, and Wellness -> Haikyuu!! Red, White & Green Volleyball */
+    /* 4. Sports, Health, and Wellness -> Haikyuu!! Volleyball */
     case 'sports-health-wellness':
       return <HaikyuuVolleyballIcon className={className} />;
 
@@ -38,35 +40,36 @@ export function ElectiveAnimeIcon({
     case 'field-experience':
       return <WingsOfFreedomIcon className={className} />;
 
-    /* 6. Aesthetic, Wellness, and Human Care -> Tony Tony Chopper's Pink Medical Hat & Reindeer Antlers */
+    /* 6. Aesthetic, Wellness, and Human Care -> Tony Tony Chopper's Doctor Hat & Antlers */
     case 'aesthetic-wellness-human-care':
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
           <path
-            d="M8 18.5C5.2 17 3.2 13.5 4.2 8.2M5.2 14.5L7.6 11.5M4 11.5L2.4 9.5"
+            d="M 8.6 19 C 5.4 17.6 3.2 13.8 4.4 7.8 M 5.4 14.8 L 8.2 11.4 M 4.2 11.6 L 2.2 9.4 M 6.4 17.2 L 9.2 14.8"
             stroke="#78350F"
             strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M24 18.5C26.8 17 28.8 13.5 27.8 8.2M26.8 14.5L24.4 11.5M28 11.5L29.6 9.5"
+            d="M 23.4 19 C 26.6 17.6 28.8 13.8 27.6 7.8 M 26.6 14.8 L 23.8 11.4 M 27.8 11.6 L 29.8 9.4 M 25.6 17.2 L 22.8 14.8"
             stroke="#78350F"
             strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M9 20.5V12C9 8.6 12 6.8 16 6.8C20 6.8 23 8.6 23 12V20.5H9Z"
+            d="M 8.8 20.8 V 11.6 C 8.8 7.8 12 5.8 16 5.8 C 20 5.8 23.2 7.8 23.2 11.6 V 20.8 Z"
             fill="#F472B6"
             stroke="#9D174D"
             strokeWidth="1.4"
+            strokeLinejoin="round"
           />
-          <ellipse cx="16" cy="21.5" rx="10.5" ry="3.8" fill="#FB7185" stroke="#9D174D" strokeWidth="1.4" />
+          <ellipse cx="16" cy="21.8" rx="10.8" ry="4" fill="#FB7185" stroke="#9D174D" strokeWidth="1.4" />
           <path
-            d="M13.2 11.2L18.8 16.8M18.8 11.2L13.2 16.8"
+            d="M 13.1 10.8 L 18.9 16.6 M 18.9 10.8 L 13.1 16.6"
             stroke="#FFFFFF"
-            strokeWidth="2.7"
+            strokeWidth="2.8"
             strokeLinecap="round"
           />
         </svg>
@@ -76,60 +79,67 @@ export function ElectiveAnimeIcon({
     case 'agri-fishery-business-food-innovation':
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-          <path d="M9 9L25 5M10 12L26 8.5" stroke="#8A5300" strokeWidth="1.4" strokeLinecap="round" />
-          <ellipse cx="16" cy="16" rx="10.5" ry="4" fill="#FDE047" stroke="#A16207" strokeWidth="1.2" />
-          <circle cx="19.5" cy="15.2" r="2.6" fill="#FFFFFF" stroke="#F472B6" strokeWidth="1.1" />
-          <path d="M18.6 15.2C19.2 14.5 20.2 14.8 19.8 15.6" stroke="#EC4899" strokeWidth="0.9" strokeLinecap="round" />
+          <path d="M 10.5 8.5 L 26.5 4.8 M 11.2 11.6 L 27.2 8.2" stroke="#92400E" strokeWidth="1.45" strokeLinecap="round" />
+          <ellipse cx="16" cy="15.6" rx="10.8" ry="4.4" fill="#FDE047" stroke="#A16207" strokeWidth="1.2" />
+          <path d="M 7.8 14.2 L 12 12 L 13.2 14.8 L 8.8 16.4 Z" fill="#14532D" stroke="#052E16" strokeWidth="0.7" />
+          <circle cx="20.4" cy="14.6" r="2.7" fill="#FFFFFF" stroke="#F472B6" strokeWidth="1.15" />
+          <path d="M 19.4 14.6 C 20 13.8 21.2 14 21 14.9 C 20.8 15.6 19.6 15.5 20.1 14.6" stroke="#EC4899" strokeWidth="0.95" strokeLinecap="round" />
           <path
-            d="M5 16H27C26.5 22.5 22 26.5 16 26.5C10 26.5 5.5 22.5 5 16Z"
+            d="M 4.8 15.6 H 27.2 C 26.6 22.8 22 26.8 16 26.8 C 10 26.8 5.4 22.8 4.8 15.6 Z"
             fill="#DC2626"
             stroke="#7F1D1D"
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
-          <rect x="11" y="26.5" width="10" height="2.2" rx="1" fill="#7F1D1D" />
-          <path d="M9 19.5H23" stroke="#FEF08A" strokeWidth="1.3" strokeDasharray="3 2" />
+          <path d="M 8.2 19 H 23.8" stroke="#FEF9C3" strokeWidth="1.4" strokeDasharray="2.8 1.8" />
+          <rect x="11" y="26.8" width="10" height="2.4" rx="1" fill="#7F1D1D" />
         </svg>
       );
 
-    /* 8. Artisanry and Creative Enterprise -> Demon Slayer Tanjiro's Hanafuda Earring */
+    /* 8. Artisanry and Creative Enterprise -> Handcrafted Rising-Sun Hanafuda Craft Tag */
     case 'artisanry-creative-enterprise':
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-          <circle cx="16" cy="4.2" r="1.8" stroke="#5C3A21" strokeWidth="1.3" />
-          <rect x="8.5" y="6" width="15" height="22" rx="2.5" fill="#FFFDF9" stroke="#231710" strokeWidth="1.5" />
-          <path d="M8.5 22.5L13 18.5L16.5 21.5L20 18L23.5 22.5V28H8.5V22.5Z" fill="#334155" />
-          <circle cx="16" cy="14" r="4" fill="#DC2626" />
+          <circle cx="16" cy="3.8" r="1.7" stroke="#64748B" strokeWidth="1.35" />
+          <rect x="8.2" y="5.6" width="15.6" height="23" rx="2.2" fill="#FFFDF9" stroke="#231710" strokeWidth="1.5" />
           <path
-            d="M16 7.5V9.5M10.5 14H12M20 14H21.5M11.5 9.5L13 11M20.5 9.5L19 11"
+            d="M 16 14.5 L 16 6.2 M 16 14.5 L 10.2 6.8 M 16 14.5 L 21.8 6.8 M 16 14.5 L 8.8 11.4 M 16 14.5 L 23.2 11.4 M 16 14.5 L 8.8 16.4 M 16 14.5 L 23.2 16.4"
             stroke="#DC2626"
-            strokeWidth="1.4"
+            strokeWidth="1.35"
             strokeLinecap="round"
           />
+          <circle cx="16" cy="14.8" r="4.8" fill="#FFFDF9" />
+          <circle cx="16" cy="14.8" r="3.6" fill="#DC2626" />
+          <path
+            d="M 8.4 22.8 L 12 18.6 L 15.2 21.4 L 19.6 17.8 L 23.6 22.4 V 28.4 H 8.4 Z"
+            fill="#1E293B"
+          />
+          <path d="M 8.4 23.8 L 12.6 20 L 16 22.6 L 19.8 19.4 L 23.6 23.4" stroke="#64748B" strokeWidth="0.9" fill="none" />
         </svg>
       );
 
-    /* 9. Automotive & Small Engine Tech -> Chainsaw Man Pochita */
+    /* 9. Automotive & Small Engine Tech -> Chainsaw Man Pochita (Small Engine) */
     case 'automotive-small-engine-technologies':
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
           <path
-            d="M3 16.5L11.5 14V21L3 18.5C1.8 18 1.8 17 3 16.5Z"
-            fill="#CBD5E1"
-            stroke="#475569"
-            strokeWidth="1.3"
+            d="M 1.8 17.2 L 4 15.4 L 5.6 16.6 L 7.4 14.6 L 9.2 16 L 12.2 14 V 21 L 4.4 19.4 Z"
+            fill="#E2E8F0"
+            stroke="#334155"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
           />
-          <path d="M13 12V7.5C13 5.8 23 5.8 23 7.5V12" stroke="#231710" strokeWidth="2.1" strokeLinecap="round" />
-          <rect x="9.5" y="11.5" width="17.5" height="14.5" rx="7" fill="#F97316" stroke="#9A3412" strokeWidth="1.4" />
-          <circle cx="17.5" cy="17.5" r="2.2" fill="#231710" />
-          <circle cx="16.8" cy="16.8" r="0.7" fill="#FFFFFF" />
-          <path d="M13 21.2C14.2 22.2 15.5 22.2 16.5 21.2" stroke="#231710" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M27 18.5L29.5 16.5" stroke="#231710" strokeWidth="1.4" />
-          <circle cx="29.8" cy="15.5" r="2" fill="none" stroke="#EA580C" strokeWidth="1.4" />
+          <path d="M 13.5 11.8 V 7.4 C 13.5 5.8 23.2 5.8 23.2 7.4 V 11.8" stroke="#231710" strokeWidth="2.1" strokeLinecap="round" />
+          <rect x="9.8" y="11.2" width="17.4" height="14.6" rx="7" fill="#F97316" stroke="#9A3412" strokeWidth="1.4" />
+          <circle cx="17.8" cy="17.2" r="2.2" fill="#231710" />
+          <circle cx="17.1" cy="16.5" r="0.7" fill="#FFFFFF" />
+          <path d="M 13.2 21.2 C 14.4 22.2 15.8 22.2 16.8 21.2" stroke="#231710" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M 27.2 18.2 L 29.5 16.4" stroke="#231710" strokeWidth="1.4" />
+          <circle cx="29.8" cy="15.4" r="1.9" fill="none" stroke="#EA580C" strokeWidth="1.4" />
         </svg>
       );
 
-    /* 10. Construction & Building Tech -> Minecraft Diamond Pickaxe */
+    /* 10. Construction & Building Tech -> Diamond Pickaxe Tool */
     case 'construction-building-technologies':
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
@@ -146,49 +156,21 @@ export function ElectiveAnimeIcon({
         </svg>
       );
 
-    /* 11. Creative Arts & Design Tech -> Oshi no Ko Starry Idol Eye */
+    /* 11. Creative Arts & Design Tech -> Artist Palette & Paint Wells */
     case 'creative-arts-design-technologies':
-      return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-          <path
-            d="M3.5 16C7 9.8 11.8 7 16 7C20.2 7 25 9.8 28.5 16C25 22.2 20.2 25 16 25C11.8 25 7 22.2 3.5 16Z"
-            fill="#FFFFFF"
-            stroke="#4C1D95"
-            strokeWidth="1.5"
-          />
-          <circle cx="16" cy="16" r="7.2" fill="#A855F7" stroke="#581C87" strokeWidth="1.2" />
-          <circle cx="16" cy="16" r="5" fill="#EC4899" fillOpacity="0.6" />
-          <path
-            d="M16 10.2L17.6 14.4L21.8 16L17.6 17.6L16 21.8L14.4 17.6L10.2 16L14.4 14.4Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-      );
+      return <CreativePaletteIcon className={className} />;
 
-    /* 12. Hospitality & Tourism -> Spirited Away Kaonashi (No-Face) Mask */
+    /* 12. Hospitality & Tourism -> Brass Concierge Bell */
     case 'hospitality-tourism':
-      return <NoFaceIcon className={className} />;
+      return <HospitalityKeyBellIcon className={className} />;
 
-    /* 13. ICT Support & Programming -> Jujutsu Kaisen Satoru Gojo's Round Sunglasses */
+    /* 13. ICT Support & Programming -> Dark Code Terminal </> */
     case 'ict-support-computer-programming-technologies':
-      return <GojoGlassesIcon className={className} />;
+      return <CodeTerminalChipIcon className={className} />;
 
-    /* 14. Industrial Technologies -> Fullmetal Alchemist Flamel Winged Cross */
+    /* 14. Industrial Technologies -> Interlocked Twin Gears */
     case 'industrial-technologies':
-      return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-          <circle cx="16" cy="16" r="13" fill="#FEF2F2" stroke="#991B1B" strokeWidth="1.4" />
-          <path d="M16 6V26M11 11H21" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M11 11C7.5 10 6 12.5 8.5 14.5M21 11C24.5 10 26 12.5 23.5 14.5" stroke="#B45309" strokeWidth="1.5" strokeLinecap="round" />
-          <path
-            d="M13 24C13 21.5 19 20.5 19 18.5C19 16.5 13 15.5 13 13.5"
-            stroke="#991B1B"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <polygon points="16,4.5 18,7 14,7" fill="#F59E0B" />
-        </svg>
-      );
+      return <IndustrialGearsIcon className={className} />;
 
     /* 15. Maritime Transport -> One Piece Luffy's Straw Hat */
     case 'maritime':
