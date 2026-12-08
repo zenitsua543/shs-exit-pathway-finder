@@ -1,45 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Check, Info, WifiOff } from 'lucide-react';
 import { SPRING } from '../utils/motion';
 import { subscribeToast, type ToastItem } from '../utils/toast';
 
 /**
- * 60fps Scroll Reading Progress hairline + floating Back-to-Top capsule.
- * Progress bar updates via direct transform on an rAF tick (zero per-pixel React re-renders).
+ * Floating Back-to-Top capsule button using a passive rAF scroll check.
  */
 export function ScrollProgressAndBackToTop() {
-  const barRef = useRef<HTMLDivElement>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     let rafId = 0;
 
-    const updateScrollMetrics = () => {
+    const updateScrollState = () => {
       rafId = 0;
       const docEl = document.documentElement;
       const scrollTop = window.scrollY || docEl.scrollTop || 0;
-      const scrollableHeight = Math.max(
-        1,
-        docEl.scrollHeight - window.innerHeight,
-      );
-      const ratio = Math.min(1, Math.max(0, scrollTop / scrollableHeight));
-
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
-        barRef.current.style.opacity = scrollTop > 24 ? '1' : '0';
-      }
-
       const nextVisible = scrollTop > 420;
       setShowBackToTop((prev) => (prev === nextVisible ? prev : nextVisible));
     };
 
     const onScroll = () => {
       if (rafId) return;
-      rafId = window.requestAnimationFrame(updateScrollMetrics);
+      rafId = window.requestAnimationFrame(updateScrollState);
     };
 
-    updateScrollMetrics();
+    updateScrollState();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
@@ -61,37 +48,24 @@ export function ScrollProgressAndBackToTop() {
   };
 
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] print:hidden"
-      >
-        <div
-          ref={barRef}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#FDE68A] transition-opacity duration-150"
-          style={{ transform: 'scaleX(0)', opacity: 0, willChange: 'transform' }}
-        />
-      </div>
-
-      <AnimatePresence>
-        {showBackToTop && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 12, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.92 }}
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING.snappy}
-            onClick={handleScrollTop}
-            aria-label="Back to top"
-            className="ios26-btn-light fixed bottom-[88px] left-3.5 lg:bottom-5 lg:left-5 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#3B2312] cursor-pointer print:hidden"
-          >
-            <ArrowUp className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-            <span>Top</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
-    </>
+    <AnimatePresence>
+      {showBackToTop && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 12, scale: 0.92 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.92 }}
+          whileTap={{ scale: 0.94 }}
+          transition={SPRING.snappy}
+          onClick={handleScrollTop}
+          aria-label="Back to top"
+          className="ios26-btn-light fixed bottom-[88px] left-3.5 lg:bottom-5 lg:left-5 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#3B2312] cursor-pointer print:hidden"
+        >
+          <ArrowUp className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+          <span>Top</span>
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
 }
 
