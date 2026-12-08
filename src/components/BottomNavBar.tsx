@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { SPRING } from '../utils/motion';
+import { preloadRouteView, type PreloadTarget } from '../utils/routePreload';
 import {
   getTapStyle,
   isTapSoundEnabled,
@@ -86,6 +87,7 @@ export function BottomNavBar({
     label: string;
     active: boolean;
     icon: typeof Home;
+    preload: PreloadTarget;
     onClick: () => void;
   }> = [
     {
@@ -93,6 +95,7 @@ export function BottomNavBar({
       label: t.nav.home,
       active: !menuOpen && currentRoute.view === 'home',
       icon: Home,
+      preload: 'home',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'home' });
@@ -103,6 +106,7 @@ export function BottomNavBar({
       label: t.nav.tracksShort,
       active: !menuOpen && isTracksActive,
       icon: Compass,
+      preload: 'tracks',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'tracks' });
@@ -113,6 +117,7 @@ export function BottomNavBar({
       label: t.nav.schools,
       active: !menuOpen && currentRoute.view === 'universities',
       icon: Building2,
+      preload: 'universities',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'universities' });
@@ -123,7 +128,11 @@ export function BottomNavBar({
       label: t.nav.menu,
       active: menuOpen || isMenuRouteActive,
       icon: menuOpen ? X : Menu,
-      onClick: () => setMenuOpen((prev) => !prev),
+      preload: 'menu-routes',
+      onClick: () => {
+        preloadRouteView('menu-routes');
+        setMenuOpen((prev) => !prev);
+      },
     },
   ];
 
@@ -134,6 +143,7 @@ export function BottomNavBar({
     badge: string;
     icon: typeof Wrench;
     active: boolean;
+    preload: PreloadTarget;
     onClick: () => void;
   }> = [
     {
@@ -143,6 +153,7 @@ export function BottomNavBar({
       badge: 'Skills',
       icon: Wrench,
       active: currentRoute.view === 'tesda',
+      preload: 'tesda',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'tesda' });
@@ -155,6 +166,7 @@ export function BottomNavBar({
       badge: 'Livelihood',
       icon: Briefcase,
       active: currentRoute.view === 'work-business',
+      preload: 'work-business',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'work-business' });
@@ -167,6 +179,7 @@ export function BottomNavBar({
       badge: 'Transit',
       icon: Bus,
       active: false,
+      preload: 'commute-modal',
       onClick: () => {
         setMenuOpen(false);
         onOpenCommute();
@@ -179,6 +192,7 @@ export function BottomNavBar({
       badge: 'Info',
       icon: Info,
       active: currentRoute.view === 'about',
+      preload: 'about',
       onClick: () => {
         setMenuOpen(false);
         onNavigate({ view: 'about' });
@@ -225,7 +239,7 @@ export function BottomNavBar({
                     type="button"
                     onClick={() => setMenuOpen(false)}
                     aria-label="Close menu"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD2BE] bg-white text-[#5C3A21] hover:bg-[#FFFBEB]"
+                    className="ios26-btn-light inline-flex h-9 w-9 items-center justify-center rounded-full text-[#5C3A21] cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -240,16 +254,19 @@ export function BottomNavBar({
                         type="button"
                         whileTap={{ scale: 0.98 }}
                         transition={SPRING.snappy}
+                        onPointerEnter={() => preloadRouteView(dest.preload)}
+                        onTouchStart={() => preloadRouteView(dest.preload)}
+                        onFocus={() => preloadRouteView(dest.preload)}
                         onClick={dest.onClick}
-                        className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+                        className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-full px-3.5 py-2.5 text-left cursor-pointer ${
                           dest.active
-                            ? 'border-[#D99B00]/75 bg-[#F4B400] text-[#3B2312]'
-                            : 'border-[#EDE3D4] bg-white text-[#3B2312] hover:border-[#D99B00]/65 hover:bg-[#FFFBEB]'
+                            ? 'ios26-btn-gold text-[#3B2312]'
+                            : 'ios26-btn-light text-[#3B2312]'
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <span
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                               dest.active
                                 ? 'bg-[#5C3A21] text-[#FDE68A]'
                                 : 'border border-[#D99B00]/45 bg-[#FFF6D6] text-[#854D0E]'
@@ -289,7 +306,7 @@ export function BottomNavBar({
                       type="button"
                       onClick={handleToggleSound}
                       aria-pressed={soundEnabled}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-white px-3 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00]"
+                      className="ios26-btn-light inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
                     >
                       {soundEnabled ? (
                         <>
@@ -317,10 +334,10 @@ export function BottomNavBar({
                           key={opt.id}
                           type="button"
                           onClick={() => setTapStyle(opt.id)}
-                          className={`min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                          className={`min-h-[34px] rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                             tapStyle === opt.id
-                              ? 'bg-[#F4B400] text-[#3B2312]'
-                              : 'bg-white/80 text-[#6B5342] hover:bg-white'
+                              ? 'ios26-btn-gold text-[#3B2312]'
+                              : 'ios26-btn-light text-[#6B5342]'
                           }`}
                         >
                           {opt.label}
@@ -346,6 +363,9 @@ export function BottomNavBar({
               <motion.button
                 key={item.key}
                 type="button"
+                onPointerEnter={() => preloadRouteView(item.preload)}
+                onTouchStart={() => preloadRouteView(item.preload)}
+                onFocus={() => preloadRouteView(item.preload)}
                 onClick={item.onClick}
                 whileTap={{ scale: 0.9 }}
                 transition={SPRING.snappy}
@@ -361,6 +381,7 @@ export function BottomNavBar({
                   <motion.span
                     layoutId="bottom-nav-active-lens"
                     transition={SPRING.bouncy}
+                    style={{ willChange: 'transform' }}
                     className="ios-lens absolute inset-0 rounded-full"
                     aria-hidden="true"
                   />

@@ -177,7 +177,7 @@ export function CommutePlannerModal({
               <div className="flex items-center gap-2 shrink-0">
                 <span
                   aria-hidden="true"
-                  className="inline-flex opacity-40 transition-all duration-200 hover:scale-125 hover:rotate-90 hover:opacity-100"
+                  className="inline-flex opacity-40 transition-[transform,opacity] duration-200 hover:scale-125 hover:rotate-90 hover:opacity-100"
                 >
                   <SteelBallIcon className="h-5 w-5" />
                 </span>
@@ -185,7 +185,7 @@ export function CommutePlannerModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close commute planner"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                  className="ios26-btn-stone inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#231710] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -206,7 +206,7 @@ export function CommutePlannerModal({
                     type="button"
                     onClick={handleUseMyGps}
                     disabled={gpsStatus === 'locating'}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400] disabled:opacity-60"
+                    className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#4A2E1A] disabled:opacity-60 cursor-pointer"
                   >
                     <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -480,7 +480,7 @@ export function CommutePlannerModal({
                 href={plan.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-[#4A2E1A] px-4 py-2.5 font-sans text-xs font-semibold text-white shadow-[0_6px_16px_rgba(74,46,26,0.28)] transition-colors hover:bg-[#3E2616]"
+                className="ios26-btn-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 font-sans text-xs font-semibold text-white"
               >
                 <Navigation className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
                 <span>{t.commute.openMapsBtn}</span>

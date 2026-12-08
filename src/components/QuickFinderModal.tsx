@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
-import { ArrowRight, BookOpen, Briefcase, Building2, Compass, Search, Sparkles, Wrench, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Building2,
+  Clock,
+  Compass,
+  Search,
+  Sparkles,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { SHS_CLUSTERS } from '../data/curriculum';
 import type { AppRoute } from '../types/directory';
 import { getInstitutionProgramCount, getProgramAvailabilitySummary } from '../utils/directory';
@@ -10,6 +21,11 @@ import {
   searchTesdaDirectory,
   searchWorkBusinessDirectory,
 } from '../utils/features';
+import {
+  clearRecentlyViewed,
+  loadRecentlyViewed,
+  type RecentlyViewedItem,
+} from '../utils/pageMeta';
 
 interface QuickFinderModalProps {
   isOpen: boolean;
@@ -23,11 +39,13 @@ export function QuickFinderModal({
   onNavigate,
 }: QuickFinderModalProps) {
   const [query, setQuery] = useState('');
+  const [recentItems, setRecentItems] = useState<RecentlyViewedItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
       setQuery('');
+      setRecentItems(loadRecentlyViewed());
       const timer = setTimeout(() => inputRef.current?.focus(), 60);
       return () => clearTimeout(timer);
     }
@@ -114,33 +132,79 @@ export function QuickFinderModal({
 
             <div className="min-h-0 flex-1 overflow-y-auto p-5">
               {!query.trim() ? (
-                <div className="py-6 text-center">
-                  <p className="text-sm font-semibold text-[#231710]">
-                    Quick Search
-                  </p>
-                  <p className="mt-1 text-xs text-[#5C4738]">
-                    Type a college course, TESDA NC II/III skill, previous SHS pathway label, or school in Bataan or Pampanga.
-                  </p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    {[
-                      'Nursing',
-                      'Accountancy',
-                      'Cookery',
-                      'JobStart',
-                      'DTI',
-                      'TESDA',
-                      'BPSU',
-                    ].map((term) => (
-                      <button
-                        key={term}
-                        type="button"
-                        onClick={() => setQuery(term)}
-                        className="min-h-[38px] rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#433227] hover:border-[#D99B00] hover:bg-[#FFFBEB] hover:text-[#4A2E1A]"
-                      >
-                        {term}
-                      </button>
-                    ))}
+                <div className="space-y-6 py-4">
+                  <div className="text-center">
+                    <p className="text-sm font-semibold text-[#231710]">
+                      Quick Search
+                    </p>
+                    <p className="mt-1 text-xs text-[#5C4738]">
+                      Type a college course, TESDA NC II/III skill, previous SHS pathway label, or school in Bataan or Pampanga.
+                    </p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      {[
+                        'Nursing',
+                        'Accountancy',
+                        'Cookery',
+                        'JobStart',
+                        'DTI',
+                        'TESDA',
+                        'BPSU',
+                      ].map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => setQuery(term)}
+                          className="ios26-btn-light min-h-[38px] rounded-full px-3.5 py-2 text-xs font-bold text-[#433227] cursor-pointer"
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
+                  {recentItems.length > 0 && (
+                    <div>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+                          <Clock className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                          <span>Recently Viewed</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearRecentlyViewed();
+                            setRecentItems([]);
+                          }}
+                          className="text-[11px] font-semibold text-[#756153] hover:text-[#4A2E1A] hover:underline cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                      <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
+                        {recentItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onNavigate(item.route);
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB] cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#231710]">
+                                {item.title}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-[#5C4738]">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[#4A2E1A]" aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : !hasAnyResults ? (
                 <div className="py-8 text-center">

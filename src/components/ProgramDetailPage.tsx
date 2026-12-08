@@ -16,9 +16,12 @@ import {
   GraduationCap,
   Info,
   MapPin,
+  Share2,
   Sparkles,
 } from 'lucide-react';
 import { RESEARCH_PROJECT_INFO } from '../data/directory';
+import { copyTextSafely } from '../utils/features';
+import { showToast } from '../utils/toast';
 import { useLanguage } from '../i18n/LanguageContext';
 import type {
   AppRoute,
@@ -195,10 +198,10 @@ function OfferingList({
                               }))
                             }
                             aria-pressed={isSelected}
-                            className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                            className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#4A2E1A] text-[#FDE68A] font-bold'
-                                : 'bg-white text-[#433227] border border-[#5C3A21]/15 hover:border-[#D99B00]'
+                                ? 'ios26-btn-dark text-[#FDE68A] font-bold'
+                                : 'ios26-btn-light text-[#433227] font-semibold'
                             }`}
                           >
                             {branch.shortName}
@@ -249,7 +252,7 @@ function OfferingList({
                         href={item.institution.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/14 bg-[#FAF7F2] px-3 py-1.5 font-semibold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white hover:text-[#9A6B00]"
+                        className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] hover:text-[#9A6B00] cursor-pointer"
                       >
                         <span className="truncate max-w-[180px] sm:max-w-[220px]">
                           {item.institution.websiteLabel}
@@ -269,7 +272,7 @@ function OfferingList({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${item.institution.name} on Facebook`}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#0F54B5] bg-[#1877F2] px-3 py-1.5 font-bold text-white transition-colors hover:bg-[#1466D1]"
+                          className="ios26-btn-blue inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-white cursor-pointer"
                         >
                           <span>Facebook</span>
                           <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -282,7 +285,7 @@ function OfferingList({
                         onClick={() =>
                           onOpenCommute(item.institution.id, activeBranch?.id)
                         }
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 font-bold text-[#5C3A21] transition-colors hover:bg-[#F4B400]"
+                        className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
                       >
                         <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Commute &amp; Fare</span>
@@ -295,7 +298,7 @@ function OfferingList({
                     onClick={() =>
                       onSelectInstitution(item.institution.id, activeBranch?.id)
                     }
-                    className="inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
+                    className="ios26-btn-gold inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
                   >
                     <span>School Profile, Contacts &amp; Apply</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -331,7 +334,7 @@ export function ProgramDetailPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="mt-4 inline-flex min-h-[44px] items-center rounded-2xl bg-[#5C3A21] px-4 py-2 text-sm font-medium text-white"
+          className="ios26-btn-dark mt-4 inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-sm font-medium text-white cursor-pointer"
         >
           {t.programDetail.backToAllTracks}
         </button>
@@ -397,10 +400,10 @@ export function ProgramDetailPage({
             transition={IOS_SPRING}
             onClick={onToggleSaved}
             aria-pressed={isSaved}
-            className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl px-4.5 py-2.5 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer ${
               isSaved
-                ? 'border border-[#4A2E1A] bg-[#4A2E1A] text-[#FDE68A]'
-                : 'border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] hover:border-[#D99B00]'
+                ? 'ios26-btn-dark text-[#FDE68A]'
+                : 'ios26-btn-light text-[#3B2312]'
             }`}
           >
             <Bookmark
@@ -424,7 +427,7 @@ export function ProgramDetailPage({
                   pampangaItems[0]?.institution.name,
               })
             }
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4.5 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
+            className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
           >
             <FileText className="h-3.5 w-3.5 text-[#231710]" aria-hidden="true" />
             <span>{t.programDetail.applyAndLetter}</span>
@@ -442,10 +445,54 @@ export function ProgramDetailPage({
                 strandId: program.strandId,
               })
             }
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#DFD2BE] bg-[#FFFDF9] px-4.5 py-2.5 text-xs font-bold text-[#3B2312] transition-colors hover:border-[#D99B00]"
+            className="ios26-btn-light inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#3B2312] cursor-pointer"
           >
             <Building2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
             <span>{t.programDetail.fullDirectory}</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.94 }}
+            transition={IOS_SPRING}
+            onClick={async () => {
+              const url =
+                typeof window !== 'undefined' ? window.location.href : '';
+              if (
+                typeof navigator !== 'undefined' &&
+                typeof navigator.share === 'function'
+              ) {
+                try {
+                  await navigator.share({
+                    title: `${program.name} — SHS Exit`,
+                    text: `${program.name} pathway & colleges on SHS Exit (MMDBCSI)`,
+                    url,
+                  });
+                  showToast(
+                    lang === 'fil'
+                      ? 'Naibahagi na ang kurso!'
+                      : 'Shared course guide!',
+                  );
+                  return;
+                } catch (err) {
+                  if (err instanceof DOMException && err.name === 'AbortError')
+                    return;
+                }
+              }
+              const ok = await copyTextSafely(url);
+              if (ok) {
+                showToast(
+                  lang === 'fil'
+                    ? 'Nakopya ang link ng kurso!'
+                    : 'Course link copied!',
+                );
+              }
+            }}
+            className="ios26-btn-stone inline-flex min-h-[46px] items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold text-[#4A2E1A] cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+            <span>{lang === 'fil' ? 'Ibahagi' : 'Share'}</span>
           </motion.button>
         </div>
       </div>
@@ -694,7 +741,7 @@ export function ProgramDetailPage({
                     pampangaItems[0]?.institution.name,
                 })
               }
-              className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+              className="ios26-btn-gold mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.programDetail.checklistCta}</span>
@@ -752,16 +799,16 @@ export function ProgramDetailPage({
               <div>
                 {/* Quick Province & Sector Filter Controls */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="ios-glass inline-flex rounded-xl p-1">
+                  <div className="ios-glass inline-flex rounded-full p-1">
                     {(['All', 'Bataan', 'Pampanga'] as const).map((prov) => (
                       <button
                         key={prov}
                         type="button"
                         onClick={() => setProvinceFilter(prov)}
-                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs cursor-pointer ${
                           provinceFilter === prov
-                            ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
-                            : 'text-[#5C4738] hover:text-[#231710]'
+                            ? 'ios26-btn-gold text-[#231710] font-bold'
+                            : 'font-semibold text-[#5C4738] hover:text-[#231710]'
                         }`}
                       >
                         {prov}
@@ -769,16 +816,16 @@ export function ProgramDetailPage({
                     ))}
                   </div>
 
-                  <div className="ios-glass inline-flex rounded-xl p-1">
+                  <div className="ios-glass inline-flex rounded-full p-1">
                     {(['All', 'Public', 'Private'] as const).map((sec) => (
                       <button
                         key={sec}
                         type="button"
                         onClick={() => setSectorFilter(sec)}
-                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs cursor-pointer ${
                           sectorFilter === sec
-                            ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
-                            : 'text-[#5C4738] hover:text-[#231710]'
+                            ? 'ios26-btn-gold text-[#231710] font-bold'
+                            : 'font-semibold text-[#5C4738] hover:text-[#231710]'
                         }`}
                       >
                         {sec}
@@ -838,7 +885,7 @@ export function ProgramDetailPage({
                     strandId: program.strandId,
                   })
                 }
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
+                className="ios26-btn-gold inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer"
               >
                 <span>Open Full University Directory (Filtered)</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -870,7 +917,7 @@ export function ProgramDetailPage({
                   onClick={() =>
                     onNavigate({ view: 'program-detail', programId: rel.id })
                   }
-                  className="ios-card flex flex-col justify-between rounded-2xl p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#D99B00]"
+                  className="ios-card flex flex-col justify-between rounded-2xl p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-[#D99B00]"
                 >
                   <div>
                     <p className="font-sans text-xs font-bold text-[#9A6B00]">

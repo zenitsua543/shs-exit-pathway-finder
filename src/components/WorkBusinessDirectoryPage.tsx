@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -78,11 +79,16 @@ export function WorkBusinessDirectoryPage({
 
   useEffect(() => {
     if (!activeDetail) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveDetail(null);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [activeDetail]);
 
   const strands = getAllStrands();
@@ -177,7 +183,7 @@ export function WorkBusinessDirectoryPage({
             <button
               type="button"
               onClick={() => onOpenCommute('work-afab-mariveles')}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#A87400] hover:bg-[#FFC41C] cursor-pointer"
+              className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#3B2312] cursor-pointer"
             >
               <Bus className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -190,7 +196,7 @@ export function WorkBusinessDirectoryPage({
             <button
               type="button"
               onClick={() => onNavigate({ view: 'tesda' })}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#FDE68A]/25 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#C9B396] hover:border-[#D99B00] hover:bg-[#FFFBEB] cursor-pointer"
+              className="ios26-btn-light inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
             >
               <Layers className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
               <span>
@@ -208,17 +214,17 @@ export function WorkBusinessDirectoryPage({
         <div
           role="tablist"
           aria-label="Work and Business exit categories"
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-glass-soft p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={exitType === ''}
             onClick={() => setExitType('')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               exitType === ''
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             All Exits ({WORK_AND_BUSINESS_OPPORTUNITIES.length})
@@ -229,10 +235,10 @@ export function WorkBusinessDirectoryPage({
             role="tab"
             aria-selected={exitType === 'employment'}
             onClick={() => setExitType('employment')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               exitType === 'employment'
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             Exit 3 · Employment ({employmentCount})
@@ -243,10 +249,10 @@ export function WorkBusinessDirectoryPage({
             role="tab"
             aria-selected={exitType === 'entrepreneurship'}
             onClick={() => setExitType('entrepreneurship')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               exitType === 'entrepreneurship'
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             Exit 4 · Entrepreneurship ({entrepreneurshipCount})
@@ -354,7 +360,7 @@ export function WorkBusinessDirectoryPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={handleReset}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#FAF7F2]"
+              className="ios26-btn-light inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset</span>
@@ -373,7 +379,7 @@ export function WorkBusinessDirectoryPage({
           </span>
           <span
             aria-hidden="true"
-            className="inline-flex opacity-35 transition-all duration-200 hover:scale-125 hover:opacity-100"
+            className="inline-flex opacity-35 transition-[transform,opacity] duration-200 hover:scale-125 hover:opacity-100"
           >
             <NoFaceIcon className="h-4.5 w-4.5" />
           </span>
@@ -399,7 +405,7 @@ export function WorkBusinessDirectoryPage({
           <button
             type="button"
             onClick={handleReset}
-            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+            className="ios26-btn-gold mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer"
           >
             Show All Work &amp; Business Pathways
           </button>
@@ -430,10 +436,10 @@ export function WorkBusinessDirectoryPage({
                         ? `Remove ${item.title} from Shortlist`
                         : `Add ${item.title} to Shortlist`
                     }
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
                       isSaved
-                        ? 'border-[#D99B00] bg-[#F4B400] text-[#231710] shadow-xs'
-                        : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FFFBEB]'
+                        ? 'ios26-btn-gold text-[#231710]'
+                        : 'ios26-btn-amber-soft text-[#5C3A21]'
                     }`}
                   >
                     <Bookmark
@@ -520,164 +526,168 @@ export function WorkBusinessDirectoryPage({
         </div>
       )}
 
-      {/* Detail Modal for Selected Work & Business Entry */}
-      <AnimatePresence>
-        {activeDetail && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeDetail.title}
-            variants={BACKDROP_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            onClick={() => setActiveDetail(null)}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/45 p-4"
-          >
-            <motion.div
-              variants={SHEET_VARIANTS}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
-            >
-              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                    <span className="rounded-lg border border-[#D99B00]/40 bg-[#FFFBEB] px-2 py-0.5 text-[#9A6B00]">
-                      {activeDetail.exitType === 'employment'
-                        ? 'DepEd Exit 3 · Employment'
-                        : 'DepEd Exit 4 · Entrepreneurship'}
-                    </span>
-                    <span className="text-[#5C4738]">
-                      {activeDetail.province} · {activeDetail.municipality}
-                    </span>
-                  </div>
-                  <h2 className="mt-1.5 font-display text-lg sm:text-xl font-bold leading-snug text-[#231710]">
-                    {activeDetail.title}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveDetail(null)}
-                  aria-label="Close details"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+      {/* Detail Modal for Selected Work & Business Entry (portaled to body so transformed route wrappers never clip fixed positioning) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeDetail && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeDetail.title}
+                variants={BACKDROP_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onClick={() => setActiveDetail(null)}
+                className="fixed inset-0 z-[70] flex items-center justify-center bg-[#231710]/45 p-4"
+              >
+                <motion.div
+                  variants={SHEET_VARIANTS}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
-                <p className="text-sm leading-relaxed text-[#433227]">
-                  {activeDetail.summary}
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF7F2] p-3.5 text-xs">
-                    <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
-                      <MapPin className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                      <span>Office / Zone Location</span>
-                    </p>
-                    <p className="mt-1 font-semibold text-[#231710]">
-                      {activeDetail.organization}
-                    </p>
-                    <p className="mt-0.5 text-[#5C4738]">
-                      {activeDetail.location}
-                    </p>
-                    <p className="mt-1.5 text-[11px] text-[#756153]">
-                      {activeDetail.contactInfo}
-                    </p>
+                  <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                        <span className="rounded-lg border border-[#D99B00]/40 bg-[#FFFBEB] px-2 py-0.5 text-[#9A6B00]">
+                          {activeDetail.exitType === 'employment'
+                            ? 'DepEd Exit 3 · Employment'
+                            : 'DepEd Exit 4 · Entrepreneurship'}
+                        </span>
+                        <span className="text-[#5C4738]">
+                          {activeDetail.province} · {activeDetail.municipality}
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 font-display text-lg sm:text-xl font-bold leading-snug text-[#231710]">
+                        {activeDetail.title}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveDetail(null)}
+                      aria-label="Close details"
+                      className="ios26-btn-light inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#231710] cursor-pointer"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
 
-                  <div className="rounded-2xl border border-[#D99B00]/40 bg-[#FFFBEB] p-3.5 text-xs">
-                    <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
-                      <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                      <span>Pay / Allowance / Startup Support</span>
+                  <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                    <p className="text-sm leading-relaxed text-[#433227]">
+                      {activeDetail.summary}
                     </p>
-                    <p className="mt-1 leading-relaxed text-[#231710]">
-                      {activeDetail.benefitsOrPayRange}
-                    </p>
-                    <p className="mt-1.5 font-semibold text-[#9A6B00]">
-                      {activeDetail.monthlyEstimateLabel}
-                    </p>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF7F2] p-3.5 text-xs">
+                        <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
+                          <MapPin className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                          <span>Office / Zone Location</span>
+                        </p>
+                        <p className="mt-1 font-semibold text-[#231710]">
+                          {activeDetail.organization}
+                        </p>
+                        <p className="mt-0.5 text-[#5C4738]">
+                          {activeDetail.location}
+                        </p>
+                        <p className="mt-1.5 text-[11px] text-[#756153]">
+                          {activeDetail.contactInfo}
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-[#D99B00]/40 bg-[#FFFBEB] p-3.5 text-xs">
+                        <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
+                          <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                          <span>Pay / Allowance / Startup Support</span>
+                        </p>
+                        <p className="mt-1 leading-relaxed text-[#231710]">
+                          {activeDetail.benefitsOrPayRange}
+                        </p>
+                        <p className="mt-1.5 font-semibold text-[#9A6B00]">
+                          {activeDetail.monthlyEstimateLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#5C3A21]/12 bg-white p-4">
+                      <h3 className="font-display text-sm font-bold text-[#231710]">
+                        Grade 12 Requirements &amp; Preparation
+                      </h3>
+                      <ul className="mt-2.5 space-y-2 text-xs text-[#433227]">
+                        {activeDetail.requirements.map((req) => (
+                          <li key={req} className="flex items-start gap-2">
+                            <CheckCircle2
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+                              aria-hidden="true"
+                            />
+                            <span>{req}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {activeDetail.ladderizedOrSkillNote && (
+                      <div className="rounded-2xl border border-[#166534]/20 bg-[#ECFDF5]/80 p-3.5 text-xs text-[#14532D]">
+                        <p className="font-bold">TESDA / College Bridge Tip:</p>
+                        <p className="mt-0.5 leading-relaxed">
+                          {activeDetail.ladderizedOrSkillNote}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                <div className="rounded-2xl border border-[#5C3A21]/12 bg-white p-4">
-                  <h3 className="font-display text-sm font-bold text-[#231710]">
-                    Grade 12 Requirements &amp; Preparation
-                  </h3>
-                  <ul className="mt-2.5 space-y-2 text-xs text-[#433227]">
-                    {activeDetail.requirements.map((req) => (
-                      <li key={req} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
-                          aria-hidden="true"
-                        />
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-5 py-3.5 sm:px-6">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onToggleSaved(`work:${activeDetail.id}`)}
+                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold cursor-pointer ${
+                          savedProgramIds.includes(`work:${activeDetail.id}`)
+                            ? 'ios26-btn-gold text-[#231710]'
+                            : 'ios26-btn-light text-[#231710]'
+                        }`}
+                      >
+                        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {savedProgramIds.includes(`work:${activeDetail.id}`)
+                            ? 'Saved in Shortlist'
+                            : '+ Add to Shortlist'}
+                        </span>
+                      </button>
 
-                {activeDetail.ladderizedOrSkillNote && (
-                  <div className="rounded-2xl border border-[#166534]/20 bg-[#ECFDF5]/80 p-3.5 text-xs text-[#14532D]">
-                    <p className="font-bold">TESDA / College Bridge Tip:</p>
-                    <p className="mt-0.5 leading-relaxed">
-                      {activeDetail.ladderizedOrSkillNote}
-                    </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetId = activeDetail.commuteTargetId;
+                          setActiveDetail(null);
+                          onOpenCommute(targetId);
+                        }}
+                        className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
+                      >
+                        <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Plan Commute &amp; Fare</span>
+                      </button>
+                    </div>
+
+                    <a
+                      href={activeDetail.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-[#231710]"
+                    >
+                      <span>{activeDetail.officialLabel}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                   </div>
-                )}
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/[0.08] bg-[#FAF7F2] px-5 py-3.5 sm:px-6">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onToggleSaved(`work:${activeDetail.id}`)}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold transition-colors ${
-                      savedProgramIds.includes(`work:${activeDetail.id}`)
-                        ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
-                        : 'border-[#5C3A21]/18 bg-white text-[#231710] hover:border-[#D99B00]'
-                    }`}
-                  >
-                    <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {savedProgramIds.includes(`work:${activeDetail.id}`)
-                        ? 'Saved in Shortlist'
-                        : '+ Add to Shortlist'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const targetId = activeDetail.commuteTargetId;
-                      setActiveDetail(null);
-                      onOpenCommute(targetId);
-                    }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400]"
-                  >
-                    <Bus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Plan Commute &amp; Fare</span>
-                  </button>
-                </div>
-
-                <a
-                  href={activeDetail.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
-                >
-                  <span>{activeDetail.officialLabel}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </section>
   );
 }

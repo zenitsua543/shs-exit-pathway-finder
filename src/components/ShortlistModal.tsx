@@ -254,7 +254,7 @@ export function ShortlistModal({
                 </h2>
                 <span
                   aria-hidden="true"
-                  className="inline-flex shrink-0 opacity-40 transition-all duration-200 hover:scale-125 hover:opacity-100"
+                  className="inline-flex shrink-0 opacity-40 transition-[transform,opacity] duration-200 hover:scale-125 hover:opacity-100"
                 >
                   <SaikiKCoffeeJellyIcon className="h-4.5 w-4.5" />
                 </span>

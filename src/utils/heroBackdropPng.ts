@@ -61,11 +61,13 @@ export function getStellarSkyBackdropPng(): string | null {
 
   const width = 1440;
   const height = 820;
+  const renderScale = 2 / 3;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = Math.round(width * renderScale);
+  canvas.height = Math.round(height * renderScale);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(renderScale, renderScale);
 
   // Base vertical dark espresso-to-parchment sky transition ending under hero buttons
   const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -295,13 +297,13 @@ export function getHeroCenterDepthPng(): string | null {
   if (cachedHeroDepthPng) return cachedHeroDepthPng;
   if (typeof document === 'undefined') return null;
 
-  // Map viewBox 340x380 at 2.5x scale (850x950) with bleed inside canvas
+  // Map viewBox 340x380 at 1.6x scale (544x608) for crisp fast first-paint
   const vw = 340;
   const vh = 380;
-  const scale = 2.5;
+  const scale = 1.6;
   const canvas = document.createElement('canvas');
-  canvas.width = vw * scale;
-  canvas.height = vh * scale;
+  canvas.width = Math.round(vw * scale);
+  canvas.height = Math.round(vh * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 

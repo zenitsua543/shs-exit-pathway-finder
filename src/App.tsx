@@ -6,11 +6,14 @@ import { EditorialWarmBackdrop } from './components/EditorialWarmBackdrop';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
-import { PrintableFamilySummary } from './components/PrintableFamilySummary';
-import { QrPosterModal, QrPosterSheet } from './components/QrPosterModal';
+import {
+  GlobalToastBanner,
+  OfflineNoticePill,
+  ScrollProgressAndBackToTop,
+} from './components/SiteUtilities';
 import { StellarBackdrop } from './components/StellarBackdrop';
 import { TapEasterOverlay } from './components/TapEasterOverlay';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
 import {
   buildRouteHash,
@@ -19,7 +22,30 @@ import {
 } from './utils/directory';
 import { toggleSavedProgramId } from './utils/features';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { DOCK_VARIANTS, PAGE_VARIANTS, PRESS, SPRING } from './utils/motion';
+import { DOCK_VARIANTS, PRESS, SPRING } from './utils/motion';
+import { getPageTitle, recordRecentlyViewed } from './utils/pageMeta';
+import {
+  loadAboutProjectPage,
+  loadAdmissionGuideModal,
+  loadClusterDirectoryPage,
+  loadCommutePlannerModal,
+  loadPrintableFamilySummary,
+  loadProgramDetailPage,
+  loadProgramDirectoryPage,
+  loadQrPosterModal,
+  loadQrPosterSheet,
+  loadQuickFinderModal,
+  loadShortlistModal,
+  loadStrandSelectionPage,
+  loadTesdaDirectoryPage,
+  loadTrackSelectionPage,
+  loadTutorialModal,
+  loadUniversityDirectoryPage,
+  loadWorkBusinessDirectoryPage,
+  preloadRouteView,
+  scheduleBottomTabPreload,
+} from './utils/routePreload';
+import { showToast } from './utils/toast';
 
 class ChunkErrorBoundary extends Component<
   { children: ReactNode },
@@ -68,43 +94,15 @@ function useHasOpened(isOpen: boolean): boolean {
   return hasOpened || isOpen;
 }
 
-const loadAboutProjectPage = () =>
-  import('./components/AboutProjectPage').then((m) => ({ default: m.AboutProjectPage }));
-const loadAdmissionGuideModal = () =>
-  import('./components/AdmissionGuideModal').then((m) => ({ default: m.AdmissionGuideModal }));
-const loadCommutePlannerModal = () =>
-  import('./components/CommutePlannerModal').then((m) => ({ default: m.CommutePlannerModal }));
-const loadClusterDirectoryPage = () =>
-  import('./components/ClusterDirectoryPage').then((m) => ({ default: m.ClusterDirectoryPage }));
-const loadProgramDetailPage = () =>
-  import('./components/ProgramDetailPage').then((m) => ({ default: m.ProgramDetailPage }));
-const loadProgramDirectoryPage = () =>
-  import('./components/ProgramDirectoryPage').then((m) => ({ default: m.ProgramDirectoryPage }));
-const loadQuickFinderModal = () =>
-  import('./components/QuickFinderModal').then((m) => ({ default: m.QuickFinderModal }));
-const loadShortlistModal = () =>
-  import('./components/ShortlistModal').then((m) => ({ default: m.ShortlistModal }));
-const loadTrackSelectionPage = () =>
-  import('./components/TrackSelectionPage').then((m) => ({ default: m.TrackSelectionPage }));
-const loadStrandSelectionPage = () =>
-  import('./components/StrandSelectionPage').then((m) => ({ default: m.StrandSelectionPage }));
-const loadTesdaDirectoryPage = () =>
-  import('./components/TesdaDirectoryPage').then((m) => ({ default: m.TesdaDirectoryPage }));
-const loadTutorialModal = () =>
-  import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
-const loadUniversityDirectoryPage = () =>
-  import('./components/UniversityDirectoryPage').then((m) => ({ default: m.UniversityDirectoryPage }));
-const loadWorkBusinessDirectoryPage = () =>
-  import('./components/WorkBusinessDirectoryPage').then((m) => ({
-    default: m.WorkBusinessDirectoryPage,
-  }));
-
 const AboutProjectPage = lazyWithRetry(loadAboutProjectPage);
 const AdmissionGuideModal = lazyWithRetry(loadAdmissionGuideModal);
 const CommutePlannerModal = lazyWithRetry(loadCommutePlannerModal);
 const ClusterDirectoryPage = lazyWithRetry(loadClusterDirectoryPage);
+const PrintableFamilySummary = lazyWithRetry(loadPrintableFamilySummary);
 const ProgramDetailPage = lazyWithRetry(loadProgramDetailPage);
 const ProgramDirectoryPage = lazyWithRetry(loadProgramDirectoryPage);
+const QrPosterModal = lazyWithRetry(loadQrPosterModal);
+const QrPosterSheet = lazyWithRetry(loadQrPosterSheet);
 const QuickFinderModal = lazyWithRetry(loadQuickFinderModal);
 const ShortlistModal = lazyWithRetry(loadShortlistModal);
 const TrackSelectionPage = lazyWithRetry(loadTrackSelectionPage);
@@ -113,6 +111,39 @@ const TesdaDirectoryPage = lazyWithRetry(loadTesdaDirectoryPage);
 const TutorialModal = lazyWithRetry(loadTutorialModal);
 const UniversityDirectoryPage = lazyWithRetry(loadUniversityDirectoryPage);
 const WorkBusinessDirectoryPage = lazyWithRetry(loadWorkBusinessDirectoryPage);
+
+function RouteLoadingSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading view"
+      className="mx-auto min-h-[70svh] max-w-5xl px-4 pt-10 pb-12 sm:px-6 lg:px-8"
+    >
+      <div className="mx-auto max-w-xl space-y-3 text-center">
+        <div className="mx-auto h-3.5 w-32 rounded-full bg-[#5C3A21]/10" />
+        <div className="mx-auto h-8 w-3/4 rounded-2xl bg-[#5C3A21]/12" />
+        <div className="mx-auto h-4 w-2/3 rounded-full bg-[#5C3A21]/8" />
+      </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="h-44 rounded-3xl border border-[#5C3A21]/10 bg-[#FFFDF9]/80" />
+        <div className="h-44 rounded-3xl border border-[#5C3A21]/10 bg-[#FFFDF9]/80" />
+      </div>
+    </div>
+  );
+}
+
+function RouteMetaSync({ route }: { route: AppRoute }) {
+  const { lang } = useLanguage();
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = getPageTitle(route, lang);
+    }
+    recordRecentlyViewed(route);
+  }, [route, lang]);
+
+  return null;
+}
 
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
@@ -208,11 +239,16 @@ export default function App() {
     schoolName?: string;
   }>({});
 
+  const hasNavigatedRef = useRef(false);
+
   const quickSearchMounted = useHasOpened(quickSearchOpen);
   const shortlistMounted = useHasOpened(shortlistOpen);
   const commuteMounted = useHasOpened(commuteOpen);
   const admissionMounted = useHasOpened(admissionGuideOpen);
   const tutorialMounted = useHasOpened(tutorialOpen);
+  const qrPosterMounted = useHasOpened(
+    qrPosterOpen || printMode === 'qr-poster',
+  );
 
   useEffect(() => {
     const handleAfterPrint = () => {
@@ -250,6 +286,7 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      hasNavigatedRef.current = true;
       const next = parseRouteHash(window.location.hash);
       prevRouteRef.current = next;
       setRoute(next);
@@ -258,13 +295,37 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Route screens stay lazy-loaded; only fetch a screen when the user opens it.
+  // Preload all BottomNavBar tabs, subpages, and modals in background waves
+  useEffect(() => scheduleBottomTabPreload(), []);
 
   useEffect(() => {
     const handleShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        preloadRouteView('search-modal');
         setQuickSearchOpen((prev) => !prev);
+        return;
+      }
+
+      if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.shiftKey
+      ) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        const isTyping =
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          Boolean(target?.isContentEditable);
+        if (!isTyping) {
+          e.preventDefault();
+          preloadRouteView('search-modal');
+          setQuickSearchOpen(true);
+        }
       }
     };
     window.addEventListener('keydown', handleShortcut);
@@ -272,6 +333,8 @@ export default function App() {
   }, []);
 
   const navigateTo = (nextRoute: AppRoute) => {
+    hasNavigatedRef.current = true;
+    preloadRouteView(nextRoute.view);
     const prevRoute = prevRouteRef.current;
     const isSamePageSwitch =
       (prevRoute.view === 'universities' && nextRoute.view === 'universities') ||
@@ -312,7 +375,18 @@ export default function App() {
   }, [scrollViewKey]);
 
   const handleToggleSaved = (programId: string) => {
+    const wasSaved = savedProgramIds.includes(programId);
+    const program = getProgramById(programId);
     setSavedProgramIds((prev) => toggleSavedProgramId(prev, programId));
+    if (program) {
+      showToast(
+        wasSaved
+          ? `Removed ${program.name} from Shortlist`
+          : `Saved ${program.name} to Shortlist`,
+      );
+    } else {
+      showToast(wasSaved ? 'Removed from Shortlist' : 'Saved to Shortlist');
+    }
   };
 
   const handleOpenCommute = (institutionId = 'bpsu', branchId = '') => {
@@ -392,29 +466,39 @@ export default function App() {
 
   return (
     <LanguageProvider>
+      <RouteMetaSync route={route} />
       <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.9 }}>
-        {printMode === 'family-summary' && (
-          <PrintableFamilySummary
-            programs={savedPrograms}
-            savedIds={savedProgramIds}
-            studentTrack={prefs.studentTrack}
-            selectedPresetId={prefs.originPresetId}
-            customOrigin={prefs.customOrigin}
-            selectedSchoolByProgram={prefs.selectedSchoolByProgram}
-            selectedBranchByProgram={prefs.selectedBranchByProgram}
-          />
-        )}
+        <Suspense fallback={null}>
+          {printMode === 'family-summary' && savedProgramIds.length > 0 && (
+            <PrintableFamilySummary
+              programs={savedPrograms}
+              savedIds={savedProgramIds}
+              studentTrack={prefs.studentTrack}
+              selectedPresetId={prefs.originPresetId}
+              customOrigin={prefs.customOrigin}
+              selectedSchoolByProgram={prefs.selectedSchoolByProgram}
+              selectedBranchByProgram={prefs.selectedBranchByProgram}
+            />
+          )}
 
-        {printMode === 'qr-poster' && (
-          <div className="hidden print:block bg-white p-2">
-            <QrPosterSheet forPrint />
-          </div>
-        )}
+          {printMode === 'qr-poster' && (
+            <div className="hidden print:block bg-white p-2">
+              <QrPosterSheet forPrint />
+            </div>
+          )}
+        </Suspense>
 
         {/* Warm textured editorial parchment & celestial margin backdrop across the whole website */}
         <EditorialWarmBackdrop />
 
         <TapEasterOverlay />
+
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:rounded-full focus:border focus:border-[#D99B00] focus:bg-[#F4B400] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-[#231710] focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
 
         <div className="relative z-10 flex min-h-screen flex-col text-[#231710] print:hidden">
           <Header
@@ -424,22 +508,21 @@ export default function App() {
             onStartExplore={handleStartExplore}
           />
 
-          <main className="relative flex-1 overflow-x-clip">
+          <OfflineNoticePill />
+
+          <main id="main-content" className="relative flex-1 overflow-x-clip">
             {/* Warm Stellar Cosmic Backdrop on the Home Page */}
             {route.view === 'home' && <StellarBackdrop />}
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={routeKey}
-                variants={PAGE_VARIANTS}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="relative z-10"
-                style={{ transformOrigin: '50% 0%' }}
-              >
-                <ChunkErrorBoundary>
-                <Suspense fallback={<div className="min-h-[70svh]" aria-busy="true" />}>
+            <motion.div
+              key={routeKey}
+              initial={hasNavigatedRef.current ? { opacity: 0.94 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.09, ease: 'easeOut' }}
+              className="relative z-10"
+            >
+              <ChunkErrorBoundary>
+              <Suspense fallback={<RouteLoadingSkeleton />}>
                 {route.view === 'home' && (
                   <HomePage
                     onStartExplore={handleStartExplore}
@@ -534,10 +617,9 @@ export default function App() {
                     onOpenQrPoster={() => setQrPosterOpen(true)}
                   />
                 )}
-                </Suspense>
-                </ChunkErrorBoundary>
-              </motion.div>
-            </AnimatePresence>
+              </Suspense>
+              </ChunkErrorBoundary>
+            </motion.div>
           </main>
 
           <Footer onNavigate={navigateTo} bottomBarVisible />
@@ -651,13 +733,18 @@ export default function App() {
           />
           )}
 
+          {qrPosterMounted && (
           <QrPosterModal
             isOpen={qrPosterOpen}
             onClose={() => setQrPosterOpen(false)}
             onPrintPoster={handlePrintQrPoster}
           />
+          )}
           </Suspense>
           </ChunkErrorBoundary>
+
+          <ScrollProgressAndBackToTop />
+          <GlobalToastBanner />
         </div>
       </MotionConfig>
     </LanguageProvider>

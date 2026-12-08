@@ -11,7 +11,7 @@ import {
   getStrandSummaryStats,
   type StrandFamily,
 } from '../utils/directory';
-import { SPRING, STAGGER_CONTAINER, STAGGER_ITEM } from '../utils/motion';
+import { SPRING } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { FrierenStaffIcon } from './FandomMotifs';
 import { StrandArtwork } from './StrandArtwork';
@@ -158,10 +158,7 @@ export function StrandSelectionPage({
       />
 
       {/* Warm School-Brown Reference Masthead */}
-      <motion.header
-        variants={STAGGER_CONTAINER}
-        initial="hidden"
-        animate="visible"
+      <header
         className="ios-glass-dark relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]"
       >
         {/* Ambient golden-brown luminescence */}
@@ -189,32 +186,23 @@ export function StrandSelectionPage({
 
         <div className="relative z-10 grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <motion.p
-              variants={STAGGER_ITEM}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]"
-            >
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]">
               {t.strands.cohort}
-            </motion.p>
+            </p>
 
-            <motion.h1
-              variants={STAGGER_ITEM}
-              className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-[#FFFDF9] sm:text-4xl"
-            >
+            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-[#FFFDF9] sm:text-4xl">
               {t.strands.title}
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              variants={STAGGER_ITEM}
-              className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F5E6D3]/90 sm:text-base"
-            >
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F5E6D3]/90 sm:text-base">
               {t.strands.subtitle}
-            </motion.p>
+            </p>
 
-            <motion.div variants={STAGGER_ITEM} className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={onOpenQuickSearch}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#FFFDF9] px-5 py-2.5 text-sm font-semibold text-[#231710] shadow-[0_2px_0_#C9B396] transition hover:bg-[#FFFBEB] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ios26-btn-light inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Search className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>{t.strands.searchBtn}</span>
@@ -223,19 +211,16 @@ export function StrandSelectionPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition hover:bg-[#FFC41C] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ios26-btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#3B2312] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <HelpCircle className="h-4 w-4 text-[#3B2312]" aria-hidden="true" />
                 <span>{t.strands.tutorialBtn}</span>
               </button>
-            </motion.div>
+            </div>
           </div>
 
           {/* Unboxed Editorial Directory Ledger */}
-          <motion.dl
-            variants={STAGGER_ITEM}
-            className="grid grid-cols-3 gap-3 border-t border-[#FDE68A]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7"
-          >
+          <dl className="grid grid-cols-3 gap-3 border-t border-[#FDE68A]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
             <div>
               <dt className="text-[11px] font-medium text-[#F5E6D3]/75">
                 {fil ? 'Mga Strand' : 'Previous Strands'}
@@ -277,9 +262,9 @@ export function StrandSelectionPage({
                 </span>
               </dd>
             </div>
-          </motion.dl>
+          </dl>
         </div>
-      </motion.header>
+      </header>
 
       {/* Segmented Strand Family Filter Bar (Liquid Glass Track) */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -290,7 +275,7 @@ export function StrandSelectionPage({
               ? 'Salain ang mga dating strand'
               : 'Filter previous curriculum strands'
           }
-          className="ios-glass-soft inline-flex w-full items-center gap-1 overflow-x-auto rounded-2xl p-1.5 sm:w-auto"
+          className="ios-glass-soft inline-flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-full p-1.5 sm:w-auto"
         >
           {filterTabs.map((tab) => {
             const active = familyFilter === tab.id;
@@ -301,10 +286,10 @@ export function StrandSelectionPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFamilyFilter(tab.id)}
-                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 sm:flex-initial cursor-pointer ${
+                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs whitespace-nowrap shrink-0 sm:flex-initial cursor-pointer ${
                   active
-                    ? 'border border-[#D99B00] bg-[#F4B400] text-[#3B2312] shadow-xs'
-                    : 'text-[#5C4738] hover:text-[#231710]'
+                    ? 'ios26-btn-gold font-bold text-[#3B2312]'
+                    : 'font-bold text-[#5C4738] hover:text-[#231710]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -329,7 +314,7 @@ export function StrandSelectionPage({
 
       {/* 10 Previous-Curriculum Strand Folio Cards Grid */}
       <div className="mt-5 grid flex-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleStrands.map((strand, index) => {
+        {visibleStrands.map((strand) => {
           const stats = getStrandSummaryStats(strand.id);
           const localized = t.strands.trackCopy[strand.id];
           const accent = STRAND_ACCENT_STYLES[strand.id];
@@ -342,12 +327,6 @@ export function StrandSelectionPage({
             <motion.button
               key={strand.id}
               type="button"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                ...SPRING.smooth,
-                delay: index * 0.04,
-              }}
               whileHover={{ y: -3, transition: SPRING.snappy }}
               whileTap={{ scale: 0.975, transition: SPRING.snappy }}
               onClick={() =>
@@ -413,7 +392,7 @@ export function StrandSelectionPage({
                     <span>
                       {t.strands.explorePrefix} {strand.code}
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </span>
@@ -441,7 +420,7 @@ export function StrandSelectionPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'tracks' })}
-          className="relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#FFF6D6] px-4 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition hover:bg-[#F4B400] whitespace-nowrap cursor-pointer"
+          className="ios26-btn-amber-soft relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] whitespace-nowrap cursor-pointer"
         >
           <Layers className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
           <span>

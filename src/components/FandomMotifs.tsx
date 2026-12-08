@@ -1,5 +1,4 @@
 import { useId, type CSSProperties, type SVGProps } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 interface MotifProps {
   muted?: boolean;
@@ -96,77 +95,6 @@ export function CryoElementIcon(props: MotifProps) {
 
 export function GeoElementIcon(props: MotifProps) {
   return <ElementMaskIcon element="geo" activeColor="#D97706" {...props} />;
-}
-
-/**
- * Frieren: Beyond Journey's End — Zoltraak Sacred Circle
- */
-export function ZoltraakMagicCircle({
-  className = 'h-full w-full',
-  style,
-}: {
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return (
-      <img
-        src="/assets/fandom/zoltraak-gold.png"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        style={style}
-        className={`select-none object-contain ${className}`}
-      />
-    );
-  }
-
-  return (
-    <div
-      aria-hidden="true"
-      style={style}
-      className={`relative select-none ${className}`}
-    >
-      <motion.img
-        src="/assets/fandom/zoltraak-outer.png"
-        alt=""
-        draggable={false}
-        style={{ transformOrigin: '50% 50%' }}
-        initial={{ rotate: 0 }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 72, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-      />
-      <motion.img
-        src="/assets/fandom/zoltraak-inner.png"
-        alt=""
-        draggable={false}
-        style={{ transformOrigin: '50% 50%' }}
-        initial={{ rotate: 0, opacity: 0.78 }}
-        animate={{
-          rotate: -360,
-          opacity: [0.72, 0.98, 0.72],
-        }}
-        transition={{
-          rotate: { duration: 40, repeat: Infinity, ease: 'linear' },
-          opacity: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
-        }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-      />
-      <motion.img
-        src="/assets/fandom/zoltraak-core.png"
-        alt=""
-        draggable={false}
-        style={{ transformOrigin: '50% 50%' }}
-        initial={{ rotate: 0 }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-      />
-    </div>
-  );
 }
 
 /** Genshin Impact — Vector Metallic Mora Coin (Bevel Rim, 6-Pointed Star & Woven Triquetra Knot) */

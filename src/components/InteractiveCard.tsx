@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion } from 'motion/react';
 import { SPRING } from '../utils/motion';
 
@@ -22,27 +22,25 @@ export function InteractiveCard({
   topRightAction,
 }: InteractiveCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [spotlight, setSpotlight] = useState<{
-    x: number;
-    y: number;
-    visible: boolean;
-  }>({
-    x: 50,
-    y: 50,
-    visible: false,
-  });
+  const sheenRef = useRef<HTMLSpanElement>(null);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const el = cardRef.current;
-    if (!el) return;
+    const sheen = sheenRef.current;
+    if (!el || !sheen) return;
     const rect = el.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
-    setSpotlight({ x, y, visible: true });
+    sheen.style.setProperty('--mx', `${x.toFixed(1)}%`);
+    sheen.style.setProperty('--my', `${y.toFixed(1)}%`);
+    sheen.style.opacity = '1';
   };
 
   const handlePointerLeave = () => {
-    setSpotlight((prev) => ({ ...prev, visible: false }));
+    const sheen = sheenRef.current;
+    if (sheen) {
+      sheen.style.opacity = '0';
+    }
   };
 
   return (
@@ -50,16 +48,9 @@ export function InteractiveCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        ...SPRING.smooth,
-        delay: index < 9 ? index * 0.03 : 0,
-        opacity: { duration: 0.22, delay: index < 9 ? index * 0.03 : 0 },
-      }}
       whileHover={{ y: -2, transition: IOS_SPRING }}
       whileTap={{ scale: 0.985, transition: IOS_SPRING }}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] shadow-xs transform-gpu transition-colors duration-150 hover:border-[#D99B00] hover:bg-[#FFFBEB]/45 active:border-[#D99B00] ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] shadow-xs transform-gpu transition-[border-color,background-color] duration-150 hover:border-[#D99B00] hover:bg-[#FFFBEB]/45 active:border-[#D99B00] ${className}`}
     >
       {/* Signature subtle light school-yellow top hairline */}
       <span
@@ -67,13 +58,15 @@ export function InteractiveCard({
         className="h-1 w-full shrink-0 bg-[#F4B400] opacity-85 transition-opacity group-hover:opacity-100"
       />
 
-      {/* Warm MMDBCSI light-yellow specular pointer sheen */}
+      {/* Warm MMDBCSI light-yellow specular pointer sheen (zero React re-render per move) */}
       <span
+        ref={sheenRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-150"
         style={{
-          opacity: spotlight.visible ? 1 : 0,
-          background: `radial-gradient(280px circle at ${spotlight.x}% ${spotlight.y}%, rgba(244, 180, 0, 0.18), transparent 70%)`,
+          opacity: 0,
+          background:
+            'radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(244, 180, 0, 0.18), transparent 70%)',
         }}
       />
 

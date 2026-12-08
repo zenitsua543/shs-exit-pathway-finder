@@ -19,7 +19,7 @@ import {
   getProgramsByCluster,
   getTesdaByCluster,
 } from '../utils/directory';
-import { SPRING, STAGGER_CONTAINER, STAGGER_ITEM } from '../utils/motion';
+import { SPRING } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
 import { DrStoneFlaskIcon } from './FandomMotifs';
@@ -54,10 +54,7 @@ export function TrackSelectionPage({
       />
 
       {/* Warm School Brown Editorial Masthead (Reference Card Language) */}
-      <motion.header
-        variants={STAGGER_CONTAINER}
-        initial="hidden"
-        animate="visible"
+      <header
         className="ios-glass-dark relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]"
       >
         {/* Warm sunlit bronze aura */}
@@ -105,36 +102,27 @@ export function TrackSelectionPage({
 
         <div className="relative z-10 grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <motion.p
-              variants={STAGGER_ITEM}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]"
-            >
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]">
               Strengthened Senior High School Curriculum
-            </motion.p>
+            </p>
 
-            <motion.h1
-              variants={STAGGER_ITEM}
-              className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-[#FFFDF9] sm:text-4xl"
-            >
+            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-[#FFFDF9] sm:text-4xl">
               {fil
                 ? 'Dalawang Track. Mas Malawak na Pagpili.'
                 : 'Two Tracks. More Flexible Choices.'}
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              variants={STAGGER_ITEM}
-              className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F5E6D3]/90 sm:text-base"
-            >
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F5E6D3]/90 sm:text-base">
               {fil
                 ? 'Sa pinatibay na SHS curriculum, may Academic at Technical-Professional (TechPro) tracks. Pindutin ang alinmang elective cluster card sa ibaba upang makita ang mga kursong tunay na nakaayon dito.'
                 : 'The strengthened SHS curriculum offers an Academic Track and a Technical-Professional (TechPro) Track. Tap any elective cluster below to explore aligned college degrees and TESDA programs.'}
-            </motion.p>
+            </p>
 
-            <motion.div variants={STAGGER_ITEM} className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={onOpenQuickSearch}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E5D9C5] bg-[#FFFDF9] px-5 py-2.5 text-sm font-semibold text-[#3B2312] transition hover:bg-[#FFFBEB] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ios26-btn-light inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#3B2312] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Search className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>
@@ -147,19 +135,16 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition hover:bg-[#FFC41C] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ios26-btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#3B2312] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <HelpCircle className="h-4 w-4 text-[#3B2312]" aria-hidden="true" />
                 <span>{fil ? 'Tutorial / Paano gamitin' : 'Tutorial'}</span>
               </button>
-            </motion.div>
+            </div>
           </div>
 
           {/* Unboxed Editorial Curriculum Ledger */}
-          <motion.dl
-            variants={STAGGER_ITEM}
-            className="grid grid-cols-3 gap-3 border-t border-[#FDE68A]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7"
-          >
+          <dl className="grid grid-cols-3 gap-3 border-t border-[#FDE68A]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
             <div>
               <dt className="text-[11px] font-medium text-[#F5E6D3]/75">
                 {fil ? 'Mga Track' : 'Core Tracks'}
@@ -201,9 +186,9 @@ export function TrackSelectionPage({
                 </span>
               </dd>
             </div>
-          </motion.dl>
+          </dl>
         </div>
-      </motion.header>
+      </header>
 
       {/* Subtle Previous Curriculum Cross-Link Strip */}
       <section
@@ -237,7 +222,7 @@ export function TrackSelectionPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition hover:bg-[#FFC41C] whitespace-nowrap cursor-pointer"
+          className="ios26-btn-gold relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#3B2312] whitespace-nowrap cursor-pointer"
         >
           <span>{t.strands.browse}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -245,12 +230,7 @@ export function TrackSelectionPage({
       </section>
 
       {/* Two Tracks Showcase — Crisp Architectural Track Folios */}
-      <motion.div
-        variants={STAGGER_CONTAINER}
-        initial="hidden"
-        animate="visible"
-        className="mt-7 grid gap-6 lg:grid-cols-2 lg:items-start"
-      >
+      <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:items-start">
         {SHS_TRACKS.map((track, index) => {
           const clusters = SHS_CLUSTERS.filter(
             (cluster) => cluster.trackId === track.id,
@@ -259,9 +239,8 @@ export function TrackSelectionPage({
           const isAcademic = track.id === 'academic';
 
           return (
-            <motion.article
+            <article
               key={track.id}
-              variants={STAGGER_ITEM}
               className="overflow-hidden rounded-[26px] border-[1.5px] border-[#DFD2BE] bg-[#F5EDE0] shadow-[0_14px_34px_-18px_rgba(35,23,16,0.22)]"
             >
               {/* Signature Accent Hairline */}
@@ -351,7 +330,7 @@ export function TrackSelectionPage({
                             ? 'Tingnan ang mga kurso'
                             : 'Explore aligned courses'}
                         </span>
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                       </div>
@@ -359,10 +338,10 @@ export function TrackSelectionPage({
                   );
                 })}
               </div>
-            </motion.article>
+            </article>
           );
         })}
-      </motion.div>
+      </div>
 
       {/* Distinct Separation from Bottom Reference Cards */}
       <div className="mt-10 space-y-4 border-t border-[#5C3A21]/14 pt-8">
@@ -388,7 +367,7 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'about' })}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#3B2312] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#3B2312] cursor-pointer"
               >
                 <span>{fil ? 'Buong Gabay sa PEAC' : 'Read PEAC Guide'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -397,7 +376,7 @@ export function TrackSelectionPage({
                 href="https://peac.org.ph/shsvp/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-4 py-2 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
+                className="ios26-btn-stone inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#5C3A21]"
               >
                 <span>PEAC SHS VP</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />

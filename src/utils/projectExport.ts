@@ -5,7 +5,7 @@ const ARCHIVE_ROOT = 'shs-exit-project-source';
 const textFiles = import.meta.glob(
   [
     '/src/**/*.{ts,tsx,js,jsx,css,json,md,svg}',
-    '/app/**/*.css',
+    '!/src/**/*.test.{ts,tsx}',
     '/index.html',
     '/package.json',
     '/tsconfig.json',
@@ -17,11 +17,6 @@ const textFiles = import.meta.glob(
     '/README.md',
   ],
   { query: '?raw', import: 'default' },
-) as Record<string, () => Promise<string>>;
-
-const binaryFileUrls = import.meta.glob(
-  '/src/assets/**/*.{png,jpg,jpeg,gif,webp,svg,ico}',
-  { query: '?url', import: 'default' },
 ) as Record<string, () => Promise<string>>;
 
 // Static files inside /public are served at root URLs and must be fetched explicitly
@@ -44,8 +39,8 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
     fetchUrl: '/assets/aistudio/2yv5x9hto5f61_e489effe.png',
   },
   {
-    zipPath: 'public/assets/aistudio/Item_Primogem_35004b4d.webp',
-    fetchUrl: '/assets/aistudio/Item_Primogem_35004b4d.webp',
+    zipPath: 'public/assets/aistudio/print-poster-qr_11ac49b3.png',
+    fetchUrl: '/assets/aistudio/print-poster-qr_11ac49b3.png',
   },
   {
     zipPath: 'public/assets/fandom/element-pyro.png',
@@ -76,20 +71,8 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
     fetchUrl: '/assets/fandom/element-geo.png',
   },
   {
-    zipPath: 'public/assets/fandom/zoltraak-gold.png',
-    fetchUrl: '/assets/fandom/zoltraak-gold.png',
-  },
-  {
     zipPath: 'public/assets/fandom/zoltraak-outer.png',
     fetchUrl: '/assets/fandom/zoltraak-outer.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/zoltraak-inner.png',
-    fetchUrl: '/assets/fandom/zoltraak-inner.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/zoltraak-core.png',
-    fetchUrl: '/assets/fandom/zoltraak-core.png',
   },
 ];
 
@@ -116,20 +99,8 @@ function toArchivePath(sourcePath: string): string {
   return `${ARCHIVE_ROOT}/${sourcePath.replace(/^\/+/, '')}`;
 }
 
-function decodeDataUrl(dataUrl: string): Uint8Array | null {
-  const commaIdx = dataUrl.indexOf(',');
-  if (commaIdx === -1) return null;
-  const header = dataUrl.slice(0, commaIdx);
-  const payload = dataUrl.slice(commaIdx + 1);
-  if (header.includes(';base64')) {
-    const binary = atob(payload);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return bytes;
-  }
-  return new TextEncoder().encode(decodeURIComponent(payload));
+function decodeDataUrl(_dataUrl: string): Uint8Array | null {
+  return null;
 }
 
 export function getExportableTextFilePaths(): string[] {
@@ -139,7 +110,6 @@ export function getExportableTextFilePaths(): string[] {
 export function getExportableFilePaths(): string[] {
   return [
     ...Object.keys(textFiles),
-    ...Object.keys(binaryFileUrls),
     ...PUBLIC_STATIC_FILES.map((item) => `/${item.zipPath}`),
   ].sort();
 }
@@ -171,29 +141,7 @@ async function collectEntries(): Promise<{
     }
   });
 
-  const binaryResults = await Promise.allSettled(
-    Object.entries(binaryFileUrls).map(async ([path, loadUrl]) => {
-      const assetUrl = await loadUrl();
-      if (assetUrl.startsWith('data:')) {
-        const bytes = decodeDataUrl(assetUrl);
-        if (!bytes) throw new Error(`Invalid data URI for ${path}`);
-        return { path: toArchivePath(path), data: bytes };
-      }
-      const response = await fetch(assetUrl);
-      if (!response.ok) throw new Error(`HTTP ${response.status} for ${path}`);
-      const buffer = await response.arrayBuffer();
-      return { path: toArchivePath(path), data: new Uint8Array(buffer) };
-    }),
-  );
-
-  Object.keys(binaryFileUrls).forEach((path, index) => {
-    const result = binaryResults[index];
-    if (result.status === 'fulfilled') {
-      entries.push(result.value);
-    } else {
-      skippedPaths.push(path);
-    }
-  });
+  void decodeDataUrl;
 
   const publicResults = await Promise.allSettled(
     PUBLIC_STATIC_FILES.map(async (item) => {

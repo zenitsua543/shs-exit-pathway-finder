@@ -1,18 +1,14 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
-import {
-  REVEAL_VARIANTS,
-  SPRING,
-  STAGGER_CONTAINER,
-  STAGGER_ITEM,
-} from '../utils/motion';
+import { SPRING } from '../utils/motion';
 import {
   ArrowRight,
   Bookmark,
   Building2,
   Bus,
   Check,
+  ChevronDown,
   Compass,
   GraduationCap,
   Heart,
@@ -46,6 +42,7 @@ import {
 import { getAllPrograms } from '../utils/directory';
 import { copyTextSafely } from '../utils/features';
 import {
+  BOOTSTRAP_ADMIN_EMAIL,
   DEVELOPER_CREDITS,
   buildDeveloperMailto,
   computeFeedbackSummary,
@@ -53,18 +50,17 @@ import {
   type FeedbackEntry,
 } from '../utils/feedback';
 import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
-import {
-  deleteAllFeedbackForAdmin,
-  deleteFeedbackById,
-  fetchAllFeedbackForAdmin,
-  isBootstrapAdminUser,
-  signInWithGoogleForFeedback,
-  signOutFeedbackUser,
-  submitPublicFeedback,
-  subscribeFeedbackAuth,
-  subscribePublicFeedback,
-  type AdminFeedbackRecord,
-} from '../utils/feedbackRemote';
+import type { AdminFeedbackRecord } from '../utils/feedbackRemote';
+import { showToast } from '../utils/toast';
+
+type FeedbackRemoteModule = typeof import('../utils/feedbackRemote');
+let feedbackRemotePromise: Promise<FeedbackRemoteModule> | null = null;
+function getFeedbackRemote(): Promise<FeedbackRemoteModule> {
+  if (!feedbackRemotePromise) {
+    feedbackRemotePromise = import('../utils/feedbackRemote');
+  }
+  return feedbackRemotePromise;
+}
 
 interface HomePageProps {
   onStartExplore: () => void;
@@ -145,37 +141,79 @@ export function HomePage({
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [adminBusyAction, setAdminBusyAction] = useState<string | null>(null);
 
-  const isAdmin = isBootstrapAdminUser(authUser);
+  const isAdmin = Boolean(
+    authUser &&
+      authUser.emailVerified &&
+      authUser.email &&
+      authUser.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL,
+  );
 
   const refreshAdminRecords = useCallback(async () => {
-    if (!isBootstrapAdminUser(authUser)) {
+    if (!isAdmin) {
       setAdminRecords([]);
       return;
     }
     setAdminLoading(true);
     setAdminError(null);
     try {
-      const rows = await fetchAllFeedbackForAdmin();
+      const remote = await getFeedbackRemote();
+      const rows = await remote.fetchAllFeedbackForAdmin();
       setAdminRecords(rows);
     } catch {
       setAdminError('Could not load moderator queue. Please retry.');
     } finally {
       setAdminLoading(false);
     }
-  }, [authUser]);
+  }, [isAdmin]);
+
+  const feedbackSectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const unsubscribeAuth = subscribeFeedbackAuth(({ user, ready }) => {
-      setAuthUser(user);
-      setAuthReady(ready);
-      if (user?.displayName) {
-        setAuthorInput((prev) => prev || user.displayName || '');
-      }
-    });
-    const unsubscribeFeedback = subscribePublicFeedback((remoteEntries) => {
-      setFeedbackEntries(remoteEntries);
-    });
+    let active = true;
+    let started = false;
+    let unsubscribeAuth = () => {};
+    let unsubscribeFeedback = () => {};
+
+    const startRemoteSync = () => {
+      if (!active || started) return;
+      started = true;
+      void getFeedbackRemote().then((remote) => {
+        if (!active) return;
+        unsubscribeAuth = remote.subscribeFeedbackAuth(({ user, ready }) => {
+          setAuthUser(user);
+          setAuthReady(ready);
+          if (user?.displayName) {
+            setAuthorInput((prev) => prev || user.displayName || '');
+          }
+        });
+        unsubscribeFeedback = remote.subscribePublicFeedback((remoteEntries) => {
+          setFeedbackEntries(remoteEntries);
+        });
+      });
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (
+      typeof IntersectionObserver !== 'undefined' &&
+      feedbackSectionRef.current
+    ) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            startRemoteSync();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: '500px 0px' },
+      );
+      observer.observe(feedbackSectionRef.current);
+    }
+
+    const timer = window.setTimeout(startRemoteSync, 650);
     return () => {
+      active = false;
+      window.clearTimeout(timer);
+      observer?.disconnect();
       unsubscribeAuth();
       unsubscribeFeedback();
     };
@@ -200,7 +238,8 @@ export function HomePage({
     setAuthBusy(true);
     setFeedbackNotice(null);
     try {
-      const signedIn = await signInWithGoogleForFeedback();
+      const remote = await getFeedbackRemote();
+      const signedIn = await remote.signInWithGoogleForFeedback();
       if (signedIn.displayName) {
         setAuthorInput((prev) => prev || signedIn.displayName || '');
       }
@@ -220,7 +259,8 @@ export function HomePage({
     if (authBusy) return;
     setAuthBusy(true);
     try {
-      await signOutFeedbackUser();
+      const remote = await getFeedbackRemote();
+      await remote.signOutFeedbackUser();
       setFeedbackNotice(null);
     } finally {
       setAuthBusy(false);
@@ -232,7 +272,8 @@ export function HomePage({
     setAdminBusyAction(id);
     setAdminError(null);
     try {
-      await deleteFeedbackById(id);
+      const remote = await getFeedbackRemote();
+      await remote.deleteFeedbackById(id);
       setAdminRecords((prev) => prev.filter((item) => item.id !== id));
       setFeedbackEntries((prev) => prev.filter((item) => item.id !== id));
     } catch {
@@ -247,7 +288,8 @@ export function HomePage({
     setAdminBusyAction('__all__');
     setAdminError(null);
     try {
-      await deleteAllFeedbackForAdmin();
+      const remote = await getFeedbackRemote();
+      await remote.deleteAllFeedbackForAdmin();
       setAdminRecords([]);
       setFeedbackEntries([]);
       setConfirmDeleteAll(false);
@@ -318,7 +360,8 @@ export function HomePage({
     setFeedbackNotice(null);
 
     try {
-      const savedEntry = await submitPublicFeedback({
+      const remote = await getFeedbackRemote();
+      const savedEntry = await remote.submitPublicFeedback({
         author: authorInput,
         sectionOrRole: sectionInput,
         rating: ratingInput,
@@ -356,9 +399,23 @@ export function HomePage({
   const handleSharePortal = async () => {
     const shareUrl =
       typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'SHS Exit — College Pathways & University Directory | MMDBCSI',
+          text: 'Explore Grade 12 SHS tracks, college courses, TESDA options, and Bataan/Pampanga schools.',
+          url: shareUrl,
+        });
+        showToast(fil ? 'Naibahagi na ang SHS Exit link!' : 'Shared SHS Exit link!');
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }
     const ok = await copyTextSafely(shareUrl);
     if (ok) {
       setLinkCopied(true);
+      showToast(fil ? 'Nakopya ang link ng SHS Exit!' : 'SHS Exit link copied!');
       window.setTimeout(() => setLinkCopied(false), 2600);
     }
   };
@@ -366,26 +423,17 @@ export function HomePage({
   return (
     <div className="relative overflow-x-clip">
       {/* First Fold: Untouched Interactive Hero Wheel -> Layered Overlapping Title -> Vertical iOS 26 Liquid-Glass Cards */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-[94px] sm:px-6 sm:pt-1 lg:pt-0 lg:pb-6 lg:px-8">
-        <motion.div
-          variants={STAGGER_CONTAINER}
-          initial="hidden"
-          animate="visible"
-          className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start lg:justify-center text-center"
-        >
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-6 sm:px-6 sm:pt-1 sm:pb-8 lg:pt-0 lg:pb-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start lg:justify-center text-center">
           <HeroInfographic>
             <div className="mx-auto flex w-full flex-col items-center text-center">
               {/* Layered 3 Hero Texts overlapping lower edge of the interactive hero wheel */}
               <div className="pointer-events-none mx-auto flex max-w-2xl flex-col items-center rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(54,32,16,0.72)_0%,rgba(54,32,16,0.4)_58%,transparent_86%)] px-3 py-1">
-                <motion.p
-                  variants={STAGGER_ITEM}
-                  className="font-sans text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase text-[#F4B400] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
-                >
+                <p className="font-sans text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase text-[#F4B400] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                   {t.home.kicker}
-                </motion.p>
+                </p>
 
-                <motion.h1
-                  variants={STAGGER_ITEM}
+                <h1
                   className={`mt-1 font-display font-extrabold leading-[1.06] tracking-[-0.032em] text-[#FFFDF9] drop-shadow-[0_4px_18px_rgba(18,10,4,0.92)] ${
                     fil
                       ? 'max-w-[19ch] sm:max-w-[22ch] text-balance text-[clamp(1.5rem,5.9vw,3.15rem)]'
@@ -393,21 +441,15 @@ export function HomePage({
                   }`}
                 >
                   {t.home.heroTitle}
-                </motion.h1>
+                </h1>
 
-                <motion.p
-                  variants={STAGGER_ITEM}
-                  className="mt-1.5 max-w-lg sm:max-w-none text-[11.5px] sm:text-[13px] font-semibold leading-snug text-[#FDE68A] tabular-nums drop-shadow-[0_2px_6px_rgba(18,10,4,0.92)]"
-                >
+                <p className="mt-1.5 max-w-lg sm:max-w-none text-[11.5px] sm:text-[13px] font-semibold leading-snug text-[#FDE68A] tabular-nums drop-shadow-[0_2px_6px_rgba(18,10,4,0.92)]">
                   {withCourseCount(t.home.heroProofLine)}
-                </motion.p>
+                </p>
               </div>
 
               {/* Hero Curriculum Selection */}
-              <motion.div
-                variants={STAGGER_ITEM}
-                className="pointer-events-auto mt-2.5 w-full max-w-[440px] sm:mt-3 sm:max-w-[480px]"
-              >
+              <div className="pointer-events-auto mt-2.5 w-full max-w-[440px] sm:mt-3 sm:max-w-[480px]">
                 <div className="mx-auto flex w-full items-center justify-center gap-3 px-2">
                   <span
                     aria-hidden="true"
@@ -432,13 +474,13 @@ export function HomePage({
                   >
                     <defs>
                       <radialGradient id="tray-sun-bloom" cx="32%" cy="22%" r="68%">
-                        <stop offset="0%" stopColor="#FFD23F" stopOpacity="0.88" />
-                        <stop offset="46%" stopColor="#D98B0A" stopOpacity="0.48" />
+                        <stop offset="0%" stopColor="#F0C44A" stopOpacity="0.78" />
+                        <stop offset="46%" stopColor="#C98412" stopOpacity="0.44" />
                         <stop offset="100%" stopColor="#1B0F08" stopOpacity="0" />
                       </radialGradient>
                       <linearGradient id="tray-amber-sweep" x1="0%" y1="0%" x2="90%" y2="100%">
-                        <stop offset="0%" stopColor="#F4B400" stopOpacity="0.72" />
-                        <stop offset="55%" stopColor="#9A5B06" stopOpacity="0.46" />
+                        <stop offset="0%" stopColor="#E2AC24" stopOpacity="0.62" />
+                        <stop offset="55%" stopColor="#9A5B06" stopOpacity="0.42" />
                         <stop offset="100%" stopColor="#26150A" stopOpacity="0.15" />
                       </linearGradient>
                       <linearGradient id="tray-dark-wave" x1="25%" y1="15%" x2="100%" y2="95%">
@@ -483,26 +525,53 @@ export function HomePage({
                   </svg>
 
                   <div className="relative z-10 flex flex-col gap-2 sm:gap-2.5">
-                    {/* 1. Strengthened SHS — Translucent Gold-Tinted Liquid Glass */}
+                    {/* 1. Strengthened SHS — Calmer Muted Honey-Ochre Liquid Glass */}
                     <button
                       type="button"
                       onClick={onStartExplore}
-                      className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
+                      className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
                     >
-                      {/* Unique dual-track orbital watermark (Strengthened SHS only) */}
+                      {/* Delicate celestial astrolabe arc watermark peeking off the upper-right edge */}
                       <svg
                         aria-hidden="true"
-                        viewBox="0 0 120 88"
+                        viewBox="0 0 120 120"
                         fill="none"
-                        className="pointer-events-none absolute -right-1 top-1/2 h-22 w-28 -translate-y-1/2 text-[#4A2E1A]/[0.16]"
+                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#2E180B]/[0.17]"
                       >
-                        <circle cx="72" cy="44" r="30" stroke="currentColor" strokeWidth="1.6" strokeDasharray="4 4" />
-                        <circle cx="72" cy="44" r="18" stroke="currentColor" strokeWidth="1.5" />
-                        <path d="M50 22L94 66M94 22L50 66" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                        <circle
+                          cx="62"
+                          cy="58"
+                          r="48"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                        />
+                        <circle
+                          cx="62"
+                          cy="58"
+                          r="38"
+                          stroke="currentColor"
+                          strokeWidth="1.05"
+                          strokeDasharray="2.5 5"
+                        />
+                        <ellipse
+                          cx="62"
+                          cy="58"
+                          rx="48"
+                          ry="17"
+                          transform="rotate(-26 62 58)"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                          strokeOpacity="0.8"
+                        />
+                        <path
+                          d="M27 68 Q28.8 78.2 39 80 Q28.8 81.8 27 92 Q25.2 81.8 15 80 Q25.2 78.2 27 68 Z"
+                          fill="currentColor"
+                          fillOpacity="0.55"
+                        />
                       </svg>
 
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#382314] text-[#F7EBD5] shadow-[inset_0_1px_0_rgba(255,240,210,0.18)] transition-transform duration-200 group-hover:scale-105">
                           <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -523,66 +592,92 @@ export function HomePage({
                           </svg>
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4A2B12]">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4F3119]">
                             {fil ? 'Bagong 2 Track' : 'New 2 Tracks'}
                           </span>
-                          <span className="mt-0.5 block font-display text-[14.5px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1A0E06]">
+                          <span className="mt-0.5 block font-display text-[14.5px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#24150B]">
                             {t.home.btnExplore}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#3B2110]">
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#422816]">
                             {t.home.strengthenedSummary}
                           </span>
                         </span>
                       </span>
 
-                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#FDE68A] transition-transform duration-200 group-hover:translate-x-0.5">
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#382314] text-[#F5DFAC] transition-transform duration-200 group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </button>
 
-                    {/* 2. Previous Curriculum Pathways — Translucent Clear Liquid Glass */}
+                    {/* 2. Previous Curriculum Pathways — Soft Warm Stone Liquid Glass */}
                     <button
                       type="button"
                       onClick={onOpenPreviousPathways}
-                      className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
+                      className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
                     >
-                      <Compass
+                      {/* Delicate cartographer's compass rose watermark peeking off the upper-right edge */}
+                      <svg
                         aria-hidden="true"
-                        strokeWidth={1.2}
-                        className="pointer-events-none absolute -right-2 top-1/2 h-22 w-22 -translate-y-1/2 text-[#784606]/[0.12]"
-                      />
+                        viewBox="0 0 120 120"
+                        fill="none"
+                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#6B4218]/[0.15]"
+                      >
+                        <circle cx="62" cy="58" r="48" stroke="currentColor" strokeWidth="1.25" />
+                        <circle
+                          cx="62"
+                          cy="58"
+                          r="39"
+                          stroke="currentColor"
+                          strokeWidth="1.15"
+                          strokeDasharray="1.5 5"
+                        />
+                        <path
+                          d="M62 18 V98 M22 58 H102"
+                          stroke="currentColor"
+                          strokeWidth="0.95"
+                          strokeOpacity="0.65"
+                        />
+                        <polygon
+                          points="62,28 67,53 92,58 67,63 62,88 57,63 32,58 57,53"
+                          stroke="currentColor"
+                          strokeWidth="1.1"
+                          fill="currentColor"
+                          fillOpacity="0.18"
+                        />
+                        <circle cx="62" cy="58" r="5" stroke="currentColor" strokeWidth="1.1" />
+                      </svg>
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#F4B400] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#382314] text-[#E4C06C] shadow-[inset_0_1px_0_rgba(255,240,210,0.18)] transition-transform duration-200 group-hover:scale-105">
                           <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#784606]">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#6E491B]">
                             {fil ? '10 Dating Strand' : '10 Classic Strands'}
                           </span>
-                          <span className="mt-0.5 block truncate font-display text-[14.25px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.02em] text-[#1A0E06]">
+                          <span className="mt-0.5 block truncate font-display text-[14.25px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.02em] text-[#24150B]">
                             {t.strands.breadcrumbCurrent}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4A2E1A]">
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4F3420]">
                             ABM · HUMSS · STEM · TVL · Sports
                           </span>
                         </span>
                       </span>
 
-                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#382314] text-[#E4C06C] transition-transform duration-200 group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </button>
                   </div>
 
-                  {/* 3. Secondary Action Row: Tutorial (Tinted Gold Glass) + Commute & Fares (Clear Glass) + Saved Circle */}
+                  {/* 3. Secondary Action Row: Tutorial (Muted Gold Glass) + Commute & Fares (Warm Stone Glass) + Saved Circle */}
                   <div className="relative z-10 mt-2 sm:mt-2.5 flex items-center justify-center gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={onOpenTutorial}
-                      className="ios-glass-btn-gold inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#1A0E06] whitespace-nowrap cursor-pointer"
+                      className="ios-glass-btn-gold inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#24150B] whitespace-nowrap cursor-pointer"
                     >
                       <HelpCircle
-                        className="h-4 w-4 text-[#2D1A0E] shrink-0"
+                        className="h-4 w-4 text-[#382314] shrink-0"
                         aria-hidden="true"
                       />
                       <span>{t.home.btnTutorial}</span>
@@ -591,10 +686,10 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={onOpenCommute}
-                      className="ios-glass-btn-clear inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#1A0E06] whitespace-nowrap cursor-pointer"
+                      className="ios-glass-btn-clear inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#24150B] whitespace-nowrap cursor-pointer"
                     >
                       <Bus
-                        className="h-4 w-4 text-[#784606] shrink-0"
+                        className="h-4 w-4 text-[#6E491B] shrink-0"
                         aria-hidden="true"
                       />
                       <span>{t.home.btnCommute}</span>
@@ -610,26 +705,46 @@ export function HomePage({
                             : `Open ${savedCount} saved courses`
                         }
                         title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
-                        className="ios-glass-btn-clear inline-flex h-[42px] w-[42px] sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full text-[#2D1A0E] cursor-pointer"
+                        className="ios-glass-btn-clear inline-flex h-[42px] w-[42px] sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full text-[#382314] cursor-pointer"
                       >
                         <Bookmark
-                          className="h-[18px] w-[18px] text-[#3B2110] fill-[#3B2110]/15"
+                          className="h-[18px] w-[18px] text-[#382314] fill-[#382314]/15"
                           aria-hidden="true"
                         />
                       </button>
                     )}
                   </div>
                 </div>
-              </motion.div>
+
+                {/* Subtle Interactive Scroll-for-More Cue (sits cleanly in breathing gap above Exits) */}
+                <div className="mt-4 flex justify-center sm:mt-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document
+                        .getElementById('home-exits-overview')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="ios26-btn-light group inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-[#382314] cursor-pointer"
+                  >
+                    <span>{fil ? 'Mag-scroll para sa iba' : 'Scroll for more'}</span>
+                    <ChevronDown
+                      className="scroll-cue h-3.5 w-3.5 text-[#9A6B00]"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </div>
             </div>
           </HeroInfographic>
-        </motion.div>
+        </div>
       </section>
 
       {/* REDESIGNED HOMEPAGE BELOW HERO: Refined Minimal-Editorial Layout Combining Warm Brown Reference Cards + Liquid Glass Cards */}
       <section
+        id="home-exits-overview"
         aria-labelledby="home-showcase-heading"
-        className="relative z-10 pt-2 pb-12 sm:pt-4 sm:pb-16"
+        className="relative z-10 scroll-mt-16 pt-2 pb-12 sm:pt-4 sm:pb-16"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-10">
           {/* 1. Editorial Header + Asymmetric 4 Post-SHS Exits Showcase */}
@@ -658,13 +773,7 @@ export function HomePage({
             </div>
 
             {/* Featured Warm School-Brown Reference Card (Exit 01 · Higher Education) — Exact Visual Language from Reference Screenshot */}
-            <motion.article
-              variants={REVEAL_VARIANTS}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.08 }}
-              className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9]"
-            >
+            <article className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9]">
               {/* Warm sunlit bronze aura */}
               <div
                 aria-hidden="true"
@@ -735,7 +844,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={() => onNavigate({ view: 'universities' })}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                      className="ios26-btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#231710] cursor-pointer"
                     >
                       <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>
@@ -749,7 +858,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={onStartExplore}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#FFFDF9]/35 bg-[#FFFDF9] px-4.5 py-2.5 text-xs sm:text-sm font-bold text-[#3B2312] transition-colors hover:bg-[#FFF6D6] cursor-pointer"
+                      className="ios26-btn-light inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#231710] cursor-pointer"
                     >
                       <Layers className="h-4 w-4 text-[#9A6B00] shrink-0" aria-hidden="true" />
                       <span>
@@ -804,7 +913,7 @@ export function HomePage({
                   </div>
                 </dl>
               </div>
-            </motion.article>
+            </article>
 
             {/* Exits 02, 03, 04: Liquid-Glass Architectural Cards Grid (.ios-card specular rim + top light-yellow sheen) */}
             <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -845,15 +954,11 @@ export function HomePage({
                   Icon: MoraTriquetraIcon,
                   route: { view: 'work-business', exitType: 'entrepreneurship' } as AppRoute,
                 },
-              ].map((card, idx) => {
+              ].map((card) => {
                 const Motif = card.Icon;
                 return (
-                  <motion.article
+                  <article
                     key={card.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.08 }}
-                    transition={{ ...SPRING.smooth, delay: idx * 0.05 }}
                     className="ios-card flex flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-6"
                   >
                     <div>
@@ -883,12 +988,12 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={() => onNavigate(card.route)}
-                      className="mt-5 inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl border border-[#D99B00] bg-[#FFF6D6] px-4 py-2.5 text-xs font-bold text-[#3B2312] transition-colors hover:bg-[#F4B400] cursor-pointer"
+                      className="ios26-btn-stone mt-5 inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#331F12] cursor-pointer"
                     >
                       <span>{card.cta}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-[#4A2E1A]" aria-hidden="true" />
                     </button>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
@@ -917,7 +1022,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={onStartExplore}
-                    className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                    className="ios26-btn-gold inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#231710] cursor-pointer"
                   >
                     <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{fil ? 'Buksan ang Mga Track' : 'Explore 2 Tracks & 15 Clusters'}</span>
@@ -946,7 +1051,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={onOpenPreviousPathways}
-                    className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#FFF6D6] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                    className="ios26-btn-stone inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#331F12] cursor-pointer"
                   >
                     <Layers className="h-4 w-4 text-[#9A6B00] shrink-0" aria-hidden="true" />
                     <span>{fil ? 'Tingnan ang 10 Strands' : 'Browse All 10 Classic Strands'}</span>
@@ -1018,13 +1123,7 @@ export function HomePage({
           </div>
 
           {/* 3. Closing Warm School-Brown Reference Banner */}
-          <motion.div
-            variants={REVEAL_VARIANTS}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.06 }}
-            className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10"
-          >
+          <div className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10">
             <svg
               aria-hidden="true"
               viewBox="0 0 600 180"
@@ -1060,7 +1159,7 @@ export function HomePage({
                   whileTap={{ scale: 0.96 }}
                   transition={IOS_SPRING}
                   onClick={onStartExplore}
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-7 py-3 text-sm sm:text-base font-bold text-[#3B2312] shadow-[0_3px_0_#D99B00] hover:bg-[#FFC41C] cursor-pointer"
+                  className="ios26-btn-gold inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm sm:text-base font-bold text-[#231710] cursor-pointer"
                 >
                   <span>{t.home.closingCta}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1069,17 +1168,18 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={onOpenQrPoster}
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-[#FFFDF9]/35 bg-[#FFFDF9]/95 px-5 py-3 text-sm font-bold text-[#3B2312] transition-colors hover:bg-[#FFF6D6] cursor-pointer"
+                  className="ios26-btn-light inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#231710] cursor-pointer"
                 >
                   <QrCode className="h-4 w-4 text-[#5C3A21]" aria-hidden="true" />
                   <span>{fil ? 'School QR Poster' : 'Print School QR Poster'}</span>
                 </button>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* 4. Community Feedback, Verified Google Reviews & Moderator Queue */}
           <section
+            ref={feedbackSectionRef}
             id="student-feedback"
             aria-labelledby="home-feedback-heading"
             className="ios-glass-soft rounded-[28px] p-6 shadow-[0_16px_38px_-18px_rgba(59,35,18,0.14)] sm:p-9"
@@ -1117,7 +1217,7 @@ export function HomePage({
                     type="button"
                     onClick={() => void handleGoogleSignIn()}
                     disabled={authBusy}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-[#FFFBEB] disabled:opacity-60 cursor-pointer"
+                    className="ios26-btn-light inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#5C3A21] disabled:opacity-60 cursor-pointer"
                   >
                     <Shield className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                     <span>Moderator Sign-In</span>
@@ -1283,7 +1383,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={() => setShowAllReviews((prev) => !prev)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFF6D6] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                      className="ios26-btn-stone inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#3E2716] cursor-pointer"
                     >
                       {showAllReviews
                         ? fil
@@ -1305,7 +1405,7 @@ export function HomePage({
                     <SaikiKCoffeeJellyIcon className="h-5.5 w-5.5" />
                   </span>
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/60 text-[#3B2312]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/70 text-[#231710]">
                       <Heart className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -1319,7 +1419,7 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={handleSharePortal}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] cursor-pointer"
+                          className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                         >
                           {linkCopied ? (
                             <>
@@ -1336,15 +1436,15 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={onOpenQrPoster}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#F4B400]/65 bg-[#4A2E1A] px-4 py-2 text-xs font-bold text-[#FDE68A] shadow-[0_2px_0_#2A190D] transition-colors hover:bg-[#3B2312] cursor-pointer"
+                          className="ios26-btn-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#FFFDF9] cursor-pointer"
                         >
-                          <QrCode className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                          <QrCode className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
                           <span>Print School QR Poster</span>
                         </button>
                         <button
                           type="button"
                           onClick={onOpenAbout}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFF6D6] cursor-pointer"
+                          className="ios26-btn-light inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#3E2716] cursor-pointer"
                         >
                           <span>Credits &amp; Team</span>
                         </button>
@@ -1388,7 +1488,7 @@ export function HomePage({
                         type="button"
                         onClick={() => void handleGoogleSignOut()}
                         disabled={authBusy}
-                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
+                        className="ios26-btn-light inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
                       >
                         <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Sign out</span>
@@ -1403,7 +1503,7 @@ export function HomePage({
                         type="button"
                         onClick={() => void handleGoogleSignIn()}
                         disabled={authBusy}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#3B2312] hover:bg-[#FFC41C] disabled:opacity-60 cursor-pointer"
+                        className="ios26-btn-gold inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] disabled:opacity-60 cursor-pointer"
                       >
                         <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -1527,7 +1627,7 @@ export function HomePage({
                   <button
                     type="submit"
                     disabled={isSubmittingFeedback || !authUser}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
+                    className="ios26-btn-gold inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-[#231710] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -1547,7 +1647,7 @@ export function HomePage({
                       sectionOrRole: sectionInput,
                       comment: commentInput,
                     })}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFF6D6] px-4 py-2.5 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C]"
+                    className="ios26-btn-stone inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-[#3E2716] cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                     <span>Email the Team</span>

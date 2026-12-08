@@ -10,6 +10,7 @@ import {
   subscribeTapSoundPref,
 } from '../utils/tapSound';
 import { SPRING } from '../utils/motion';
+import { preloadRouteView } from '../utils/routePreload';
 
 interface HeaderProps {
   currentRoute: AppRoute;
@@ -102,6 +103,7 @@ export function Header({
             <img
               src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
               alt="Mother Margherita De Brincat Catholic School, Inc. seal"
+              decoding="sync"
               className="h-full w-full rounded-full object-cover"
             />
           </a>
@@ -117,7 +119,10 @@ export function Header({
         {/* Inline Top Search Bar inside Solid Brown Header (both Mobile & Desktop) */}
         <button
           type="button"
+          onPointerEnter={() => preloadRouteView('search-modal')}
+          onFocus={() => preloadRouteView('search-modal')}
           onClick={onOpenQuickSearch}
+          title={`${t.nav.searchPlaceholder} (/ or Ctrl+K)`}
           aria-label={t.nav.searchPlaceholder}
           className="flex min-h-[40px] bg-[#FEFDF8] hover:bg-white flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
         >
@@ -142,6 +147,8 @@ export function Header({
               <a
                 key={item.key}
                 href={buildRouteHash(item.route)}
+                onPointerEnter={() => preloadRouteView(item.route.view)}
+                onFocus={() => preloadRouteView(item.route.view)}
                 onClick={(e) => handleLinkClick(e, item.route)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
@@ -212,6 +219,8 @@ export function Header({
 
           <motion.button
             type="button"
+            onPointerEnter={() => preloadRouteView('tracks')}
+            onFocus={() => preloadRouteView('tracks')}
             onClick={onStartExplore}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}

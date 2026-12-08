@@ -337,7 +337,7 @@ export function AboutProjectPage({
                 href="https://www.facebook.com/share/1EWYbU6Aw7/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#4A2E1A] px-4 py-2.5 text-xs font-bold text-[#FFFDF9] shadow-[0_2px_0_#321E10] transition-colors hover:bg-[#3E2616]"
+                className="ios26-btn-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#FFFDF9] cursor-pointer"
               >
                 <span>Visit MMDBCSI Official Facebook Page</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
@@ -345,7 +345,7 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={onOpenQrPoster}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
+                className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
               >
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Print School QR Poster</span>
@@ -353,7 +353,7 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00]/70 bg-[#FFFBEB] px-4 py-2.5 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
+                className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#4A2E1A] cursor-pointer"
               >
                 <HelpCircle className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                 <span>Open Tutorial</span>
@@ -443,7 +443,7 @@ export function AboutProjectPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={link.description}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFFBEB]"
+                className="ios26-btn-stone inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
@@ -545,7 +545,7 @@ export function AboutProjectPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={onOpenTutorial}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] border border-[#D99B00] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+              className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
               <span>Open Interactive Tutorial</span>
@@ -572,7 +572,7 @@ export function AboutProjectPage({
             <a
               href="/downloads/shs-exit-website-source.zip"
               download="shs-exit-website-source.zip"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#4A2E1A] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#321E10] transition-colors hover:bg-[#3E2616]"
+              className="ios26-btn-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
               <Download className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
               <span>Download Website Files (.zip)</span>
@@ -585,7 +585,7 @@ export function AboutProjectPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={handleDownloadSource}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] disabled:opacity-60"
+              className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -599,7 +599,7 @@ export function AboutProjectPage({
               <a
                 href={zipResult.downloadUrl}
                 download={zipResult.filename}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#FFFBEB] px-3.5 py-2 text-xs font-bold text-[#231710] hover:bg-[#F4B400]"
+                className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] cursor-pointer"
               >
                 <Check className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span className="tabular-nums">
@@ -698,7 +698,7 @@ export function AboutProjectPage({
             </div>
             <a
               href={`mailto:${DEVELOPER_CREDITS.email}`}
-              className="inline-flex min-h-[42px] shrink-0 self-start sm:self-center items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
+              className="ios26-btn-gold inline-flex min-h-[42px] shrink-0 self-start sm:self-center items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] cursor-pointer"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{DEVELOPER_CREDITS.email}</span>
@@ -724,7 +724,7 @@ export function AboutProjectPage({
             ].map((MotifIcon, i) => (
               <span
                 key={i}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/30 bg-[#FFFDF9]/90 p-1 opacity-85 transition-all duration-200 hover:scale-125 hover:opacity-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/30 bg-[#FFFDF9]/90 p-1 opacity-85 transition-[transform,opacity] duration-200 hover:scale-125 hover:opacity-100"
               >
                 <MotifIcon className="h-5.5 w-5.5" />
               </span>
@@ -750,7 +750,7 @@ export function AboutProjectPage({
                   <button
                     type="button"
                     onClick={onOpenQrPoster}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
+                    className="ios26-btn-gold inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                   >
                     <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print School QR Poster</span>
@@ -758,7 +758,7 @@ export function AboutProjectPage({
                   <button
                     type="button"
                     onClick={handleCopyPortalLink}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFDF9] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C]"
+                    className="ios26-btn-light inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
                   >
                     {linkCopied ? (
                       <>
@@ -774,7 +774,7 @@ export function AboutProjectPage({
                   </button>
                   <a
                     href={buildDeveloperMailto({ subject: 'Support & Feedback for SHS Exit' })}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
+                    className="ios26-btn-light inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                     <span>Email the Team</span>
@@ -816,7 +816,7 @@ export function AboutProjectPage({
                     type="button"
                     onClick={() => void handleGoogleSignOut()}
                     disabled={authBusy}
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-1.5 text-[11px] font-bold text-[#4A2E1A] hover:border-[#D99B00]"
+                    className="ios26-btn-stone inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-[#4A2E1A] cursor-pointer"
                   >
                     <LogOut className="h-3 w-3" aria-hidden="true" />
                     <span>Sign out</span>
@@ -831,7 +831,7 @@ export function AboutProjectPage({
                     type="button"
                     onClick={() => void handleGoogleSignIn()}
                     disabled={authBusy}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D99B00] bg-[#F4B400] px-3.5 py-1.5 text-[11px] font-bold text-[#231710] hover:bg-[#FFC41C] disabled:opacity-60"
+                    className="ios26-btn-gold inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-bold text-[#231710] cursor-pointer disabled:opacity-60"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -919,7 +919,7 @@ export function AboutProjectPage({
               <button
                 type="submit"
                 disabled={isSubmitting || !authUser}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] disabled:cursor-not-allowed disabled:opacity-55"
+                className="ios26-btn-gold inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#231710] cursor-pointer disabled:cursor-not-allowed disabled:opacity-55"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -933,7 +933,7 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'home' })}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00]/70 bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
+                className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
               >
                 <span>View on Homepage</span>
               </button>

@@ -8,6 +8,7 @@ export function EditorialWarmBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden"
       style={{
+        contain: 'strict',
         backgroundColor: '#F6EEE0',
         backgroundImage: [
           'radial-gradient(980px 580px at 14% 6%, rgba(244, 180, 0, 0.16), transparent 64%)',
@@ -18,12 +19,12 @@ export function EditorialWarmBackdrop() {
         ].join(', '),
       }}
     >
-      {/* Layer 1: Warm fine-paper tactile grain */}
+      {/* Layer 1: Warm fine-paper edge vignette */}
       <div
-        className="absolute inset-0 opacity-[0.045]"
+        className="absolute inset-0 opacity-[0.3]"
         style={{
           backgroundImage:
-            'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27 viewBox=%270 0 180 180%27%3E%3Cfilter id=%27grain%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.78%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23grain)%27 opacity=%270.95%27/%3E%3C/svg%3E")',
+            'radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(138, 83, 0, 0.12) 100%)',
         }}
       />
 

@@ -132,6 +132,103 @@ export function getProgramsByCluster(clusterId: ClusterId): CollegeProgram[] {
     .filter((p): p is CollegeProgram => Boolean(p));
 }
 
+const CLUSTER_SHORT_NAMES: Record<ClusterId, { en: string; fil: string }> = {
+  'arts-social-sciences-humanities': {
+    en: 'Arts & Humanities',
+    fil: 'Sining at Humanidades',
+  },
+  'business-entrepreneurship': {
+    en: 'Business & Entrep',
+    fil: 'Negosyo',
+  },
+  stem: { en: 'STEM', fil: 'STEM' },
+  'sports-health-wellness': {
+    en: 'Sports & Wellness',
+    fil: 'Palakasan at Kalusugan',
+  },
+  'field-experience': {
+    en: 'Field Experience',
+    fil: 'Field Experience',
+  },
+  'aesthetic-wellness-human-care': {
+    en: 'Wellness & Care',
+    fil: 'Wellness at Care',
+  },
+  'agri-fishery-business-food-innovation': {
+    en: 'Agri & Food',
+    fil: 'Agri at Pagkain',
+  },
+  'artisanry-creative-enterprise': {
+    en: 'Artisanry & Craft',
+    fil: 'Artisanry',
+  },
+  'automotive-small-engine-technologies': {
+    en: 'Automotive Tech',
+    fil: 'Automotive',
+  },
+  'construction-building-technologies': {
+    en: 'Construction Tech',
+    fil: 'Konstruksyon',
+  },
+  'creative-arts-design-technologies': {
+    en: 'Creative & Design',
+    fil: 'Malikhaing Disenyo',
+  },
+  'hospitality-tourism': {
+    en: 'Hospitality & Tourism',
+    fil: 'Ospitalidad at Turismo',
+  },
+  'ict-support-computer-programming-technologies': {
+    en: 'ICT & Programming',
+    fil: 'ICT at Programming',
+  },
+  'industrial-technologies': {
+    en: 'Industrial Tech',
+    fil: 'Industriya',
+  },
+  maritime: {
+    en: 'Maritime',
+    fil: 'Maritime',
+  },
+};
+
+const CATEGORY_SHORT_LABELS: Record<string, string> = {
+  'Accountancy and Finance': 'Accountancy',
+  'Allied Health and Medical Sciences': 'Allied Health',
+  'Behavioral and Social Sciences': 'Social Sciences',
+  'Business, Trade, and Management': 'Business & Mgmt',
+  'Communication and Social Sciences': 'Comm & Society',
+  'Communication, Arts, and Humanities': 'Comm & Arts',
+  'Computing and Interactive Technology': 'Computing & IT',
+  'Computing, Data, and Interactive Media': 'Computing & Data',
+  'Education and Criminology': 'Education & Crim',
+  'Engineering, Maritime, and Architecture': 'Engineering & Arch',
+  'Home Economics and Livelihood Education': 'Home Economics',
+  'Hospitality and Tourism': 'Hospitality',
+  'Hospitality, Culinary, and Tourism': 'Hospitality & Culinary',
+  'Mathematics, Statistics, and Education': 'Math & Education',
+  'Physical Education, Sports, and Rehabilitation': 'PE & Rehab',
+  'Political, Legal, and Public Service': 'Political & Legal',
+  'Science and Natural Sciences': 'Natural Sciences',
+  'Sports, Health, and Physical Education': 'Sports & Health',
+};
+
+export function getClusterShortName(
+  clusterId: ClusterId,
+  lang: 'en' | 'fil' = 'en',
+): string {
+  const entry = CLUSTER_SHORT_NAMES[clusterId];
+  if (entry) {
+    return entry[lang];
+  }
+  const cluster = getClusterById(clusterId);
+  return (lang === 'fil' ? cluster?.nameFil : cluster?.name) ?? clusterId;
+}
+
+export function getCategoryShortLabel(category: string): string {
+  return CATEGORY_SHORT_LABELS[category] ?? category;
+}
+
 export function getCategoriesByCluster(clusterId: ClusterId): string[] {
   const categories: string[] = [];
   const seen = new Set<string>();

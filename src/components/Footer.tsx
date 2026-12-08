@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { buildRouteHash } from '../utils/directory';
 import { DEVELOPER_CREDITS } from '../utils/feedback';
+import { preloadRouteView } from '../utils/routePreload';
 import {
   AnemoElementIcon,
   CryoElementIcon,
@@ -68,48 +69,27 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           aria-label="Footer navigation"
           className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-[#433227]"
         >
-          <a
-            href={buildRouteHash({ view: 'home' })}
-            onClick={(e) => handleLinkClick(e, { view: 'home' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.nav.home}
-          </a>
-          <a
-            href={buildRouteHash({ view: 'tracks' })}
-            onClick={(e) => handleLinkClick(e, { view: 'tracks' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.nav.tracks}
-          </a>
-          <a
-            href={buildRouteHash({ view: 'universities' })}
-            onClick={(e) => handleLinkClick(e, { view: 'universities' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.nav.schools}
-          </a>
-          <a
-            href={buildRouteHash({ view: 'tesda' })}
-            onClick={(e) => handleLinkClick(e, { view: 'tesda' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.nav.tesda}
-          </a>
-          <a
-            href={buildRouteHash({ view: 'work-business' })}
-            onClick={(e) => handleLinkClick(e, { view: 'work-business' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.nav.work}
-          </a>
-          <a
-            href={buildRouteHash({ view: 'about' })}
-            onClick={(e) => handleLinkClick(e, { view: 'about' })}
-            className="hover:text-[#9A6B00] hover:underline"
-          >
-            {t.footer.aboutLink}
-          </a>
+          {(
+            [
+              { label: t.nav.home, route: { view: 'home' } as AppRoute },
+              { label: t.nav.tracks, route: { view: 'tracks' } as AppRoute },
+              { label: t.nav.schools, route: { view: 'universities' } as AppRoute },
+              { label: t.nav.tesda, route: { view: 'tesda' } as AppRoute },
+              { label: t.nav.work, route: { view: 'work-business' } as AppRoute },
+              { label: t.footer.aboutLink, route: { view: 'about' } as AppRoute },
+            ]
+          ).map((item) => (
+            <a
+              key={item.route.view}
+              href={buildRouteHash(item.route)}
+              onPointerEnter={() => preloadRouteView(item.route.view)}
+              onFocus={() => preloadRouteView(item.route.view)}
+              onClick={(e) => handleLinkClick(e, item.route)}
+              className="hover:text-[#9A6B00] hover:underline"
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <p className="mt-5 text-[11px] text-[#756153]">
@@ -124,7 +104,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           <span className="hidden h-px w-8 bg-[#5C3A21]/14 sm:block md:w-12" />
           <span
             aria-hidden="true"
-            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-all duration-200 hover:scale-125 hover:rotate-12 hover:opacity-100"
+            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-[transform,opacity] duration-200 hover:scale-125 hover:rotate-12 hover:opacity-100"
           >
             <SteelBallIcon className="h-5 w-5" />
           </span>
@@ -140,7 +120,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
                   onClick={() => toggleElement(id)}
                   onMouseEnter={() => setHoveredId(id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 sm:h-10 sm:w-10 ${
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-[transform,opacity] duration-200 sm:h-10 sm:w-10 ${
                     isLit
                       ? `scale-115 opacity-100 ${glow}`
                       : active
@@ -155,7 +135,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           </div>
           <span
             aria-hidden="true"
-            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-all duration-200 hover:scale-125 hover:-rotate-6 hover:opacity-100"
+            className="hidden sm:inline-flex items-center justify-center opacity-35 transition-[transform,opacity] duration-200 hover:scale-125 hover:-rotate-6 hover:opacity-100"
           >
             <SaikiKGlassesIcon className="h-5 w-5" />
           </span>

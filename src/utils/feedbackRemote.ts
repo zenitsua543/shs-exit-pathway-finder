@@ -19,11 +19,11 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
-import { type FeedbackEntry } from './feedback';
+import { BOOTSTRAP_ADMIN_EMAIL, type FeedbackEntry } from './feedback';
 import { moderateFeedbackSubmission } from './feedbackModeration';
 
 const FEEDBACK_COLLECTION = 'feedback';
-export const BOOTSTRAP_ADMIN_EMAIL = 'zenitsua543@gmail.com';
+export { BOOTSTRAP_ADMIN_EMAIL };
 export const FEEDBACK_SCHEMA_VERSION = 2;
 
 export interface AdminFeedbackRecord extends FeedbackEntry {

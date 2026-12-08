@@ -47,7 +47,7 @@ export function StellarBackdrop() {
           <img
             src={skyBackdropPng}
             alt=""
-            decoding="async"
+            decoding="sync"
             draggable={false}
             className="h-full w-full select-none object-cover object-top"
           />

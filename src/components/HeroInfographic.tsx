@@ -353,6 +353,7 @@ export function HeroInfographic({
   // Cached per-dot visual activation factor & dirty-check flags for zero wasted DOM writes
   const dotActivationRef = useRef<Float32Array>(new Float32Array(40));
   const starLabelActiveRef = useRef<boolean[]>([true, false, false, false, false, false]);
+  const starLabelYRef = useRef<number[]>([-22, -15.5, -15.5, -15.5, -15.5, -15.5]);
 
   // Interactive gesture & wheel-spin physics inside refs
   const animStateRef = useRef({
@@ -365,6 +366,9 @@ export function HeroInfographic({
     dragPointerId: -1,
     dragStartX: 0,
     dragStartY: 0,
+    dragHubX: 0,
+    dragHubY: 0,
+    hasDragHub: false,
     lastPointerAngleDeg: 0,
     lastPointerTime: 0,
     dragMoved: false,
@@ -619,33 +623,22 @@ export function HeroInfographic({
 
         const lbl = starLabelRefs.current[i];
         if (lbl) {
-          const isBottomLowest = sy > CY + 64;
-          const isUpper = sy <= CY + 14;
-          // Bottom-most stars stay cleanly tucked above or compactly below; side stars tuck inward away from sky nodes
-          const offsetY = isBottomLowest
-            ? -(16 + h * 7)
-            : isUpper
-              ? -(15 + h * 8)
-              : 21 + h * 6;
-          const nearSide = Math.abs(sy - CY) < 42;
-          const nudgeX = nearSide
-            ? sx > CX
-              ? -12
-              : 12
-            : sx < 44
-              ? 14
-              : sx > 296
-                ? -14
-                : 0;
-          lbl.setAttribute('x', nudgeX.toFixed(1));
-          lbl.setAttribute('y', offsetY.toFixed(1));
+          // Smooth sub-pixel transform on top of each star (zero snapping or glyph-weight pop)
+          const targetLabelY = -(15.5 + h * 6.5);
+          if (Math.abs(targetLabelY - starLabelYRef.current[i]) > 0.015) {
+            starLabelYRef.current[i] = targetLabelY;
+            const labelScale = 0.96 + h * 0.08;
+            lbl.setAttribute(
+              'transform',
+              `translate(0 ${targetLabelY.toFixed(2)}) scale(${labelScale.toFixed(3)})`,
+            );
+            lbl.setAttribute('opacity', (0.86 + h * 0.14).toFixed(3));
+          }
           const isHighlighted = h > 0.45;
           if (starLabelActiveRef.current[i] !== isHighlighted) {
             starLabelActiveRef.current[i] = isHighlighted;
             lbl.setAttribute('fill', isHighlighted ? '#FFE27A' : '#F8EAD0');
-            lbl.setAttribute('font-weight', isHighlighted ? '600' : '500');
           }
-          lbl.setAttribute('opacity', (0.86 + h * 0.14).toFixed(3));
         }
 
         const spoke = spokeRefs.current[i];
@@ -898,6 +891,9 @@ export function HeroInfographic({
     state.dragPointerId = e.pointerId;
     state.dragStartX = e.clientX;
     state.dragStartY = e.clientY;
+    state.dragHubX = hub?.x ?? 0;
+    state.dragHubY = hub?.y ?? 0;
+    state.hasDragHub = Boolean(hub);
     state.dragMoved = false;
     state.angularVelocity = 0;
     state.lastPointerTime = performance.now();
@@ -917,13 +913,15 @@ export function HeroInfographic({
       state.dragMoved = true;
     }
 
-    const hub = getHubClientCoords(svgRef.current);
-    if (!hub) return;
+    if (!state.hasDragHub) return;
 
-    const radiusFromHub = Math.hypot(clientX - hub.x, clientY - hub.y);
+    const radiusFromHub = Math.hypot(clientX - state.dragHubX, clientY - state.dragHubY);
     if (radiusFromHub < 8) return;
 
-    const currentAngle = getPointerAngleDeg(clientX - hub.x, clientY - hub.y);
+    const currentAngle = getPointerAngleDeg(
+      clientX - state.dragHubX,
+      clientY - state.dragHubY,
+    );
     const deltaAngle = wrapAngleDelta(state.lastPointerAngleDeg, currentAngle);
     const now = performance.now();
 
@@ -1044,9 +1042,10 @@ export function HeroInfographic({
             src="/assets/fandom/zoltraak-outer.png"
             alt=""
             decoding="async"
+            fetchPriority="high"
             draggable={false}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none object-contain opacity-[0.19] ${
+            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none object-contain opacity-[0.19] transform-gpu will-change-transform ${
               reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
             }`}
           />
@@ -1056,7 +1055,7 @@ export function HeroInfographic({
             <img
               src={heroDepthPng}
               alt=""
-              decoding="async"
+              decoding="sync"
               draggable={false}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
@@ -1691,13 +1690,19 @@ export function HeroInfographic({
                       starLabelRefs.current[idx] = el;
                     }}
                     x="0"
-                    y="-16"
+                    y="0"
+                    transform={
+                      idx === 0
+                        ? 'translate(0 -22) scale(1.04)'
+                        : 'translate(0 -15.5) scale(0.96)'
+                    }
                     textAnchor="middle"
-                    fill="#F8EAD0"
+                    fill={idx === 0 ? '#FFE27A' : '#F8EAD0'}
                     fontSize="11.5"
                     fontFamily="var(--font-display)"
-                    fontWeight="500"
+                    fontWeight="600"
                     letterSpacing="0.06em"
+                    opacity={idx === 0 ? '1' : '0.86'}
                     pointerEvents="all"
                     style={{
                       textShadow: '0 1px 4px rgba(14, 8, 4, 0.96), 0 0 2px rgba(14, 8, 4, 0.92)',

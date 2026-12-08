@@ -17,6 +17,8 @@ export interface TeamCreditMember {
   detail: string;
 }
 
+export const BOOTSTRAP_ADMIN_EMAIL = 'zenitsua543@gmail.com';
+
 export const DEVELOPER_CREDITS = {
   mainDeveloper: 'King Castilla',
   fullDeveloperName: 'King Emmanuel B. Castilla',

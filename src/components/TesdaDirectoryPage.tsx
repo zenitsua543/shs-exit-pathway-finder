@@ -135,7 +135,7 @@ export function TesdaDirectoryPage({
             <button
               type="button"
               onClick={() => onOpenCommute('ptc-orion')}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#A87400] hover:bg-[#FFC41C] cursor-pointer"
+              className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#3B2312] cursor-pointer"
             >
               <Bus className="h-4 w-4" aria-hidden="true" />
               <span>Commute to TESDA Centers</span>
@@ -145,7 +145,7 @@ export function TesdaDirectoryPage({
               href="https://e-tesda.gov.ph/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#FDE68A]/25 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#C9B396] hover:border-[#D99B00] hover:bg-[#FFFBEB]"
+              className="ios26-btn-light inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710]"
             >
               <Laptop className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
               <span>e-TESDA Free Online Courses</span>
@@ -160,17 +160,17 @@ export function TesdaDirectoryPage({
         <div
           role="tablist"
           aria-label="TESDA directory sections"
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-glass-soft p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'courses'}
             onClick={() => setActiveTab('courses')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'courses'
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             TESDA Courses ({TESDA_PROGRAMS.length})
@@ -181,10 +181,10 @@ export function TesdaDirectoryPage({
             role="tab"
             aria-selected={activeTab === 'centers'}
             onClick={() => setActiveTab('centers')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'centers'
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             Bataan &amp; Pampanga Centers ({TESDA_CENTERS.length})
@@ -195,10 +195,10 @@ export function TesdaDirectoryPage({
             role="tab"
             aria-selected={activeTab === 'guide'}
             onClick={() => setActiveTab('guide')}
-            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'guide'
-                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
-                : 'text-[#433227] hover:text-[#231710] border border-transparent'
+                ? 'ios26-btn-gold font-bold text-[#231710]'
+                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
             }`}
           >
             Scholarships &amp; Requirements
@@ -286,7 +286,7 @@ export function TesdaDirectoryPage({
                 whileTap={{ scale: 0.94 }}
                 transition={IOS_SPRING}
                 onClick={handleReset}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-3 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap transition-colors hover:bg-[#FAF7F2]"
+                className="ios26-btn-light inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Reset</span>
@@ -325,7 +325,7 @@ export function TesdaDirectoryPage({
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+                className="ios26-btn-gold mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer"
               >
                 Show All TESDA Courses
               </button>
@@ -427,10 +427,10 @@ export function TesdaDirectoryPage({
                             type="button"
                             onClick={() => onToggleSaved(shortlistKey)}
                             aria-pressed={isSaved}
-                            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
                               isSaved
-                                ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
-                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FFFBEB]'
+                                ? 'ios26-btn-gold text-[#231710]'
+                                : 'ios26-btn-stone text-[#5C3A21]'
                             }`}
                           >
                             <Bookmark
@@ -447,7 +447,7 @@ export function TesdaDirectoryPage({
                             key={center.id}
                             type="button"
                             onClick={() => onOpenCommute(center.id)}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                            className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
                           >
                             <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>
@@ -483,7 +483,7 @@ export function TesdaDirectoryPage({
             <button
               type="button"
               onClick={() => setActiveTab('guide')}
-              className="relative z-10 inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C] cursor-pointer"
+              className="ios26-btn-gold relative z-10 inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
             >
               <Award className="h-4 w-4" aria-hidden="true" />
               <span>View Scholarships &amp; Requirements</span>
@@ -585,7 +585,7 @@ export function TesdaDirectoryPage({
                         href={center.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/14 bg-[#FAF7F2] px-3 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00] hover:bg-white hover:text-[#9A6B00]"
+                        className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21]"
                       >
                         <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{center.websiteLabel}</span>
@@ -595,7 +595,7 @@ export function TesdaDirectoryPage({
                     <button
                       type="button"
                       onClick={() => onOpenCommute(center.id)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                      className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
                     >
                       <Bus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Plan Commute &amp; Fare</span>
@@ -726,7 +726,7 @@ export function TesdaDirectoryPage({
                   href="https://www.tesda.gov.ph/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+                  className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#231710]"
                 >
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Official TESDA Portal</span>
@@ -736,7 +736,7 @@ export function TesdaDirectoryPage({
                   href="https://e-tesda.gov.ph/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/15 bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+                  className="ios26-btn-stone inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-[#231710]"
                 >
                   <Laptop className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                   <span>Start Free at e-tesda.gov.ph</span>
