@@ -100,21 +100,31 @@ export function ClusterDirectoryPage({
         onNavigate={onNavigate}
       />
 
-      {/* Centered Cluster Header */}
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
-          <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{track?.name ?? 'Strengthened SHS'} · Aligned Pathways</span>
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
-          {fil ? cluster.nameFil : cluster.name}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
-          {fil ? cluster.summaryFil : cluster.summary}{' '}
-          {fil
-            ? 'Ang mga kursong nakalista rito ay direktang pinili para sa cluster na ito.'
-            : 'Courses listed below are directly aligned with this elective cluster—not mixed from unrelated tracks.'}
-        </p>
+      {/* Dark Espresso Cluster Header */}
+      <div className="ios-glass-dark relative mt-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] p-6 sm:p-8 text-center text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 20%, rgba(253, 230, 138, 0.16) 0%, rgba(202, 138, 4, 0.08) 44%, transparent 74%)',
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <p className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#FDE68A]">
+            <Compass className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+            <span>{track?.name ?? 'Strengthened SHS'} · Aligned Pathways</span>
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#FFFDF9] sm:text-4xl">
+            {fil ? cluster.nameFil : cluster.name}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[#F5E6D3]/90">
+            {fil ? cluster.summaryFil : cluster.summary}{' '}
+            {fil
+              ? 'Ang mga kursong nakalista rito ay direktang pinili para sa cluster na ito.'
+              : 'Courses listed below are directly aligned with this elective cluster—not mixed from unrelated tracks.'}
+          </p>
+        </div>
       </div>
 
       {/* Switcher across clusters in the same track */}

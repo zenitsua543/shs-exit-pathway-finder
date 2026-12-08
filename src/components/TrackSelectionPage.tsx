@@ -58,7 +58,7 @@ export function TrackSelectionPage({
         variants={STAGGER_CONTAINER}
         initial="hidden"
         animate="visible"
-        className="ios-glass-dark relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2E1A] via-[#3E2616] to-[#321E10] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(59,35,18,0.4)]"
+        className="ios-glass-dark relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]"
       >
         {/* Warm sunlit bronze aura */}
         <div

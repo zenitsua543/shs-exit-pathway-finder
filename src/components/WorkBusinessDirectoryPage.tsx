@@ -146,50 +146,60 @@ export function WorkBusinessDirectoryPage({
         onNavigate={onNavigate}
       />
 
-      {/* Centered Hero Header */}
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
-          {fil
-            ? 'DepEd SHS Exits 3 & 4 · Bataan at Pampanga'
-            : 'DepEd SHS Exits 3 & 4 · Bataan & Pampanga'}
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
-          {fil
-            ? 'Direktoryo ng Trabaho at Negosyo'
-            : 'Employment & Entrepreneurship Hub'}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[#5C4738]">
-          {fil
-            ? 'Para sa mga Grade 12 na nais nang magtrabaho (FAB Mariveles, Clark, DOLE JobStart, PESO, DICT Digital Jobs) o magsimula ng negosyo gamit ang suporta ng DTI Negosyo Center, DA, at DOST.'
-            : 'For Grade 12 graduates entering immediate employment (AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO, DICT Digital Jobs) or starting a micro-enterprise via DTI Negosyo Centers, DA, and DOST grants.'}
-        </p>
+      {/* Dark Espresso Hero Masthead */}
+      <div className="ios-glass-dark relative mt-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] p-6 sm:p-8 text-center text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 20%, rgba(253, 230, 138, 0.16) 0%, rgba(202, 138, 4, 0.08) 44%, transparent 74%)',
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <p className="font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#FDE68A]">
+            {fil
+              ? 'DepEd SHS Exits 3 & 4 · Bataan at Pampanga'
+              : 'DepEd SHS Exits 3 & 4 · Bataan & Pampanga'}
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#FFFDF9] sm:text-4xl">
+            {fil
+              ? 'Direktoryo ng Trabaho at Negosyo'
+              : 'Employment & Entrepreneurship Hub'}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[#F5E6D3]/90">
+            {fil
+              ? 'Para sa mga Grade 12 na nais nang magtrabaho (FAB Mariveles, Clark, DOLE JobStart, PESO, DICT Digital Jobs) o magsimula ng negosyo gamit ang suporta ng DTI Negosyo Center, DA, at DOST.'
+              : 'For Grade 12 graduates entering immediate employment (AFAB Mariveles, Clark Freeport, DOLE JobStart, PESO, DICT Digital Jobs) or starting a micro-enterprise via DTI Negosyo Centers, DA, and DOST grants.'}
+          </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => onOpenCommute('work-afab-mariveles')}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#FFFBEB] px-5 py-2.5 text-xs font-bold text-[#4A2E1A] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
-          >
-            <Bus className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {fil
-                ? 'Biyahe Papuntang FAB / Clark / Capitol'
-                : 'Commute to FAB / Clark / Capitol'}
-            </span>
-          </button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onOpenCommute('work-afab-mariveles')}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#A87400] hover:bg-[#FFC41C] cursor-pointer"
+            >
+              <Bus className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {fil
+                  ? 'Biyahe Papuntang FAB / Clark / Capitol'
+                  : 'Commute to FAB / Clark / Capitol'}
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'tesda' })}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
-          >
-            <Layers className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
-            <span>
-              {fil
-                ? 'Tingnan din: TESDA Skills (Exit 2)'
-                : 'Pair with TESDA NC II (Exit 2)'}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'tesda' })}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#FDE68A]/25 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#C9B396] hover:border-[#D99B00] hover:bg-[#FFFBEB] cursor-pointer"
+            >
+              <Layers className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
+              <span>
+                {fil
+                  ? 'Tingnan din: TESDA Skills (Exit 2)'
+                  : 'Pair with TESDA NC II (Exit 2)'}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 

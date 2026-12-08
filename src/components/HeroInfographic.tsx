@@ -1029,7 +1029,7 @@ export function HeroInfographic({
       {/* =====================================================================
           HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Large Wheel Behind Lower Title)
          ===================================================================== */}
-      <figure className="relative z-10 m-0 flex w-full flex-col items-center justify-center overflow-visible">
+      <figure className="relative z-10 m-0 -mt-6 sm:-mt-9 lg:-mt-12 flex w-full flex-col items-center justify-center overflow-visible">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
         <div
@@ -1716,7 +1716,7 @@ export function HeroInfographic({
           OVERLAPPING HERO TEXT & CTA BUTTONS (Layered cleanly over lower wheel)
          ===================================================================== */}
       {children && (
-        <div className="pointer-events-none relative z-20 -mt-20 w-full sm:-mt-24 lg:-mt-28">
+        <div className="pointer-events-none relative z-20 -mt-16 w-full sm:-mt-20 lg:-mt-24">
           {children}
         </div>
       )}

@@ -67,12 +67,12 @@ export function getStellarSkyBackdropPng(): string | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Base vertical warm school-brown-to-parchment sky transition ending under hero buttons
+  // Base vertical dark espresso-to-parchment sky transition ending under hero buttons
   const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-  baseGrad.addColorStop(0, '#351E10');
-  baseGrad.addColorStop(0.32, '#4A2D18');
-  baseGrad.addColorStop(0.58, '#5C3A21');
-  baseGrad.addColorStop(0.78, 'rgba(116, 76, 44, 0.72)');
+  baseGrad.addColorStop(0, '#180E07');
+  baseGrad.addColorStop(0.32, '#29170C');
+  baseGrad.addColorStop(0.58, '#412614');
+  baseGrad.addColorStop(0.78, 'rgba(104, 65, 36, 0.72)');
   baseGrad.addColorStop(0.92, 'rgba(182, 144, 102, 0.25)');
   baseGrad.addColorStop(1, 'rgba(246, 238, 224, 0)');
   ctx.fillStyle = baseGrad;
@@ -83,17 +83,17 @@ export function getStellarSkyBackdropPng(): string | null {
     [0, 'rgba(244, 180, 0, 0.17)'],
     [0.42, 'rgba(217, 155, 0, 0.09)'],
     [0.75, 'rgba(92, 58, 33, 0.03)'],
-    [1, 'rgba(53, 30, 16, 0)'],
+    [1, 'rgba(24, 14, 7, 0)'],
   ]);
   drawRadialGlow(ctx, 210, 130, 300, [
     [0, 'rgba(253, 230, 138, 0.11)'],
     [0.52, 'rgba(217, 155, 0, 0.04)'],
-    [1, 'rgba(53, 30, 16, 0)'],
+    [1, 'rgba(24, 14, 7, 0)'],
   ]);
   drawRadialGlow(ctx, 1230, 160, 310, [
     [0, 'rgba(244, 180, 0, 0.11)'],
     [0.48, 'rgba(217, 155, 0, 0.045)'],
-    [1, 'rgba(53, 30, 16, 0)'],
+    [1, 'rgba(24, 14, 7, 0)'],
   ]);
 
   // Subtle large architectural astronomical latitude rings & tilted ecliptic arcs

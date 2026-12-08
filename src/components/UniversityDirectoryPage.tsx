@@ -323,8 +323,16 @@ export function UniversityDirectoryPage({
         onNavigate={onNavigate}
       />
 
-      {/* Minimalist School Directory Masthead (Warm Ivory, Light School Yellow & Warm Brown) */}
-      <div className="ios-card relative overflow-hidden rounded-3xl p-5 sm:p-7 text-[#3B2312]">
+      {/* Dark Espresso School Directory Masthead */}
+      <div className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] p-5 sm:p-7 text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 86% 24%, rgba(253, 230, 138, 0.16) 0%, rgba(202, 138, 4, 0.08) 42%, transparent 74%)',
+          }}
+        />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#FDE68A]"
@@ -332,40 +340,40 @@ export function UniversityDirectoryPage({
 
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A6B00]">
-              <Building2 className="h-3.5 w-3.5 text-[#D99B00]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#FDE68A]">
+              <Building2 className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
               <span>University &amp; College Directory · Region III</span>
             </p>
-            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#3B2312] sm:text-4xl">
+            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#FFFDF9] sm:text-4xl">
               Bataan &amp; Pampanga School Directory
             </h1>
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#5C4738]">
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#F5E6D3]/90">
               Compare verified tuition estimates, free-tuition public campuses, admissions contacts, campus branches, and commute fares from Abucay.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:min-w-[310px]">
-            <div className="rounded-2xl border border-[#EDE3D4] bg-[#FAF4E8] px-3 py-2.5 text-center">
-              <p className="font-display text-lg sm:text-xl font-extrabold text-[#4A2E1A] tabular-nums">
+            <div className="rounded-2xl border border-[#FDE68A]/20 bg-[#1F1209]/55 px-3 py-2.5 text-center">
+              <p className="font-display text-lg sm:text-xl font-extrabold text-[#FFFDF9] tabular-nums">
                 {allActiveInstitutions.length}
               </p>
-              <p className="text-[10px] sm:text-[11px] font-semibold text-[#6B5342]">
+              <p className="text-[10px] sm:text-[11px] font-semibold text-[#F5E6D3]/80">
                 Schools
               </p>
             </div>
-            <div className="rounded-2xl border border-[#EDE3D4] bg-[#FAF4E8] px-3 py-2.5 text-center">
-              <p className="font-display text-lg sm:text-xl font-extrabold text-[#166534] tabular-nums">
+            <div className="rounded-2xl border border-[#FDE68A]/20 bg-[#1F1209]/55 px-3 py-2.5 text-center">
+              <p className="font-display text-lg sm:text-xl font-extrabold text-[#86EFAC] tabular-nums">
                 {freeTuitionCount}
               </p>
-              <p className="text-[10px] sm:text-[11px] font-semibold text-[#6B5342]">
+              <p className="text-[10px] sm:text-[11px] font-semibold text-[#F5E6D3]/80">
                 Free Tuition
               </p>
             </div>
-            <div className="rounded-2xl border border-[#EDE3D4] bg-[#FAF4E8] px-3 py-2.5 text-center">
-              <p className="font-display text-lg sm:text-xl font-extrabold text-[#9A6B00] tabular-nums">
+            <div className="rounded-2xl border border-[#FDE68A]/20 bg-[#1F1209]/55 px-3 py-2.5 text-center">
+              <p className="font-display text-lg sm:text-xl font-extrabold text-[#F4B400] tabular-nums">
                 {totalCoursesCount}
               </p>
-              <p className="text-[10px] sm:text-[11px] font-semibold text-[#6B5342]">
+              <p className="text-[10px] sm:text-[11px] font-semibold text-[#F5E6D3]/80">
                 Courses
               </p>
             </div>
@@ -382,20 +390,20 @@ export function UniversityDirectoryPage({
                 detailBranch?.id,
               )
             }
-            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#D99B00]/70 bg-[#FFFBEB] px-4 py-2.5 text-left text-[#3B2312] transition-colors hover:bg-[#FFF6D6]"
+            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-left text-[#3B2312] shadow-[0_2px_0_#A87400] transition-colors hover:bg-[#FFC41C] cursor-pointer"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <Bus className="h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+              <Bus className="h-4 w-4 shrink-0 text-[#3B2312]" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block truncate text-xs font-bold">
                   Commute &amp; Fares
                 </span>
-                <span className="block truncate text-[10px] font-medium text-[#6B5342]">
+                <span className="block truncate text-[10px] font-medium text-[#4A2E1A]">
                   Jeep &amp; bus estimates
                 </span>
               </span>
             </span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#3B2312]" aria-hidden="true" />
           </button>
 
           <button
@@ -405,7 +413,7 @@ export function UniversityDirectoryPage({
                 schoolName: activeInstitutionObj?.name,
               })
             }
-            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#E5D9C5] bg-[#FAF4E8]/80 px-4 py-2.5 text-left text-[#3B2312] transition-colors hover:border-[#D99B00] hover:bg-[#FFFBEB]"
+            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#FDE68A]/25 bg-[#FFFDF9] px-4 py-2.5 text-left text-[#3B2312] shadow-[0_2px_0_#C9B396] transition-colors hover:bg-[#FFFBEB] cursor-pointer"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <FileText className="h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
@@ -429,7 +437,7 @@ export function UniversityDirectoryPage({
                 strandId: selectedStrand || undefined,
               })
             }
-            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#E5D9C5] bg-[#FAF4E8]/80 px-4 py-2.5 text-left text-[#3B2312] transition-colors hover:border-[#D99B00] hover:bg-[#FFFBEB]"
+            className="flex min-h-[50px] items-center justify-between gap-2.5 rounded-xl border border-[#FDE68A]/25 bg-[#FFFDF9] px-4 py-2.5 text-left text-[#3B2312] shadow-[0_2px_0_#C9B396] transition-colors hover:bg-[#FFFBEB] cursor-pointer"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <GraduationCap className="h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />

@@ -11,8 +11,8 @@ import {
   ArrowRight,
   Bookmark,
   Building2,
+  Bus,
   Check,
-  ChevronDown,
   Compass,
   GraduationCap,
   Heart,
@@ -106,6 +106,7 @@ export function HomePage({
   onStartExplore,
   onOpenPreviousPathways,
   onOpenTutorial,
+  onOpenCommute,
   onOpenShortlist,
   onOpenQrPoster,
   onOpenAbout,
@@ -364,18 +365,18 @@ export function HomePage({
 
   return (
     <div className="relative overflow-x-clip">
-      {/* First Fold: Untouched Interactive Hero Wheel -> Layered Overlapping Title -> Thick Light-Yellow Curriculum Buttons -> Clean Scroll Cue */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] max-w-6xl flex-col justify-between px-3.5 pt-1 pb-24 sm:px-6 sm:pt-2 lg:pb-6 lg:px-8">
+      {/* First Fold: Untouched Interactive Hero Wheel -> Layered Overlapping Title -> Vertical iOS 26 Liquid-Glass Cards */}
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-[94px] sm:px-6 sm:pt-1 lg:pt-0 lg:pb-6 lg:px-8">
         <motion.div
           variants={STAGGER_CONTAINER}
           initial="hidden"
           animate="visible"
-          className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center text-center"
+          className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start lg:justify-center text-center"
         >
           <HeroInfographic>
             <div className="mx-auto flex w-full flex-col items-center text-center">
               {/* Layered 3 Hero Texts overlapping lower edge of the interactive hero wheel */}
-              <div className="pointer-events-none mx-auto flex max-w-2xl flex-col items-center rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(54,32,16,0.72)_0%,rgba(54,32,16,0.4)_58%,transparent_86%)] px-3 py-1.5">
+              <div className="pointer-events-none mx-auto flex max-w-2xl flex-col items-center rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(54,32,16,0.72)_0%,rgba(54,32,16,0.4)_58%,transparent_86%)] px-3 py-1">
                 <motion.p
                   variants={STAGGER_ITEM}
                   className="font-sans text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase text-[#F4B400] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
@@ -385,14 +386,18 @@ export function HomePage({
 
                 <motion.h1
                   variants={STAGGER_ITEM}
-                  className="mt-1 max-w-2xl font-display text-[2.1rem] sm:text-[3rem] lg:text-[3.35rem] font-extrabold leading-[1.02] tracking-[-0.032em] text-[#FFFDF9] drop-shadow-[0_4px_18px_rgba(18,10,4,0.92)]"
+                  className={`mt-1 font-display font-extrabold leading-[1.06] tracking-[-0.032em] text-[#FFFDF9] drop-shadow-[0_4px_18px_rgba(18,10,4,0.92)] ${
+                    fil
+                      ? 'max-w-[19ch] sm:max-w-[22ch] text-balance text-[clamp(1.5rem,5.9vw,3.15rem)]'
+                      : 'whitespace-nowrap text-[clamp(1.62rem,6.8vw,3.35rem)]'
+                  }`}
                 >
                   {t.home.heroTitle}
                 </motion.h1>
 
                 <motion.p
                   variants={STAGGER_ITEM}
-                  className="mt-2 max-w-lg sm:max-w-none text-[11.5px] sm:text-[13px] font-semibold leading-snug text-[#FDE68A] tabular-nums drop-shadow-[0_2px_6px_rgba(18,10,4,0.92)]"
+                  className="mt-1.5 max-w-lg sm:max-w-none text-[11.5px] sm:text-[13px] font-semibold leading-snug text-[#FDE68A] tabular-nums drop-shadow-[0_2px_6px_rgba(18,10,4,0.92)]"
                 >
                   {withCourseCount(t.home.heroProofLine)}
                 </motion.p>
@@ -401,27 +406,43 @@ export function HomePage({
               {/* Hero Curriculum Selection */}
               <motion.div
                 variants={STAGGER_ITEM}
-                className="pointer-events-auto mt-4 w-full max-w-lg sm:mt-4.5 sm:max-w-3xl"
+                className="pointer-events-auto mt-2.5 w-full max-w-[440px] sm:mt-3 sm:max-w-[480px]"
               >
-                <div className="mx-auto flex max-w-xs items-center justify-center gap-3">
-                  <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-[#F4B400]/50" />
-                  <h2 className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#FDE68A] drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                <div className="mx-auto flex w-full items-center justify-center gap-3 px-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-px flex-1 bg-gradient-to-r from-transparent via-[#F4B400]/45 to-[#F4B400]/80"
+                  />
+                  <h2 className="shrink-0 text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FDE68A] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
                     {t.home.curriculumHeading}
                   </h2>
-                  <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-[#F4B400]/50" />
+                  <span
+                    aria-hidden="true"
+                    className="h-px flex-1 bg-gradient-to-l from-transparent via-[#F4B400]/45 to-[#F4B400]/80"
+                  />
                 </div>
 
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2 sm:gap-3.5">
-                  <motion.button
+                <div className="mt-2.5 flex flex-col gap-2 sm:gap-2.5">
+                  {/* 1. Strengthened SHS — Gold Liquid Glass */}
+                  <button
                     type="button"
                     onClick={onStartExplore}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={IOS_SPRING}
-                    className="group relative flex min-h-[70px] sm:min-h-[76px] items-center justify-between gap-3 overflow-hidden rounded-[24px] border-[1.5px] border-[#C98E00] bg-[#F4B400] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-[#231710] shadow-[0_3px_0_#A87400,0_12px_22px_-12px_rgba(35,23,16,0.38)] transition-colors duration-150 hover:bg-[#FFC41C] cursor-pointer"
+                    className="ios-glass-btn-gold group relative flex w-full min-h-[62px] sm:min-h-[70px] items-center justify-between gap-3 overflow-hidden rounded-[22px] px-3.5 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
                   >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#3B2110] text-[#FDE68A] transition-transform duration-200 group-hover:scale-105">
+                    {/* Unique dual-track orbital watermark (Strengthened SHS only) */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 120 88"
+                      fill="none"
+                      className="pointer-events-none absolute -right-1 top-1/2 h-22 w-28 -translate-y-1/2 text-[#4A2E1A]/[0.16]"
+                    >
+                      <circle cx="72" cy="44" r="30" stroke="currentColor" strokeWidth="1.6" strokeDasharray="4 4" />
+                      <circle cx="72" cy="44" r="18" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M50 22L94 66M94 22L50 66" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                    </svg>
+
+                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                      <span className="flex h-10.5 w-10.5 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
                         <svg
                           viewBox="0 0 24 24"
                           fill="none"
@@ -445,111 +466,102 @@ export function HomePage({
                         <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5C3A21]">
                           {fil ? 'Bagong 2 Track' : 'New 2 Tracks'}
                         </span>
-                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
+                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
                           {t.home.btnExplore}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-[#4A2E1A]">
+                        <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4A2E1A]">
                           {t.home.strengthenedSummary}
                         </span>
                       </span>
                     </span>
 
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B2110] text-[#FDE68A] transition-transform duration-200 group-hover:translate-x-0.5">
+                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#FDE68A] transition-transform duration-200 group-hover:translate-x-0.5">
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
-                  </motion.button>
+                  </button>
 
-                  <motion.button
+                  {/* 2. Previous Curriculum Pathways — Clear Liquid Glass */}
+                  <button
                     type="button"
                     onClick={onOpenPreviousPathways}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={IOS_SPRING}
-                    className="group relative flex min-h-[70px] sm:min-h-[76px] items-center justify-between gap-3 overflow-hidden rounded-[24px] border-[1.5px] border-[#D9A326] bg-[#FFF8E3] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-[#231710] shadow-[0_3px_0_#B38216,0_12px_22px_-12px_rgba(35,23,16,0.32)] transition-colors duration-150 hover:bg-[#FEF0C2] cursor-pointer"
+                    className="ios-glass-btn-clear group relative flex w-full min-h-[62px] sm:min-h-[70px] items-center justify-between gap-3 overflow-hidden rounded-[22px] px-3.5 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
                   >
                     <Compass
                       aria-hidden="true"
-                      strokeWidth={1.25}
-                      className="pointer-events-none absolute -right-2 top-1/2 h-22 w-22 -translate-y-1/2 text-[#C99B3B]/15"
+                      strokeWidth={1.2}
+                      className="pointer-events-none absolute -right-2 top-1/2 h-22 w-22 -translate-y-1/2 text-[#784606]/[0.12]"
                     />
                     <span className="relative z-10 flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#3B2110] text-[#F4B400] transition-transform duration-200 group-hover:scale-105">
+                      <span className="flex h-10.5 w-10.5 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#F4B400] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
                         <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#784606]">
                           {fil ? '10 Dating Strand' : '10 Classic Strands'}
                         </span>
-                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
+                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
                           {t.strands.breadcrumbCurrent}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-[#5C3A21]">
+                        <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#5C3A21]">
                           ABM · HUMSS · STEM · TVL · Sports
                         </span>
                       </span>
                     </span>
 
-                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B2110] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
+                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
-                  </motion.button>
+                  </button>
                 </div>
-              </motion.div>
 
-              <motion.div variants={STAGGER_ITEM} className="pointer-events-auto mt-3 w-full max-w-lg sm:max-w-none">
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <motion.button
+                {/* 3. Secondary Action Row: Tutorial (Gold Glass) + Commute & Fares (Clear Glass) + Saved Circle */}
+                <div className="mt-2.5 flex items-center justify-center gap-2 sm:gap-2.5">
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.96 }}
-                    transition={IOS_SPRING}
                     onClick={onOpenTutorial}
-                    className="inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[#C98E00] bg-[#F4B400] px-5.5 py-2 text-xs sm:text-sm font-extrabold text-[#231710] shadow-[0_3px_0_#A87400,0_10px_20px_-10px_rgba(35,23,16,0.3)] transition-colors hover:bg-[#FFC41C] whitespace-nowrap cursor-pointer"
+                    className="ios-glass-btn-gold inline-flex min-h-[44px] sm:min-h-[46px] flex-1 sm:flex-initial sm:min-w-[156px] items-center justify-center gap-2 rounded-[22px] px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-extrabold text-[#1E120A] whitespace-nowrap cursor-pointer"
                   >
                     <HelpCircle
-                      className="h-4 w-4 text-[#3B2110] shrink-0"
+                      className="h-4 w-4 text-[#2D1A0E] shrink-0"
                       aria-hidden="true"
                     />
                     <span>{t.home.btnTutorial}</span>
-                  </motion.button>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenCommute}
+                    className="ios-glass-btn-clear inline-flex min-h-[44px] sm:min-h-[46px] flex-1 sm:flex-initial sm:min-w-[176px] items-center justify-center gap-2 rounded-[22px] px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-extrabold text-[#1E120A] whitespace-nowrap cursor-pointer"
+                  >
+                    <Bus
+                      className="h-4 w-4 text-[#784606] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{t.home.btnCommute}</span>
+                  </button>
 
                   {savedCount > 0 && (
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.96 }}
-                      transition={IOS_SPRING}
                       onClick={onOpenShortlist}
-                      aria-label={`Open ${savedCount} saved courses`}
-                      className="inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[#D9A326] bg-[#FFF8E3] px-5.5 py-2 text-xs sm:text-sm font-extrabold text-[#231710] shadow-[0_3px_0_#B38216,0_10px_20px_-10px_rgba(35,23,16,0.26)] transition-colors hover:bg-[#FEF0C2] whitespace-nowrap cursor-pointer"
+                      aria-label={
+                        fil
+                          ? `Buksan ang ${savedCount} naka-save na kurso`
+                          : `Open ${savedCount} saved courses`
+                      }
+                      title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
+                      className="ios-glass-btn-clear inline-flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full text-[#784606] cursor-pointer"
                     >
                       <Bookmark
-                        className="h-4 w-4 text-[#784606] shrink-0"
+                        className="h-[18px] w-[18px] text-[#784606] fill-[#784606]/15"
                         aria-hidden="true"
                       />
-                      <span className="tabular-nums">
-                        {fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
-                      </span>
-                    </motion.button>
+                    </button>
                   )}
                 </div>
               </motion.div>
             </div>
           </HeroInfographic>
-        </motion.div>
-
-        {/* Minimal Liquid-Glass Scroll Cue (sits cleanly on the light parchment canvas below hero fade) */}
-        <motion.div
-          className="pt-4 text-center"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...SPRING.gentle, delay: 0.45 }}
-        >
-          <a
-            href="#home-showcase-heading"
-            className="ios-glass-soft inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-transform hover:scale-[1.02]"
-          >
-            <span>{t.home.scrollHint}</span>
-            <ChevronDown className="scroll-cue h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-          </a>
         </motion.div>
       </section>
 
@@ -590,7 +602,7 @@ export function HomePage({
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.08 }}
-              className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2E1A] via-[#3E2616] to-[#321E10] text-[#FFFDF9]"
+              className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9]"
             >
               {/* Warm sunlit bronze aura */}
               <div
@@ -950,7 +962,7 @@ export function HomePage({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.06 }}
-            className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2E1A] via-[#3E2616] to-[#321E10] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10"
+            className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10"
           >
             <svg
               aria-hidden="true"

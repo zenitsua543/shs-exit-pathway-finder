@@ -40,7 +40,7 @@ export function StellarBackdrop() {
         className="relative h-full w-full overflow-hidden"
         style={{
           backgroundImage:
-            'linear-gradient(180deg, #3B2212 0%, #4A2C17 34%, #5C3A21 64%, rgba(122, 82, 46, 0.56) 84%, rgba(246, 238, 224, 0) 100%)',
+            'linear-gradient(180deg, #180E07 0%, #29170C 34%, #412614 64%, rgba(104, 65, 36, 0.62) 84%, rgba(246, 238, 224, 0) 100%)',
         }}
       >
         {skyBackdropPng && (

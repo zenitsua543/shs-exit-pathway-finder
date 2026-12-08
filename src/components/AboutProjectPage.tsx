@@ -262,16 +262,27 @@ export function AboutProjectPage({
         onNavigate={onNavigate}
       />
 
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#9A6B00]">
-          Research Project · {RESEARCH_PROJECT_INFO.schoolAbbreviation}
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
-          About {RESEARCH_PROJECT_INFO.projectName}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[#433227]">
-          {RESEARCH_PROJECT_INFO.officialTitle}
-        </p>
+      {/* Dark Espresso Hero Masthead */}
+      <div className="ios-glass-dark relative mt-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] p-6 sm:p-8 text-center text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.48)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 20%, rgba(253, 230, 138, 0.16) 0%, rgba(202, 138, 4, 0.08) 44%, transparent 74%)',
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <p className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]">
+            Research Project · {RESEARCH_PROJECT_INFO.schoolAbbreviation}
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#FFFDF9] sm:text-4xl">
+            About {RESEARCH_PROJECT_INFO.projectName}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[#F5E6D3]/90">
+            {RESEARCH_PROJECT_INFO.officialTitle}
+          </p>
+        </div>
       </div>
 
       {/* MMDBCSI Campus & Official Facebook Showcase (kept strictly off Homepage Hero) */}

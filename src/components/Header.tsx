@@ -168,7 +168,7 @@ export function Header({
           <div
             role="group"
             aria-label={t.nav.langToggleAria}
-            className="inline-flex h-9 items-center rounded-full bg-[#4A2E1A] p-0.5 shrink-0"
+            className="ios-smoked-track inline-flex h-9 items-center rounded-full p-0.5 shrink-0"
           >
             {(['en', 'fil'] as const).map((code) => (
               <button
@@ -176,17 +176,17 @@ export function Header({
                 type="button"
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#FFFDF9] focus-visible:outline-offset-1 cursor-pointer ${
                   lang === code
-                    ? 'text-[#3B2312]'
-                    : 'text-[#FDF6EC] hover:text-[#FDE68A]'
+                    ? 'text-[#2D1A0E]'
+                    : 'text-[#FDF6EC]/90 hover:text-[#FDE68A]'
                 }`}
               >
                 {lang === code && (
                   <motion.span
                     layoutId="lang-toggle-pill"
                     transition={SPRING.bouncy}
-                    className="absolute inset-0 rounded-full bg-[#F4B400]"
+                    className="absolute inset-0 rounded-full bg-gradient-to-b from-[#FFD447] to-[#F4B400] shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1.5px_2px_rgba(168,116,0,0.45),0_2px_6px_rgba(0,0,0,0.28)]"
                     aria-hidden="true"
                   />
                 )}
