@@ -263,7 +263,7 @@ export function AboutProjectPage({
       />
 
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+        <p className="font-sans text-xs font-semibold text-[#9A6B00]">
           Research Project · {RESEARCH_PROJECT_INFO.schoolAbbreviation}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
@@ -275,26 +275,26 @@ export function AboutProjectPage({
       </div>
 
       {/* MMDBCSI Campus & Official Facebook Showcase (kept strictly off Homepage Hero) */}
-      <article className="mt-9 overflow-hidden rounded-[28px] border border-[#5C3A21]/14 bg-[#FFFDF9] shadow-[0_14px_34px_-16px_rgba(35,23,16,0.16)]">
+      <article className="ios-card mt-9 overflow-hidden rounded-[28px]">
         <div className="grid md:grid-cols-12">
-          <div className="relative min-h-[220px] bg-[#3A2312] md:col-span-5">
+          <div className="relative min-h-[220px] bg-[#4A2E1A] md:col-span-5">
             <img
               src="/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg"
               alt="Mother Margherita De Brincat Catholic School, Inc. campus facade in Tucop, Dinalupihan, Bataan"
               className="h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#231710]/80 via-[#231710]/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#321E10]/85 via-[#321E10]/20 to-transparent" />
             <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 text-white">
               <img
                 src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
                 alt="MMDBCSI official seal"
-                className="h-12 w-12 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-[#F4B400]"
+                className="h-12 w-12 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-[#FDE68A]"
               />
               <div className="min-w-0">
                 <p className="font-display text-sm font-bold leading-tight">
                   Mother Margherita De Brincat Catholic School, Inc.
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#F4B400] font-semibold">
+                <p className="mt-0.5 text-[11px] font-semibold text-[#FDE68A]">
                   “Peace and Good through Quality Education”
                 </p>
               </div>
@@ -303,7 +303,7 @@ export function AboutProjectPage({
 
           <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#9A6B00]">
                 <School className="h-4 w-4" aria-hidden="true" />
                 <span>Our School Community · The Brincatians</span>
               </div>
@@ -314,7 +314,7 @@ export function AboutProjectPage({
                 SHS Exit helps Senior High School learners in Dinalupihan and nearby Bataan and Pampanga communities compare post-Grade 12 degree pathways, TESDA certifications, and local commute costs in one place.
               </p>
               <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2.5 text-xs text-[#433227]">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
                 <span>
                   <strong className="text-[#231710]">Campus Location:</strong> Kamias Road, Brgy. Tucop, Dinalupihan, Bataan
                 </span>
@@ -326,15 +326,15 @@ export function AboutProjectPage({
                 href="https://www.facebook.com/share/1EWYbU6Aw7/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#F4B400]/80 bg-[#5C3A21] px-4 py-2 text-xs font-bold text-[#FFFDF9] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#432815]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#4A2E1A] px-4 py-2.5 text-xs font-bold text-[#FFFDF9] shadow-[0_2px_0_#321E10] transition-colors hover:bg-[#3E2616]"
               >
                 <span>Visit MMDBCSI Official Facebook Page</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#F4B400]" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
               </a>
               <button
                 type="button"
                 onClick={onOpenQrPoster}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
               >
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Print School QR Poster</span>
@@ -342,9 +342,9 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#D99B00]/65 bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00]/70 bg-[#FFFBEB] px-4 py-2.5 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
               >
-                <HelpCircle className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                <HelpCircle className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                 <span>Open Tutorial</span>
               </button>
             </div>
@@ -355,15 +355,15 @@ export function AboutProjectPage({
       {/* PEAC & E-GASTPE Voucher Information Section */}
       <article
         id="peac-guide"
-        className="mt-7 rounded-[28px] border border-[#D99B00]/45 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_14px_34px_-16px_rgba(35,23,16,0.14)]"
+        className="ios-card mt-7 rounded-[28px] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#5C3A21]/[0.1] pb-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F4B400] text-[#231710]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F4B400] border border-[#D99B00]/40 text-[#231710]">
               <Award className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#9A6B00]">
                 {PEAC_OVERVIEW.fullName}
               </p>
               <h2 className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-[#231710]">
@@ -371,7 +371,7 @@ export function AboutProjectPage({
               </h2>
             </div>
           </div>
-          <span className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-3 py-1.5 text-xs font-semibold text-[#5C3A21]">
+          <span className="rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] px-3 py-1.5 text-xs font-semibold text-[#4A2E1A]">
             {PEAC_OVERVIEW.depEdOrderBasis}
           </span>
         </div>
@@ -389,13 +389,13 @@ export function AboutProjectPage({
               key={item.id}
               className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF4E8] p-4"
             >
-              <span className="inline-flex rounded-lg bg-[#5C3A21] px-2.5 py-0.5 text-xs font-bold text-[#F4B400]">
+              <span className="inline-flex rounded-lg bg-[#4A2E1A] px-2.5 py-0.5 text-xs font-bold text-[#FDE68A]">
                 {item.acronym}
               </span>
               <h3 className="mt-2 font-display text-base font-bold text-[#231710]">
                 {item.name}
               </h3>
-              <p className="mt-1 text-[11px] font-semibold text-[#8A5300]">
+              <p className="mt-1 text-[11px] font-semibold text-[#9A6B00]">
                 {item.scope}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-[#433227]">
@@ -405,15 +405,15 @@ export function AboutProjectPage({
           ))}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-[#D99B00]/40 bg-[#FEF7E0] p-4">
+        <div className="mt-5 rounded-2xl border border-[#D99B00]/50 bg-[#FFFBEB] p-4">
           <div className="flex items-start gap-2.5">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
             <div className="space-y-1.5 text-xs leading-relaxed text-[#433227]">
               <p className="font-bold text-[#231710]">
                 {PEAC_OVERVIEW.grade12GuidanceTitle}
               </p>
               <p>{PEAC_OVERVIEW.grade12Guidance}</p>
-              <p className="font-medium text-[#5C3A21]">
+              <p className="font-medium text-[#4A2E1A]">
                 {PEAC_OVERVIEW.mmdbcsiConnection}
               </p>
             </div>
@@ -432,10 +432,10 @@ export function AboutProjectPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={link.description}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-[#FEF7E0]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFFBEB]"
               >
                 <span>{link.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -443,9 +443,9 @@ export function AboutProjectPage({
       </article>
 
       <div className="mt-7 grid gap-6 md:grid-cols-2">
-        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+        <article className="ios-card rounded-[24px] p-6 sm:p-8">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
-            <GraduationCap className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+            <GraduationCap className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
               Intended Users &amp; Purpose
             </h2>
@@ -474,16 +474,16 @@ export function AboutProjectPage({
           </dl>
         </article>
 
-        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+        <article className="ios-card rounded-[24px] p-6 sm:p-8">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
-            <Route className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+            <Route className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
               Guided Navigation Flow
             </h2>
           </div>
           <ol className="mt-5 space-y-3 text-sm text-[#433227]">
             <li className="flex items-start gap-3">
-              <span className="font-sans text-xs font-bold text-[#8A5300] pt-0.5 tabular-nums">
+              <span className="font-sans text-xs font-bold text-[#9A6B00] pt-0.5 tabular-nums">
                 01
               </span>
               <span>
@@ -491,7 +491,7 @@ export function AboutProjectPage({
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="font-sans text-xs font-bold text-[#8A5300] pt-0.5 tabular-nums">
+              <span className="font-sans text-xs font-bold text-[#9A6B00] pt-0.5 tabular-nums">
                 02
               </span>
               <span>
@@ -499,7 +499,7 @@ export function AboutProjectPage({
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="font-sans text-xs font-bold text-[#8A5300] pt-0.5 tabular-nums">
+              <span className="font-sans text-xs font-bold text-[#9A6B00] pt-0.5 tabular-nums">
                 03
               </span>
               <span>
@@ -507,7 +507,7 @@ export function AboutProjectPage({
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="font-sans text-xs font-bold text-[#8A5300] pt-0.5 tabular-nums">
+              <span className="font-sans text-xs font-bold text-[#9A6B00] pt-0.5 tabular-nums">
                 04
               </span>
               <span>
@@ -517,9 +517,9 @@ export function AboutProjectPage({
           </ol>
         </article>
 
-        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+        <article className="ios-card rounded-[24px] p-6 sm:p-8">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
-            <HelpCircle className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+            <HelpCircle className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
               Interactive Step-by-Step Tutorial
             </h2>
@@ -534,7 +534,7 @@ export function AboutProjectPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={onOpenTutorial}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] border border-[#B88200] hover:bg-[#FFC21A]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] border border-[#D99B00] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
               <span>Open Interactive Tutorial</span>
@@ -542,9 +542,9 @@ export function AboutProjectPage({
           </div>
         </article>
 
-        <article className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+        <article className="ios-card rounded-[24px] p-6 sm:p-8">
           <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
-            <FolderGit2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+            <FolderGit2 className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
               Complete Source &amp; Publishing Export
             </h2>
@@ -561,9 +561,9 @@ export function AboutProjectPage({
             <a
               href="/downloads/shs-exit-website-source.zip"
               download="shs-exit-website-source.zip"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#F4B400]/80 bg-[#5C3A21] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#432815]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#4A2E1A] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#321E10] transition-colors hover:bg-[#3E2616]"
             >
-              <Download className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
+              <Download className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
               <span>Download Website Files (.zip)</span>
             </a>
 
@@ -574,7 +574,7 @@ export function AboutProjectPage({
               whileTap={{ scale: 0.94 }}
               transition={IOS_SPRING}
               onClick={handleDownloadSource}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#FFC21A] disabled:opacity-60"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -588,9 +588,9 @@ export function AboutProjectPage({
               <a
                 href={zipResult.downloadUrl}
                 download={zipResult.filename}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#FEF7E0] px-3.5 py-2 text-xs font-bold text-[#231710] hover:bg-[#F4B400]"
+                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#FFFBEB] px-3.5 py-2 text-xs font-bold text-[#231710] hover:bg-[#F4B400]"
               >
-                <Check className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span className="tabular-nums">
                   Ready ({zipResult.fileCount} files · {Math.round(zipResult.totalBytes / 1024)} KB) — Save Again
                 </span>
@@ -614,15 +614,15 @@ export function AboutProjectPage({
       {/* Team Credits, Contact Info & Support Us Section */}
       <article
         id="developer-credits"
-        className="mt-7 rounded-[28px] border border-[#D99B00]/45 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_14px_34px_-16px_rgba(35,23,16,0.16)]"
+        className="ios-card mt-7 rounded-[28px] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#5C3A21]/10 pb-5">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#5C3A21] text-[#F4B400]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#4A2E1A] text-[#FDE68A]">
               <Users className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#9A6B00]">
                 Project Credits &amp; Support
               </p>
               <h2 className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-[#231710]">
@@ -630,7 +630,7 @@ export function AboutProjectPage({
               </h2>
             </div>
           </div>
-          <span className="text-xs font-semibold text-[#5C3A21] tabular-nums">
+          <span className="text-xs font-semibold text-[#4A2E1A] tabular-nums">
             {summary.average.toFixed(1)} / 5.0 avg · {summary.total}{' '}
             {summary.total === 1 ? 'rating' : 'ratings'}
           </span>
@@ -652,7 +652,7 @@ export function AboutProjectPage({
                 key={member.name}
                 className="rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4"
               >
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#8A5300]">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#9A6B00]">
                   {member.role}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -661,7 +661,7 @@ export function AboutProjectPage({
                   </h3>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D99B00]/35 bg-[#FFFDF9] p-1 shadow-xs"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D99B00]/40 bg-[#FFFDF9] p-1 shadow-xs"
                   >
                     <MemberMotif className="h-6 w-6" />
                   </span>
@@ -675,7 +675,7 @@ export function AboutProjectPage({
         </div>
 
         {/* Grade 12 Sections, Collectible Motif Tribute & Contact Strip */}
-        <div className="mt-4 rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-4 sm:px-5 sm:py-4 text-xs text-[#433227]">
+        <div className="mt-4 rounded-2xl border border-[#D99B00]/45 bg-[#FFFBEB] p-4 sm:px-5 sm:py-4 text-xs text-[#433227]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="font-display text-sm font-bold text-[#231710]">
@@ -687,7 +687,7 @@ export function AboutProjectPage({
             </div>
             <a
               href={`mailto:${DEVELOPER_CREDITS.email}`}
-              className="inline-flex min-h-[38px] shrink-0 self-start sm:self-center items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
+              className="inline-flex min-h-[42px] shrink-0 self-start sm:self-center items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{DEVELOPER_CREDITS.email}</span>
@@ -713,7 +713,7 @@ export function AboutProjectPage({
             ].map((MotifIcon, i) => (
               <span
                 key={i}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/25 bg-[#FFFDF9]/90 p-1 opacity-85 transition-all duration-200 hover:scale-125 hover:opacity-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/30 bg-[#FFFDF9]/90 p-1 opacity-85 transition-all duration-200 hover:scale-125 hover:opacity-100"
               >
                 <MotifIcon className="h-5.5 w-5.5" />
               </span>
@@ -723,9 +723,9 @@ export function AboutProjectPage({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Support Us & School QR Banner Card */}
-          <div className="rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-5 lg:col-span-6">
+          <div className="rounded-2xl border border-[#D99B00]/45 bg-[#FFFBEB] p-5 lg:col-span-6">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/40 text-[#231710]">
                 <Heart className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
@@ -739,7 +739,7 @@ export function AboutProjectPage({
                   <button
                     type="button"
                     onClick={onOpenQrPoster}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-1.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
                   >
                     <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print School QR Poster</span>
@@ -747,25 +747,25 @@ export function AboutProjectPage({
                   <button
                     type="button"
                     onClick={handleCopyPortalLink}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:bg-[#FDE68A]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFDF9] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C]"
                   >
                     {linkCopied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>Link Copied!</span>
                       </>
                     ) : (
                       <>
-                        <Share2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Share2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>Share SHS Exit</span>
                       </>
                     )}
                   </button>
                   <a
                     href={buildDeveloperMailto({ subject: 'Support & Feedback for SHS Exit' })}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FEF7E0]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FFFDF9] px-3.5 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
                   >
-                    <Mail className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                    <Mail className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                     <span>Email the Team</span>
                   </a>
                 </div>
@@ -797,7 +797,7 @@ export function AboutProjectPage({
                     <p className="truncate text-[11px] font-bold text-[#231710]">
                       Signed in: {authUser.displayName || authUser.email}
                     </p>
-                    <p className="text-[10px] font-medium text-[#8A5300]">
+                    <p className="text-[10px] font-medium text-[#9A6B00]">
                       Verified Reviewer Account
                     </p>
                   </div>
@@ -805,7 +805,7 @@ export function AboutProjectPage({
                     type="button"
                     onClick={() => void handleGoogleSignOut()}
                     disabled={authBusy}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#5C3A21]/20 bg-[#FAF4E8] px-2.5 py-1 text-[11px] font-bold text-[#5C3A21] hover:border-[#D99B00]"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#5C3A21]/20 bg-[#FAF4E8] px-3 py-1.5 text-[11px] font-bold text-[#4A2E1A] hover:border-[#D99B00]"
                   >
                     <LogOut className="h-3 w-3" aria-hidden="true" />
                     <span>Sign out</span>
@@ -820,7 +820,7 @@ export function AboutProjectPage({
                     type="button"
                     onClick={() => void handleGoogleSignIn()}
                     disabled={authBusy}
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#B88200] bg-[#F4B400] px-3 py-1 text-[11px] font-bold text-[#231710] hover:bg-[#FFC21A] disabled:opacity-60"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D99B00] bg-[#F4B400] px-3.5 py-1.5 text-[11px] font-bold text-[#231710] hover:bg-[#FFC41C] disabled:opacity-60"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -837,9 +837,9 @@ export function AboutProjectPage({
                   onClick={() => setRating(value)}
                   aria-label={`Rate ${value} out of 5 stars`}
                   aria-pressed={rating === value}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
                     value <= rating
-                      ? 'border-[#B88200] bg-[#FEF7E0]'
+                      ? 'border-[#D99B00] bg-[#FFFBEB]'
                       : 'border-[#5C3A21]/15 bg-[#FFFDF9]'
                   }`}
                 >
@@ -853,7 +853,7 @@ export function AboutProjectPage({
                   />
                 </button>
               ))}
-              <span className="ml-1.5 text-xs font-bold text-[#5C3A21] tabular-nums">
+              <span className="ml-1.5 text-xs font-bold text-[#4A2E1A] tabular-nums">
                 {rating} / 5
               </span>
             </div>
@@ -866,7 +866,7 @@ export function AboutProjectPage({
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Your Name (optional)"
                 aria-label="Your Name"
-                className="w-full rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-2 text-xs text-[#231710] placeholder:text-[#8B7765] focus:border-[#D99B00] focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-2 text-xs text-[#231710] placeholder:text-[#8B7765] focus:border-[#D99B00] focus:outline-none"
               />
               <input
                 type="text"
@@ -875,7 +875,7 @@ export function AboutProjectPage({
                 onChange={(e) => setSectionOrRole(e.target.value)}
                 placeholder="Section / Role (e.g., Gr. 12 St. Roch)"
                 aria-label="Section or Role"
-                className="w-full rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-2 text-xs text-[#231710] placeholder:text-[#8B7765] focus:border-[#D99B00] focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-[#5C3A21]/20 bg-[#FFFDF9] px-3 py-2 text-xs text-[#231710] placeholder:text-[#8B7765] focus:border-[#D99B00] focus:outline-none"
               />
             </div>
 
@@ -897,7 +897,7 @@ export function AboutProjectPage({
               <p
                 role={submittedNote.type === 'error' ? 'alert' : 'status'}
                 className={`mt-2 text-xs font-semibold ${
-                  submittedNote.type === 'error' ? 'text-[#9A3412]' : 'text-[#8A5300]'
+                  submittedNote.type === 'error' ? 'text-[#9A3412]' : 'text-[#9A6B00]'
                 }`}
               >
                 {submittedNote.text}
@@ -908,7 +908,7 @@ export function AboutProjectPage({
               <button
                 type="submit"
                 disabled={isSubmitting || !authUser}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition-colors hover:bg-[#FFC21A] disabled:cursor-not-allowed disabled:opacity-55"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C] disabled:cursor-not-allowed disabled:opacity-55"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -922,7 +922,7 @@ export function AboutProjectPage({
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'home' })}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00]/65 bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:border-[#B88200] hover:bg-[#FDE68A]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#D99B00]/70 bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:border-[#D99B00] hover:bg-[#FFC41C]"
               >
                 <span>View on Homepage</span>
               </button>

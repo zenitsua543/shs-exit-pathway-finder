@@ -98,7 +98,7 @@ const TUTORIAL_SLIDES: readonly TutorialSlide[] = [
 ];
 
 function SlideIcon({ type }: { type: TutorialSlide['icon'] }) {
-  const cls = 'h-6 w-6 text-[#5C3A21]';
+  const cls = 'h-6 w-6 text-[#4A2E1A]';
   switch (type) {
     case 'compass':
       return <Compass className={cls} aria-hidden="true" />;
@@ -177,7 +177,7 @@ export function TutorialModal({
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 pt-5 pb-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#231710]">
-                <HelpCircle className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                <HelpCircle className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>How to Use SHS Exit (Grade 12 Guide)</span>
               </div>
               <motion.button
@@ -185,7 +185,7 @@ export function TutorialModal({
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
                 aria-label="Close tutorial"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>
@@ -203,12 +203,12 @@ export function TutorialModal({
                   exit="exit"
                 >
                   <div className="flex items-center justify-center gap-3">
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4B400]/22 border border-[#D99B00]/30">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4B400]/35 border border-[#D99B00]/40">
                       <SlideIcon type={current.icon} />
                     </div>
                   </div>
 
-                  <p className="mt-3 text-center font-sans text-xs font-semibold text-[#8A5300]">
+                  <p className="mt-3 text-center font-sans text-xs font-semibold text-[#9A6B00]">
                     {current.stepLabel}
                   </p>
                   <h3 className="mt-1.5 text-center font-display text-xl font-bold tracking-[-0.02em] text-[#231710] sm:text-2xl">
@@ -229,8 +229,8 @@ export function TutorialModal({
                     ))}
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-[#D99B00]/30 bg-[#FEF7E0] p-3.5 text-left">
-                    <p className="font-sans text-xs font-semibold text-[#8A5300]">
+                  <div className="mt-4 rounded-2xl border border-[#D99B00]/40 bg-[#FFFBEB] p-3.5 text-left">
+                    <p className="font-sans text-xs font-semibold text-[#9A6B00]">
                       Tip · {current.tipLabel}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#433227]">
@@ -248,7 +248,7 @@ export function TutorialModal({
                 whileTap={{ scale: 0.94 }}
                 disabled={isFirst}
                 onClick={() => goTo(slideIndex - 1)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/12 bg-white px-3.5 py-2 text-xs font-semibold text-[#231710] hover:bg-[#FAF7F2] disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#FAF7F2] disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Prev</span>
@@ -270,7 +270,7 @@ export function TutorialModal({
                       <motion.span
                         animate={{
                           width: active ? 22 : 8,
-                          backgroundColor: active ? '#F4B400' : 'rgba(92,58,33,0.22)',
+                          backgroundColor: active ? '#D99B00' : 'rgba(92,58,33,0.22)',
                         }}
                         transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                         className="block h-2 rounded-full"
@@ -289,7 +289,7 @@ export function TutorialModal({
                     onClose();
                     onNavigate({ view: 'tracks' });
                   }}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
                 >
                   <span>Explore the Two Tracks</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -299,7 +299,7 @@ export function TutorialModal({
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={() => goTo(slideIndex + 1)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl bg-[#F4B400] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#E0A300]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

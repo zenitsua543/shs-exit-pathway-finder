@@ -77,7 +77,7 @@ export function StrandMatcherModal({
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 pt-5 pb-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#231710]">
-                <Compass className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                <Compass className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>Previous-Curriculum Pathway Matcher</span>
               </div>
               <motion.button
@@ -85,7 +85,7 @@ export function StrandMatcherModal({
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
                 aria-label="Close pathway matcher"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>
@@ -102,7 +102,7 @@ export function StrandMatcherModal({
                     animate="center"
                     exit="exit"
                   >
-                    <p className="font-sans text-xs font-semibold text-[#8A5300] text-center">
+                    <p className="font-sans text-xs font-semibold text-[#9A6B00] text-center">
                       Question {step + 1} of {totalQuestions}
                     </p>
                     <h3 className="mt-2 text-center font-display text-xl font-bold text-[#231710]">
@@ -121,9 +121,9 @@ export function StrandMatcherModal({
                             onClick={() =>
                               handleSelectOption(currentQuestion.id, opt.id)
                             }
-                            className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
+                            className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
                               selected
-                                ? 'border-[#8A5300] bg-[#F4B400]/20 text-[#231710]'
+                                ? 'border-[#D99B00] bg-[#FFFBEB] text-[#231710]'
                                 : 'border-[#5C3A21]/12 bg-white text-[#231710] hover:border-[#D99B00]'
                             }`}
                           >
@@ -144,7 +144,7 @@ export function StrandMatcherModal({
                           onClick={() => {
                             setStep((prev) => Math.max(0, prev - 1));
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
                         >
                           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Back</span>
@@ -162,7 +162,7 @@ export function StrandMatcherModal({
                     exit="exit"
                     className="text-center"
                   >
-                    <p className="font-sans text-xs font-semibold text-[#8A5300]">
+                    <p className="font-sans text-xs font-semibold text-[#9A6B00]">
                       Suggested directory pathway matches
                     </p>
                     <h3 className="mt-1 font-display text-xl font-bold text-[#231710]">
@@ -185,12 +185,12 @@ export function StrandMatcherModal({
                           }}
                           className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${
                             idx === 0
-                              ? 'border-[#D99B00] bg-[#FEF7E0]'
+                              ? 'border-[#D99B00] bg-[#FFFBEB]'
                               : 'border-[#5C3A21]/12 bg-white hover:border-[#D99B00]'
                           }`}
                         >
                           <div>
-                            <p className="font-sans text-xs font-semibold text-[#8A5300]">
+                            <p className="font-sans text-xs font-semibold text-[#9A6B00]">
                               Match #{idx + 1} · {item.code}
                             </p>
                             <p className="mt-0.5 font-display text-sm font-semibold text-[#231710]">
@@ -198,7 +198,7 @@ export function StrandMatcherModal({
                             </p>
                           </div>
                           <ArrowRight
-                            className="h-4 w-4 text-[#5C3A21] shrink-0"
+                            className="h-4 w-4 text-[#4A2E1A] shrink-0"
                             aria-hidden="true"
                           />
                         </motion.button>
@@ -211,7 +211,7 @@ export function StrandMatcherModal({
                         setAnswers({});
                         setStep(0);
                       }}
-                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
+                      className="mt-5 inline-flex min-h-[38px] items-center gap-1.5 text-xs font-medium text-[#5C4738] hover:text-[#231710]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Retake Matcher</span>

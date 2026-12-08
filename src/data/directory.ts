@@ -2618,6 +2618,110 @@ o('naap-basa', 'Pampanga', 'Public', 'Basa Air Base Campus')
     availabilitySummary: 'Pampanga: 1 public university listed.',
     offerings: [o('psau', 'Pampanga', 'Public', 'PSAU official department program page')],
   },
+  {
+    id: 'stem-dmd-dentistry',
+    strandId: 'stem',
+    order: 55,
+    category: 'Allied Health and Medical Sciences',
+    name: 'Doctor of Dental Medicine (DMD / Dentistry)',
+    isPlaceholderEntry: false,
+    shortDescription:
+      'Six-year professional dental degree focused on oral health diagnosis, restorative dentistry, orthodontics, oral surgery, and clinical patient care.',
+    generalOverview:
+      'Combines foundational biomedical sciences, pre-clinical dental laboratory work, and supervised clinical patient rotations leading to the PRC Dentist Licensure Examination.',
+    isDescriptionPending: false,
+    preliminaryNote:
+      'Verified regional availability note: neither Bataan nor Pampanga currently hosts an active DMD college (AUF offers Medicine/Allied Health, and OLFU hosts its College of Dentistry in Valenzuela).',
+    availabilitySummary:
+      'None inside Bataan or Pampanga · Nearest Central Luzon campus: CEU Malolos (Bulacan); Metro Manila options include OLFU Valenzuela, UE Manila, MCU & CEU Manila. Local Pre-Dentistry preparation: BS Biology or BS Medical Technology.',
+    offerings: [],
+  },
+  {
+    id: 'stem-doctor-optometry',
+    strandId: 'stem',
+    order: 56,
+    category: 'Allied Health and Medical Sciences',
+    name: 'Doctor of Optometry (OD)',
+    isPlaceholderEntry: false,
+    shortDescription:
+      'Trains future primary eye-care doctors in vision testing, corrective lenses, ocular disease screening, and visual rehabilitation.',
+    generalOverview:
+      'Covers ocular anatomy, physiological optics, clinical refraction, pediatric/geriatric optometry, and PRC Optometrist Licensure preparation.',
+    isDescriptionPending: false,
+    preliminaryNote: 'Regional health-science reference entry.',
+    availabilitySummary:
+      'None reported inside Bataan or Pampanga · Offered primarily in Metro Manila institutions (such as CEU Manila and MCU). Local pre-health alternatives: BS Biology, BS Nursing, or BS Medical Technology.',
+    offerings: [],
+  },
+  {
+    id: 'stem-bs-forensic-science',
+    strandId: 'stem',
+    order: 57,
+    category: 'Science and Natural Sciences',
+    name: 'BS Forensic Science',
+    isPlaceholderEntry: false,
+    shortDescription:
+      'Applies biology, chemistry, criminalistics, and digital evidence analysis to crime scene investigation and justice laboratories.',
+    generalOverview:
+      'Covers forensic chemistry and toxicology, questioned documents, ballistics, forensic photography, and digital forensics lab analysis.',
+    isDescriptionPending: false,
+    preliminaryNote: 'Verified HAU School/College of Criminal Justice Education and Forensics offering.',
+    availabilitySummary: 'Pampanga: 1 private university (HAU) · Bataan: None reported.',
+    offerings: [
+      o(
+        'hau',
+        'Pampanga',
+        'Private',
+        'HAU College of Criminal Justice Education & Forensics (Digital Forensics Lab)',
+      ),
+    ],
+  },
+  {
+    id: 'ict-bs-cybersecurity',
+    strandId: 'ict',
+    order: 8,
+    category: 'Computing, Data, and Interactive Media',
+    name: 'BS in Cybersecurity',
+    isPlaceholderEntry: false,
+    shortDescription:
+      'Trains specialists in network defense, ethical hacking, digital forensics, incident response, and securing enterprise cloud systems.',
+    generalOverview:
+      'Includes cryptography, offensive/defensive security operations, threat intelligence, and industry-recognized security certifications.',
+    isDescriptionPending: false,
+    preliminaryNote: 'Verified HAU School of Computing dedicated undergraduate offering.',
+    availabilitySummary: 'Pampanga: 1 private university (HAU) · Bataan: None dedicated.',
+    offerings: [
+      o(
+        'hau',
+        'Pampanga',
+        'Private',
+        'HAU School of Computing (dedicated Cybersecurity degree track)',
+      ),
+    ],
+  },
+  {
+    id: 'humss-blis',
+    strandId: 'humss',
+    order: 22,
+    category: 'Communication and Social Sciences',
+    name: 'Bachelor of Library and Information Science (BLIS)',
+    isPlaceholderEntry: false,
+    shortDescription:
+      'Prepares licensed librarians and information managers in cataloging, digital archiving, knowledge systems, and academic/public research centers.',
+    generalOverview:
+      'Covers metadata organization, archival preservation, information literacy, school/university library leadership, and the PRC Librarians Licensure Exam.',
+    isDescriptionPending: false,
+    preliminaryNote: 'Verified City College of Angeles (CCA) public offering.',
+    availabilitySummary: 'Pampanga: 1 public city college (CCA) · Bataan: None reported.',
+    offerings: [
+      o(
+        'cca',
+        'Pampanga',
+        'Public',
+        'City College of Angeles official program listing (BLIS)',
+      ),
+    ],
+  },
 ] as const;
 
 export const COLLEGE_PROGRAMS: readonly CollegeProgram[] =

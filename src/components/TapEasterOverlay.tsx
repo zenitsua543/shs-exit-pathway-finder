@@ -121,7 +121,7 @@ export function TapEasterOverlay() {
               transition={{ duration: 0.2, ease: [0.32, 0, 0.2, 1] }}
               style={{
                 backgroundColor: '#F4B400',
-                boxShadow: '0 0 0 2px #231710, 0 0 10px rgba(244,180,0,0.8)',
+                boxShadow: '0 0 0 2px #231710, 0 0 10px rgba(244, 180, 0,0.85)',
               }}
               className="block h-4 w-4 rounded-full"
             />

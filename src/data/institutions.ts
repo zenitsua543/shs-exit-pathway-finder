@@ -13,6 +13,20 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Balanga (Main & Capitol), Dinalupihan, Orani, Abucay, and Bagac, Bataan',
     websiteUrl: 'https://bpsu.edu.ph/',
     websiteLabel: 'bpsu.edu.ph',
+    contactInfo: {
+      phone: '(047) 237-2350 / (047) 237-6180',
+      email: 'dinalupihan@bpsu.edu.ph',
+      admissionsUrl: 'https://bpsu.edu.ph/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 Eligible) · Standard school & lab fees often covered under RA 10931 / UniFAST',
+    admissionsNotes:
+      'Requires BPSU College Admission Test (BPSU-CAT) registration via bpsu.edu.ph + Form 138 grade review.',
+    usefulInfo: [
+      'Under Republic Act 10931, qualified Filipino undergrads pay ₱0 tuition across all 5 Bataan campuses.',
+      'Combine with Iskolar ng Bataan (Bataan residents) or CHED TES for stipend/allowance support.',
+      'Each branch houses distinct flagship degrees (e.g., Balanga: Engineering/Health/IT; Abucay: Agri/Forestry; Orani: Food Tech/BTLEd; Dinalupihan: Education; Bagac: Tourism/Bio).',
+    ],
     verificationStatus: 'Collected Program Listing',
     ladderizedTrack: {
       isLadderized: true,
@@ -84,18 +98,41 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'AFAB, Mariveles, Bataan',
     websiteUrl: 'https://www.pup.edu.ph/about/campuses',
     websiteLabel: 'pup.edu.ph/about/campuses (Bataan campus listing)',
+    contactInfo: {
+      phone: '(+63 45) 935-7018 / (+63 45) 935-7019',
+      email: 'bataan@pup.edu.ph',
+      admissionsUrl: 'https://www.pup.edu.ph/iapply/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 Eligible) · Nominal or ₱0 standard miscellaneous fees for qualifiers',
+    admissionsNotes:
+      'Qualify through PUPCET / PUP iApply portal (pup.edu.ph/iapply) with Form 138 academic evaluation.',
+    usefulInfo: [
+      'Situated inside the Freeport Area of Bataan (AFAB), creating strong OJT and local factory/IT job links.',
+      'Covered by RA 10931 Free Higher Education for eligible first-time undergraduate qualifiers.',
+      'Direct campus lines: (+63 45) 935-7018 (Registrar) · (+63 45) 935-7019 (Director).',
+    ],
     verificationStatus: 'Collected Program Listing',
     summary: 'Public state university campus in Mariveles offering BEEd, BSA, BSBA-HRM, BS Entrepreneurship, BSIE, BSIT, and diploma programs. Check the official campus page for the current list.',
   },
   trc: {
     id: 'trc',
-    facebookUrl: 'https://www.facebook.com/tomasdelrosariocollege',
+    facebookUrl: 'https://www.facebook.com/Tdel.TRC1950',
     name: 'Tomas Del Rosario College',
     province: 'Bataan',
     sector: 'Private',
     location: 'Capitol Drive, San Jose, Balanga City, Bataan',
     websiteUrl: 'https://trc.edu.ph/programs',
     websiteLabel: 'trc.edu.ph/programs (official Programs page)',
+    contactInfo: {
+      phone: '(047) 237-3115',
+      email: 'admin_tdel@trc.edu.ph',
+      admissionsUrl: 'https://college.trc.edu.ph/',
+    },
+    tuitionEstimate:
+      'Est. per-unit private assessment via Cashier · Loyalty & honor scholarships (up to 100% tuition discount)',
+    admissionsNotes:
+      'Online enrollment via college.trc.edu.ph; ask about valedictorian/salutatorian and academic honor grants.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'The official Programs page currently lists Bachelor of Elementary Education, BS Computer Science, BS Business Administration, and BS Accountancy. The college posted a separate New Program Offering announcement in March 2026, but the accessible public notice does not expose its title; the additional program must be confirmed with the registrar before adding it.',
   },
@@ -107,6 +144,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Balanga City (also serving Orani area), Bataan',
     websiteUrl: 'https://www.pwu.edu.ph/cdcec/bataan/',
     websiteLabel: 'pwu.edu.ph/cdcec/bataan',
+    contactInfo: {
+      phone: '(047) 823-5050 / 0917-545-9970',
+      email: 'cdcec_bataan@pwu.edu.ph',
+    },
+    tuitionEstimate:
+      'Est. ₱30,000 – ₱45,000 / semester (varies by course/trimester & unit load; Dragonpay & installments accepted)',
+    admissionsNotes:
+      'Registrar contact: mdgarcia@pwu.edu.ph · Offers ladderized TESDA NC II/III to CHED degree credit.',
     verificationStatus: 'Collected Program Listing',
     ladderizedTrack: {
       isLadderized: true,
@@ -126,6 +171,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Dominican Ave., Abucay, Bataan',
     websiteUrl: 'https://www.letranbataan.edu.ph/',
     websiteLabel: 'letranbataan.edu.ph',
+    contactInfo: {
+      email: 'apr@letranbataan.edu.ph',
+      admissionsUrl: 'https://www.letranbataan.edu.ph/',
+    },
+    tuitionEstimate:
+      'Est. ₱1,516 – ₱1,740+ / unit (~₱27,000 – ₱75,000+ / sem incl. ~₱5,800 misc & lab fees by course)',
+    admissionsNotes:
+      'Right inside Abucay near MMDBCSI; finance/tuition inquiries: letranbataan-ar@letranbataan.edu.ph.',
     verificationStatus: 'Collected Program Listing',
     summary:
       'Private Catholic institution located in Abucay, Bataan offering BA Communication, BS Psychology, Education, BSA, BSBA, BSEE, BSECE, BSIT, and Hospitality Management.',
@@ -138,6 +191,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Roman Superhighway, Balanga City, Bataan',
     websiteUrl: 'https://heroes1979.edu.ph/',
     websiteLabel: 'heroes1979.edu.ph',
+    contactInfo: {
+      phone: '(047) 237-2383 / 0967-018-1406',
+      email: 'info@heroes1979.edu.ph',
+    },
+    tuitionEstimate:
+      'Est. ₱23,000 – ₱26,000+ / semester (engineering installment reference; ask assessment@heroes1979.edu.ph)',
+    admissionsNotes:
+      'Installment plans available (e.g., low initial down payment + installment blocks); confirm course list first.',
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'Listed in CHED Region III records. Its official domain currently loads only minimal/template content rather than a usable current program catalogue, so course titles, active campus offerings, and admissions must be confirmed directly with the college before being treated as verified.',
   },
@@ -149,6 +210,11 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Narra St., Tenejero, Balanga City, Bataan',
     websiteUrl: null,
     websiteLabel: 'No current official website confirmed',
+    contactInfo: {
+      phone: '0946-640-8333',
+    },
+    tuitionEstimate:
+      'Private Tuition · Confirm current per-semester fees directly with Balanga campus (0946-640-8333)',
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'Listed in the CHED Region III Program Registry with four registered program entries. The Balanga City business directory lists Narra St., Tenejero and contact details; individual active course names and an official website still need direct confirmation.',
   },
@@ -217,6 +283,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Ibayo, Balanga City, Bataan',
     websiteUrl: 'https://www.apcas.education/',
     websiteLabel: 'apcas.education (official site currently displays a coming-soon page)',
+    contactInfo: {
+      phone: '(047) 237-4438 / 0917-241-6594',
+      email: 'admission@apcas.ph.education',
+    },
+    tuitionEstimate:
+      'Private Tuition · Request current semester fee breakdown via admission@apcas.ph.education',
     verificationStatus: 'CHED Region III Registry Listed',
     summary: 'CHED Region III lists 21 registered program entries for APCAS. Its official website currently displays a coming-soon page rather than a usable course catalogue, so the exact active degree titles, campus availability, and current intake must be confirmed directly before treating individual course matches as verified.',
   },
@@ -228,6 +300,13 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Balanga City & Dinalupihan, Bataan',
     websiteUrl: 'https://epcst.edu.ph/',
     websiteLabel: 'epcst.edu.ph (official site; verify campus prospectus)',
+    contactInfo: {
+      phone: '(047) 237-4334 / (047) 791-2791',
+    },
+    tuitionEstimate:
+      'Est. ₱15,000+ / semester base estimate (varies by degree, computer/hospitality labs & branch)',
+    admissionsNotes:
+      'Balanga campus on A.H. Banzon St. & Dinalupihan branch; supports CHED degrees and TESDA NC II/III tracks.',
     verificationStatus: 'CHED Region III Registry Listed',
     ladderizedTrack: {
       isLadderized: true,
@@ -273,6 +352,15 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Kamaya Point, Mariveles, Bataan',
     websiteUrl: 'https://www.maap.edu.ph/',
     websiteLabel: 'maap.edu.ph',
+    contactInfo: {
+      phone: '(047) 237-3355 / 0917-533-8263',
+      email: 'info@maap.edu.ph',
+      admissionsUrl: 'http://app.maap.edu.ph:1234/maap-boa/register',
+    },
+    tuitionEstimate:
+      'Full Cadet Scholarship Sponsorship Available (for qualified passers; confirm service & medical terms)',
+    admissionsNotes:
+      'Selective national entrance exam, neuro-psychological, medical/vision & interview screening.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'MAAP’s official Academics page lists BS Marine Transportation, BS Marine Engineering, and BS Marine Engineering and Electro-Technology. It is a specialized maritime academy with selective admissions; verify the latest intake requirements and program availability directly with the academy.',
   },
@@ -336,6 +424,20 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
       'Bacolor (Main), Lubao, San Fernando, Mexico, Apalit, Porac, Sto. Tomas, Candaba & Floridablanca, Pampanga',
     websiteUrl: 'https://pampangastateu.edu.ph/',
     websiteLabel: 'pampangastateu.edu.ph',
+    contactInfo: {
+      phone: '(045) 649-8050 loc. 143 / 0921-215-1275',
+      email: 'admissions@pampangastateu.edu.ph',
+      admissionsUrl: 'https://pampangastateu.edu.ph/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 Eligible) · Standard school/lab fees waived or UniFAST-subsidized',
+    admissionsNotes:
+      'Requires PSU admission portal registration & Form 138 grade screening (avoid double applications).',
+    usefulInfo: [
+      'Formerly DHVSU (renamed RA 12148); operates 9 Pampanga campuses including Lubao & Floridablanca closest to Bataan commuters.',
+      'Free undergraduate tuition under RA 10931; UniFAST/TES grants can help cover miscellaneous & living costs.',
+      'Official Admissions FB: facebook.com/OfficeofAdmissions.PampangaStateU · General info: info@pampangastateu.edu.ph.',
+    ],
     verificationStatus: 'Collected Program Listing',
     ladderizedTrack: {
       isLadderized: true,
@@ -448,6 +550,19 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Magalang, Pampanga',
     websiteUrl: 'https://psau.edu.ph/',
     websiteLabel: 'psau.edu.ph (official colleges and program pages)',
+    contactInfo: {
+      email: 'admissionsoffice@psau.edu.ph',
+      admissionsUrl: 'https://psau.edu.ph/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 Eligible) · Agri, VetMed & DOST-SEI scholarships available',
+    admissionsNotes:
+      'Requires PSAU Admission Test & Form 138 grade evaluation; general email: info@psau.edu.ph.',
+    usefulInfo: [
+      'Premier Central Luzon state agricultural university in Magalang housing Veterinary Medicine, Agriculture, Forestry & Engineering.',
+      'Eligible under RA 10931 Free Higher Education plus DA-ACEF, CHED UniFAST, and DOST-SEI S&T grants.',
+      'On-campus dorm/boarding guidance often available via Magalang student affairs.',
+    ],
     verificationStatus: 'Official Program Page Verified',
     summary: 'PSAU’s official college pages list programs across agriculture and biosystems engineering, civil/computer/geodetic engineering, information technology, veterinary medicine, biology, mathematics, English Language Studies, Development Communication, animal and crop sciences, fisheries, agroforestry, forestry, business, economics, entrepreneurship, education, physical education, technology and livelihood education, food technology, and hospitality management. Individual department pages should be consulted for the exact current list and intake.',
   },
@@ -460,6 +575,19 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Mabalacat City, Pampanga',
     websiteUrl: 'https://mcc.edu.ph/',
     websiteLabel: 'mcc.edu.ph (official Programs page)',
+    contactInfo: {
+      email: 'guidance.services@mcc.edu.ph',
+      admissionsUrl: 'https://mcc.edu.ph/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 & Mabalacat LGU Funded) · Local residency rules often apply',
+    admissionsNotes:
+      'Requires local college admission test, interview & residency proof; confirm non-resident slot policies.',
+    usefulInfo: [
+      'Public city college recognized under RA 10931 Free Higher Education.',
+      'Check Mabalacat residency/voter documentation requirements before applying.',
+      'Ladderized pathways connect TESDA/diploma skills into BSIT, Hospitality, Tourism & Accounting.',
+    ],
     verificationStatus: 'Official Program Page Verified',
     ladderizedTrack: {
       isLadderized: true,
@@ -478,18 +606,43 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Angeles City, Pampanga',
     websiteUrl: 'https://www.cca.edu.ph/',
     websiteLabel: 'cca.edu.ph',
+    contactInfo: {
+      email: 'registrar@cca.edu.ph',
+      admissionsUrl: 'https://www.cca.edu.ph/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 & Angeles City Subsidy) · Prioritizes Angeles City residents',
+    admissionsNotes:
+      'Requires CCA entrance exam & Angeles City residency/voter proof; Office of President: op@cca.edu.ph.',
+    usefulInfo: [
+      'Local public city college covered by RA 10931 Free Higher Education & Angeles City subsidy.',
+      'Bonafide Angeles City residents typically hold admission priority—confirm non-resident policy directly.',
+      'Houses specialized programs including BSCS, BSIS, BLIS, BSA, Tourism & Psychology.',
+    ],
     verificationStatus: 'Collected Program Listing',
     summary:
       'Local public city college in Angeles City offering BSA, BSAIS, BS Entrepreneurship, BS Tourism Management, BSCS, BSIS, BLIS, ACT, BS Psychology, BA ELS, and Performing Arts.',
   },
   ccsfp: {
     id: 'ccsfp',
+    facebookUrl: 'https://www.facebook.com/CCSFPOfficial',
     name: 'City College of San Fernando Pampanga',
     province: 'Pampanga',
     sector: 'Public',
     location: 'City of San Fernando, Pampanga',
     websiteUrl: 'https://citycollegeofsanfernando.edu.ph/',
     websiteLabel: 'citycollegeofsanfernando.edu.ph',
+    contactInfo: {
+      email: 'info@citycollegeofsanfernando.edu.ph',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 & San Fernando LGU Support) · Local residency rules apply',
+    admissionsNotes:
+      'San Fernando residency proof & entrance screening required; registrar: ccsfpregistrar2009@gmail.com.',
+    usefulInfo: [
+      'Public city college supported by San Fernando City LGU and RA 10931 Free Higher Education.',
+      'Verify San Fernando barangay residency rules and annual admission schedule.',
+    ],
     verificationStatus: 'Collected Program Listing',
     summary:
       'Local city college in San Fernando offering BS in Business Administration, BS Entrepreneurship, IT, and teacher education.',
@@ -503,6 +656,15 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'MacArthur Hwy, Angeles City, Pampanga',
     websiteUrl: 'https://www.auf.edu.ph/home/articles.php?article=31',
     websiteLabel: 'auf.edu.ph (official Academic Programs list)',
+    contactInfo: {
+      phone: '(045) 625-2888',
+      email: 'admissions@auf.edu.ph',
+      admissionsUrl: 'https://www.auf.edu.ph/',
+    },
+    tuitionEstimate:
+      'Est. ₱40,000+ / semester (Business/IT/Arts) · ₱50,000 – ₱70,000+ / sem (Nursing & Allied Health labs)',
+    admissionsNotes:
+      'Apply online via MyAU Student Portal; offers entrance academic honors scholarships & CHED/DOST tie-ins.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'AUF’s official Academic Programs page lists allied medical programs (Medical Technology, Occupational Therapy, Pharmacy, Radiologic Technology, Physical Therapy), Biology and Psychology, Communication, Accountancy, Management Accounting, Business Administration, Hospitality and Tourism Management, Computer Science, Information Technology, Multimedia Arts, Criminology, Architecture, Civil/Computer/Electronics Engineering, Nursing, Elementary and Secondary Education, Human Biology, and graduate/professional programs. Course matches are restricted to published program titles and majors.',
   },
@@ -515,9 +677,17 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Sto. Rosario St., Angeles City, Pampanga',
     websiteUrl: 'https://www.hau.edu.ph/',
     websiteLabel: 'hau.edu.ph',
+    contactInfo: {
+      email: 'admissions@hau.edu.ph',
+      admissionsUrl: 'https://www.hau.edu.ph/',
+    },
+    tuitionEstimate:
+      'Est. ₱30,000 – ₱45,000+ / semester (standard undergrad) · Higher for Engineering, Aviation & Nursing labs',
+    admissionsNotes:
+      'Requires HAU College Entrance Test; finance inquiries: acofinance@hau.edu.ph.',
     verificationStatus: 'Collected Program Listing',
     summary:
-      'Private university in Angeles City offering allied health, computing, engineering (including Chemical & Aeronautical), accountancy, business, HUMSS, and hospitality.',
+      'Private university in Angeles City offering allied health, computing (incl. BS Cybersecurity), forensics (BS Forensic Science), engineering (incl. Chemical & Aeronautical), accountancy, business, HUMSS, and hospitality.',
   },
   olfu: {
     id: 'olfu',
@@ -527,6 +697,10 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'MacArthur Highway, Dela Paz Norte, City of San Fernando, Pampanga',
     websiteUrl: 'https://fatima.edu.ph/our-lady-of-fatima-university-pampanga/',
     websiteLabel: 'fatima.edu.ph/our-lady-of-fatima-university-pampanga (official Pampanga campus program list)',
+    tuitionEstimate:
+      'Est. ₱22,000+ / semester starting rate (higher for Nursing, MedLabSci, Pharmacy & Physical Therapy)',
+    admissionsNotes:
+      'San Fernando Pampanga branch; initial enrollment down payment starts around ₱1,500.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'The official Pampanga campus page lists BS Nursing, BS Medical Laboratory Science, BS Pharmacy, BS Physical Therapy, BS Psychology, BS Environmental Science, AB Communication, BS Accountancy, BS Accounting Information System, BSBA, BS International Hospitality Management, BS Culinary Management, BS International Tourism Management, BS Information Technology, BSEd (English, Filipino, and Science majors), BS Criminology, and BS Civil Engineering. Degree offerings shown only on the university-wide menu are not automatically treated as Pampanga-campus offerings.',
   },
@@ -538,6 +712,8 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'City of San Fernando / Pampanga Campus',
     websiteUrl: 'https://neu.edu.ph/main/campus/pampanga',
     websiteLabel: 'neu.edu.ph/main/campus/pampanga',
+    tuitionEstimate:
+      'Est. Private Non-Sectarian Tuition · Confirm current Pampanga branch schedule of fees on neu.edu.ph',
     verificationStatus: 'Collected Program Listing',
     summary: 'Private university branch in San Fernando. Its official campus page lists BS Psychology, BS Accountancy, BSBA majors, and BS Information Systems; verify the current branch-level program list before applying.',
   },
@@ -550,6 +726,13 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Unisite Subd., Del Pilar, City of San Fernando, Pampanga',
     websiteUrl: 'https://web.ua.edu.ph/',
     websiteLabel: 'web.ua.edu.ph',
+    contactInfo: {
+      phone: '(045) 961-3617',
+    },
+    tuitionEstimate:
+      'Est. ₱1,056+ / unit + misc/lab fees (~₱24,000 – ₱38,000+ / sem typical depending on course)',
+    admissionsNotes:
+      'Guidance & Admissions Office (Ryan Bldg. Rm 102); Catholic/academic entrance scholarships available.',
     verificationStatus: 'Collected Program Listing',
     summary: 'Private Catholic university in San Fernando. Its official website provides current academic programs, admissions, and campus information.',
   },
@@ -561,6 +744,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Sta. Lucia, Santa Ana, Pampanga',
     websiteUrl: 'https://holycrosscollegepampanga.edu.ph/',
     websiteLabel: 'holycrosscollegepampanga.edu.ph',
+    contactInfo: {
+      email: 'info@holycrosscollegepampanga.edu.ph',
+      admissionsUrl: 'http://hcconlineregistration.holycrosscollegepampanga.edu.ph/',
+    },
+    tuitionEstimate:
+      'Private Provincial Tuition (request exact assessment via registrar.office@holycrosscollegepampanga.edu.ph)',
+    admissionsNotes:
+      'Online registration portal live at hcconlineregistration.holycrosscollegepampanga.edu.ph.',
     verificationStatus: 'Collected Program Listing',
     summary:
       'Private college in Santa Ana, Pampanga offering computing/IT, civil/computer engineering, accountancy, business, tourism, and hospitality.',
@@ -573,6 +764,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Sta. Filomena, Guagua, Pampanga',
     websiteUrl: 'https://gnc.edu.ph/',
     websiteLabel: 'gnc.edu.ph (official school website)',
+    contactInfo: {
+      phone: '(045) 900-4473 / (045) 900-0341',
+      email: 'info@gnc.edu.ph',
+    },
+    tuitionEstimate:
+      'Publishes downloadable per-department tuition PDFs & installment options on gnc.edu.ph / registrar@gnc.edu.ph',
+    admissionsNotes:
+      'Registrar email: registrar@gnc.edu.ph; accessible along JASA from Bataan.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'CHED Region III lists 18 registered program entries. The school’s public website currently displays Bachelor of Science in Nursing, Medical Laboratory Science, Civil Engineering, Secondary and Elementary Education, Accountancy, Hospitality Management, and Tourism Management. Confirm the current prospectus and intake directly with the college.',
   },
@@ -584,6 +783,13 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Km. 78 MacArthur Hwy, City of San Fernando, Pampanga',
     websiteUrl: 'https://www.colmc.edu.ph/',
     websiteLabel: 'colmc.edu.ph',
+    contactInfo: {
+      phone: '0907-364-5969',
+    },
+    tuitionEstimate:
+      'Private Allied-Health Tuition (includes clinical/lab fees for Nursing & Rehab tracks; request cashier quote)',
+    admissionsNotes:
+      'No entrance exam required; walk-in credential evaluation with Form 138 & Good Moral.',
     verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
     summary:
       'Health-focused private college in San Fernando offering Medical Technology, Pharmacy, Radiologic & Respiratory Therapy, Nutrition and Dietetics, Nursing, and Midwifery.',
@@ -596,18 +802,30 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'JASA, San Matias, Guagua, Pampanga',
     websiteUrl: 'https://pricolleges.ph/',
     websiteLabel: 'pricolleges.ph (official website; Pampanga campus and programs)',
+    tuitionEstimate:
+      'Private Allied-Health Tuition · Confirm current clinical/semester assessment directly on pricolleges.ph',
     verificationStatus: 'Collected Program Listing',
     summary:
       'Private allied-health institution in Guagua. The official programs page lists the Pampanga campus offerings as BS Physical Therapy, BS Nursing, BS Pharmacy, BS Medical Technology, and BS Radiologic Technology. Confirm which programs are accepting applicants for the current intake.',
   },
   'feu-pampanga': {
     id: 'feu-pampanga',
+    facebookUrl: 'https://www.facebook.com/feupampanga',
     name: 'FEU Pampanga (Far Eastern University)',
     province: 'Pampanga',
     sector: 'Private',
     location: 'MacArthur Highway, San Isidro, City of San Fernando, Pampanga',
     websiteUrl: 'https://feupampanga.edu.ph/tertiary-education-program/',
     websiteLabel: 'feupampanga.edu.ph/tertiary-education-program (official degree list)',
+    contactInfo: {
+      phone: '0917-126-6519',
+      email: 'admission@feupampanga.edu.ph',
+      admissionsUrl: 'https://feupampanga.edu.ph/',
+    },
+    tuitionEstimate:
+      'Private University Tuition (varies by program & enrolled unit load; installment plans supported)',
+    admissionsNotes:
+      'Apply via FEU Pampanga admissions office; merit and academic scholarships available.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'The official campus degree page lists BS Accountancy, BS Criminal Justice Education (Criminology), BS Computer Engineering, BS Civil Engineering, BS Electronics Engineering, BS Psychology, and BS Tourism Management. The admissions FAQ also lists BS Business Administration and BS Hospitality Management as FEU Manila extension programs available through the Pampanga campus. Do not attribute unrelated FEU Manila degrees to this campus.',
   },
@@ -620,6 +838,13 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Balibago, Angeles City, Pampanga',
     websiteUrl: 'https://www.spcf.edu.ph/',
     websiteLabel: 'spcf.edu.ph',
+    contactInfo: {
+      phone: '0919-069-2914',
+      email: 'info@spcf.edu.ph',
+      admissionsUrl: 'https://www.spcf.edu.ph/',
+    },
+    tuitionEstimate:
+      'Private Tuition · Discounts for siblings, alumni & uniformed personnel (AFP/PNP/BFP/BJMP); ask Window 9 assessment',
     verificationStatus: 'Collected Program Listing',
     summary:
       'Private higher education institution in Angeles City offering computing/IT, hospitality, tourism, accountancy, business, and real estate management.',
@@ -632,6 +857,8 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'City of San Fernando & Angeles City, Pampanga',
     websiteUrl: 'https://www.sti.edu/campuses/sanfernando',
     websiteLabel: 'sti.edu (official San Fernando & Angeles campus pages)',
+    tuitionEstimate:
+      'Est. ₱20,000 – ₱35,000+ / semester (varies by course, IT/kitchen lab fees & installment plan)',
     verificationStatus: 'Official Program Page Verified',
     summary:
       'Private network operating two verified tertiary campuses in Pampanga (San Fernando and Angeles City). Select a branch below to compare campus-specific college offerings and commute estimates. (STI does not list an active college branch in Balanga, Bataan.)',
@@ -644,6 +871,9 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
         location: 'Jose Abad Santos Avenue, Dolores, City of San Fernando, Pampanga',
         websiteUrl: 'https://www.sti.edu/campuses/sanfernando',
         websiteLabel: 'sti.edu/campuses/sanfernando (official campus page)',
+        contactInfo: {
+          phone: '(045) 963-5126',
+        },
         verificationStatus: 'Official Program Page Verified',
         isMain: true,
         summary:
@@ -657,6 +887,9 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
         location: 'MacArthur Highway, Balibago, Angeles City, Pampanga',
         websiteUrl: 'https://www.sti.edu/campuses-details.asp?campus_id=QU5H',
         websiteLabel: 'sti.edu/campuses-details.asp?campus_id=QU5H (official campus page)',
+        contactInfo: {
+          phone: '(045) 625-7667',
+        },
         verificationStatus: 'Official Program Page Verified',
         summary:
           'Official campus page lists five tertiary programs: BS Information Technology, BS Business Administration, BS Hospitality Management, Bachelor of Multimedia Arts, and BS Tourism Management.',
@@ -672,6 +905,11 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Plaridel Street, Barangay Lourdes Sur, Angeles City, Pampanga',
     websiteUrl: 'https://www.facebook.com/RCC1946',
     websiteLabel: 'Official Facebook page (the college website currently shows suspicious injected links in its page output)',
+    contactInfo: {
+      phone: '(045) 405-0121',
+    },
+    tuitionEstimate:
+      'Private Tuition · Academic honors (valedictorian/salutatorian up to 100%) & sibling discounts offered',
     verificationStatus: 'Official Program Page Verified',
     summary: 'CHED Region III lists 13 registered program entries. RCC’s 2026–2027 public admissions notice lists AB English Language, BEEd, BSEd majors in English, Filipino and Mathematics, BSA, BS Management Accounting, BSBA Marketing Management, BSHM, BSTM, BSIT, and BS Civil Engineering. The official website output also showed unrelated spam links, so this directory links to the college’s official Facebook page until the website is checked and cleaned.',
   },
@@ -683,6 +921,15 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'SM City Clark Complex, Mabalacat City, Pampanga',
     websiteUrl: 'https://www.nu.edu.ph/nu-clark',
     websiteLabel: 'nu.edu.ph/nu-clark (official campus program list)',
+    contactInfo: {
+      phone: '0919-081-4634',
+      email: 'nuclarkadmissions@national-u.edu.ph',
+      admissionsUrl: 'https://www.nu.edu.ph/nu-clark',
+    },
+    tuitionEstimate:
+      'Private University Tuition · Request program-specific schedule of fees via nuclarkadmissions@national-u.edu.ph',
+    admissionsNotes:
+      'Located at SM City Clark Complex; academic & athletic scholarships available upon screening.',
     verificationStatus: 'Official Program Page Verified',
     summary: 'The official NU Clark campus page lists AB Political Science, AB Communication, BS Psychology, BS Medical Technology, BS Accountancy, BS Management Accounting, BSBA Marketing Management, BS Tourism Management, BS Architecture, BS Civil Engineering, BS Computer Engineering, and BS Information Technology with Web and Mobile Applications specialization.',
   },
@@ -735,6 +982,12 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Guagua, Pampanga',
     websiteUrl: 'https://www.guagua.gov.ph/guagua-community-college/',
     websiteLabel: 'guagua.gov.ph/guagua-community-college',
+    tuitionEstimate:
+      'Public Community College · Confirm RA 10931 / Guagua municipal fee status directly',
+    usefulInfo: [
+      'Guagua municipal community college along JASA serving western Pampanga near Bataan.',
+      'Check municipal residency guidelines and current RA 10931 UniFAST status directly.',
+    ],
     verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
     summary:
       'Local community college listing Bachelor in Public Administration (BPA), Accountancy/AIS-related programs, and BS Entrepreneurship.',
@@ -759,6 +1012,14 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'MacArthur Hwy, Sampaloc, Apalit, Pampanga',
     websiteUrl: 'https://laverdad.edu.ph/',
     websiteLabel: 'laverdad.edu.ph',
+    contactInfo: {
+      phone: '0947-999-8499',
+      admissionsUrl: 'https://apalit.laverdad.edu.ph',
+    },
+    tuitionEstimate:
+      'Full Scholarship Grant Model (₱0 tuition, free misc, books & uniforms for accepted qualifiers)',
+    admissionsNotes:
+      'Apply via apalit.laverdad.edu.ph; selective scholarship screening applies for non-tuition-paying slots.',
     verificationStatus: 'Supplemental Lead (Verify Before Publishing)',
     summary:
       'Private non-stock college in Apalit offering scholarship-supported degrees including BSIS, BSA, BSAIS, BA Broadcasting, and Social Work.',
@@ -919,6 +1180,18 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Limay, Bataan',
     websiteUrl: 'https://lpcbataan.com/programs-offered',
     websiteLabel: 'lpcbataan.com/programs-offered (official current programs)',
+    contactInfo: {
+      phone: '(083) 228-9722',
+      email: 'Admission@limaylpc.com',
+    },
+    tuitionEstimate:
+      'Public Local College · Confirm RA 10931 / Limay municipal tuition subsidy directly',
+    admissionsNotes:
+      'Verify active BEEd, BSEd, BSA & BSBA slots (IT/CS remain marked on-process on official site).',
+    usefulInfo: [
+      'Municipal public college in Limay offering BEEd, BSEd, BS Accountancy, and BS Business Administration.',
+      'Check RA 10931 institutional status and Limay residency rules with Admission@limaylpc.com.',
+    ],
     verificationStatus: 'Official Program Page Verified',
     summary: 'The current official Programs Offered page lists BEEd, BSEd, BS Accountancy, and BS Business Administration. It labels BS Information Technology and BS Computer Science as programs on process, so they are not counted as active offerings in this directory.',
   },
@@ -930,6 +1203,8 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Macabebe, Pampanga',
     websiteUrl: 'https://www.pampangacolleges.edu.ph/',
     websiteLabel: 'pampangacolleges.edu.ph (official website)',
+    tuitionEstimate:
+      'Community-budget Private Tuition · Request current per-unit breakdown from Macabebe registrar',
     verificationStatus: 'Collected Program Listing',
     summary: 'The official website identifies the institution in Macabebe and lists Bachelor’s degrees in Business Administration, Elementary Education, and Secondary Education. CHED Region III lists four registered program entries.',
   },
@@ -1025,6 +1300,19 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     location: 'Basa Air Base & Palmayo Extension, Floridablanca, Pampanga',
     websiteUrl: 'https://naap.edu.ph/campuses/',
     websiteLabel: 'naap.edu.ph/campuses (official campus and program list)',
+    contactInfo: {
+      email: 'admission.bab@naap.edu.ph',
+      admissionsUrl: 'https://philsca-b.pinnacle.com.ph/aims/applicants/',
+    },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 Eligible for Maintenance/Avionics) · Flight-hour pilot tracks carry separate fees',
+    admissionsNotes:
+      'Apply online via Basa Air Base AIMS portal (philsca-b.pinnacle.com.ph/aims/applicants) + NAAP Admission Test.',
+    usefulInfo: [
+      'Formerly PhilSCA, renamed NAAP under RA 12255 in 2025.',
+      'Qualified undergrads in Aircraft Maintenance & Avionics engineering tracks enjoy RA 10931 free academic tuition (minor misc fees apply).',
+      'Separate flight-hour pilot programs (not listed at Basa) incur substantial simulator/aircraft fees outside RA 10931.',
+    ],
     verificationStatus: 'Official Program Page Verified',
     summary:
       'Formerly Philippine State College of Aeronautics (PhilSCA), renamed National Aviation Academy of the Philippines under Republic Act No. 12255 in 2025. Operates at Basa Air Base with an extension campus in Palmayo, Floridablanca.',
@@ -1091,7 +1379,17 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     contactInfo: {
       phone: '(045) 499-9970',
       email: 'epp.upd@up.edu.ph',
+      admissionsUrl: 'https://upcat.up.edu.ph/',
     },
+    tuitionEstimate:
+      'Free Tuition (RA 10931 UP Free Higher Education) · SLAS monthly stipends for qualified families',
+    admissionsNotes:
+      'Requires passing UPCAT (apply ~1 year before college in Grade 11/early Grade 12) or UP transfer rules.',
+    usefulInfo: [
+      'Official UP Diliman extension campus inside Clark Freeport Zone with full UP diploma recognition.',
+      'Free tuition & misc fees under RA 10931 + UP SLAS financial stipends for qualified students.',
+      'Offers BS Business Management, BA Business Economics, and BA Applied Psychology.',
+    ],
     verificationStatus: 'Official Program Page Verified',
     summary: 'UP Diliman’s official Pampanga extension campus. Its current undergraduate page lists BS Business Management, BA Business Economics, and BA Applied Psychology. Contact: epp.upd@up.edu.ph; (045) 499-9970. Do not confuse the Pampanga campus with UPDEPO in Olongapo, Zambales.',
   },

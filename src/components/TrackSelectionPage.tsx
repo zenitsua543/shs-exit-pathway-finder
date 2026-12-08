@@ -53,12 +53,12 @@ export function TrackSelectionPage({
         onNavigate={onNavigate}
       />
 
-      {/* Architectural Espresso & Gold Editorial Masthead (Distinct Dual-Orbit Motif) */}
+      {/* Warm School Brown Editorial Masthead (Reference Card Language) */}
       <motion.header
         variants={STAGGER_CONTAINER}
         initial="hidden"
         animate="visible"
-        className="relative mt-5 overflow-hidden rounded-[28px] border border-[#5C3A21] bg-[#2D1A0E] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(35,23,16,0.42)]"
+        className="ios-glass-dark relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2E1A] via-[#3E2616] to-[#321E10] text-[#FFFDF9] shadow-[0_18px_40px_-18px_rgba(59,35,18,0.4)]"
       >
         {/* Warm sunlit bronze aura */}
         <div
@@ -66,7 +66,7 @@ export function TrackSelectionPage({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 86% 24%, rgba(255, 226, 122, 0.2) 0%, rgba(184, 116, 26, 0.09) 42%, transparent 74%)',
+              'radial-gradient(circle at 86% 24%, rgba(253, 230, 138, 0.18) 0%, rgba(202, 138, 4, 0.09) 42%, transparent 74%)',
           }}
         />
 
@@ -107,7 +107,7 @@ export function TrackSelectionPage({
           <div className="lg:col-span-8">
             <motion.p
               variants={STAGGER_ITEM}
-              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FFE27A]"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FDE68A]"
             >
               Strengthened Senior High School Curriculum
             </motion.p>
@@ -134,9 +134,9 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={onOpenQuickSearch}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFFDF9] px-4 py-2 text-sm font-semibold text-[#231710] shadow-[0_2px_0_#C9B396] transition hover:bg-[#FEF7E0] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E5D9C5] bg-[#FFFDF9] px-5 py-2.5 text-sm font-semibold text-[#3B2312] transition hover:bg-[#FFFBEB] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Search className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                <Search className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>
                   {fil
                     ? 'Maghanap ng kurso at paaralan'
@@ -147,9 +147,9 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition hover:bg-[#FFC21A] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition hover:bg-[#FFC41C] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <HelpCircle className="h-4 w-4 text-[#231710]" aria-hidden="true" />
+                <HelpCircle className="h-4 w-4 text-[#3B2312]" aria-hidden="true" />
                 <span>{fil ? 'Tutorial / Paano gamitin' : 'Tutorial'}</span>
               </button>
             </motion.div>
@@ -158,14 +158,14 @@ export function TrackSelectionPage({
           {/* Unboxed Editorial Curriculum Ledger */}
           <motion.dl
             variants={STAGGER_ITEM}
-            className="grid grid-cols-3 gap-3 border-t border-[#F4B400]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7"
+            className="grid grid-cols-3 gap-3 border-t border-[#FDE68A]/20 pt-5 lg:col-span-4 lg:grid-cols-1 lg:gap-3.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7"
           >
             <div>
               <dt className="text-[11px] font-medium text-[#F5E6D3]/75">
                 {fil ? 'Mga Track' : 'Core Tracks'}
               </dt>
               <dd className="mt-0.5 flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:gap-1.5">
-                <span className="font-display text-xl font-extrabold text-[#FFE27A] tabular-nums">
+                <span className="font-display text-xl font-extrabold text-[#FDE68A] tabular-nums">
                   02
                 </span>
                 <span className="text-[11px] font-medium leading-tight text-[#F5E6D3]/85">
@@ -174,7 +174,7 @@ export function TrackSelectionPage({
               </dd>
             </div>
 
-            <div className="lg:border-t lg:border-[#F4B400]/15 lg:pt-3">
+            <div className="lg:border-t lg:border-[#FDE68A]/15 lg:pt-3">
               <dt className="text-[11px] font-medium text-[#F5E6D3]/75">
                 {fil ? 'Elective Clusters' : 'Elective Clusters'}
               </dt>
@@ -188,7 +188,7 @@ export function TrackSelectionPage({
               </dd>
             </div>
 
-            <div className="lg:border-t lg:border-[#F4B400]/15 lg:pt-3">
+            <div className="lg:border-t lg:border-[#FDE68A]/15 lg:pt-3">
               <dt className="text-[11px] font-medium text-[#F5E6D3]/75">
                 {fil ? 'Mga Kurso at TESDA' : 'Courses & TESDA'}
               </dt>
@@ -208,7 +208,7 @@ export function TrackSelectionPage({
       {/* Subtle Previous Curriculum Cross-Link Strip */}
       <section
         aria-labelledby="previous-curriculum-title"
-        className="relative mt-6 flex flex-col gap-3 overflow-hidden rounded-[22px] border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
+        className="ios-glass-soft relative mt-6 flex flex-col gap-3 overflow-hidden rounded-[22px] border border-[#D99B00]/55 bg-[#FFFBEB]/90 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
       >
         <span
           aria-hidden="true"
@@ -217,7 +217,7 @@ export function TrackSelectionPage({
           <DrStoneFlaskIcon className="h-6 w-6" />
         </span>
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710] shadow-xs">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/50 text-[#3B2312] shadow-xs">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -237,7 +237,7 @@ export function TrackSelectionPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] transition hover:bg-[#FFC21A] whitespace-nowrap cursor-pointer"
+          className="relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-[0_2px_0_#D99B00] transition hover:bg-[#FFC41C] whitespace-nowrap cursor-pointer"
         >
           <span>{t.strands.browse}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -269,13 +269,13 @@ export function TrackSelectionPage({
                 aria-hidden="true"
                 className={`h-1.5 w-full ${
                   isAcademic
-                    ? 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#B88200]'
-                    : 'bg-gradient-to-r from-[#9C4221] via-[#D97706] to-[#8C3B2B]'
+                    ? 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#D99B00]'
+                    : 'bg-gradient-to-r from-[#9C4221] via-[#F59E0B] to-[#D99B00]'
                 }`}
               />
 
               {/* Track Folio Header */}
-              <div className="relative overflow-hidden bg-[#3A2312] px-5 py-5 text-white sm:px-6">
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#4A2E1A] to-[#3B2414] px-5 py-5 text-white sm:px-6">
                 <div className="relative z-10 flex items-start gap-3.5">
                   <span
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-inner ${
@@ -287,7 +287,7 @@ export function TrackSelectionPage({
                     <TrackIcon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFE27A]">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FDE68A]">
                       Track 0{index + 1} · {clusters.length} Elective Clusters
                     </p>
                     <h2 className="mt-0.5 font-display text-xl font-extrabold tracking-[-0.02em]">
@@ -323,11 +323,11 @@ export function TrackSelectionPage({
                           clusterId: cluster.id,
                         })
                       }
-                      className="group flex h-full flex-col justify-between rounded-[18px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-left shadow-[0_2px_0_#D8C8B4,0_8px_18px_-14px_rgba(35,23,16,0.18)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00] hover:shadow-[0_3px_0_#D99B00,0_14px_26px_-14px_rgba(92,58,33,0.22)] active:border-[#231710] active:shadow-[0_0_0_3px_#F4B400] cursor-pointer"
+                      className="ios-card group flex h-full flex-col justify-between rounded-2xl p-4 text-left cursor-pointer"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11px] font-bold tracking-wide text-[#8A5300] tabular-nums">
+                          <span className="text-[11px] font-bold tracking-wide text-[#9A6B00] tabular-nums">
                             {alignedCount} {fil ? 'Kurso' : 'Courses'}
                             {tesdaCount > 0 ? ` · ${tesdaCount} TESDA` : ''}
                           </span>
@@ -351,7 +351,7 @@ export function TrackSelectionPage({
                             ? 'Tingnan ang mga kurso'
                             : 'Explore aligned courses'}
                         </span>
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#5C3A21] text-[#F4B400] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                       </div>
@@ -367,10 +367,10 @@ export function TrackSelectionPage({
       {/* Distinct Separation from Bottom Reference Cards */}
       <div className="mt-10 space-y-4 border-t border-[#5C3A21]/14 pt-8">
         {/* PEAC Voucher Assistance Card */}
-        <div className="rounded-[22px] border border-[#D99B00]/40 bg-[#FFFDF9] p-5 shadow-[0_8px_22px_-14px_rgba(35,23,16,0.16)]">
+        <div className="rounded-[22px] border border-[#D99B00]/50 bg-[#FFFDF9] p-5 shadow-[0_8px_22px_-14px_rgba(35,23,16,0.16)]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/50 text-[#231710]">
                 <Award className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -388,7 +388,7 @@ export function TrackSelectionPage({
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'about' })}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#3B2312] transition-colors hover:bg-[#FFC41C] cursor-pointer"
               >
                 <span>{fil ? 'Buong Gabay sa PEAC' : 'Read PEAC Guide'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -397,10 +397,10 @@ export function TrackSelectionPage({
                 href="https://peac.org.ph/shsvp/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/20 bg-[#FAF4E8] px-4 py-2 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
               >
                 <span>PEAC SHS VP</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -409,7 +409,7 @@ export function TrackSelectionPage({
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-[22px] border border-[#5C3A21]/12 bg-[#FFFDF9] p-4 sm:p-5">
             <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5300]" aria-hidden="true" />
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
               <div>
                 <h2 className="font-display text-sm font-bold text-[#4A2E1A]">
                   {fil
@@ -421,7 +421,7 @@ export function TrackSelectionPage({
                     ? 'Ayon sa DepEd Order No. 017, s. 2026, nagsimula ang strengthened SHS para sa Grade 11 sa SY 2026–2027. Susunod ang Grade 12 sa SY 2027–2028; ang Grade 12 pilot schools lamang ang naunang nagpatupad nito sa SY 2026–2027. Kumpirmahin sa SHS office kung aling curriculum ang sakop ng inyong batch.'
                     : 'Under DepEd Order No. 017, s. 2026, the strengthened SHS curriculum begins for Grade 11 in SY 2026–2027. Grade 12 follows in SY 2027–2028, with the designated pilot schools implementing it for Grade 12 earlier in SY 2026–2027. Confirm with your SHS office which curriculum applies to your cohort.'}
                 </p>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#8A5300]">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#9A6B00]">
                   <a
                     href="https://www.deped.gov.ph/wp-content/uploads/DO_s2026_017r.pdf"
                     target="_blank"
@@ -443,9 +443,9 @@ export function TrackSelectionPage({
             </div>
           </div>
 
-          <div className="rounded-[22px] border border-[#D99B00]/30 bg-[#FAF4E8] p-4 sm:p-5">
+          <div className="rounded-[22px] border border-[#D99B00]/45 bg-[#FFFBEB] p-4 sm:p-5">
             <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5300]" aria-hidden="true" />
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
               <div>
                 <h2 className="font-display text-sm font-bold text-[#4A2E1A]">
                   {fil

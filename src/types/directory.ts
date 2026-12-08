@@ -112,6 +112,9 @@ export interface InstitutionProfile {
     admissionsUrl?: string;
   };
   verificationStatus: VerificationStatus;
+  tuitionEstimate?: string;
+  admissionsNotes?: string;
+  usefulInfo?: readonly string[];
   summary?: string;
   campuses?: readonly CampusBranch[];
   ladderizedTrack?: LadderizedTrackInfo;

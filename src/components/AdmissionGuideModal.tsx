@@ -119,7 +119,7 @@ export function AdmissionGuideModal({
           >
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4B400]/20 text-[#8A5300]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4B400]/35 border border-[#D99B00]/30 text-[#9A6B00]">
                   <GraduationCap
                     className="h-5 w-5 shrink-0"
                     aria-hidden="true"
@@ -138,7 +138,7 @@ export function AdmissionGuideModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close admission guide"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -158,7 +158,7 @@ export function AdmissionGuideModal({
                     >
                       <div className="flex items-start gap-2">
                         <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
                           aria-hidden="true"
                         />
                         <div>
@@ -174,14 +174,14 @@ export function AdmissionGuideModal({
                   ))}
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0] p-3.5 text-xs leading-relaxed text-[#433227]">
+                <div className="mt-3 rounded-2xl border border-[#D99B00]/45 bg-[#FFFBEB] p-3.5 text-xs leading-relaxed text-[#433227]">
                   <strong className="text-[#231710]">PEAC SHS Voucher vs. College Assistance:</strong>{' '}
                   PEAC’s Senior High School Voucher Program (SHS VP) supports incoming Grade 11 learners at participating private SHSs (not college degrees). For Grade 12 graduates entering college, check RA 10931 Free Higher Education in SUCs/LUCs and CHED–UniFAST Tertiary Education Subsidy (TES).{' '}
                   <a
                     href="https://peac.org.ph/shsvp/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#8A5300] underline underline-offset-2"
+                    className="font-bold text-[#9A6B00] underline underline-offset-2"
                   >
                     Visit PEAC SHS VP Portal
                   </a>
@@ -197,10 +197,10 @@ export function AdmissionGuideModal({
               </div>
 
               {/* Interactive Letter of Intent Builder */}
-              <div className="rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0]/60 p-5 space-y-4">
+              <div className="rounded-2xl border border-[#D99B00]/45 bg-[#FFFBEB]/70 p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <FileText
-                    className="h-4 w-4 text-[#8A5300]"
+                    className="h-4 w-4 text-[#9A6B00]"
                     aria-hidden="true"
                   />
                   <h3 className="font-display text-base font-bold text-[#231710]">
@@ -297,7 +297,7 @@ export function AdmissionGuideModal({
               <button
                 type="button"
                 onClick={handleCopyLetter}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 font-sans text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 font-sans text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
               >
                 {copied ? (
                   <>

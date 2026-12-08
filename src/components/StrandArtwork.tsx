@@ -13,18 +13,18 @@ function InlineMoraCoin({ x, y, size = 48 }: { x: number; y: number; size?: numb
       <defs>
         <linearGradient id={rimId} x1="12%" y1="10%" x2="88%" y2="92%">
           <stop offset="0%" stopColor="#FFFDE7" />
-          <stop offset="28%" stopColor="#FDE047" />
-          <stop offset="65%" stopColor="#EAB308" />
+          <stop offset="28%" stopColor="#F4B400" />
+          <stop offset="65%" stopColor="#D99B00" />
           <stop offset="100%" stopColor="#9A6008" />
         </linearGradient>
         <radialGradient id={dishId} cx="36%" cy="30%" r="72%">
-          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="0%" stopColor="#FDE68A" />
           <stop offset="52%" stopColor="#E0A106" />
           <stop offset="100%" stopColor="#854D0E" />
         </radialGradient>
         <linearGradient id={knotId} x1="18%" y1="12%" x2="84%" y2="88%">
           <stop offset="0%" stopColor="#FFF7B2" />
-          <stop offset="42%" stopColor="#FACC15" />
+          <stop offset="42%" stopColor="#F4B400" />
           <stop offset="100%" stopColor="#B47209" />
         </linearGradient>
         <clipPath id={clipId}>
@@ -85,7 +85,7 @@ function InlineSanjiChef({ x, y, scale = 1 }: { x: number; y: number; scale?: nu
       <path d="M 15.6 21.5 L 17.4 24.8 L 19.2 22" stroke="#F8FAFC" strokeWidth="1.15" strokeLinecap="round" />
       <path
         d="M 6.8 15.2 C 9.2 11 15.4 9.8 18.2 13 C 19.8 14.8 18.6 18.2 15.6 17.6 C 13.6 17.2 13.5 14.8 15 14.2 C 16 13.8 16.8 14.7 16.2 15.5"
-        stroke="#EAB308"
+        stroke="#D99B00"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
@@ -462,7 +462,7 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
             <path d="M 6 13 H 14 M 6 18 H 14 M 24 13 H 32 M 24 18 H 30" stroke="#D99B00" strokeWidth="1.4" strokeLinecap="round" />
           </g>
           <g transform="translate(110, 17)">
-            <path d="M 14 6 C 8.5 6 4.5 10 4.5 15 C 4.5 18.6 6.8 21.4 8.5 23.6 V 26.5 H 19.5 V 23.6 C 21.2 21.4 23.5 18.6 23.5 15 C 23.5 10 19.5 6 14 6 Z" fill="#FDE047" stroke="#784606" strokeWidth="1.25" />
+            <path d="M 14 6 C 8.5 6 4.5 10 4.5 15 C 4.5 18.6 6.8 21.4 8.5 23.6 V 26.5 H 19.5 V 23.6 C 21.2 21.4 23.5 18.6 23.5 15 C 23.5 10 19.5 6 14 6 Z" fill="#F4B400" stroke="#784606" strokeWidth="1.25" />
             <rect x="9.5" y="27" width="9" height="4" rx="1.4" fill="#5C3A21" />
             <path d="M 14 1.5 V 3.5 M 24.5 6 L 23 7.5 M 3.5 6 L 5 7.5 M 27 15 H 25 M 1 15 H 3" stroke="#D99B00" strokeWidth="1.3" strokeLinecap="round" />
           </g>
@@ -508,7 +508,7 @@ export function StrandArtwork({ strandId }: { strandId: StrandId }) {
             <path d="M 38 42 V 14" stroke="#B45309" strokeWidth="1.35" strokeLinecap="round" />
             <ellipse cx="34.5" cy="28" rx="2.4" ry="4" transform="rotate(-28 34.5 28)" fill="#F4B400" stroke="#8A5300" strokeWidth="0.8" />
             <ellipse cx="41.5" cy="24" rx="2.4" ry="4" transform="rotate(28 41.5 24)" fill="#F4B400" stroke="#8A5300" strokeWidth="0.8" />
-            <ellipse cx="34.5" cy="19" rx="2.2" ry="3.5" transform="rotate(-28 34.5 19)" fill="#FDE047" stroke="#8A5300" strokeWidth="0.8" />
+            <ellipse cx="34.5" cy="19" rx="2.2" ry="3.5" transform="rotate(-28 34.5 19)" fill="#F4B400" stroke="#8A5300" strokeWidth="0.8" />
           </g>
           {/* Proportional Blue-Moon Weed + Tilapia Aquaculture Crest */}
           <InlineBlueMoonWeed x={66} y={20} scale={1.04} />
@@ -660,7 +660,7 @@ export function ShowcaseArtwork({ index }: { index: number }) {
             <rect x="102" y="34" width="14" height="9" rx="1.5" fill="#FFFDF9" />
             <rect x="120" y="34" width="14" height="9" rx="1.5" fill="#F4B400" />
             <path d="M78 52H159" stroke="#F4B400" strokeWidth="2.6" />
-            <circle cx="158" cy="54" r="2.6" fill="#FEF08A" stroke="#8A5300" strokeWidth="0.9" />
+            <circle cx="158" cy="54" r="2.6" fill="#FDE68A" stroke="#8A5300" strokeWidth="0.9" />
             <circle cx="94" cy="66" r="6" fill="#231710" />
             <circle cx="94" cy="66" r="2.5" fill="#E2E8F0" />
             <circle cx="144" cy="66" r="6" fill="#231710" />

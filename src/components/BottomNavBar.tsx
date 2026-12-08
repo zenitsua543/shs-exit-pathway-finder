@@ -130,6 +130,8 @@ export function BottomNavBar({
   const menuDestinations: Array<{
     key: string;
     label: string;
+    subtitle: string;
+    badge: string;
     icon: typeof Wrench;
     active: boolean;
     onClick: () => void;
@@ -137,6 +139,8 @@ export function BottomNavBar({
     {
       key: 'tesda',
       label: t.nav.tesda,
+      subtitle: 'NC II / NC III trades, diplomas & Bataan training centers',
+      badge: 'Skills',
       icon: Wrench,
       active: currentRoute.view === 'tesda',
       onClick: () => {
@@ -147,6 +151,8 @@ export function BottomNavBar({
     {
       key: 'work-business',
       label: t.nav.work,
+      subtitle: 'Jobs at AFAB & Clark plus DOLE, DTI & DOST youth grants',
+      badge: 'Livelihood',
       icon: Briefcase,
       active: currentRoute.view === 'work-business',
       onClick: () => {
@@ -157,6 +163,8 @@ export function BottomNavBar({
     {
       key: 'commute',
       label: t.nav.commute,
+      subtitle: 'MMDBCSI jeep & bus routes, travel time & 20% student fares',
+      badge: 'Transit',
       icon: Bus,
       active: false,
       onClick: () => {
@@ -167,6 +175,8 @@ export function BottomNavBar({
     {
       key: 'about',
       label: t.nav.about,
+      subtitle: 'Project guide, student researchers & verified school sources',
+      badge: 'Info',
       icon: Info,
       active: currentRoute.view === 'about',
       onClick: () => {
@@ -189,7 +199,7 @@ export function BottomNavBar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-30 bg-[#231710]/45 backdrop-blur-[2px] lg:hidden print:hidden"
+              className="fixed inset-0 z-30 bg-[#3B2312]/30 backdrop-blur-[2px] lg:hidden print:hidden"
             />
             <motion.div
               key="bottom-menu-sheet"
@@ -201,63 +211,100 @@ export function BottomNavBar({
               transition={SPRING.sheet}
               className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:hidden print:hidden"
             >
-              <div className="space-y-2.5 rounded-3xl border border-[#B88200]/65 bg-[#5C3A21] p-3.5 text-[#FDF6EC] shadow-[0_22px_48px_rgba(20,10,4,0.52)]">
-                <div className="grid grid-cols-2 gap-2">
+              <div className="overflow-hidden rounded-3xl border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] shadow-[0_14px_32px_rgba(92,58,33,0.16)]">
+                <div className="flex items-center justify-between border-b border-[#EDE3D4] bg-[#FAF4E8] px-4 py-3.5">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6B00]">
+                      More Pathways &amp; Tools
+                    </p>
+                    <p className="text-xs text-[#6B5342]">
+                      Exit guides beyond college degrees
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD2BE] bg-white text-[#5C3A21] hover:bg-[#FFFBEB]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 p-3.5">
                   {menuDestinations.map((dest) => {
                     const DestIcon = dest.icon;
                     return (
                       <motion.button
                         key={dest.key}
                         type="button"
-                        whileTap={{ scale: 0.95 }}
+                        whileTap={{ scale: 0.98 }}
                         transition={SPRING.snappy}
                         onClick={dest.onClick}
-                        className={`flex min-h-[48px] items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition-colors ${
+                        className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                           dest.active
-                            ? 'border-[#F4B400] bg-[#F4B400] text-[#231710] shadow-[0_2px_0_#966A00]'
-                            : 'border-white/15 bg-[#3A2312] text-[#FDF6EC] hover:border-[#F4B400]/60 hover:bg-[#4A2E1A]'
+                            ? 'border-[#D99B00]/75 bg-[#F4B400] text-[#3B2312]'
+                            : 'border-[#EDE3D4] bg-white text-[#3B2312] hover:border-[#D99B00]/65 hover:bg-[#FFFBEB]'
                         }`}
                       >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span
+                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                              dest.active
+                                ? 'bg-[#5C3A21] text-[#FDE68A]'
+                                : 'border border-[#D99B00]/45 bg-[#FFF6D6] text-[#854D0E]'
+                            }`}
+                          >
+                            <DestIcon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block font-display text-sm font-bold leading-tight text-[#3B2312]">
+                              {dest.label}
+                            </span>
+                            <span
+                              className={`mt-0.5 block truncate text-[11px] font-medium ${
+                                dest.active ? 'text-[#4A2E1A]' : 'text-[#6B5342]'
+                              }`}
+                            >
+                              {dest.subtitle}
+                            </span>
+                          </span>
+                        </span>
+
                         <span
-                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                             dest.active
-                              ? 'bg-[#231710]/12 text-[#231710]'
-                              : 'bg-[#F4B400]/18 text-[#F4B400]'
+                              ? 'bg-[#5C3A21] text-[#FDE68A]'
+                              : 'bg-[#FAF4E8] text-[#854D0E] group-hover:bg-[#F4B400] group-hover:text-[#3B2312]'
                           }`}
                         >
-                          <DestIcon className="h-4 w-4" aria-hidden="true" />
+                          →
                         </span>
-                        <span className="truncate">{dest.label}</span>
                       </motion.button>
                     );
                   })}
-                </div>
 
-                <div className="space-y-2 border-t border-white/12 pt-2.5">
-                  <button
-                    type="button"
-                    onClick={handleToggleSound}
-                    aria-pressed={soundEnabled}
-                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#3A2312] px-4 py-2 text-xs font-semibold text-[#FDF6EC] transition-colors hover:bg-[#2F1B0D]"
-                  >
-                    {soundEnabled ? (
-                      <>
-                        <Volume2 className="h-4 w-4 text-[#F4B400]" aria-hidden="true" />
-                        <span>Tap Sound Effects: On</span>
-                      </>
-                    ) : (
-                      <>
-                        <VolumeX className="h-4 w-4 text-[#FDF6EC]/60" aria-hidden="true" />
-                        <span>Tap Sound Effects: Muted</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="mt-1 flex items-center justify-between gap-2 rounded-2xl border border-[#EDE3D4] bg-[#FAF4E8] px-3 py-2.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={handleToggleSound}
+                      aria-pressed={soundEnabled}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-white px-3 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00]"
+                    >
+                      {soundEnabled ? (
+                        <>
+                          <Volume2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                          <span>Sound: On</span>
+                        </>
+                      ) : (
+                        <>
+                          <VolumeX className="h-3.5 w-3.5 text-[#6B5342]" aria-hidden="true" />
+                          <span>Sound: Off</span>
+                        </>
+                      )}
+                    </button>
 
-                  <div className="rounded-2xl border border-white/15 bg-[#3A2312] p-2.5 text-xs text-[#FDF6EC]">
-                    <div className="mb-1.5 text-center font-semibold text-[#F4B400]">
-                      Tap Animation Style
-                    </div>
-                    <div className="grid grid-cols-4 gap-1">
+                    <div className="flex items-center gap-1" role="group" aria-label="Tap animation style">
                       {(
                         [
                           { id: 'ring', label: 'Ring' },
@@ -270,10 +317,10 @@ export function BottomNavBar({
                           key={opt.id}
                           type="button"
                           onClick={() => setTapStyle(opt.id)}
-                          className={`rounded-xl py-1.5 text-center font-bold transition-colors ${
+                          className={`min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                             tapStyle === opt.id
-                              ? 'bg-[#F4B400] text-[#231710]'
-                              : 'bg-white/5 text-[#FDF6EC]/80 hover:bg-white/15'
+                              ? 'bg-[#F4B400] text-[#3B2312]'
+                              : 'bg-white/80 text-[#6B5342] hover:bg-white'
                           }`}
                         >
                           {opt.label}
@@ -292,7 +339,7 @@ export function BottomNavBar({
         aria-label="Mobile quick navigation"
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:hidden print:hidden"
       >
-        <div className="ios-glass grid h-[62px] grid-cols-4 items-center rounded-full px-1.5">
+        <div className="ios-glass grid h-[64px] grid-cols-4 items-center rounded-full px-1.5">
           {items.map((item) => {
             const Icon = item.icon;
             return (
@@ -304,10 +351,10 @@ export function BottomNavBar({
                 transition={SPRING.snappy}
                 aria-current={item.active && item.key !== 'menu' ? 'page' : undefined}
                 aria-expanded={item.key === 'menu' ? menuOpen : undefined}
-                className={`relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-1.5 transition-colors ${
+                className={`relative flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-full px-1.5 transition-colors ${
                   item.active
-                    ? 'text-[#8A5300] font-bold'
-                    : 'text-[#4A3527] hover:text-[#231710] font-medium'
+                    ? 'text-[#5C3A21] font-bold'
+                    : 'text-[#4A3527] hover:text-[#3B2312] font-medium'
                 }`}
               >
                 {item.active && (

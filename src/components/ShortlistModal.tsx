@@ -67,7 +67,7 @@ function getKindMeta(row: ShortlistCompareRow) {
     if (row.workOpportunity?.exitType === 'entrepreneurship') {
       return {
         badge: 'Business · Exit 4',
-        className: 'border-[#B45309]/30 bg-[#FEF7E0] text-[#8A5300]',
+        className: 'border-[#D99B00]/45 bg-[#FFFBEB] text-[#9A6B00]',
         Icon: Store,
       };
     }
@@ -79,7 +79,7 @@ function getKindMeta(row: ShortlistCompareRow) {
   }
   return {
     badge: 'College · Exit 1',
-    className: 'border-[#D99B00]/45 bg-[#FEF7E0] text-[#8A5300]',
+    className: 'border-[#D99B00]/45 bg-[#FFFBEB] text-[#9A6B00]',
     Icon: GraduationCap,
   };
 }
@@ -246,7 +246,7 @@ export function ShortlistModal({
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-4 py-4 sm:px-6">
               <div className="flex items-center gap-2 min-w-0">
                 <Bookmark
-                  className="h-4 w-4 shrink-0 text-[#8A5300]"
+                  className="h-4 w-4 shrink-0 text-[#9A6B00]"
                   aria-hidden="true"
                 />
                 <h2 className="font-display text-base sm:text-lg font-bold text-[#231710] truncate">
@@ -265,14 +265,14 @@ export function ShortlistModal({
                   <div
                     role="tablist"
                     aria-label="Shortlist sections"
-                    className="inline-flex rounded-xl bg-[#5C3A21]/[0.07] p-1"
+                    className="ios-glass-soft inline-flex rounded-xl p-1"
                   >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={activeTab === 'saved'}
                       onClick={() => setActiveTab('saved')}
-                      className={`whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`min-h-[38px] whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'saved'
                           ? 'bg-[#F4B400] text-[#231710] font-bold shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
@@ -285,7 +285,7 @@ export function ShortlistModal({
                       role="tab"
                       aria-selected={activeTab === 'compare'}
                       onClick={() => setActiveTab('compare')}
-                      className={`inline-flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-[38px] whitespace-nowrap items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'compare'
                           ? 'bg-[#F4B400] text-[#231710] font-bold shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
@@ -299,7 +299,7 @@ export function ShortlistModal({
                       role="tab"
                       aria-selected={activeTab === 'print'}
                       onClick={() => setActiveTab('print')}
-                      className={`inline-flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-[38px] whitespace-nowrap items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'print'
                           ? 'bg-[#F4B400] text-[#231710] font-bold shadow-sm'
                           : 'text-[#5C4738] hover:text-[#231710]'
@@ -315,7 +315,7 @@ export function ShortlistModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close saved shortlist"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -328,12 +328,12 @@ export function ShortlistModal({
                 /* Monthly Family Budget Estimator Summary Bar */
                 <div
                   data-testid="monthly-family-budget-bar"
-                  className="rounded-2xl border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-4 shadow-sm"
+                  className="rounded-2xl border border-[#D99B00]/45 bg-[#FFFBEB]/90 p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Wallet
-                        className="h-4 w-4 shrink-0 text-[#8A5300]"
+                        className="h-4 w-4 shrink-0 text-[#9A6B00]"
                         aria-hidden="true"
                       />
                       <p className="font-display text-sm font-bold text-[#231710]">
@@ -347,7 +347,7 @@ export function ShortlistModal({
                   </div>
 
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-                    <div className="rounded-xl border border-[#D99B00]/25 bg-white/85 px-3 py-2">
+                    <div className="rounded-xl border border-[#D99B00]/30 bg-white/85 px-3 py-2">
                       <p className="text-[11px] font-semibold text-[#756153]">
                         Tuition / Fees (After Free Ed / Aid)
                       </p>
@@ -356,7 +356,7 @@ export function ShortlistModal({
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-[#D99B00]/25 bg-white/85 px-3 py-2">
+                    <div className="rounded-xl border border-[#D99B00]/30 bg-white/85 px-3 py-2">
                       <p className="text-[11px] font-semibold text-[#756153]">
                         Estimated 20-Day Commute
                       </p>
@@ -429,10 +429,10 @@ export function ShortlistModal({
                                 type="button"
                                 onClick={() => toggleCompareSelection(row.entryId)}
                                 aria-pressed={isPickedForCompare}
-                                className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                                className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                                   isPickedForCompare
-                                    ? 'border-[#3A2312] bg-[#5C3A21] text-white'
-                                    : 'border-[#5C3A21]/18 bg-[#FAF7F2] text-[#5C3A21] hover:border-[#D99B00]'
+                                    ? 'border-[#4A2E1A] bg-[#4A2E1A] text-[#FDE68A]'
+                                    : 'border-[#5C3A21]/18 bg-[#FAF7F2] text-[#4A2E1A] hover:border-[#D99B00]'
                                 }`}
                               >
                                 {isPickedForCompare ? 'In Compare' : '+ Compare'}
@@ -523,7 +523,7 @@ export function ShortlistModal({
                             <p className="text-[#5C4738]">
                               {row.scholarshipOrSubsidy}
                             </p>
-                            <p className="font-bold text-[#8A5300] tabular-nums">
+                            <p className="font-bold text-[#9A6B00] tabular-nums">
                               Est. Monthly Out-of-Pocket: {row.monthlyBudgetLabel}
                             </p>
                             {row.earningNote && (
@@ -538,7 +538,7 @@ export function ShortlistModal({
                           <button
                             type="button"
                             onClick={() => openRowDetail(row)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
+                            className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#4A2E1A] hover:text-[#9A6B00] hover:underline"
                           >
                             <span>
                               {row.kind === 'program'
@@ -560,7 +560,7 @@ export function ShortlistModal({
                                   row.selectedBranch?.id,
                                 );
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400]"
                             >
                               <Bus className="h-3 w-3" aria-hidden="true" />
                               <span>Commute</span>
@@ -619,9 +619,9 @@ export function ShortlistModal({
                             type="button"
                             onClick={() => toggleCompareSelection(row.entryId)}
                             aria-pressed={selected}
-                            className={`rounded-xl border px-3 py-1 text-xs font-semibold transition-colors ${
+                            className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
                               selected
-                                ? 'border-[#3A2312] bg-[#5C3A21] text-white'
+                                ? 'border-[#4A2E1A] bg-[#4A2E1A] text-[#FDE68A]'
                                 : 'border-[#5C3A21]/16 bg-white text-[#433227] hover:border-[#D99B00]'
                             }`}
                           >
@@ -634,7 +634,7 @@ export function ShortlistModal({
                   </div>
 
                   {resolvedRows.length < 2 && (
-                    <p className="rounded-xl border border-[#D99B00]/35 bg-[#FEF7E0] px-4 py-2.5 text-xs text-[#8A5300]">
+                    <p className="rounded-xl border border-[#D99B00]/40 bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#9A6B00]">
                       Tip: Save at least 2 College, TESDA, or Work &amp; Business pathways to compare them side by side.
                     </p>
                   )}
@@ -691,7 +691,7 @@ export function ShortlistModal({
                           {comparedRows.map((row) => (
                             <td
                               key={row.entryId}
-                              className="border-l border-[#5C3A21]/10 p-3 font-semibold text-[#8A5300]"
+                              className="border-l border-[#5C3A21]/10 p-3 font-semibold text-[#9A6B00]"
                             >
                               {row.pathwayType}
                             </td>
@@ -768,7 +768,7 @@ export function ShortlistModal({
                             </td>
                           ))}
                         </tr>
-                        <tr className="bg-[#FEF7E0]/55">
+                        <tr className="bg-[#FFFBEB]/65">
                           <th className="p-3 font-bold text-[#231710]">
                             Est. Monthly Out-of-Pocket
                           </th>
@@ -813,7 +813,7 @@ export function ShortlistModal({
                               <dt className="font-semibold text-[#756153]">
                                 Pathway Type
                               </dt>
-                              <dd className="mt-0.5 font-semibold text-[#8A5300]">
+                              <dd className="mt-0.5 font-semibold text-[#9A6B00]">
                                 {row.pathwayType}
                               </dd>
                             </div>
@@ -929,7 +929,7 @@ export function ShortlistModal({
                   {/* Preview Card of Family Summary */}
                   <div className="rounded-2xl border border-[#5C3A21]/15 bg-white p-5 space-y-4">
                     <div className="border-b border-[#5C3A21]/[0.1] pb-3">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#9A6B00]">
                         MMDBCSI · Grade 12 Family Pathway &amp; Budget Plan
                       </p>
                       <p className="mt-1 text-xs text-[#433227]">
@@ -949,7 +949,7 @@ export function ShortlistModal({
                             <p className="font-display text-sm font-bold text-[#231710]">
                               {idx + 1}. {row.title}
                             </p>
-                            <span className="font-semibold text-[#8A5300]">
+                            <span className="font-semibold text-[#9A6B00]">
                               {row.pathwayType}
                             </span>
                           </div>
@@ -995,7 +995,7 @@ export function ShortlistModal({
                     type="button"
                     whileTap={{ scale: 0.95 }}
                     onClick={handleCopySummary}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/15 bg-white px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/15 bg-white px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
                   >
                     {copied ? (
                       <>
@@ -1008,7 +1008,7 @@ export function ShortlistModal({
                     ) : (
                       <>
                         <Copy
-                          className="h-3.5 w-3.5 text-[#8A5300]"
+                          className="h-3.5 w-3.5 text-[#9A6B00]"
                           aria-hidden="true"
                         />
                         <span>Copy Summary</span>
@@ -1020,7 +1020,7 @@ export function ShortlistModal({
                     type="button"
                     whileTap={{ scale: 0.95 }}
                     onClick={handlePrint}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
                   >
                     <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print / Save Family PDF</span>

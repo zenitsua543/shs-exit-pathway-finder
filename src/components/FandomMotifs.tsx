@@ -195,18 +195,18 @@ export function MoraTriquetraIcon({
       <defs>
         <linearGradient id={rimGradId} x1="12%" y1="10%" x2="88%" y2="92%">
           <stop offset="0%" stopColor="#FFFDE7" />
-          <stop offset="28%" stopColor="#FDE047" />
-          <stop offset="65%" stopColor="#EAB308" />
+          <stop offset="28%" stopColor="#F4B400" />
+          <stop offset="65%" stopColor="#D99B00" />
           <stop offset="100%" stopColor="#9A6008" />
         </linearGradient>
         <radialGradient id={dishGradId} cx="36%" cy="30%" r="72%">
-          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="0%" stopColor="#FDE68A" />
           <stop offset="52%" stopColor="#E0A106" />
           <stop offset="100%" stopColor="#854D0E" />
         </radialGradient>
         <linearGradient id={knotGradId} x1="18%" y1="12%" x2="84%" y2="88%">
           <stop offset="0%" stopColor="#FFF7B2" />
-          <stop offset="42%" stopColor="#FACC15" />
+          <stop offset="42%" stopColor="#F4B400" />
           <stop offset="100%" stopColor="#B47209" />
         </linearGradient>
         <clipPath id={clipDishId}>
@@ -277,7 +277,7 @@ export function MoraTriquetraIcon({
           <polygon
             points="18,27.8 9.6,13.2 26.4,13.2"
             fill="none"
-            stroke="#FEF9C3"
+            stroke="#FFF6D6"
             strokeOpacity="0.55"
             strokeWidth="0.65"
             strokeLinejoin="round"
@@ -1358,7 +1358,7 @@ export function SanjiChefIcon({ muted = false, ...props }: SvgMotifProps) {
       {/* Iconic Golden Curled Swirl Eyebrow */}
       <path
         d="M 6.8 15.2 C 9.2 11 15.4 9.8 18.2 13 C 19.8 14.8 18.6 18.2 15.6 17.6 C 13.6 17.2 13.5 14.8 15 14.2 C 16 13.8 16.8 14.7 16.2 15.5"
-        stroke={muted ? 'currentColor' : '#EAB308'}
+        stroke={muted ? 'currentColor' : '#D99B00'}
         strokeWidth="2.1"
         strokeLinecap="round"
       />
@@ -1381,13 +1381,13 @@ export function JotaroBadgeIcon({ muted = false, ...props }: SvgMotifProps) {
         r="13.8"
         fill={muted ? 'currentColor' : '#18181B'}
         fillOpacity={muted ? 0.25 : 1}
-        stroke={muted ? 'currentColor' : '#EAB308'}
+        stroke={muted ? 'currentColor' : '#D99B00'}
         strokeWidth="2.1"
       />
-      <circle cx="18" cy="18" r="10.8" fill="none" stroke={muted ? 'currentColor' : '#FEF08A'} strokeWidth="0.95" strokeOpacity="0.72" />
+      <circle cx="18" cy="18" r="10.8" fill="none" stroke={muted ? 'currentColor' : '#FDE68A'} strokeWidth="0.95" strokeOpacity="0.72" />
       <path
         d="M 14.8 26 V 17.6 C 13.6 17.3 12.8 16.2 12.8 14.6 V 11.2 C 12.8 10.3 14 10.3 14 11.2 V 14.5 H 15.2 V 9.2 C 15.2 8.3 16.5 8.3 16.5 9.2 V 14.2 H 17.8 V 8.5 C 17.8 7.6 19.1 7.6 19.1 8.5 V 14.2 H 20.4 V 9.6 C 20.4 8.7 21.7 8.7 21.7 9.6 V 15.5 L 23.4 13.9 C 24 13.3 25 14.1 24.3 15 L 21.2 19.8 V 26 Z"
-        fill={muted ? 'currentColor' : '#FACC15'}
+        fill={muted ? 'currentColor' : '#F4B400'}
         stroke={muted ? 'currentColor' : '#78350F'}
         strokeWidth="0.85"
         strokeLinejoin="round"
@@ -1765,8 +1765,8 @@ export function JeepneyRoutePinIcon({ muted = false, ...props }: SvgMotifProps) 
       <rect x="18.7" y="10.6" width="7.1" height="6.8" rx="1.2" fill={muted ? 'currentColor' : '#E0F2FE'} stroke={muted ? 'currentColor' : '#231710'} strokeWidth="0.85" />
       {/* Chrome Grille & Bright Yellow Bumper/Headlights */}
       <rect x="13" y="20.4" width="10" height="4.2" rx="1" fill={muted ? 'currentColor' : '#CBD5E1'} stroke={muted ? 'currentColor' : '#334155'} strokeWidth="0.8" />
-      <circle cx="10.4" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#FDE047'} />
-      <circle cx="25.6" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#FDE047'} />
+      <circle cx="10.4" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#F4B400'} />
+      <circle cx="25.6" cy="22.4" r="1.6" fill={muted ? 'currentColor' : '#F4B400'} />
       <rect x="6.5" y="26.2" width="23" height="2.6" rx="1.1" fill={muted ? 'currentColor' : '#F4B400'} stroke={muted ? 'currentColor' : '#3A2312'} strokeWidth="0.8" />
       {/* Wheels */}
       <rect x="9.5" y="28.8" width="3.6" height="2.6" rx="0.8" fill="#1E140E" />

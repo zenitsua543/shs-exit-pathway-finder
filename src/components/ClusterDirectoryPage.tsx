@@ -102,7 +102,7 @@ export function ClusterDirectoryPage({
 
       {/* Centered Cluster Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <p className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#8A5300]">
+        <p className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
           <Compass className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{track?.name ?? 'Strengthened SHS'} · Aligned Pathways</span>
         </p>
@@ -135,9 +135,9 @@ export function ClusterDirectoryPage({
                   onNavigate({ view: 'cluster-programs', clusterId: item.id })
                 }
                 aria-pressed={isCurrent}
-                className={`min-h-[36px] rounded-xl px-3 py-1.5 font-sans text-xs font-semibold transition-colors ${
+                className={`min-h-[42px] rounded-xl px-3.5 py-2 font-sans text-xs font-semibold transition-colors ${
                   isCurrent
-                    ? 'border border-[#B88200] bg-[#F4B400] text-[#231710] shadow-sm'
+                    ? 'border border-[#D99B00] bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                     : 'bg-[#FFFDF9] text-[#433227] border border-[#5C3A21]/12 hover:border-[#D99B00]'
                 }`}
               >
@@ -149,7 +149,7 @@ export function ClusterDirectoryPage({
       </div>
 
       {/* Search & Category Filter Controls */}
-      <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+      <div className="ios-card mt-6 rounded-[22px] p-4 sm:p-5">
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <div className="relative w-full max-w-md">
             <Search
@@ -166,7 +166,7 @@ export function ClusterDirectoryPage({
                   : `Search aligned courses in ${cluster.name}...`
               }
               aria-label={`Search aligned courses in ${cluster.name}`}
-              className="block min-h-[42px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+              className="block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
             />
           </div>
 
@@ -178,7 +178,7 @@ export function ClusterDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
@@ -187,14 +187,14 @@ export function ClusterDirectoryPage({
         </div>
 
         {categories.length > 1 && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-3.5">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#5C3A21]/[0.08] pt-3.5">
             <button
               type="button"
               onClick={() => setSelectedCategory('')}
               aria-pressed={selectedCategory === ''}
-              className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 selectedCategory === ''
-                  ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
+                  ? 'border border-[#D99B00] bg-[#F4B400] text-[#231710] font-bold'
                   : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
               }`}
             >
@@ -213,9 +213,9 @@ export function ClusterDirectoryPage({
                     setSelectedCategory(isSelected ? '' : category)
                   }
                   aria-pressed={isSelected}
-                  className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
+                      ? 'border border-[#D99B00] bg-[#F4B400] text-[#231710] font-bold'
                       : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
                   }`}
                 >
@@ -257,7 +257,7 @@ export function ClusterDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+              className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
             >
               Show All Aligned Courses
             </button>
@@ -286,9 +286,9 @@ export function ClusterDirectoryPage({
                           : `Save ${program.name} to shortlist`
                       }
                       aria-pressed={isSaved}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
                         isSaved
-                          ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                          ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
                           : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C4738] hover:border-[#D99B00] hover:text-[#231710]'
                       }`}
                     >
@@ -299,8 +299,8 @@ export function ClusterDirectoryPage({
                     </motion.button>
                   }
                 >
-                  <div className="w-full pr-10">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A5300]">
+                  <div className="w-full pr-11">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
                       <span>{program.category}</span>
                     </div>
 
@@ -331,7 +331,7 @@ export function ClusterDirectoryPage({
 
                     <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
                       <span>View Course &amp; Schools</span>
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#5C3A21] text-[#F4B400] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
@@ -345,10 +345,10 @@ export function ClusterDirectoryPage({
 
       {/* Aligned TESDA Qualifications Section */}
       {alignedTesda.length > 0 && (
-        <div className="mt-10 rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#F5EDE0] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
+        <div className="ios-glass-soft mt-10 rounded-[24px] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5C3A21]/12 pb-3.5">
             <div className="flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <Wrench className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
               <h2 className="font-display text-xl font-bold text-[#231710]">
                 {fil
                   ? 'Mga Kaugnay na TESDA Qualification'
@@ -358,7 +358,7 @@ export function ClusterDirectoryPage({
             <button
               type="button"
               onClick={() => onNavigate({ view: 'tesda' })}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#FFFDF9] border border-[#DFD2BE] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#FFFDF9] border border-[#DFD2BE] px-4 py-2 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00]"
             >
               <span>Full TESDA Directory</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -374,11 +374,11 @@ export function ClusterDirectoryPage({
               return (
                 <article
                   key={tesda.id}
-                  className="flex flex-col justify-between rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 shadow-[0_2px_0_#D8C8B4]"
+                  className="ios-card flex flex-col justify-between rounded-[20px] p-4 sm:p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                      <span className="text-[#8A5300] uppercase tracking-wide">
+                      <span className="text-[#9A6B00] uppercase tracking-wide">
                         {tesda.level}
                       </span>
                       <span className="font-semibold text-[#5C4738] tabular-nums">
@@ -394,15 +394,15 @@ export function ClusterDirectoryPage({
                   </div>
 
                   {centers.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#5C3A21]/10 pt-3">
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#5C3A21]/10 pt-3">
                       {centers.map((center) => (
                         <button
                           key={center.id}
                           type="button"
                           onClick={() => onOpenCommute(center.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 text-[11px] font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                         >
-                          <Bus className="h-3 w-3" aria-hidden="true" />
+                          <Bus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
                             {center.shortName} ({center.province})
                           </span>
@@ -418,9 +418,9 @@ export function ClusterDirectoryPage({
       )}
 
       {/* Optional Reference Link to Previous 10-Strand Directory */}
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] border border-[#5C3A21]/15 bg-[#EFE6D7] p-5">
+      <div className="ios-card mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] p-5">
         <div className="flex items-start gap-3 text-left">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#5C3A21] text-[#F4B400]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#4A2E1A] text-[#FDE68A]">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -439,7 +439,7 @@ export function ClusterDirectoryPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'strands' })}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
+          className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C] cursor-pointer"
         >
           <span>Browse Previous Pathways</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

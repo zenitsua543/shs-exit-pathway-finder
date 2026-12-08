@@ -122,65 +122,63 @@ function OfferingList({
             return (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_10px_22px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+                className="ios-card overflow-hidden rounded-2xl p-5 transition-colors duration-150 hover:border-[#D99B00]"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A5300]">
-                      <span>{item.sector} · {item.province}</span>
-                      <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                      <span
-                        className={
-                          support.isFreeTuitionEligible
-                            ? 'text-[#166534]'
-                            : 'text-[#5C4738]'
-                        }
-                      >
-                        {support.isFreeTuitionEligible
-                          ? 'Possible RA 10931 Coverage'
-                          : 'Scholarships May Apply'}
-                      </span>
-                    </p>
-                    <h4 className="mt-1 font-display text-base sm:text-lg font-extrabold leading-snug text-[#231710]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onSelectInstitution(item.institution.id, activeBranch?.id)
-                        }
-                        className="text-left hover:text-[#8A5300] hover:underline cursor-pointer"
-                      >
-                        {item.institution.name}
-                      </button>
-                    </h4>
-                  </div>
-                  {item.institution.ladderizedTrack?.isLadderized && (
+                <div className="w-full">
+                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#9A6B00]">
+                    <span>{item.sector} · {item.province}</span>
+                    <span className="text-[#C7B39B]" aria-hidden="true">·</span>
                     <span
-                      title={item.institution.ladderizedTrack.creditNotes}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534] shrink-0"
+                      className={
+                        support.isFreeTuitionEligible
+                          ? 'text-[#166534]'
+                          : 'text-[#5C4738]'
+                      }
                     >
-                      <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Ladderized (Diploma → Degree)</span>
+                      {support.isFreeTuitionEligible
+                        ? 'Possible RA 10931 Coverage'
+                        : 'Private Tuition'}
                     </span>
-                  )}
+                    {item.institution.ladderizedTrack?.isLadderized && (
+                      <>
+                        <span className="text-[#C7B39B]" aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1 text-[#166534]">
+                          <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>Ladderized Track</span>
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <h4 className="mt-1 font-display text-base sm:text-lg font-extrabold leading-snug text-[#231710]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectInstitution(item.institution.id, activeBranch?.id)
+                      }
+                      className="text-left hover:text-[#9A6B00] hover:underline cursor-pointer"
+                    >
+                      {item.institution.name}
+                    </button>
+                  </h4>
                 </div>
 
                 <div className="mt-3 rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs text-[#433227]">
                   <div className="flex items-start gap-2">
                     <MapPin
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
                       <span className="leading-relaxed">{locationText}</span>
                       {branchNoteText && (
-                        <p className="mt-1 font-medium text-[#8A5300]">
+                        <p className="mt-1 font-medium text-[#9A6B00]">
                           {branchNoteText}
                         </p>
                       )}
                     </div>
                   </div>
                   {item.branches.length > 1 && (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-2">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-2.5">
                       <span className="font-semibold text-[#756153]">
                         Campus:
                       </span>
@@ -197,9 +195,9 @@ function OfferingList({
                               }))
                             }
                             aria-pressed={isSelected}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                            className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                               isSelected
-                                ? 'bg-[#5C3A21] text-white'
+                                ? 'bg-[#4A2E1A] text-[#FDE68A] font-bold'
                                 : 'bg-white text-[#433227] border border-[#5C3A21]/15 hover:border-[#D99B00]'
                             }`}
                           >
@@ -211,21 +209,25 @@ function OfferingList({
                   )}
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5C4738]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#231710]">
+                    <span className="text-[#9A6B00]">Fees:</span>
+                    <span>{support.tuitionEstimate}</span>
+                  </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar
-                      className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
                       aria-hidden="true"
                     />
                     <span>Admissions: {support.applicationWindow}</span>
                   </span>
                   {support.scholarshipTags.length > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[#8A5300] font-medium">
+                    <span className="inline-flex items-center gap-1 text-[#9A6B00] font-medium">
                       <Sparkles
                         className="h-3.5 w-3.5 shrink-0"
                         aria-hidden="true"
                       />
-                      <span>{support.scholarshipTags.slice(0, 2).join(' · ')}</span>
+                      <span>{support.scholarshipTags[0]}</span>
                     </span>
                   )}
                 </div>
@@ -236,7 +238,7 @@ function OfferingList({
                   </p>
                 )}
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/[0.08] pt-3.5 text-xs">
+                <div className="mt-4 flex flex-col gap-3 border-t border-[#5C3A21]/[0.08] pt-3.5 text-xs">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <Globe
                       className="h-3.5 w-3.5 shrink-0 text-[#756153]"
@@ -247,7 +249,7 @@ function OfferingList({
                         href={item.institution.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/14 bg-[#FAF7F2] px-2.5 py-1 font-semibold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white hover:text-[#8A5300]"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/14 bg-[#FAF7F2] px-3 py-1.5 font-semibold text-[#5C3A21] transition-colors hover:border-[#D99B00] hover:bg-white hover:text-[#9A6B00]"
                       >
                         <span className="truncate max-w-[180px] sm:max-w-[220px]">
                           {item.institution.websiteLabel}
@@ -267,7 +269,7 @@ function OfferingList({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${item.institution.name} on Facebook`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#0F54B5] bg-[#1877F2] px-2.5 py-1 font-bold text-white transition-colors hover:bg-[#1466D1]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#0F54B5] bg-[#1877F2] px-3 py-1.5 font-bold text-white transition-colors hover:bg-[#1466D1]"
                         >
                           <span>Facebook</span>
                           <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -280,9 +282,9 @@ function OfferingList({
                         onClick={() =>
                           onOpenCommute(item.institution.id, activeBranch?.id)
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1 font-bold text-[#5C3A21] transition-colors hover:bg-[#F4B400]"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 font-bold text-[#5C3A21] transition-colors hover:bg-[#F4B400]"
                       >
-                        <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Commute &amp; Fare</span>
                       </button>
                     )}
@@ -293,9 +295,10 @@ function OfferingList({
                     onClick={() =>
                       onSelectInstitution(item.institution.id, activeBranch?.id)
                     }
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815] whitespace-nowrap"
+                    className="inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
                   >
-                    School Profile &amp; Apply →
+                    <span>School Profile, Contacts &amp; Apply</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -378,7 +381,7 @@ export function ProgramDetailPage({
 
       {/* Centered Course Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+        <p className="font-sans text-xs font-bold uppercase tracking-[0.1em] text-[#9A6B00]">
           {strand ? strand.code : program.strandId.toUpperCase()} (previous pathway) ·{' '}
           {program.category}
         </p>
@@ -394,14 +397,14 @@ export function ProgramDetailPage({
             transition={IOS_SPRING}
             onClick={onToggleSaved}
             aria-pressed={isSaved}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl px-4.5 py-2.5 text-xs font-bold transition-colors ${
               isSaved
-                ? 'border border-[#3A2312] bg-[#5C3A21] text-white shadow-[0_3px_0_#3A2312]'
-                : 'border border-[#5C3A21]/18 bg-[#FFFDF9] text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]'
+                ? 'border border-[#4A2E1A] bg-[#4A2E1A] text-[#FDE68A]'
+                : 'border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] hover:border-[#D99B00]'
             }`}
           >
             <Bookmark
-              className={`h-3.5 w-3.5 ${isSaved ? 'fill-white' : 'text-[#8A5300]'}`}
+              className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#FDE68A]' : 'text-[#9A6B00]'}`}
               aria-hidden="true"
             />
             <span>{isSaved ? t.programDetail.savedCourse : t.programDetail.saveCourse}</span>
@@ -421,7 +424,7 @@ export function ProgramDetailPage({
                   pampangaItems[0]?.institution.name,
               })
             }
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#B88200] hover:bg-[#FFC21A]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4.5 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
           >
             <FileText className="h-3.5 w-3.5 text-[#231710]" aria-hidden="true" />
             <span>{t.programDetail.applyAndLetter}</span>
@@ -439,26 +442,26 @@ export function ProgramDetailPage({
                 strandId: program.strandId,
               })
             }
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#D8C8B4] hover:border-[#D99B00]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#DFD2BE] bg-[#FFFDF9] px-4.5 py-2.5 text-xs font-bold text-[#3B2312] transition-colors hover:border-[#D99B00]"
           >
-            <Building2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+            <Building2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
             <span>{t.programDetail.fullDirectory}</span>
           </motion.button>
         </div>
       </div>
 
       {/* Grade 12 At-a-Glance Summary Bar */}
-      <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] p-4 text-center">
           <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statTrack}
           </p>
-          <p className="mt-1 font-display text-sm font-extrabold text-[#231710]">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#3B2312]">
             {strand ? strand.code : program.strandId.toUpperCase()}
           </p>
           <p className="mt-0.5 text-[11px] text-[#5C4738]">Previous pathway</p>
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4] flex flex-col justify-center">
+        <div className="rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] p-4 text-center flex flex-col justify-center">
           <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statFreeTuition}
           </p>
@@ -467,11 +470,11 @@ export function ProgramDetailPage({
           </p>
           <p className="mt-0.5 text-[11px] text-[#5C4738]">Check RA 10931 eligibility</p>
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+        <div className="rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] p-4 text-center">
           <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statBataan}
           </p>
-          <p className="mt-1 font-display text-sm font-extrabold text-[#231710] tabular-nums">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#3B2312] tabular-nums">
             {counts.bataan} {counts.bataan === 1 ? 'school' : 'schools'}
           </p>
           {counts.bataan > 0 && (
@@ -480,11 +483,11 @@ export function ProgramDetailPage({
             </p>
           )}
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 text-center shadow-[0_3px_0_#D8C8B4]">
+        <div className="rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] p-4 text-center">
           <p className="font-sans text-[11px] font-bold uppercase tracking-wide text-[#756153]">
             {t.programDetail.statPampanga}
           </p>
-          <p className="mt-1 font-display text-sm font-extrabold text-[#231710] tabular-nums">
+          <p className="mt-1 font-display text-sm font-extrabold text-[#3B2312] tabular-nums">
             {counts.pampanga} {counts.pampanga === 1 ? 'school' : 'schools'}
           </p>
           {counts.pampanga > 0 && (
@@ -498,9 +501,9 @@ export function ProgramDetailPage({
       <div className="mt-7 grid items-start gap-6 lg:grid-cols-12">
         {/* Left: Course Overview + Licensure & Career Guide + Checklist */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 sm:p-7 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+          <div className="ios-card rounded-2xl p-6 sm:p-7">
             <div className="flex items-center gap-2 border-b border-[#5C3A21]/[0.08] pb-4">
-              <BookOpen className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <BookOpen className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
               <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
                 {t.programDetail.courseGuideTitle}
               </h2>
@@ -558,10 +561,10 @@ export function ProgramDetailPage({
           </div>
 
           {/* Licensure, Career & Allowance Guide */}
-          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+          <div className="ios-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 border-b border-[#5C3A21]/[0.08] pb-3.5">
               <div className="flex items-center gap-2">
-                <GraduationCap className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <GraduationCap className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
                 <h3 className="font-display text-base font-bold text-[#231710]">
                   {t.programDetail.licenseCardTitle}
                 </h3>
@@ -569,7 +572,7 @@ export function ProgramDetailPage({
               <span
                 className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-[11px] font-bold ${
                   careerGuide.hasBoardExam
-                    ? 'border-[#D99B00]/40 bg-[#FEF7E0] text-[#8A5300]'
+                    ? 'border-[#D99B00]/45 bg-[#FFFBEB] text-[#9A6B00]'
                     : 'border-[#15803D]/25 bg-[#F0FDF4] text-[#166534]'
                 }`}
               >
@@ -589,7 +592,7 @@ export function ProgramDetailPage({
 
               <div className="border-t border-[#5C3A21]/[0.06] pt-3">
                 <p className="flex items-center gap-1.5 font-semibold text-[#756153]">
-                  <Briefcase className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                  <Briefcase className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                   <span>{t.programDetail.sampleCareersLabel}</span>
                 </p>
                 <ul className="mt-1.5 space-y-1 text-[#433227]">
@@ -605,7 +608,7 @@ export function ProgramDetailPage({
               </div>
 
               <div className="rounded-xl bg-[#FAF4E8] px-3.5 py-2.5 border border-[#5C3A21]/10">
-                <p className="font-semibold text-[#8A5300]">
+                <p className="font-semibold text-[#9A6B00]">
                   {t.programDetail.budgetTipLabel}
                 </p>
                 <p className="mt-0.5 leading-relaxed text-[#433227]">
@@ -616,7 +619,7 @@ export function ProgramDetailPage({
           </div>
 
           {ladderizedPartners.length > 0 && (
-            <div className="rounded-[24px] border-[1.5px] border-[#15803D]/25 bg-[#F0FDF4]/85 p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
+            <div className="rounded-2xl border border-[#15803D]/25 bg-[#F0FDF4]/85 p-5 sm:p-6 shadow-xs">
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-[#166534]" aria-hidden="true" />
                 <h3 className="font-display text-base font-bold text-[#14532D]">
@@ -643,19 +646,19 @@ export function ProgramDetailPage({
           )}
 
           {/* Grade 12 Next-Step Checklist + Admission Letter Trigger */}
-          <div className="relative overflow-hidden rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 sm:p-6 shadow-[0_3px_0_#D8C8B4]">
+          <div className="ios-glass-soft relative overflow-hidden rounded-2xl p-5 sm:p-6">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-3.5 right-3.5 opacity-35"
             >
               <BlueMoonWeedIcon className="h-5.5 w-5.5" />
             </span>
-            <h3 className="font-display text-base font-bold text-[#231710] pr-7">
+            <h3 className="font-display text-base font-bold text-[#3B2312] pr-7">
               {t.programDetail.checklistTitle}
             </h3>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#433227]">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
                 <span>
                   {lang === 'fil'
                     ? 'I-check ang petsa ng College Entrance Test (CET) at Form 138 grade cutoff sa opisyal na website ng paaralan.'
@@ -663,7 +666,7 @@ export function ProgramDetailPage({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
                 <span>
                   {lang === 'fil'
                     ? 'Kumpirmahin ang saklaw at eligibility ng RA 10931 sa pampublikong kolehiyo; magtanong din tungkol sa CHED / UniFAST / Iskolar ng Bataan scholarships.'
@@ -671,7 +674,7 @@ export function ProgramDetailPage({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
                 <span>
                   {lang === 'fil'
                     ? 'Ihanda ang Good Moral Certificate, PSA Birth Certificate copy, at 2x2 ID photo bago magpasa.'
@@ -691,7 +694,7 @@ export function ProgramDetailPage({
                     pampangaItems[0]?.institution.name,
                 })
               }
-              className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
+              className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC41C] cursor-pointer"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.programDetail.checklistCta}</span>
@@ -701,10 +704,10 @@ export function ProgramDetailPage({
 
         {/* Right: University Directory for Selected Course */}
         <div className="lg:col-span-7">
-          <div className="rounded-[24px] border-[1.5px] border-[#DFD2BE] bg-[#F5EDE0] p-5 sm:p-7 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+          <div className="ios-glass-soft rounded-2xl p-5 sm:p-7">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#5C3A21]/[0.08] pb-4">
               <div className="flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <Building2 className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
                 <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#231710]">
                   {t.programDetail.schoolsHeading}
                 </h2>
@@ -719,7 +722,7 @@ export function ProgramDetailPage({
               <div className="mt-5 rounded-2xl border border-[#5C3A21]/10 bg-white/85 p-5">
                 <div className="flex items-start gap-3">
                   <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
                     aria-hidden="true"
                   />
                   <div>
@@ -737,7 +740,7 @@ export function ProgramDetailPage({
                           tab: 'institutions',
                         })
                       }
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C3A21] hover:text-[#8A5300] hover:underline"
+                      className="mt-3 inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#4A2E1A] hover:text-[#9A6B00] hover:underline"
                     >
                       <span>Browse All Bataan &amp; Pampanga Institutions</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -749,13 +752,13 @@ export function ProgramDetailPage({
               <div>
                 {/* Quick Province & Sector Filter Controls */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex rounded-xl bg-[#5C3A21]/[0.07] p-1">
+                  <div className="ios-glass inline-flex rounded-xl p-1">
                     {(['All', 'Bataan', 'Pampanga'] as const).map((prov) => (
                       <button
                         key={prov}
                         type="button"
                         onClick={() => setProvinceFilter(prov)}
-                        className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           provinceFilter === prov
                             ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                             : 'text-[#5C4738] hover:text-[#231710]'
@@ -766,13 +769,13 @@ export function ProgramDetailPage({
                     ))}
                   </div>
 
-                  <div className="inline-flex rounded-xl bg-[#5C3A21]/[0.07] p-1">
+                  <div className="ios-glass inline-flex rounded-xl p-1">
                     {(['All', 'Public', 'Private'] as const).map((sec) => (
                       <button
                         key={sec}
                         type="button"
                         onClick={() => setSectorFilter(sec)}
-                        className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           sectorFilter === sec
                             ? 'bg-[#F4B400] text-[#231710] shadow-sm font-bold'
                             : 'text-[#5C4738] hover:text-[#231710]'
@@ -835,7 +838,7 @@ export function ProgramDetailPage({
                     strandId: program.strandId,
                   })
                 }
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2.5 text-sm font-bold text-[#231710] shadow-[0_3px_0_#966A00] transition-colors hover:bg-[#FFC21A]"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] transition-colors hover:bg-[#FFC41C]"
               >
                 <span>Open Full University Directory (Filtered)</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -849,10 +852,10 @@ export function ProgramDetailPage({
       {relatedPrograms.length > 0 && (
         <div className="mt-10">
           <div className="text-center">
-            <p className="font-sans text-xs font-semibold text-[#8A5300]">
+            <p className="font-sans text-xs font-bold uppercase tracking-[0.1em] text-[#9A6B00]">
               Keep Exploring
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-[#231710]">
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-[#3B2312]">
               Other Courses Listed Under This Previous Pathway
             </h2>
           </div>
@@ -867,10 +870,10 @@ export function ProgramDetailPage({
                   onClick={() =>
                     onNavigate({ view: 'program-detail', programId: rel.id })
                   }
-                  className="flex flex-col justify-between rounded-[22px] border border-[#5C3A21]/16 bg-[#FFFDF9] p-5 text-left shadow-[0_3px_0_#D8C8B4,0_10px_22px_-14px_rgba(35,23,16,0.16)] transition-all hover:-translate-y-0.5 hover:border-[#D99B00]"
+                  className="ios-card flex flex-col justify-between rounded-2xl p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#D99B00]"
                 >
                   <div>
-                    <p className="font-sans text-xs font-semibold text-[#8A5300]">
+                    <p className="font-sans text-xs font-bold text-[#9A6B00]">
                       {rel.category}
                     </p>
                     <h3 className="mt-1.5 font-display text-base font-semibold text-[#231710]">

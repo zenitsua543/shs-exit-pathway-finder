@@ -28,13 +28,19 @@ export function StellarBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[690px] sm:h-[730px] lg:h-[750px] overflow-hidden"
+      style={{
+        maskImage:
+          'linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.24) 91%, transparent 100%)',
+        WebkitMaskImage:
+          'linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.24) 91%, transparent 100%)',
+      }}
     >
       <div
-        className="relative h-[1420px] w-full overflow-hidden"
+        className="relative h-full w-full overflow-hidden"
         style={{
           backgroundImage:
-            'linear-gradient(180deg, #180E07 0px, #24140A 260px, #371F11 520px, rgba(84, 51, 25, 0.84) 780px, rgba(138, 91, 48, 0.36) 1040px, rgba(214, 188, 150, 0.1) 1240px, rgba(246, 238, 224, 0) 1400px)',
+            'linear-gradient(180deg, #3B2212 0%, #4A2C17 34%, #5C3A21 64%, rgba(122, 82, 46, 0.56) 84%, rgba(246, 238, 224, 0) 100%)',
         }}
       >
         {skyBackdropPng && (
@@ -52,7 +58,7 @@ export function StellarBackdrop() {
           SKY_TWINKLE_STARS.map((star, idx) => (
             <span
               key={idx}
-              className="stellar-star absolute rounded-full bg-[#FFF4D6] shadow-[0_0_6px_rgba(255,226,122,0.75)]"
+              className="stellar-star absolute rounded-full bg-[#FFFBEB] shadow-[0_0_6px_rgba(253, 230, 138,0.75)]"
               style={{
                 top: star.top,
                 left: star.left,
@@ -68,18 +74,18 @@ export function StellarBackdrop() {
         {!reduceMotion && (
           <>
             <div
-              className="stellar-shooting-star absolute top-[78px] right-[10%] h-[1.5px] w-[78px] rounded-full opacity-0"
+              className="stellar-shooting-star absolute top-[72px] right-[10%] h-[1.5px] w-[78px] rounded-full opacity-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(255, 244, 214, 0.95) 0%, rgba(255, 226, 122, 0.48) 42%, transparent 100%)',
+                  'linear-gradient(90deg, rgba(254, 252, 232, 0.95) 0%, rgba(253, 230, 138, 0.48) 42%, transparent 100%)',
               }}
             />
             <div
-              className="stellar-shooting-star absolute top-[210px] right-[26%] h-[1.2px] w-[58px] rounded-full opacity-0"
+              className="stellar-shooting-star absolute top-[185px] right-[26%] h-[1.2px] w-[58px] rounded-full opacity-0"
               style={{
                 animationDelay: '4.4s',
                 background:
-                  'linear-gradient(90deg, rgba(255, 244, 214, 0.85) 0%, rgba(255, 226, 122, 0.38) 45%, transparent 100%)',
+                  'linear-gradient(90deg, rgba(254, 252, 232, 0.85) 0%, rgba(253, 230, 138, 0.38) 45%, transparent 100%)',
               }}
             />
           </>

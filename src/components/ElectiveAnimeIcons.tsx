@@ -80,7 +80,7 @@ export function ElectiveAnimeIcon({
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
           <path d="M 10.5 8.5 L 26.5 4.8 M 11.2 11.6 L 27.2 8.2" stroke="#92400E" strokeWidth="1.45" strokeLinecap="round" />
-          <ellipse cx="16" cy="15.6" rx="10.8" ry="4.4" fill="#FDE047" stroke="#A16207" strokeWidth="1.2" />
+          <ellipse cx="16" cy="15.6" rx="10.8" ry="4.4" fill="#F4B400" stroke="#A16207" strokeWidth="1.2" />
           <path d="M 7.8 14.2 L 12 12 L 13.2 14.8 L 8.8 16.4 Z" fill="#14532D" stroke="#052E16" strokeWidth="0.7" />
           <circle cx="20.4" cy="14.6" r="2.7" fill="#FFFFFF" stroke="#F472B6" strokeWidth="1.15" />
           <path d="M 19.4 14.6 C 20 13.8 21.2 14 21 14.9 C 20.8 15.6 19.6 15.5 20.1 14.6" stroke="#EC4899" strokeWidth="0.95" strokeLinecap="round" />
@@ -91,7 +91,7 @@ export function ElectiveAnimeIcon({
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
-          <path d="M 8.2 19 H 23.8" stroke="#FEF9C3" strokeWidth="1.4" strokeDasharray="2.8 1.8" />
+          <path d="M 8.2 19 H 23.8" stroke="#FFF6D6" strokeWidth="1.4" strokeDasharray="2.8 1.8" />
           <rect x="11" y="26.8" width="10" height="2.4" rx="1" fill="#7F1D1D" />
         </svg>
       );

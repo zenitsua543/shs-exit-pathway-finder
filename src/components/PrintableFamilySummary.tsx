@@ -97,8 +97,8 @@ export function PrintableFamilySummary({
 
   return (
     <div className="hidden print:block bg-white text-[#1A1410] p-6">
-      <div className="border-b-2 border-[#5C3A21] pb-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#8A5300]">
+      <div className="border-b-2 border-[#4A2E1A] pb-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#9A6B00]">
           SHS Exit · Mother Margherita De Brincat Catholic School, Inc. (MMDBCSI)
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#231710]">
@@ -123,8 +123,8 @@ export function PrintableFamilySummary({
       ) : (
         <div className="mt-5 space-y-4">
           {/* Monthly Family Budget Summary */}
-          <div className="rounded-xl border border-[#D99B00]/60 bg-[#FEF7E0] p-4 break-inside-avoid">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#8A5300]">
+          <div className="rounded-xl border border-[#D99B00]/60 bg-[#FFFBEB] p-4 break-inside-avoid">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#9A6B00]">
               Estimated Monthly Family Budget Overview ({budget.itemCount}{' '}
               {budget.itemCount === 1 ? 'pathway' : 'pathways'})
             </p>
@@ -171,7 +171,7 @@ export function PrintableFamilySummary({
                 <h2 className="font-display text-lg font-bold text-[#231710]">
                   {idx + 1}. {row.title}
                 </h2>
-                <span className="text-xs font-semibold text-[#8A5300]">
+                <span className="text-xs font-semibold text-[#9A6B00]">
                   {row.pathwayType} · {row.provinceCity}
                 </span>
               </div>
@@ -179,7 +179,7 @@ export function PrintableFamilySummary({
 
               <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#5C3A21]/15 pt-3 text-xs">
                 <div>
-                  <p className="font-semibold text-[#5C3A21]">
+                  <p className="font-semibold text-[#4A2E1A]">
                     School / Center / Partner Hub
                   </p>
                   <p className="mt-0.5 font-medium text-[#231710]">
@@ -188,7 +188,7 @@ export function PrintableFamilySummary({
                   <p className="text-[#5C4738]">Location: {row.provinceCity}</p>
                 </div>
                 <div>
-                  <p className="font-semibold text-[#5C3A21]">
+                  <p className="font-semibold text-[#4A2E1A]">
                     Tuition, Grants or Earnings
                   </p>
                   <p className="mt-0.5 font-medium text-[#231710]">
@@ -202,7 +202,7 @@ export function PrintableFamilySummary({
                   )}
                 </div>
                 <div>
-                  <p className="font-semibold text-[#5C3A21]">
+                  <p className="font-semibold text-[#4A2E1A]">
                     Commute &amp; Monthly Estimate
                   </p>
                   {row.commutePlan ? (
@@ -212,7 +212,7 @@ export function PrintableFamilySummary({
                         {row.commutePlan.studentFareRange} · 20-Day:{' '}
                         {row.commutePlan.monthlyStudentFareRange}
                       </p>
-                      <p className="font-semibold text-[#8A5300] tabular-nums">
+                      <p className="font-semibold text-[#9A6B00] tabular-nums">
                         Monthly Out-of-Pocket: {row.monthlyBudgetLabel}
                       </p>
                     </>
@@ -223,7 +223,7 @@ export function PrintableFamilySummary({
                   )}
                 </div>
                 <div>
-                  <p className="font-semibold text-[#5C3A21]">
+                  <p className="font-semibold text-[#4A2E1A]">
                     Entry Requirements &amp; Next Step
                   </p>
                   <p className="mt-0.5 text-[#231710]">{row.requirementsSummary}</p>

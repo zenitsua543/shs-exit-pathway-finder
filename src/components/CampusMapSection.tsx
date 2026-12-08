@@ -43,8 +43,8 @@ export function CampusMapSection({
 
   if (!API_KEY) {
     return (
-      <div className="rounded-[24px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-8 text-center shadow-sm">
-        <MapPin className="mx-auto h-10 w-10 text-[#8A5300]" aria-hidden="true" />
+      <div className="ios-card rounded-[24px] p-8 text-center">
+        <MapPin className="mx-auto h-10 w-10 text-[#9A6B00]" aria-hidden="true" />
         <h3 className="mt-3 font-display text-lg font-bold text-[#231710]">
           Google Maps Campus Locator
         </h3>
@@ -56,10 +56,10 @@ export function CampusMapSection({
   }
 
   return (
-    <div className="rounded-[26px] border border-[#5C3A21]/14 bg-[#FFFDF9] p-5 sm:p-6 shadow-[0_12px_30px_-14px_rgba(35,23,16,0.16)]">
+    <div className="ios-card rounded-[26px] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/10 pb-4">
         <div>
-          <span className="text-xs font-bold text-[#8A5300]">Interactive Campus Map</span>
+          <span className="text-xs font-bold text-[#9A6B00]">Interactive Campus Map</span>
           <h2 className="font-display text-xl font-bold text-[#231710]">
             Bataan &amp; Pampanga University &amp; College Locations
           </h2>
@@ -69,7 +69,7 @@ export function CampusMapSection({
         </p>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border-2 border-[#D99B00]/40 shadow-inner" style={{ height: '500px' }}>
+      <div className="mt-5 overflow-hidden rounded-2xl border-2 border-[#D99B00]/45 shadow-inner" style={{ height: '500px' }}>
         <APIProvider apiKey={API_KEY}>
           <Map
             mapId="DEMO_MAP_ID"
@@ -90,9 +90,9 @@ export function CampusMapSection({
                   title={inst.name}
                 >
                   <Pin
-                    background={inst.sector === 'Public' ? '#F4B400' : '#5C3A21'}
+                    background={inst.sector === 'Public' ? '#F4B400' : '#4A2E1A'}
                     borderColor="#231710"
-                    glyphColor="#FFFDF9"
+                    glyphColor={inst.sector === 'Public' ? '#231710' : '#FDE68A'}
                   />
                 </AdvancedMarker>
               );
@@ -104,7 +104,7 @@ export function CampusMapSection({
                 onCloseClick={() => setSelectedInst(null)}
               >
                 <div className="p-2 max-w-xs text-[#231710]">
-                  <span className="inline-block rounded bg-[#FEF7E0] px-2 py-0.5 text-[10px] font-bold text-[#8A5300]">
+                  <span className="inline-block rounded bg-[#FFFBEB] border border-[#D99B00]/30 px-2 py-0.5 text-[10px] font-bold text-[#9A6B00]">
                     {selectedInst.province} · {selectedInst.sector}
                   </span>
                   <h4 className="mt-1 font-display text-sm font-bold">
@@ -117,14 +117,14 @@ export function CampusMapSection({
                     <button
                       type="button"
                       onClick={() => onSelectInstitution(selectedInst.id)}
-                      className="rounded-xl bg-[#5C3A21] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#432815]"
+                      className="min-h-[38px] rounded-xl bg-[#4A2E1A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#3E2616]"
                     >
                       View Profile
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenCommute(selectedInst.id)}
-                      className="rounded-xl border border-[#B88200] bg-[#FEF7E0] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                      className="min-h-[38px] rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400]"
                     >
                       Plan Commute
                     </button>

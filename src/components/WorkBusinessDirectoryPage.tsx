@@ -148,7 +148,7 @@ export function WorkBusinessDirectoryPage({
 
       {/* Centered Hero Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+        <p className="font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
           {fil
             ? 'DepEd SHS Exits 3 & 4 · Bataan at Pampanga'
             : 'DepEd SHS Exits 3 & 4 · Bataan & Pampanga'}
@@ -168,9 +168,9 @@ export function WorkBusinessDirectoryPage({
           <button
             type="button"
             onClick={() => onOpenCommute('work-afab-mariveles')}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#FFFBEB] px-5 py-2.5 text-xs font-bold text-[#4A2E1A] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
           >
-            <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Bus className="h-4 w-4" aria-hidden="true" />
             <span>
               {fil
                 ? 'Biyahe Papuntang FAB / Clark / Capitol'
@@ -181,9 +181,9 @@ export function WorkBusinessDirectoryPage({
           <button
             type="button"
             onClick={() => onNavigate({ view: 'tesda' })}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
-            <Layers className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+            <Layers className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
             <span>
               {fil
                 ? 'Tingnan din: TESDA Skills (Exit 2)'
@@ -198,16 +198,16 @@ export function WorkBusinessDirectoryPage({
         <div
           role="tablist"
           aria-label="Work and Business exit categories"
-          className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl ios-glass-soft p-1.5"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={exitType === ''}
             onClick={() => setExitType('')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               exitType === ''
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -219,9 +219,9 @@ export function WorkBusinessDirectoryPage({
             role="tab"
             aria-selected={exitType === 'employment'}
             onClick={() => setExitType('employment')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               exitType === 'employment'
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -233,9 +233,9 @@ export function WorkBusinessDirectoryPage({
             role="tab"
             aria-selected={exitType === 'entrepreneurship'}
             onClick={() => setExitType('entrepreneurship')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               exitType === 'entrepreneurship'
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -245,7 +245,7 @@ export function WorkBusinessDirectoryPage({
       </div>
 
       {/* Filters Card (Matches TesdaDirectoryPage exact tokens) */}
-      <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+      <div className="ios-card mt-6 rounded-[22px] p-5">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
           <div className="md:col-span-3">
             <label
@@ -389,7 +389,7 @@ export function WorkBusinessDirectoryPage({
           <button
             type="button"
             onClick={handleReset}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
           >
             Show All Work &amp; Business Pathways
           </button>
@@ -420,15 +420,15 @@ export function WorkBusinessDirectoryPage({
                         ? `Remove ${item.title} from Shortlist`
                         : `Add ${item.title} to Shortlist`
                     }
-                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                       isSaved
-                        ? 'border-[#B88200] bg-[#F4B400] text-[#231710] shadow-xs'
-                        : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FEF7E0]'
+                        ? 'border-[#D99B00] bg-[#F4B400] text-[#231710] shadow-xs'
+                        : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FFFBEB]'
                     }`}
                   >
                     <Bookmark
                       className={`h-3.5 w-3.5 ${
-                        isSaved ? 'fill-[#231710] text-[#231710]' : 'text-[#8A5300]'
+                        isSaved ? 'fill-[#231710] text-[#231710]' : 'text-[#9A6B00]'
                       }`}
                       aria-hidden="true"
                     />
@@ -442,7 +442,7 @@ export function WorkBusinessDirectoryPage({
                       className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
                         isEmployment
                           ? 'border-[#166534]/25 bg-[#ECFDF5] text-[#166534]'
-                          : 'border-[#D99B00]/35 bg-[#FEF7E0] text-[#8A5300]'
+                          : 'border-[#D99B00]/40 bg-[#FFFBEB] text-[#9A6B00]'
                       }`}
                     >
                       {isEmployment ? (
@@ -466,7 +466,7 @@ export function WorkBusinessDirectoryPage({
                     {item.title}
                   </h2>
 
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#8A5300]">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#9A6B00]">
                     <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{item.organization}</span>
                   </p>
@@ -477,7 +477,7 @@ export function WorkBusinessDirectoryPage({
 
                   <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
                     <p className="flex items-center gap-1.5 font-semibold text-[#5C3A21]">
-                      <Wallet className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                      <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                       <span>Starting Pay / Allowance / Grant:</span>
                     </p>
                     <p className="mt-0.5 leading-relaxed">
@@ -497,7 +497,7 @@ export function WorkBusinessDirectoryPage({
                   </div>
                 </div>
 
-                <div className="mt-4 flex w-full items-center justify-between border-t border-[#5C3A21]/[0.08] pt-3 text-xs font-bold text-[#8A5300]">
+                <div className="mt-4 flex w-full items-center justify-between border-t border-[#5C3A21]/[0.08] pt-3 text-xs font-bold text-[#9A6B00]">
                   <span>View Requirements &amp; Details</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-1"
@@ -535,7 +535,7 @@ export function WorkBusinessDirectoryPage({
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                    <span className="rounded-lg border border-[#D99B00]/35 bg-[#FEF7E0] px-2 py-0.5 text-[#8A5300]">
+                    <span className="rounded-lg border border-[#D99B00]/40 bg-[#FFFBEB] px-2 py-0.5 text-[#9A6B00]">
                       {activeDetail.exitType === 'employment'
                         ? 'DepEd Exit 3 · Employment'
                         : 'DepEd Exit 4 · Entrepreneurship'}
@@ -552,7 +552,7 @@ export function WorkBusinessDirectoryPage({
                   type="button"
                   onClick={() => setActiveDetail(null)}
                   aria-label="Close details"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -566,7 +566,7 @@ export function WorkBusinessDirectoryPage({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-[#5C3A21]/12 bg-[#FAF7F2] p-3.5 text-xs">
                     <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
-                      <MapPin className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                       <span>Office / Zone Location</span>
                     </p>
                     <p className="mt-1 font-semibold text-[#231710]">
@@ -580,15 +580,15 @@ export function WorkBusinessDirectoryPage({
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-3.5 text-xs">
+                  <div className="rounded-2xl border border-[#D99B00]/40 bg-[#FFFBEB] p-3.5 text-xs">
                     <p className="flex items-center gap-1.5 font-bold text-[#5C3A21]">
-                      <Wallet className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                      <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                       <span>Pay / Allowance / Startup Support</span>
                     </p>
                     <p className="mt-1 leading-relaxed text-[#231710]">
                       {activeDetail.benefitsOrPayRange}
                     </p>
-                    <p className="mt-1.5 font-semibold text-[#8A5300]">
+                    <p className="mt-1.5 font-semibold text-[#9A6B00]">
                       {activeDetail.monthlyEstimateLabel}
                     </p>
                   </div>
@@ -602,7 +602,7 @@ export function WorkBusinessDirectoryPage({
                     {activeDetail.requirements.map((req) => (
                       <li key={req} className="flex items-start gap-2">
                         <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
                           aria-hidden="true"
                         />
                         <span>{req}</span>
@@ -626,9 +626,9 @@ export function WorkBusinessDirectoryPage({
                   <button
                     type="button"
                     onClick={() => onToggleSaved(`work:${activeDetail.id}`)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold transition-colors ${
                       savedProgramIds.includes(`work:${activeDetail.id}`)
-                        ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                        ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
                         : 'border-[#5C3A21]/18 bg-white text-[#231710] hover:border-[#D99B00]'
                     }`}
                   >
@@ -647,7 +647,7 @@ export function WorkBusinessDirectoryPage({
                       setActiveDetail(null);
                       onOpenCommute(targetId);
                     }}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-3.5 py-2 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400]"
                   >
                     <Bus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Plan Commute &amp; Fare</span>
@@ -658,7 +658,7 @@ export function WorkBusinessDirectoryPage({
                   href={activeDetail.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
                 >
                   <span>{activeDetail.officialLabel}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

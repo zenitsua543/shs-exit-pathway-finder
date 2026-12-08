@@ -87,8 +87,8 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#5C3A21] text-white shadow-[0_2px_0_rgba(35,23,16,0.2)] print:hidden">
-      <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2.5 sm:gap-5 px-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 bg-[#5C3A21] text-white shadow-[0_2px_0_rgba(74,46,26,0.25)] print:hidden">
+      <div className="mx-auto flex h-15 sm:h-17 max-w-6xl items-center justify-between gap-2.5 sm:gap-5 px-3 sm:px-6 lg:px-8">
         {/* Zone 1: MMDBCSI Seal (links to School Facebook) + SHS Exit Brand Wordmark */}
         <div className="flex items-center gap-2.5 shrink-0">
           <a
@@ -108,7 +108,7 @@ export function Header({
           <a
             href={buildRouteHash({ view: 'home' })}
             onClick={(e) => handleLinkClick(e, { view: 'home' })}
-            className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#F4B400]"
+            className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#FDE68A]"
           >
             SHS Exit
           </a>
@@ -119,10 +119,10 @@ export function Header({
           type="button"
           onClick={onOpenQuickSearch}
           aria-label={t.nav.searchPlaceholder}
-          className="flex min-h-[36px] bg-[#FDF6EC] hover:bg-white flex-1 min-w-0 max-w-[210px] sm:max-w-xs lg:max-w-[230px] items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
+          className="flex min-h-[40px] bg-[#FEFDF8] hover:bg-white flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
         >
           <Search
-            className="h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+            className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
             aria-hidden="true"
           />
           <span className="truncate font-sans font-medium">
@@ -147,7 +147,7 @@ export function Header({
                 className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? 'text-white font-semibold'
-                    : 'text-[#FDF6EC]/85 hover:text-[#F4B400]'
+                    : 'text-[#FDF6EC]/85 hover:text-[#FDE68A]'
                 }`}
               >
                 {item.label}
@@ -168,7 +168,7 @@ export function Header({
           <div
             role="group"
             aria-label={t.nav.langToggleAria}
-            className="inline-flex h-8 items-center rounded-full bg-[#3A2312] p-0.5 shrink-0"
+            className="inline-flex h-9 items-center rounded-full bg-[#4A2E1A] p-0.5 shrink-0"
           >
             {(['en', 'fil'] as const).map((code) => (
               <button
@@ -176,10 +176,10 @@ export function Header({
                 type="button"
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`relative rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
                   lang === code
-                    ? 'text-[#231710]'
-                    : 'text-[#FDF6EC] hover:text-[#F4B400]'
+                    ? 'text-[#3B2312]'
+                    : 'text-[#FDF6EC] hover:text-[#FDE68A]'
                 }`}
               >
                 {lang === code && (
@@ -201,12 +201,12 @@ export function Header({
             aria-pressed={soundEnabled}
             aria-label={soundEnabled ? 'Mute tap sound effects' : 'Enable tap sound effects'}
             title={soundEnabled ? 'Tap sounds: On' : 'Tap sounds: Muted'}
-            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#3A2312] text-[#FDE68A] transition-colors hover:border-[#F4B400] hover:text-[#F4B400] active:scale-92"
+            className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#4A2E1A] text-[#FDE68A] transition-colors hover:border-[#F4B400] hover:text-[#F4B400] active:scale-92"
           >
             {soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 opacity-65" aria-hidden="true" />
+              <VolumeX className="h-4 w-4 opacity-65" aria-hidden="true" />
             )}
           </button>
 
@@ -216,7 +216,7 @@ export function Header({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={IOS_TAP}
-            className="hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#F4B400] px-4 py-1.5 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 transition-colors hover:bg-[#FFC21A]"
+            className="hidden lg:inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#F4B400] px-5 py-2 text-xs font-bold text-[#3B2312] whitespace-nowrap shrink-0 transition-colors hover:bg-[#FFC41C]"
           >
             {t.nav.explore}
           </motion.button>

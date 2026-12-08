@@ -44,14 +44,14 @@ export function Breadcrumbs({
                     e.preventDefault();
                     onNavigate(item.route!);
                   }}
-                  className="hover:text-[#8A5300] hover:underline transition-colors"
+                  className="hover:text-[#9A6B00] hover:underline transition-colors"
                 >
                   {item.label}
                 </a>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}
-                  className={isLast ? 'font-semibold text-[#231710]' : ''}
+                  className={isLast ? 'font-semibold text-[#3B2312]' : ''}
                 >
                   {item.label}
                 </span>
@@ -67,7 +67,7 @@ export function Breadcrumbs({
         whileTap={{ scale: 0.94 }}
         transition={{ type: 'spring', stiffness: 520, damping: 28 }}
         onClick={() => onNavigate(backRoute)}
-        className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap shadow-[0_2px_0_#D8C8B4] shrink-0 transition-colors hover:border-[#D99B00] hover:bg-white"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#DFD2BE] bg-[#FFFDF9] px-4.5 py-2.5 text-sm font-semibold text-[#3B2312] whitespace-nowrap shrink-0 transition-colors hover:border-[#D99B00] hover:bg-[#FFF6D6]"
       >
         <ArrowLeft className="h-4 w-4 text-[#5C3A21]" aria-hidden="true" />
         <span>{backLabel}</span>

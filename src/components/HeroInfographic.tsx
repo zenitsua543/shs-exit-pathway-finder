@@ -113,30 +113,12 @@ const HEXAGRAM_EDGES: readonly [number, number][] = [
   [5, 1],
 ];
 
-/** Orbiting Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate") */
+/** Subtle orbiting destiny sparks swirling lightly around Grade 12 Sun */
 const FATE_PARTICLES = [
-  { radius: 42, speed: 0.48, phase: 0.05, size: 1.7, color: '#FFFDF9' },
-  { radius: 52, speed: 0.42, phase: 0.35, size: 2.2, color: '#FFFBEB' },
-  { radius: 60, speed: -0.36, phase: 1.25, size: 1.6, color: '#FDE68A' },
-  { radius: 68, speed: -0.32, phase: 0.8, size: 2.6, color: '#FACC15' },
-  { radius: 76, speed: 0.35, phase: 5.0, size: 1.9, color: '#FEF08A' },
-  { radius: 82, speed: -0.27, phase: 3.65, size: 1.5, color: '#FFF4D6' },
-  { radius: 86, speed: 0.25, phase: 1.7, size: 2.0, color: '#FDE68A' },
-  { radius: 94, speed: 0.31, phase: 4.55, size: 1.8, color: '#FACC15' },
-  { radius: 98, speed: -0.29, phase: 5.8, size: 2.4, color: '#FFF8EE' },
-  { radius: 104, speed: -0.22, phase: 2.4, size: 2.9, color: '#FFFBEB' },
-  { radius: 112, speed: 0.24, phase: 0.65, size: 1.6, color: '#FDE68A' },
-  { radius: 120, speed: 0.28, phase: 3.1, size: 2.3, color: '#F59E0B' },
-  { radius: 126, speed: -0.21, phase: 1.95, size: 1.7, color: '#FFFDF9' },
-  { radius: 136, speed: -0.18, phase: 4.2, size: 2.5, color: '#FACC15' },
-  { radius: 142, speed: 0.19, phase: 2.85, size: 1.8, color: '#FEF08A' },
-  { radius: 148, speed: -0.16, phase: 0.4, size: 2.1, color: '#FFE27A' },
-  { radius: 152, speed: 0.15, phase: 5.35, size: 1.5, color: '#FFF8EE' },
-  { radius: 156, speed: -0.14, phase: 3.9, size: 1.9, color: '#F59E0B' },
-  { radius: 46, speed: -0.44, phase: 2.15, size: 1.5, color: '#FFE27A' },
-  { radius: 64, speed: 0.38, phase: 4.85, size: 1.7, color: '#FFFDF9' },
-  { radius: 90, speed: -0.33, phase: 0.95, size: 1.6, color: '#FACC15' },
-  { radius: 130, speed: 0.22, phase: 5.55, size: 2.0, color: '#FFF4D6' },
+  { radius: 52, speed: 0.38, phase: 0.4, size: 1.6, color: '#FFFBEB' },
+  { radius: 84, speed: -0.26, phase: 2.1, size: 1.7, color: '#F4B400' },
+  { radius: 114, speed: 0.21, phase: 4.3, size: 1.8, color: '#FFFDF9' },
+  { radius: 142, speed: -0.16, phase: 5.5, size: 1.5, color: '#FFE27A' },
 ];
 
 const ATOM_ELLIPSES = [
@@ -347,11 +329,9 @@ export function HeroInfographic({
   const ribbonParticleRefs = useRef<(SVGCircleElement | null)[]>([]);
   const fateParticleRefs = useRef<(SVGGElement | null)[]>([]);
 
-  // Six main constellation stars, lines, particles
+  // Six main constellation stars & lines
   const spokeRefs = useRef<(SVGLineElement | null)[]>([]);
   const hexLineRefs = useRef<(SVGLineElement | null)[]>([]);
-  const spokeParticleRefs = useRef<(SVGCircleElement | null)[]>([]);
-  const hexParticleRefs = useRef<(SVGCircleElement | null)[]>([]);
   const starGroupRefs = useRef<(SVGGElement | null)[]>([]);
   const starGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
   const starInnerGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
@@ -359,9 +339,9 @@ export function HeroInfographic({
   const starCrestRefs = useRef<(SVGGElement | null)[]>([]);
   const starLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Switch burst rings
-  const burstPrimaryRef = useRef<SVGCircleElement>(null);
-  const burstSecondaryRef = useRef<SVGCircleElement>(null);
+  // Active star lock-in reticle & directional spoke light packet (replaces expanding ring pulse)
+  const starReticleRef = useRef<SVGGElement>(null);
+  const spokeFlashRef = useRef<SVGGElement>(null);
 
   // Pooled omnidirectional constellation lines & 36 shared sky dot slots
   const edgePoolRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -511,7 +491,7 @@ export function HeroInfographic({
         }
       }
 
-      // Rotate hub hexagon (-15 deg/s), dashed gold ring (+20 deg/s), & minor star crest (+5 deg/s)
+      // Rotate hub hexagon (-15 deg/s), dashed gold ring (+20 deg/s), & minor star crest (+4 deg/s)
       if (hubHexRef.current) {
         hubHexRef.current.setAttribute(
           'transform',
@@ -555,24 +535,21 @@ export function HeroInfographic({
         }
       }
 
-      // Orbit ribbon particles gliding along the baked PNG diagonal ribbons
+      // Orbit one clean glint particle along each baked PNG diagonal ribbon
       for (let rIdx = 0; rIdx < RIBBON_PATHS.length; rIdx += 1) {
         const rib = RIBBON_PATHS[rIdx];
-        for (let p = 0; p < 2; p += 1) {
-          const refEl = ribbonParticleRefs.current[rIdx * 2 + p];
-          if (!refEl) continue;
-          if (reduceMotion) {
-            refEl.setAttribute('opacity', '0');
-            continue;
-          }
-          const speed = p === 0 ? 0.18 : 0.13;
-          const phase = (tSec * speed + rIdx * 0.37 + p * 0.5) % 1;
-          const easedT = easeCosine01(phase);
-          const pos = pointOnQuadBezier(rib.p0, rib.p1, rib.p2, easedT);
-          refEl.setAttribute('cx', pos.x.toFixed(2));
-          refEl.setAttribute('cy', pos.y.toFixed(2));
-          refEl.setAttribute('opacity', (fadeSine01(phase) * (p === 0 ? 0.92 : 0.72)).toFixed(3));
+        const refEl = ribbonParticleRefs.current[rIdx];
+        if (!refEl) continue;
+        if (reduceMotion) {
+          refEl.setAttribute('opacity', '0');
+          continue;
         }
+        const phase = (tSec * 0.16 + rIdx * 0.45) % 1;
+        const easedT = easeCosine01(phase);
+        const pos = pointOnQuadBezier(rib.p0, rib.p1, rib.p2, easedT);
+        refEl.setAttribute('cx', pos.x.toFixed(2));
+        refEl.setAttribute('cy', pos.y.toFixed(2));
+        refEl.setAttribute('opacity', (fadeSine01(phase) * 0.85).toFixed(3));
       }
 
       // Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate")
@@ -642,9 +619,24 @@ export function HeroInfographic({
 
         const lbl = starLabelRefs.current[i];
         if (lbl) {
+          const isBottomLowest = sy > CY + 64;
           const isUpper = sy <= CY + 14;
-          const offsetY = isUpper ? -(15 + h * 9) : 22 + h * 7;
-          const nudgeX = sx < 44 ? 14 : sx > 296 ? -14 : 0;
+          // Bottom-most stars stay cleanly tucked above or compactly below; side stars tuck inward away from sky nodes
+          const offsetY = isBottomLowest
+            ? -(16 + h * 7)
+            : isUpper
+              ? -(15 + h * 8)
+              : 21 + h * 6;
+          const nearSide = Math.abs(sy - CY) < 42;
+          const nudgeX = nearSide
+            ? sx > CX
+              ? -12
+              : 12
+            : sx < 44
+              ? 14
+              : sx > 296
+                ? -14
+                : 0;
           lbl.setAttribute('x', nudgeX.toFixed(1));
           lbl.setAttribute('y', offsetY.toFixed(1));
           const isHighlighted = h > 0.45;
@@ -666,25 +658,9 @@ export function HeroInfographic({
           spoke.setAttribute('stroke-opacity', (0.32 + h * 0.68).toFixed(3));
           spoke.setAttribute('stroke', h > 0.45 ? '#FFE27A' : '#FFF4D6');
         }
-
-        for (let p = 0; p < 2; p += 1) {
-          const spEl = spokeParticleRefs.current[i * 2 + p];
-          if (!spEl) continue;
-          if (reduceMotion) {
-            spEl.setAttribute('opacity', '0');
-            continue;
-          }
-          const speed = (p === 0 ? 0.44 : 0.31) * (1 + h * 0.45);
-          const phase = (tSec * speed + i * 0.19 + p * 0.52) % 1;
-          const u = easeCosine01(phase);
-          spEl.setAttribute('cx', (CX + (sx - CX) * u).toFixed(2));
-          spEl.setAttribute('cy', (CY + (sy - CY) * u).toFixed(2));
-          spEl.setAttribute('r', (p === 0 ? 2.1 : 1.65).toFixed(2));
-          spEl.setAttribute('opacity', (fadeSine01(phase) * (0.68 + h * 0.32)).toFixed(3));
-        }
       }
 
-      // Hexagram star-to-star lines + 1 particle each
+      // Hexagram star-to-star lines
       for (let eIdx = 0; eIdx < HEXAGRAM_EDGES.length; eIdx += 1) {
         const [a, b] = HEXAGRAM_EDGES[eIdx];
         const pA = starPositions[a];
@@ -699,45 +675,43 @@ export function HeroInfographic({
           hl.setAttribute('stroke-opacity', (0.2 + edgeBoost * 0.28).toFixed(3));
           hl.setAttribute('stroke-width', (0.9 + edgeBoost * 0.5).toFixed(2));
         }
-
-        const hp = hexParticleRefs.current[eIdx];
-        if (hp) {
-          if (reduceMotion) {
-            hp.setAttribute('opacity', '0');
-          } else {
-            const speed = 0.28 * (1 + edgeBoost * 0.35);
-            const phase = (tSec * speed + eIdx * 0.23) % 1;
-            const u = easeCosine01(phase);
-            hp.setAttribute('cx', (pA.x + (pB.x - pA.x) * u).toFixed(2));
-            hp.setAttribute('cy', (pA.y + (pB.y - pA.y) * u).toFixed(2));
-            hp.setAttribute('opacity', (fadeSine01(phase) * (0.48 + edgeBoost * 0.38)).toFixed(3));
-          }
-        }
       }
 
-      // Dual Switch Burst Rings on category switch
-      if (state.burstAge < 2.2) {
-        state.burstCleared = false;
+      // Celestial Star-Lock Reticle + Solar Beam Ignition on category switch (zero circular ring pulse)
+      const activeStarPos = starPositions[currentActiveIdx];
+      if (state.burstAge < 0.8) {
         state.burstAge += dt;
-        const b1 = burstPrimaryRef.current;
-        if (b1) {
-          const p1 = Math.min(1, state.burstAge / 1.6);
-          const e1 = 1 - Math.pow(1 - p1, 2.5);
-          b1.setAttribute('r', (34 + e1 * 124).toFixed(2));
-          b1.setAttribute('opacity', ((1 - p1) * 0.78).toFixed(3));
+      }
+      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.44);
+      const lockEase = 1 - Math.pow(1 - lockRaw, 3);
+      if (starReticleRef.current && activeStarPos) {
+        const retScale = 1.65 - lockEase * 0.65;
+        const retRot = (1 - lockEase) * 45 + (reduceMotion ? 0 : tSec * 12);
+        starReticleRef.current.setAttribute(
+          'transform',
+          `translate(${activeStarPos.x.toFixed(2)} ${activeStarPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${retScale.toFixed(3)})`,
+        );
+        starReticleRef.current.setAttribute('opacity', (0.35 + lockEase * 0.55).toFixed(3));
+      }
+      if (spokeFlashRef.current && activeStarPos) {
+        if (!reduceMotion && state.burstAge < 0.48) {
+          const beamT = Math.min(1, state.burstAge / 0.44);
+          const u = 1 - Math.pow(1 - beamT, 2);
+          const bx = CX + (activeStarPos.x - CX) * u;
+          const by = CY + (activeStarPos.y - CY) * u;
+          spokeFlashRef.current.setAttribute(
+            'transform',
+            `translate(${bx.toFixed(2)} ${by.toFixed(2)})`,
+          );
+          spokeFlashRef.current.setAttribute(
+            'opacity',
+            (Math.sin(beamT * Math.PI) * 0.95).toFixed(3),
+          );
+          state.burstCleared = false;
+        } else if (!state.burstCleared) {
+          state.burstCleared = true;
+          spokeFlashRef.current.setAttribute('opacity', '0');
         }
-        const b2 = burstSecondaryRef.current;
-        if (b2) {
-          const age2 = Math.max(0, state.burstAge - 0.16);
-          const p2 = Math.min(1, age2 / 1.75);
-          const e2 = 1 - Math.pow(1 - p2, 2.4);
-          b2.setAttribute('r', (34 + e2 * 116).toFixed(2));
-          b2.setAttribute('opacity', (age2 > 0 ? (1 - p2) * 0.62 : 0).toFixed(3));
-        }
-      } else if (!state.burstCleared) {
-        state.burstCleared = true;
-        if (burstPrimaryRef.current) burstPrimaryRef.current.setAttribute('opacity', '0');
-        if (burstSecondaryRef.current) burstSecondaryRef.current.setAttribute('opacity', '0');
       }
 
       // Dynamic Nearest-Sector Constellation Routing + Runtime Label Swapping
@@ -1131,27 +1105,18 @@ export function HeroInfographic({
               </linearGradient>
             </defs>
 
-            {/* Traveling particles gliding cleanly along the static PNG diagonal ribbons */}
+            {/* Single quiet glint particle gliding along each baked PNG diagonal ribbon */}
             <g aria-hidden="true">
               {RIBBON_PATHS.map((_, idx) => (
-                <g key={idx}>
-                  <circle
-                    ref={(el) => {
-                      ribbonParticleRefs.current[idx * 2] = el;
-                    }}
-                    r="2.2"
-                    fill="#FFF4D6"
-                    opacity="0"
-                  />
-                  <circle
-                    ref={(el) => {
-                      ribbonParticleRefs.current[idx * 2 + 1] = el;
-                    }}
-                    r="1.5"
-                    fill="#FFE27A"
-                    opacity="0"
-                  />
-                </g>
+                <circle
+                  key={idx}
+                  ref={(el) => {
+                    ribbonParticleRefs.current[idx] = el;
+                  }}
+                  r="1.9"
+                  fill="#FFF4D6"
+                  opacity="0"
+                />
               ))}
             </g>
 
@@ -1168,7 +1133,7 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* 6 Concentric Rotating Rings (Watch-bezel consolidated to 2 <path> elements!) */}
+            {/* 6 Concentric Rotating Rings (Restored astrolabe silhouette) */}
             <g aria-hidden="true">
               {/* 1. Outer dashed ring r=150 (+2 deg/s) */}
               <g
@@ -1204,7 +1169,7 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 3. Watch-bezel 72-tick ring r=132 (-3 deg/s) — pooled into 2 <path> nodes */}
+              {/* 3. Watch-bezel 72-tick ring r=132 (-3 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[2] = el;
@@ -1327,29 +1292,24 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Magic Circle Burst Rings on Category Switch */}
-            <g aria-hidden="true">
-              <circle
-                ref={burstPrimaryRef}
-                cx={CX}
-                cy={CY}
-                r="34"
-                fill="none"
-                stroke="#FFF4D6"
-                strokeWidth="1.6"
-                opacity="0"
-              />
-              <circle
-                ref={burstSecondaryRef}
-                cx={CX}
-                cy={CY}
-                r="34"
-                fill="none"
-                stroke="#F2B705"
-                strokeWidth="1.2"
-                strokeDasharray="5 4"
-                opacity="0"
-              />
+            {/* Celestial Star-Lock Diamond Reticle & Solar Meridian Beam (Replaces Burst Rings) */}
+            <g aria-hidden="true" pointerEvents="none">
+              <g ref={starReticleRef} transform={`translate(${CX} ${CY})`} opacity="0.88">
+                <path
+                  d="M -13 -6 L -13 -13 L -6 -13 M 6 -13 L 13 -13 L 13 -6 M 13 6 L 13 13 L 6 13 M -6 13 L -13 13 L -13 6"
+                  fill="none"
+                  stroke="#FFE27A"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <polygon points="0,-17 2,-14.5 0,-12 -2,-14.5" fill="#FFFDF9" fillOpacity="0.9" />
+                <polygon points="0,17 2,14.5 0,12 -2,14.5" fill="#FFFDF9" fillOpacity="0.9" />
+              </g>
+              <g ref={spokeFlashRef} transform={`translate(${CX} ${CY})`} opacity="0">
+                <circle cx="0" cy="0" r="6.5" fill="#FFE27A" fillOpacity="0.45" />
+                <circle cx="0" cy="0" r="2.8" fill="#FFFDF9" />
+              </g>
             </g>
 
             {/* Hub Hexagon (-15 deg/s) + Inner Dashed Ring (+20 deg/s) */}
@@ -1377,7 +1337,7 @@ export function HeroInfographic({
               </g>
             </g>
 
-            {/* Orbiting Destiny Fate Sparks / Embers ("deciding your fate") */}
+            {/* Subtle Orbiting Destiny Sparks */}
             <g aria-hidden="true" pointerEvents="none">
               {FATE_PARTICLES.map((fp, fIdx) => (
                 <g
@@ -1386,21 +1346,15 @@ export function HeroInfographic({
                     fateParticleRefs.current[fIdx] = el;
                   }}
                   transform={`translate(${CX}, ${CY})`}
-                  opacity="0.8"
+                  opacity="0.65"
                 >
-                  <circle cx="0" cy="0" r={fp.size * 2.2} fill={fp.color} fillOpacity="0.22" />
+                  <circle cx="0" cy="0" r={fp.size * 1.9} fill={fp.color} fillOpacity="0.18" />
                   <circle cx="0" cy="0" r={fp.size} fill={fp.color} />
-                  <path
-                    d={`M 0 -${(fp.size * 1.8).toFixed(1)} L 0 ${(fp.size * 1.8).toFixed(1)} M -${(fp.size * 1.8).toFixed(1)} 0 L ${(fp.size * 1.8).toFixed(1)} 0`}
-                    stroke="#FFFFFF"
-                    strokeWidth="0.65"
-                    strokeLinecap="round"
-                  />
                 </g>
               ))}
             </g>
 
-            {/* Constellation Hexagram Lines & Spokes + Traveling Particles */}
+            {/* Constellation Hexagram Lines & Spokes (clean without noisy particle confetti) */}
             <g aria-hidden="true">
               {HEXAGRAM_EDGES.map(([a, b], idx) => (
                 <g key={`hex-${a}-${b}`}>
@@ -1411,14 +1365,6 @@ export function HeroInfographic({
                     stroke="#F2B705"
                     strokeWidth="0.9"
                     strokeOpacity="0.22"
-                  />
-                  <circle
-                    ref={(el) => {
-                      hexParticleRefs.current[idx] = el;
-                    }}
-                    r="1.4"
-                    fill="#FFE27A"
-                    opacity="0"
                   />
                 </g>
               ))}
@@ -1432,22 +1378,6 @@ export function HeroInfographic({
                     stroke="#FFF4D6"
                     strokeWidth="1.2"
                     strokeOpacity="0.35"
-                  />
-                  <circle
-                    ref={(el) => {
-                      spokeParticleRefs.current[idx * 2] = el;
-                    }}
-                    r="2.1"
-                    fill="#FFF4D6"
-                    opacity="0"
-                  />
-                  <circle
-                    ref={(el) => {
-                      spokeParticleRefs.current[idx * 2 + 1] = el;
-                    }}
-                    r="1.65"
-                    fill="#FFE27A"
-                    opacity="0"
                   />
                 </g>
               ))}

@@ -71,42 +71,42 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           <a
             href={buildRouteHash({ view: 'home' })}
             onClick={(e) => handleLinkClick(e, { view: 'home' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.nav.home}
           </a>
           <a
             href={buildRouteHash({ view: 'tracks' })}
             onClick={(e) => handleLinkClick(e, { view: 'tracks' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.nav.tracks}
           </a>
           <a
             href={buildRouteHash({ view: 'universities' })}
             onClick={(e) => handleLinkClick(e, { view: 'universities' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.nav.schools}
           </a>
           <a
             href={buildRouteHash({ view: 'tesda' })}
             onClick={(e) => handleLinkClick(e, { view: 'tesda' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.nav.tesda}
           </a>
           <a
             href={buildRouteHash({ view: 'work-business' })}
             onClick={(e) => handleLinkClick(e, { view: 'work-business' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.nav.work}
           </a>
           <a
             href={buildRouteHash({ view: 'about' })}
             onClick={(e) => handleLinkClick(e, { view: 'about' })}
-            className="hover:text-[#8A5300] hover:underline"
+            className="hover:text-[#9A6B00] hover:underline"
           >
             {t.footer.aboutLink}
           </a>
@@ -163,7 +163,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
         </div>
 
         <div className="mt-4 pt-1 text-xs text-[#433227]">
-          <p className="font-display font-bold text-[#5C3A21]">
+          <p className="font-display font-bold text-[#4A2E1A]">
             {DEVELOPER_CREDITS.footerAttribution}
           </p>
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[#5C4738]">
@@ -172,14 +172,14 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
             <a
               href={buildRouteHash({ view: 'about' })}
               onClick={(e) => handleLinkClick(e, { view: 'about' })}
-              className="font-semibold text-[#8A5300] hover:underline"
+              className="font-semibold text-[#9A6B00] hover:underline"
             >
               Project Credits &amp; Contact
             </a>
             <span aria-hidden="true">·</span>
             <a
               href={`mailto:${DEVELOPER_CREDITS.email}`}
-              className="inline-flex items-center gap-1 font-semibold text-[#8A5300] hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-[#9A6B00] hover:underline"
             >
               <Mail className="h-3 w-3" aria-hidden="true" />
               <span>{DEVELOPER_CREDITS.email}</span>

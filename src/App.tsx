@@ -37,7 +37,7 @@ class ChunkErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto my-12 max-w-md rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-6 text-center shadow-[0_3px_0_#D8C8B4]">
+        <div className="mx-auto my-12 max-w-md rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] p-6 text-center shadow-sm">
           <p className="font-display text-lg font-bold text-[#231710]">
             Connection interrupted
           </p>
@@ -47,7 +47,7 @@ class ChunkErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710]"
+            className="mt-4 inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#D99B00]/75 bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] hover:bg-[#FFC41C]"
           >
             Reload Page
           </button>
@@ -548,7 +548,7 @@ export default function App() {
             onOpenCommute={() => handleOpenCommute('bpsu')}
           />
 
-          {/* Compact Floating Saved Shortlist Dock */}
+          {/* Compact Floating Saved Shortlist Dock (hidden on mobile Home where hero already houses Saved button) */}
           <AnimatePresence>
             {savedProgramIds.length > 0 && (
               <motion.div
@@ -558,24 +558,26 @@ export default function App() {
                 exit="exit"
                 layout="position"
                 transition={SPRING.sheet}
-                className="fixed right-4 bottom-[88px] lg:bottom-4 z-30"
+                className={`fixed right-4 bottom-[88px] lg:bottom-4 z-30 ${
+                  route.view === 'home' ? 'hidden lg:block' : ''
+                }`}
               >
                 <motion.button
                   type="button"
                   {...PRESS}
                   onClick={() => setShortlistOpen(true)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_3px_0_#B88200,0_10px_24px_rgba(35,23,16,0.28)] transition-colors hover:bg-[#FFC21A]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#D99B00]/75 bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-md transition-colors hover:bg-[#FFC41C]"
                 >
                   <Bookmark
-                    className="h-3.5 w-3.5 text-[#8A5300]"
+                    className="h-4 w-4 text-[#5C3A21]"
                     aria-hidden="true"
                   />
                   <span className="tabular-nums">
                     Saved &amp; Compare (
                     <motion.span
                       key={savedProgramIds.length}
-                      initial={{ scale: 1.6, color: '#D99B00' }}
-                      animate={{ scale: 1, color: '#231710' }}
+                      initial={{ scale: 1.6, color: '#9A6B00' }}
+                      animate={{ scale: 1, color: '#3B2312' }}
                       transition={SPRING.bouncy}
                       className="inline-block"
                     >

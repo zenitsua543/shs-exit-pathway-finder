@@ -75,7 +75,7 @@ export function ProgramDirectoryPage({
 
       {/* Centered Track Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+        <p className="font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
           Previous curriculum pathway · {strand.code}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
@@ -91,7 +91,7 @@ export function ProgramDirectoryPage({
         <p className="text-xs font-medium text-[#756153]">
           Switch previous-curriculum pathway
         </p>
-        <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl ios-glass-soft p-1.5">
+        <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5">
           {allStrands.map((item) => {
             const isCurrent = item.id === strand.id;
             return (
@@ -102,9 +102,9 @@ export function ProgramDirectoryPage({
                   onNavigate({ view: 'strand-programs', strandId: item.id })
                 }
                 aria-pressed={isCurrent}
-                className={`relative min-h-[38px] rounded-xl px-3.5 py-1.5 font-sans text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative min-h-[42px] rounded-xl px-4 py-2 font-sans text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isCurrent
-                    ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm font-bold'
+                    ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                     : 'text-[#5C4738] hover:text-[#231710] border border-transparent'
                 }`}
               >
@@ -116,7 +116,7 @@ export function ProgramDirectoryPage({
       </div>
 
       {/* Centered Search and Category Filter Controls */}
-      <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-4 sm:p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+      <div className="ios-card mt-6 rounded-[22px] p-4 sm:p-5">
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <div className="relative w-full max-w-md">
             <Search
@@ -129,7 +129,7 @@ export function ProgramDirectoryPage({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${strand.code} courses or focus areas...`}
               aria-label={`Search ${strand.code} courses`}
-              className="block min-h-[42px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
+              className="block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] py-2 pr-3 pl-10 text-sm text-[#231710] placeholder:text-[#756153]"
             />
           </div>
 
@@ -141,7 +141,7 @@ export function ProgramDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border border-[#5C3A21]/16 bg-[#FAF4E8] px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#EFE4D2] shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
@@ -150,14 +150,14 @@ export function ProgramDirectoryPage({
         </div>
 
         {categories.length > 1 && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 border-t border-[#5C3A21]/[0.08] pt-3.5">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#5C3A21]/[0.08] pt-3.5">
             <button
               type="button"
               onClick={() => setSelectedCategory('')}
               aria-pressed={selectedCategory === ''}
-              className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 selectedCategory === ''
-                  ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
+                  ? 'border border-[#D99B00] bg-[#F4B400] text-[#231710] font-bold'
                   : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
               }`}
             >
@@ -176,9 +176,9 @@ export function ProgramDirectoryPage({
                     setSelectedCategory(isSelected ? '' : category)
                   }
                   aria-pressed={isSelected}
-                  className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'border border-[#B88200] bg-[#F4B400] text-[#231710]'
+                      ? 'border border-[#D99B00] bg-[#F4B400] text-[#231710] font-bold'
                       : 'bg-[#FAF4E8] text-[#433227] border border-[#5C3A21]/14 hover:border-[#D99B00]'
                   }`}
                 >
@@ -217,7 +217,7 @@ export function ProgramDirectoryPage({
                 setSelectedCategory('');
                 setSearchQuery('');
               }}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+              className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
             >
               Show All {strand.code} Courses
             </button>
@@ -246,9 +246,9 @@ export function ProgramDirectoryPage({
                           : `Save ${program.name} to shortlist`
                       }
                       aria-pressed={isSaved}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
                         isSaved
-                          ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
+                          ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
                           : 'border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C4738] hover:border-[#D99B00] hover:text-[#231710]'
                       }`}
                     >
@@ -259,8 +259,8 @@ export function ProgramDirectoryPage({
                     </motion.button>
                   }
                 >
-                  <div className="w-full pr-10">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A5300]">
+                  <div className="w-full pr-11">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
                       <span className="tabular-nums">
                         {strand.code} · {String(program.strandId === strand.id ? program.order : idx + 1).padStart(2, '0')}
                       </span>
@@ -297,7 +297,7 @@ export function ProgramDirectoryPage({
 
                     <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
                       <span>View Course &amp; Schools</span>
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#5C3A21] text-[#F4B400] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
@@ -310,7 +310,7 @@ export function ProgramDirectoryPage({
       </div>
 
       {/* Aligned TESDA Cross-Link */}
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FAF4E8] p-5 shadow-[0_3px_0_#D8C8B4]">
+      <div className="ios-glass-soft mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[22px] p-5">
         <div className="text-center sm:text-left">
           <p className="font-display text-base font-bold text-[#231710]">
             Also considering a shorter TESDA certification for {strand.code}?
@@ -322,7 +322,7 @@ export function ProgramDirectoryPage({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'tesda', strandId: strand.id })}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
+          className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C] cursor-pointer"
         >
           <span>View {strand.code} TESDA Courses</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

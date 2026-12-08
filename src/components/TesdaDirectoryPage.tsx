@@ -112,7 +112,7 @@ export function TesdaDirectoryPage({
 
       {/* Centered Hero Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-sans text-xs font-semibold text-[#8A5300]">
+        <p className="font-sans text-xs font-bold uppercase tracking-[0.12em] text-[#9A6B00]">
           TESDA Pathways · Bataan &amp; Pampanga
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.028em] text-[#231710] sm:text-4xl">
@@ -126,9 +126,9 @@ export function TesdaDirectoryPage({
           <button
             type="button"
             onClick={() => onOpenCommute('ptc-orion')}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border-2 border-[#B88200] bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#FFFBEB] px-5 py-2.5 text-xs font-bold text-[#4A2E1A] shadow-[0_2px_0_#D99B00] hover:bg-[#F4B400]"
           >
-            <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Bus className="h-4 w-4" aria-hidden="true" />
             <span>Commute to TESDA Centers</span>
           </button>
 
@@ -136,11 +136,11 @@ export function TesdaDirectoryPage({
             href="https://e-tesda.gov.ph/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#5C3A21]/18 bg-[#FFFDF9] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D8C8B4] hover:border-[#D99B00] hover:bg-white"
           >
-            <Laptop className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+            <Laptop className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
             <span>e-TESDA Free Online Courses</span>
-            <ExternalLink className="h-3 w-3 text-[#756153]" aria-hidden="true" />
+            <ExternalLink className="h-3.5 w-3.5 text-[#756153]" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -150,16 +150,16 @@ export function TesdaDirectoryPage({
         <div
           role="tablist"
           aria-label="TESDA directory sections"
-          className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl ios-glass-soft p-1.5"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl ios-glass-soft p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'courses'}
             onClick={() => setActiveTab('courses')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'courses'
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -171,9 +171,9 @@ export function TesdaDirectoryPage({
             role="tab"
             aria-selected={activeTab === 'centers'}
             onClick={() => setActiveTab('centers')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'centers'
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -185,9 +185,9 @@ export function TesdaDirectoryPage({
             role="tab"
             aria-selected={activeTab === 'guide'}
             onClick={() => setActiveTab('guide')}
-            className={`relative min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative min-h-[44px] rounded-xl px-4.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'guide'
-                ? 'bg-[#F4B400] border border-[#B88200] text-[#231710] shadow-sm'
+                ? 'bg-[#F4B400] border border-[#D99B00] text-[#231710] shadow-sm font-bold'
                 : 'text-[#433227] hover:text-[#231710] border border-transparent'
             }`}
           >
@@ -198,7 +198,7 @@ export function TesdaDirectoryPage({
 
       {/* Filters for Courses & Centers */}
       {activeTab !== 'guide' && (
-        <div className="mt-6 rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)]">
+        <div className="ios-card mt-6 rounded-[22px] p-5">
           <div className="grid gap-4 md:grid-cols-12 md:items-end">
             {activeTab === 'courses' && (
               <div className="md:col-span-3">
@@ -315,7 +315,7 @@ export function TesdaDirectoryPage({
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-sm font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-sm font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
               >
                 Show All TESDA Courses
               </button>
@@ -334,16 +334,16 @@ export function TesdaDirectoryPage({
                 return (
                   <article
                     key={course.id}
-                    className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+                    className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                   >
                     <span
                       aria-hidden="true"
-                      className="h-1 w-full shrink-0 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#9C4221]"
+                      className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#9A6B00]"
                     />
                     <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-                        <span className="uppercase tracking-[0.06em] text-[#8A5300]">
+                        <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
                           {course.level} · {course.sector}
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -368,12 +368,12 @@ export function TesdaDirectoryPage({
 
                       <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
                         <span className="inline-flex items-center gap-1.5 font-medium text-[#231710]">
-                          <Clock className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                          <Clock className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                           <span>
                             {course.durationHours} ({course.typicalDurationNote})
                           </span>
                         </span>
-                        <span className="font-semibold text-[#8A5300]">
+                        <span className="font-semibold text-[#9A6B00]">
                           Related previous pathways:{' '}
                           {course.alignedTracks
                             .map((t) => t.toUpperCase())
@@ -417,29 +417,29 @@ export function TesdaDirectoryPage({
                             type="button"
                             onClick={() => onToggleSaved(shortlistKey)}
                             aria-pressed={isSaved}
-                            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors ${
+                            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                               isSaved
-                                ? 'border-[#B88200] bg-[#F4B400] text-[#231710]'
-                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FEF7E0]'
+                                ? 'border-[#D99B00] bg-[#F4B400] text-[#231710]'
+                                : 'border-[#5C3A21]/18 bg-[#FAF4E8] text-[#5C3A21] hover:border-[#D99B00] hover:bg-[#FFFBEB]'
                             }`}
                           >
                             <Bookmark
-                              className={`h-3 w-3 ${isSaved ? 'fill-[#231710]' : 'text-[#8A5300]'}`}
+                              className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#231710]' : 'text-[#9A6B00]'}`}
                               aria-hidden="true"
                             />
                             <span>{isSaved ? 'Saved' : '+ Save'}</span>
                           </button>
                         )}
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div className="mt-2.5 flex flex-wrap gap-2">
                         {centers.map((center) => (
                           <button
                             key={center.id}
                             type="button"
                             onClick={() => onOpenCommute(center.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                           >
-                            <Bus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>
                               {center.shortName} ({center.province})
                             </span>
@@ -455,7 +455,7 @@ export function TesdaDirectoryPage({
           )}
 
           {/* Bottom Banner linking to Scholarships & Requirements */}
-          <div className="relative mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 overflow-hidden rounded-[24px] border border-[#D99B00]/45 bg-[#FEF7E0]/90 p-5">
+          <div className="ios-glass-soft relative mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 overflow-hidden rounded-[24px] p-5">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute right-2 bottom-1 opacity-30"
@@ -473,7 +473,7 @@ export function TesdaDirectoryPage({
             <button
               type="button"
               onClick={() => setActiveTab('guide')}
-              className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-2xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A] cursor-pointer"
+              className="relative z-10 inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C] cursor-pointer"
             >
               <Award className="h-4 w-4" aria-hidden="true" />
               <span>View Scholarships &amp; Requirements</span>
@@ -504,14 +504,14 @@ export function TesdaDirectoryPage({
               return (
                 <article
                   key={center.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.14)] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+                  className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-1 w-full shrink-0 ${
+                    className={`h-1.5 w-full shrink-0 ${
                       isPublicCenter
-                        ? 'bg-gradient-to-r from-[#166534] via-[#10B981] to-[#D99B00]'
-                        : 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#B88200]'
+                        ? 'bg-gradient-to-r from-[#166534] via-[#10B981] to-[#F4B400]'
+                        : 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#FDE68A]'
                     }`}
                   />
                   <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
@@ -528,7 +528,7 @@ export function TesdaDirectoryPage({
                             ? 'Scholarship / Assessment Desk'
                             : 'Private TVI · Ask TWSP / PESFA'}
                       </span>
-                      <span className="uppercase tracking-[0.06em] text-[#8A5300]">
+                      <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
                         {center.province}
                       </span>
                     </div>
@@ -539,7 +539,7 @@ export function TesdaDirectoryPage({
 
                     <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#231710]">
                       <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5300]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
                         aria-hidden="true"
                       />
                       <div>
@@ -575,9 +575,9 @@ export function TesdaDirectoryPage({
                         href={center.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#5C3A21]/14 bg-[#FAF7F2] px-2.5 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00] hover:bg-white hover:text-[#8A5300]"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/14 bg-[#FAF7F2] px-3 py-1.5 font-semibold text-[#5C3A21] hover:border-[#D99B00] hover:bg-white hover:text-[#9A6B00]"
                       >
-                        <Globe className="h-3 w-3" aria-hidden="true" />
+                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{center.websiteLabel}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
@@ -585,9 +585,9 @@ export function TesdaDirectoryPage({
                     <button
                       type="button"
                       onClick={() => onOpenCommute(center.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#B88200] bg-[#FEF7E0] px-2.5 py-1.5 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 font-bold text-[#5C3A21] hover:bg-[#F4B400]"
                     >
-                      <Bus className="h-3 w-3" aria-hidden="true" />
+                      <Bus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Plan Commute &amp; Fare</span>
                     </button>
                   </div>
@@ -605,7 +605,7 @@ export function TesdaDirectoryPage({
           {/* NC Levels Guide */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Wrench className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <Wrench className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
               <h2 className="font-display text-2xl font-bold text-[#231710]">
                 What Do NC II, NC III, and Technical Diplomas Mean?
               </h2>
@@ -614,9 +614,9 @@ export function TesdaDirectoryPage({
               {TESDA_OVERVIEW_NOTES.ncGuide.map((item) => (
                 <div
                   key={item.level}
-                  className="rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4]"
+                  className="ios-card rounded-[22px] p-5"
                 >
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A5300]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9A6B00]">
                     {item.level}
                   </span>
                   <h3 className="mt-1.5 font-display text-base font-bold text-[#231710]">
@@ -633,7 +633,7 @@ export function TesdaDirectoryPage({
           {/* TESDA Scholarships */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+              <Sparkles className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
               <h2 className="font-display text-2xl font-bold text-[#231710]">
                 TESDA Scholarships &amp; Free Training Programs
               </h2>
@@ -642,7 +642,7 @@ export function TesdaDirectoryPage({
               {TESDA_SCHOLARSHIPS.map((sch) => (
                 <article
                   key={sch.id}
-                  className="rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] p-5 shadow-[0_3px_0_#D8C8B4]"
+                  className="ios-card rounded-[22px] p-5"
                 >
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#166534]">
                     {sch.code}
@@ -663,9 +663,9 @@ export function TesdaDirectoryPage({
 
           {/* Documentary Requirements + Step-by-step Enrollment */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5 rounded-[24px] border border-[#D99B00]/35 bg-[#FEF7E0]/85 p-6">
+            <div className="lg:col-span-5 rounded-[24px] border border-[#D99B00]/40 bg-[#FFFBEB] p-6">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <FileCheck2 className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
                 <h2 className="font-display text-lg font-bold text-[#231710]">
                   Grade 12 Requirements Checklist
                 </h2>
@@ -677,7 +677,7 @@ export function TesdaDirectoryPage({
                 {TESDA_OVERVIEW_NOTES.requirementsChecklist.map((req) => (
                   <li key={req} className="flex items-start gap-2">
                     <CheckCircle2
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A5300]"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
                       aria-hidden="true"
                     />
                     <span>{req}</span>
@@ -686,9 +686,9 @@ export function TesdaDirectoryPage({
               </ul>
             </div>
 
-            <div className="lg:col-span-7 rounded-[24px] border border-[#5C3A21]/14 bg-white p-6">
+            <div className="ios-card lg:col-span-7 rounded-[24px] p-6">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
+                <BookOpen className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
                 <h2 className="font-display text-lg font-bold text-[#231710]">
                   How to Enroll &amp; Get Your National Certificate
                 </h2>
@@ -696,7 +696,7 @@ export function TesdaDirectoryPage({
               <ol className="mt-4 space-y-3.5">
                 {TESDA_OVERVIEW_NOTES.enrollmentSteps.map((s) => (
                   <li key={s.step} className="flex items-start gap-3">
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FEF7E0] border border-[#D99B00]/45 font-sans text-xs font-bold text-[#8A5300]">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFFBEB] border border-[#D99B00]/45 font-sans text-xs font-bold text-[#9A6B00]">
                       {s.step}
                     </span>
                     <div>
@@ -716,7 +716,7 @@ export function TesdaDirectoryPage({
                   href="https://www.tesda.gov.ph/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-3.5 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#966A00] hover:bg-[#FFC21A]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
                 >
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Official TESDA Portal</span>
@@ -726,9 +726,9 @@ export function TesdaDirectoryPage({
                   href="https://e-tesda.gov.ph/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#5C3A21]/15 bg-[#FAF7F2] px-3.5 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/15 bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#231710] hover:border-[#D99B00]"
                 >
-                  <Laptop className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                  <Laptop className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                   <span>Start Free at e-tesda.gov.ph</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>

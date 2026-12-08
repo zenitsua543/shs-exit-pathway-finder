@@ -57,23 +57,23 @@ export function InteractiveCard({
         delay: index < 9 ? index * 0.03 : 0,
         opacity: { duration: 0.22, delay: index < 9 ? index * 0.03 : 0 },
       }}
-      whileHover={{ y: -2.5, transition: IOS_SPRING }}
+      whileHover={{ y: -2, transition: IOS_SPRING }}
       whileTap={{ scale: 0.985, transition: IOS_SPRING }}
-      className={`group relative flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-[#DFD2BE] bg-[#FFFDF9] shadow-[0_3px_0_#D8C8B4,0_12px_26px_-16px_rgba(35,23,16,0.16)] transform-gpu transition-[border-color,background-color,box-shadow] duration-150 hover:border-[#D99B00] hover:shadow-[0_4px_0_#D99B00,0_18px_32px_-16px_rgba(92,58,33,0.22)] active:border-[#231710] active:shadow-[0_0_0_3px_#F4B400] ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] shadow-xs transform-gpu transition-colors duration-150 hover:border-[#D99B00] hover:bg-[#FFFBEB]/45 active:border-[#D99B00] ${className}`}
     >
-      {/* Signature subtle gold-bronze top hairline */}
+      {/* Signature subtle light school-yellow top hairline */}
       <span
         aria-hidden="true"
-        className="h-1 w-full shrink-0 bg-gradient-to-r from-[#D99B00]/80 via-[#F4B400] to-[#B8741A]/75 opacity-85 transition-opacity group-hover:opacity-100"
+        className="h-1 w-full shrink-0 bg-[#F4B400] opacity-85 transition-opacity group-hover:opacity-100"
       />
 
-      {/* Warm MMDBCSI gold specular pointer sheen */}
+      {/* Warm MMDBCSI light-yellow specular pointer sheen */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-150"
         style={{
           opacity: spotlight.visible ? 1 : 0,
-          background: `radial-gradient(280px circle at ${spotlight.x}% ${spotlight.y}%, rgba(229, 164, 0, 0.14), transparent 70%)`,
+          background: `radial-gradient(280px circle at ${spotlight.x}% ${spotlight.y}%, rgba(244, 180, 0, 0.18), transparent 70%)`,
         }}
       />
 

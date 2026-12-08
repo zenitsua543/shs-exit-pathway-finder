@@ -60,104 +60,97 @@ export function getStellarSkyBackdropPng(): string | null {
   if (typeof document === 'undefined') return null;
 
   const width = 1440;
-  const height = 1420;
+  const height = 820;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Base vertical espresso-to-parchment sky transition (long seamless fade)
+  // Base vertical warm school-brown-to-parchment sky transition ending under hero buttons
   const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-  baseGrad.addColorStop(0, '#180E07');
-  baseGrad.addColorStop(0.2, '#24140A');
-  baseGrad.addColorStop(0.42, '#392112');
-  baseGrad.addColorStop(0.62, 'rgba(84, 51, 25, 0.86)');
-  baseGrad.addColorStop(0.78, 'rgba(138, 91, 48, 0.42)');
-  baseGrad.addColorStop(0.9, 'rgba(206, 178, 138, 0.14)');
+  baseGrad.addColorStop(0, '#351E10');
+  baseGrad.addColorStop(0.32, '#4A2D18');
+  baseGrad.addColorStop(0.58, '#5C3A21');
+  baseGrad.addColorStop(0.78, 'rgba(116, 76, 44, 0.72)');
+  baseGrad.addColorStop(0.92, 'rgba(182, 144, 102, 0.25)');
   baseGrad.addColorStop(1, 'rgba(246, 238, 224, 0)');
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft warm nebula depth washes (zero CSS blur needed)
-  drawRadialGlow(ctx, 720, 250, 560, [
-    [0, 'rgba(242, 183, 5, 0.16)'],
-    [0.4, 'rgba(184, 116, 26, 0.09)'],
-    [0.75, 'rgba(90, 58, 28, 0.03)'],
-    [1, 'rgba(24, 14, 7, 0)'],
+  // Soft warm nebula depth washes (light school-yellow glow)
+  drawRadialGlow(ctx, 720, 220, 520, [
+    [0, 'rgba(244, 180, 0, 0.17)'],
+    [0.42, 'rgba(217, 155, 0, 0.09)'],
+    [0.75, 'rgba(92, 58, 33, 0.03)'],
+    [1, 'rgba(53, 30, 16, 0)'],
   ]);
-  drawRadialGlow(ctx, 210, 140, 320, [
-    [0, 'rgba(255, 226, 122, 0.09)'],
-    [0.52, 'rgba(184, 116, 26, 0.04)'],
-    [1, 'rgba(24, 14, 7, 0)'],
+  drawRadialGlow(ctx, 210, 130, 300, [
+    [0, 'rgba(253, 230, 138, 0.11)'],
+    [0.52, 'rgba(217, 155, 0, 0.04)'],
+    [1, 'rgba(53, 30, 16, 0)'],
   ]);
-  drawRadialGlow(ctx, 1230, 170, 340, [
-    [0, 'rgba(242, 183, 5, 0.1)'],
-    [0.48, 'rgba(184, 116, 26, 0.045)'],
-    [1, 'rgba(24, 14, 7, 0)'],
-  ]);
-  drawRadialGlow(ctx, 350, 540, 300, [
-    [0, 'rgba(184, 116, 26, 0.08)'],
-    [0.6, 'rgba(90, 58, 28, 0.03)'],
-    [1, 'rgba(24, 14, 7, 0)'],
+  drawRadialGlow(ctx, 1230, 160, 310, [
+    [0, 'rgba(244, 180, 0, 0.11)'],
+    [0.48, 'rgba(217, 155, 0, 0.045)'],
+    [1, 'rgba(53, 30, 16, 0)'],
   ]);
 
   // Subtle large architectural astronomical latitude rings & tilted ecliptic arcs
   ctx.save();
-  const center = { x: 720, y: 245 };
-  const radii = [245, 340, 465, 610, 770];
+  const center = { x: 720, y: 215 };
+  const radii = [225, 320, 440, 580];
   radii.forEach((r, idx) => {
     ctx.beginPath();
     ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
     ctx.strokeStyle =
-      idx % 2 === 0 ? 'rgba(255, 226, 122, 0.055)' : 'rgba(242, 183, 5, 0.045)';
+      idx % 2 === 0 ? 'rgba(253, 230, 138, 0.065)' : 'rgba(244, 180, 0, 0.05)';
     ctx.lineWidth = idx === 1 ? 1.2 : 0.85;
     ctx.stroke();
   });
 
   // Graduated horizon ecliptic curves
   ctx.beginPath();
-  ctx.ellipse(center.x, center.y + 18, 690, 215, -0.14, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 226, 122, 0.055)';
+  ctx.ellipse(center.x, center.y + 14, 650, 195, -0.14, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(253, 230, 138, 0.06)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.ellipse(center.x, center.y + 18, 690, 215, 0.16, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(184, 116, 26, 0.05)';
+  ctx.ellipse(center.x, center.y + 14, 650, 195, 0.16, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(217, 155, 0, 0.055)';
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
-  // Radial celestial compass hairlines every 30 deg (stopping short of bottom fade)
+  // Radial celestial compass hairlines every 30 deg
   for (let i = 0; i < 12; i += 1) {
     const angle = (i * Math.PI) / 6;
-    const x1 = center.x + Math.cos(angle) * 210;
-    const y1 = center.y + Math.sin(angle) * 210;
-    const x2 = center.x + Math.cos(angle) * 610;
-    const y2 = center.y + Math.sin(angle) * 610;
+    const x1 = center.x + Math.cos(angle) * 200;
+    const y1 = center.y + Math.sin(angle) * 200;
+    const x2 = center.x + Math.cos(angle) * 520;
+    const y2 = center.y + Math.sin(angle) * 520;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 226, 122, 0.05)' : 'rgba(242, 183, 5, 0.025)';
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(253, 230, 138, 0.055)' : 'rgba(244, 180, 0, 0.03)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
   }
   ctx.restore();
 
-  // Four non-repetitive outer sky constellation asterisms (solid fine filaments)
+  // Four non-repetitive outer sky constellation asterisms (positioned inside upper hero zone)
   const skyAsterisms: Array<{
     pts: Array<[number, number]>;
     edges: Array<[number, number]>;
     alpha: number;
   }> = [
     {
-      // Upper-left crown asterism
       pts: [
-        [92, 96],
-        [154, 62],
-        [208, 108],
-        [164, 162],
-        [114, 152],
+        [92, 86],
+        [154, 54],
+        [208, 98],
+        [164, 148],
+        [114, 140],
       ],
       edges: [
         [0, 1],
@@ -170,13 +163,12 @@ export function getStellarSkyBackdropPng(): string | null {
       alpha: 0.24,
     },
     {
-      // Upper-right meridian asterism
       pts: [
-        [1218, 86],
-        [1284, 118],
-        [1352, 74],
-        [1336, 152],
-        [1262, 174],
+        [1218, 76],
+        [1284, 108],
+        [1352, 66],
+        [1336, 140],
+        [1262, 162],
       ],
       edges: [
         [0, 1],
@@ -188,12 +180,11 @@ export function getStellarSkyBackdropPng(): string | null {
       alpha: 0.24,
     },
     {
-      // Mid-left sextant asterism
       pts: [
-        [78, 396],
-        [142, 370],
-        [188, 418],
-        [132, 466],
+        [78, 340],
+        [142, 316],
+        [188, 360],
+        [132, 405],
       ],
       edges: [
         [0, 1],
@@ -203,12 +194,11 @@ export function getStellarSkyBackdropPng(): string | null {
       alpha: 0.18,
     },
     {
-      // Mid-right compass asterism
       pts: [
-        [1236, 420],
-        [1306, 386],
-        [1368, 434],
-        [1320, 492],
+        [1236, 360],
+        [1306, 330],
+        [1368, 376],
+        [1320, 428],
       ],
       edges: [
         [0, 1],
@@ -222,7 +212,7 @@ export function getStellarSkyBackdropPng(): string | null {
 
   for (const ast of skyAsterisms) {
     ctx.save();
-    ctx.strokeStyle = `rgba(255, 226, 122, ${ast.alpha})`;
+    ctx.strokeStyle = `rgba(253, 230, 138, ${ast.alpha})`;
     ctx.lineWidth = 0.9;
     for (const [a, b] of ast.edges) {
       ctx.beginPath();
@@ -232,10 +222,10 @@ export function getStellarSkyBackdropPng(): string | null {
     }
     ast.pts.forEach(([x, y], idx) => {
       drawRadialGlow(ctx, x, y, 7, [
-        [0, `rgba(255, 244, 214, ${ast.alpha * 1.4})`],
-        [1, 'rgba(255, 226, 122, 0)'],
+        [0, `rgba(254, 252, 232, ${ast.alpha * 1.4})`],
+        [1, 'rgba(253, 230, 138, 0)'],
       ]);
-      ctx.fillStyle = idx % 2 === 0 ? '#FFF4D6' : '#FFE27A';
+      ctx.fillStyle = idx % 2 === 0 ? '#FFFBEB' : '#FDE68A';
       ctx.globalAlpha = Math.min(0.85, ast.alpha * 2.2);
       ctx.beginPath();
       ctx.arc(x, y, idx === 1 ? 2.2 : 1.7, 0, Math.PI * 2);
@@ -244,24 +234,23 @@ export function getStellarSkyBackdropPng(): string | null {
     ctx.restore();
   }
 
-  // Deterministic dense crisp starfield baked into PNG (230 stars + soft glints)
+  // Deterministic crisp starfield baked into PNG (190 stars + soft glints fading before curriculum buttons)
   const rng = seededRand(20261206);
-  for (let i = 0; i < 230; i += 1) {
+  for (let i = 0; i < 190; i += 1) {
     const x = 18 + rng() * (width - 36);
-    const y = 14 + rng() * (height * 0.78);
-    // Fade star intensity gracefully below y = 580px
-    const verticalFade = y < 580 ? 1 : Math.max(0.04, 1 - (y - 580) / 480);
+    const y = 14 + rng() * (height * 0.72);
+    const verticalFade = y < 380 ? 1 : Math.max(0.04, 1 - (y - 380) / 260);
     const tier = rng();
-    const radius = tier > 0.91 ? 2.15 : tier > 0.7 ? 1.45 : 0.95;
-    const baseAlpha = (0.24 + rng() * 0.64) * verticalFade;
-    const tint = i % 3 === 0 ? '#FFE27A' : '#FFF4D6';
+    const radius = tier > 0.91 ? 2.1 : tier > 0.7 ? 1.4 : 0.9;
+    const baseAlpha = (0.24 + rng() * 0.62) * verticalFade;
+    const tint = i % 3 === 0 ? '#FDE68A' : '#FFFBEB';
 
     if (tier > 0.85) {
-      drawRadialGlow(ctx, x, y, radius * 4.8, [
-        [0, `rgba(255, 226, 122, ${(baseAlpha * 0.52).toFixed(3)})`],
-        [1, 'rgba(255, 226, 122, 0)'],
+      drawRadialGlow(ctx, x, y, radius * 4.5, [
+        [0, `rgba(253, 230, 138, ${(baseAlpha * 0.5).toFixed(3)})`],
+        [1, 'rgba(253, 230, 138, 0)'],
       ]);
-      drawFourPointGlint(ctx, x, y, radius * 3.2, baseAlpha * 0.88, tint);
+      drawFourPointGlint(ctx, x, y, radius * 3.1, baseAlpha * 0.86, tint);
     }
 
     ctx.save();
@@ -273,17 +262,17 @@ export function getStellarSkyBackdropPng(): string | null {
     ctx.restore();
   }
 
-  // Wide multi-stop feather near lower half so canvas dissolves invisibly into parchment
+  // Feather lower edge so canvas dissolves invisibly right at the hero curriculum buttons
   ctx.save();
   ctx.globalCompositeOperation = 'destination-out';
-  const fadeStart = 740;
+  const fadeStart = 430;
   const fadeHeight = height - fadeStart;
   const fadeOut = ctx.createLinearGradient(0, fadeStart, 0, height);
   fadeOut.addColorStop(0, 'rgba(0,0,0,0)');
-  fadeOut.addColorStop(0.28, 'rgba(0,0,0,0.14)');
-  fadeOut.addColorStop(0.54, 'rgba(0,0,0,0.44)');
-  fadeOut.addColorStop(0.76, 'rgba(0,0,0,0.78)');
-  fadeOut.addColorStop(0.92, 'rgba(0,0,0,0.96)');
+  fadeOut.addColorStop(0.28, 'rgba(0,0,0,0.16)');
+  fadeOut.addColorStop(0.54, 'rgba(0,0,0,0.48)');
+  fadeOut.addColorStop(0.78, 'rgba(0,0,0,0.82)');
+  fadeOut.addColorStop(0.94, 'rgba(0,0,0,0.97)');
   fadeOut.addColorStop(1, 'rgba(0,0,0,1)');
   ctx.fillStyle = fadeOut;
   ctx.fillRect(0, fadeStart, width, fadeHeight);
@@ -376,7 +365,7 @@ export function getHeroCenterDepthPng(): string | null {
   }
   ctx.restore();
 
-  // Intentional JoJo Golden-Ratio / celestial spiral arc (upper-left to right sweep)
+  // Intentional Golden-Ratio / celestial spiral arc (upper-left to right sweep)
   ctx.save();
   ctx.beginPath();
   for (let i = 0; i <= 72; i += 1) {
@@ -432,7 +421,7 @@ export function getHeroCenterDepthPng(): string | null {
     ctx.stroke();
   }
 
-  // Crisp RPG tactical corner horizon brackets around astrolabe perimeter
+  // Crisp tactical corner horizon brackets around astrolabe perimeter
   ctx.save();
   ctx.strokeStyle = 'rgba(255, 226, 122, 0.3)';
   ctx.lineWidth = 1.05;

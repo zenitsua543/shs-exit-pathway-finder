@@ -91,7 +91,7 @@ export function QuickFinderModal({
             className="flex max-h-[82svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
           >
             <div className="flex shrink-0 items-center gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4">
-              <Search className="h-5 w-5 text-[#8A5300] shrink-0" aria-hidden="true" />
+              <Search className="h-5 w-5 text-[#9A6B00] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="search"
@@ -106,7 +106,7 @@ export function QuickFinderModal({
                 whileTap={{ scale: 0.92 }}
                 onClick={onClose}
                 aria-label="Close quick search"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>
@@ -135,7 +135,7 @@ export function QuickFinderModal({
                         key={term}
                         type="button"
                         onClick={() => setQuery(term)}
-                        className="rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-1.5 text-xs font-bold text-[#433227] hover:border-[#D99B00] hover:bg-[#FEF7E0] hover:text-[#5C3A21]"
+                        className="min-h-[38px] rounded-xl border border-[#5C3A21]/18 bg-[#FAF4E8] px-3.5 py-2 text-xs font-bold text-[#433227] hover:border-[#D99B00] hover:bg-[#FFFBEB] hover:text-[#4A2E1A]"
                       >
                         {term}
                       </button>
@@ -156,7 +156,7 @@ export function QuickFinderModal({
                   {matchesPeac && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <Sparkles className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Sparkles className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>PEAC &amp; Student Assistance</span>
                       </p>
                       <button
@@ -165,7 +165,7 @@ export function QuickFinderModal({
                           onClose();
                           onNavigate({ view: 'about' });
                         }}
-                        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D99B00]/50 bg-[#FEF7E0] px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/25"
+                        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#D99B00]/55 bg-[#FFFBEB] px-4 py-3 text-left transition-colors hover:bg-[#FFC41C]/55"
                       >
                         <div>
                           <p className="text-sm font-bold text-[#231710]">
@@ -175,7 +175,7 @@ export function QuickFinderModal({
                             Open official PEAC resources, OVAP voucher details, and DepEd Order No. 011, s. 2026 notes.
                           </p>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                        <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -183,7 +183,7 @@ export function QuickFinderModal({
                   {matchingClusters.length > 0 && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <Compass className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Compass className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>Strengthened SHS Elective Clusters ({matchingClusters.length})</span>
                       </p>
                       <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/14 bg-white">
@@ -198,7 +198,7 @@ export function QuickFinderModal({
                                 clusterId: cluster.id,
                               });
                             }}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FEF7E0]"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#231710]">
@@ -208,7 +208,7 @@ export function QuickFinderModal({
                                 {cluster.trackId === 'academic' ? 'Academic Track' : 'TechPro Track'} · {cluster.alignedProgramIds.length} aligned courses
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
@@ -218,7 +218,7 @@ export function QuickFinderModal({
                   {programs.length > 0 && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <BookOpen className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <BookOpen className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>College Courses ({programs.length})</span>
                       </p>
                       <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
@@ -233,7 +233,7 @@ export function QuickFinderModal({
                                 programId: program.id,
                               });
                             }}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#231710]">
@@ -243,7 +243,7 @@ export function QuickFinderModal({
                                 Previous {program.strandId.toUpperCase()} pathway · {getProgramAvailabilitySummary(program)}
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
@@ -253,7 +253,7 @@ export function QuickFinderModal({
                   {(tesdaPrograms.length > 0 || tesdaCenters.length > 0) && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <Wrench className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Wrench className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>
                           TESDA Courses &amp; Centers ({tesdaPrograms.length + tesdaCenters.length})
                         </span>
@@ -270,7 +270,7 @@ export function QuickFinderModal({
                                 strandId: item.alignedTracks[0],
                               });
                             }}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#231710]">
@@ -281,7 +281,7 @@ export function QuickFinderModal({
                                 {item.alignedTracks.map((t) => t.toUpperCase()).join(' / ')}
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                         {tesdaCenters.map((center) => (
@@ -292,7 +292,7 @@ export function QuickFinderModal({
                               onClose();
                               onNavigate({ view: 'tesda' });
                             }}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#231710]">
@@ -302,7 +302,7 @@ export function QuickFinderModal({
                                 {center.province} · {center.type}
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
@@ -312,7 +312,7 @@ export function QuickFinderModal({
                   {workItems.length > 0 && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <Briefcase className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Briefcase className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>Work &amp; Business Pathways ({workItems.length})</span>
                       </p>
                       <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
@@ -327,7 +327,7 @@ export function QuickFinderModal({
                                 exitType: item.exitType,
                               });
                             }}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                           >
                             <div>
                               <p className="text-sm font-semibold text-[#231710]">
@@ -337,7 +337,7 @@ export function QuickFinderModal({
                                 {item.exitType === 'employment' ? 'Employment (Exit 3)' : 'Entrepreneurship (Exit 4)'} · {item.province} ({item.municipality})
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
@@ -347,7 +347,7 @@ export function QuickFinderModal({
                   {institutions.length > 0 && (
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                        <Building2 className="h-3.5 w-3.5 text-[#8A5300]" aria-hidden="true" />
+                        <Building2 className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
                         <span>Bataan &amp; Pampanga Institutions ({institutions.length})</span>
                       </p>
                       <div className="divide-y divide-[#5C3A21]/[0.06] rounded-2xl border border-[#5C3A21]/10 bg-white">
@@ -365,7 +365,7 @@ export function QuickFinderModal({
                                   tab: 'school-detail',
                                 });
                               }}
-                              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F4B400]/10"
+                              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FFFBEB]"
                             >
                               <div>
                                 <p className="text-sm font-semibold text-[#231710]">
@@ -376,7 +376,7 @@ export function QuickFinderModal({
                                   {courseCount > 0 ? ` · ${courseCount} listed courses` : ` · ${inst.location}`}
                                 </p>
                               </div>
-                              <ArrowRight className="h-4 w-4 text-[#5C3A21] shrink-0" aria-hidden="true" />
+                              <ArrowRight className="h-4 w-4 text-[#4A2E1A] shrink-0" aria-hidden="true" />
                             </button>
                           );
                         })}

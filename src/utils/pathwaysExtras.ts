@@ -179,7 +179,10 @@ export type GwaBand = '90-plus' | '85-89' | '80-84' | '75-79';
 export interface InstitutionSupportProfile {
   isFreeTuitionEligible: boolean;
   tuitionBadge: string;
+  tuitionEstimate: string;
   tuitionNote: string;
+  admissionsNotes?: string;
+  usefulInfo: readonly string[];
   scholarshipTags: string[];
   applicationWindow: string;
   entranceRequirement: string;
@@ -194,6 +197,9 @@ const FREE_TUITION_IDS = new Set([
   'cca',
   'ccsfp',
   'gcc',
+  'naap-basa',
+  'updepp',
+  'limay-polytechnic',
 ]);
 
 export function getInstitutionSupportProfile(
@@ -261,8 +267,12 @@ export function getInstitutionSupportProfile(
     applicationWindow = 'Aug – Jan (Early National Screening)';
     entranceRequirement =
       'MAAP Entrance Exam, neuro-psychological, medical exam, and interview';
+  } else if (institution.id === 'updepp') {
+    applicationWindow = 'UPCAT Cycle (~1 Yr Prior, Grade 11–12)';
+    entranceRequirement =
+      'UPCAT admission test + Form 137/138 academic evaluation via upcat.up.edu.ph';
   } else if (institution.sector === 'Public') {
-    if (['cca', 'ccsfp', 'mcc', 'gcc'].includes(institution.id)) {
+    if (['cca', 'ccsfp', 'mcc', 'gcc', 'limay-polytechnic'].includes(institution.id)) {
       applicationWindow = 'Jan – May (Check Local Residency Rules)';
       entranceRequirement =
         'Local college assessment, interview, and city/municipal residency proof';
@@ -273,10 +283,30 @@ export function getInstitutionSupportProfile(
     }
   }
 
+  const tuitionEstimate =
+    institution.tuitionEstimate ??
+    (isClosed
+      ? 'Unverified — confirm active school status first'
+      : isFreeTuition
+        ? 'Free Tuition (RA 10931 Eligible) · Confirm minor lab/misc fees'
+        : 'Private Tuition · Request current semester fee assessment from school');
+
+  const usefulInfo: readonly string[] =
+    institution.usefulInfo ??
+    (isFreeTuition
+      ? [
+          'Ask about RA 10931 Free Higher Education and CHED UniFAST Tertiary Education Subsidy (TES).',
+          'Prepare Form 138, PSA Birth Certificate, Good Moral Certificate, and entrance exam permit early.',
+        ]
+      : []);
+
   return {
     isFreeTuitionEligible: isFreeTuition,
     tuitionBadge,
+    tuitionEstimate,
     tuitionNote,
+    admissionsNotes: institution.admissionsNotes,
+    usefulInfo,
     scholarshipTags,
     applicationWindow,
     entranceRequirement,
@@ -1589,6 +1619,50 @@ export function getProgramCareerAndLicenseNote(
       prepTipFil: 'Kailangan ng scientific calculator, drawing tools, at laptop na kaya ang CAD o simulation.',
     };
   }
+  if (n.includes('dental') || n.includes('dentistry')) {
+    return {
+      hasBoardExam: true,
+      boardExamEn: 'Yes — PRC Dentist Licensure Examination (DLE, Written & Practical)',
+      boardExamFil: 'Oo — PRC Dentist Licensure Exam (DLE, Written at Practical)',
+      careersEn: ['Licensed Dentist (DMD)', 'Orthodontic / Oral Surgery Specialist', 'Public Health / School Dentist'],
+      careersFil: ['Lisensyadong Dentista (DMD)', 'Oral Surgery / Orthodontist', 'Public Health Dentist'],
+      prepTipEn: 'Six-year degree with heavy pre-clinical typodont, dental instrument, and clinic patient requirements; confirm nearby CEU Malolos or Metro Manila campuses.',
+      prepTipFil: 'Anim na taong kurso na may dental instruments at clinical requirements; i-check ang CEU Malolos o mga unibersidad sa Metro Manila.',
+    };
+  }
+  if (n.includes('optometry')) {
+    return {
+      hasBoardExam: true,
+      boardExamEn: 'Yes — PRC Optometrist Licensure Examination',
+      boardExamFil: 'Oo — PRC Optometrist Board Exam',
+      careersEn: ['Clinical Optometrist (OD)', 'Pediatric & Low-Vision Specialist', 'Optical Clinic Practice Owner'],
+      careersFil: ['Lisensyadong Optometrist (OD)', 'Vision & Eye-Care Specialist', 'May-ari ng Optical Clinic'],
+      prepTipEn: 'Requires optical diagnostic kits and pre-clinical eye refraction training starting middle years.',
+      prepTipFil: 'Nangangailangan ng diagnostic lens sets at clinical vision training sa gitnang bahagi ng kurso.',
+    };
+  }
+  if (n.includes('forensic')) {
+    return {
+      hasBoardExam: false,
+      boardExamEn: 'Non-Board — Crime Lab, Digital Forensics & Investigative Careers (CLE/Civil Service optional)',
+      boardExamFil: 'Walang Board Exam — Handa sa Crime Lab, Digital Forensics at Imbestigasyon',
+      careersEn: ['Forensic Science Analyst', 'Digital Forensics Examiner', 'Crime Scene & Evidence Specialist'],
+      careersFil: ['Forensic Lab Analyst', 'Digital Forensics Examiner', 'Crime Scene Evidence Specialist'],
+      prepTipEn: 'Combines chemistry/biology lab skills with criminology chain-of-custody training and digital investigation tools.',
+      prepTipFil: 'Pinagsasama ang laboratory science, imbestigasyon, at digital evidence skills.',
+    };
+  }
+  if (n.includes('library')) {
+    return {
+      hasBoardExam: true,
+      boardExamEn: 'Yes — PRC Librarians Licensure Examination (LLE)',
+      boardExamFil: 'Oo — PRC Librarians Licensure Exam (LLE)',
+      careersEn: ['Licensed Academic / School Librarian', 'Digital Archivist & Records Manager', 'Corporate Knowledge Specialist'],
+      careersFil: ['Lisensyadong Librarian', 'Digital Archivist at Records Head', 'Knowledge Management Specialist'],
+      prepTipEn: 'Strong demand in schools, universities, and government archives with public-sector eligibility.',
+      prepTipFil: 'Mataas ang pangangailangan sa mga paaralan, unibersidad, at pampublikong aklatan.',
+    };
+  }
   if (n.includes('pharmacy') || n.includes('medical technology') || n.includes('physical therapy') || n.includes('radiologic')) {
     return {
       hasBoardExam: true,
@@ -1615,14 +1689,14 @@ export function getProgramCareerAndLicenseNote(
       prepTipFil: 'Pangunahing dagdag-gastos ang kitchen ingredients, chef uniform, at paghahanda sa hotel/airline OJT.',
     };
   }
-  if (program.strandId === 'ict' || n.includes('computer') || n.includes('information technology')) {
+  if (program.strandId === 'ict' || n.includes('computer') || n.includes('information technology') || n.includes('cybersecurity')) {
     return {
       hasBoardExam: false,
-      boardExamEn: 'Non-Board — Tech Portfolio, Internships & Industry Certs (TESDA / Cisco / Cloud)',
-      boardExamFil: 'Walang Board Exam — Portfolio, OJT, at TESDA / Cisco / Cloud Certificates ang bentahe',
-      careersEn: ['Software / Web Developer', 'IT Systems & Network Admin', 'Data Analyst / UI-UX Designer'],
-      careersFil: ['Software / Web Developer', 'IT Support at Network Admin', 'Data Analyst / Multimedia Artist'],
-      prepTipEn: 'A reliable mid-range laptop and home internet are your biggest study tools; many campuses have free coding labs.',
+      boardExamEn: 'Non-Board — Tech Portfolio, Internships & Industry Certs (TESDA / Cisco / CompTIA / Cloud)',
+      boardExamFil: 'Walang Board Exam — Portfolio, OJT, at TESDA / Cisco / Security Certificates ang bentahe',
+      careersEn: ['Software / Security Engineer', 'IT Systems & Network Admin', 'Data / SOC Analyst'],
+      careersFil: ['Software / Cybersecurity Developer', 'IT Support at Network Admin', 'Data / Security Analyst'],
+      prepTipEn: 'A reliable mid-range laptop and home internet are your biggest study tools; many campuses have free coding and cyber labs.',
       prepTipFil: 'Pinakamahalagang gamit ang maayos na laptop at internet; maraming campus ang may libreng computer lab.',
     };
   }

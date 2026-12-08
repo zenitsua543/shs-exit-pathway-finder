@@ -111,13 +111,13 @@ export function QrPosterModal({
             animate="visible"
             exit="exit"
             transition={SPRING.sheet}
-            className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border border-[#5C3A21]/20 bg-[#FAF4E8] shadow-2xl"
+            className="ios-glass-strong flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[32px]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[#5C3A21]/12 bg-[#FFFDF9] px-5 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-[#5C3A21]/10 bg-[#FFFDF9]/85 px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4B400] text-[#231710]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4B400] border border-[#D99B00]/40 text-[#231710]">
                   <QrCode className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -136,7 +136,7 @@ export function QrPosterModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close QR poster preview"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] text-[#5C3A21] hover:bg-[#FEF7E0]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#4A2E1A] hover:bg-[#FFFBEB]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -148,7 +148,7 @@ export function QrPosterModal({
             </div>
 
             {/* Footer Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/12 bg-[#FFFDF9] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#5C3A21]/10 bg-[#FFFDF9]/85 px-5 py-3.5">
               <p className="text-xs text-[#5C4738]">
                 Ready for A4 bondpaper printing with ink-saving pure white background.
               </p>
@@ -157,16 +157,16 @@ export function QrPosterModal({
                   type="button"
                   onClick={handleDownloadPng}
                   disabled={pngDownloading}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FEF7E0] px-4 py-2 text-xs font-bold text-[#5C3A21] transition-colors hover:bg-[#FDE68A] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C] disabled:opacity-60"
                 >
                   {pngSaved ? (
                     <>
-                      <Check className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                      <Check className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                       <span>Poster PNG Saved!</span>
                     </>
                   ) : (
                     <>
-                      <Download className="h-4 w-4 text-[#8A5300]" aria-hidden="true" />
+                      <Download className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                       <span>
                         {pngDownloading ? 'Saving PNG...' : 'Download PNG'}
                       </span>
@@ -176,7 +176,7 @@ export function QrPosterModal({
                 <button
                   type="button"
                   onClick={onPrintPoster}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#B88200] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] transition-colors hover:bg-[#FFC21A]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
                   <span>Print A4 Poster</span>
