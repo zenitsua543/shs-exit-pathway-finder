@@ -1,3 +1,5 @@
+'use client';
+
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -19,7 +21,7 @@ import {
   getProgramsByCluster,
   getTesdaByCluster,
 } from '../utils/directory';
-import { SPRING } from '../utils/motion';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
 import { DrStoneFlaskIcon } from './FandomMotifs';
@@ -285,7 +287,7 @@ export function TrackSelectionPage({
 
               {/* Clean Typographic Cluster Folio Buttons */}
               <div className="grid gap-3.5 p-4 sm:grid-cols-2 sm:p-5">
-                {clusters.map((cluster) => {
+                {clusters.map((cluster, clusterIdx) => {
                   const alignedCount = getProgramsByCluster(cluster.id).length;
                   const tesdaCount = getTesdaByCluster(cluster.id).length;
 
@@ -293,9 +295,9 @@ export function TrackSelectionPage({
                     <motion.button
                       key={cluster.id}
                       type="button"
-                      whileHover={{ y: -2.5 }}
-                      whileTap={{ scale: 0.975 }}
-                      transition={SPRING.snappy}
+                      {...cardScrollRevealProps(clusterIdx)}
+                      whileHover={{ y: -2.5, transition: SPRING.snappy }}
+                      whileTap={{ scale: 0.975, transition: SPRING.snappy }}
                       onClick={() =>
                         onNavigate({
                           view: 'cluster-programs',

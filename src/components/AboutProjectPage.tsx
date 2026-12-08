@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
 import { SPRING } from '../utils/motion';
@@ -289,16 +292,22 @@ export function AboutProjectPage({
       <article className="ios-card mt-9 overflow-hidden rounded-[28px]">
         <div className="grid md:grid-cols-12">
           <div className="relative min-h-[220px] bg-[#4A2E1A] md:col-span-5">
-            <img
+            <Image
               src="/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg"
               alt="Mother Margherita De Brincat Catholic School, Inc. campus facade in Tucop, Dinalupihan, Bataan"
-              className="h-full w-full object-cover object-center"
+              fill
+              sizes="(max-width: 768px) 100vw, 42vw"
+              referrerPolicy="no-referrer"
+              className="object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#321E10]/85 via-[#321E10]/20 to-transparent" />
             <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 text-white">
-              <img
+              <Image
                 src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
                 alt="MMDBCSI official seal"
+                width={48}
+                height={48}
+                referrerPolicy="no-referrer"
                 className="h-12 w-12 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-[#FDE68A]"
               />
               <div className="min-w-0">

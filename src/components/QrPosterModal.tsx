@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
@@ -24,10 +27,15 @@ export function QrPosterSheet({
           : 'mx-auto w-full max-w-[540px] rounded-[20px] border border-[#5C3A21]/18 shadow-[0_18px_42px_-18px_rgba(35,23,16,0.22)]'
       }`}
     >
-      <img
+      <Image
         src={OFFICIAL_POSTER_SRC}
         alt="SHS Exit Pathway Finder Printable A4 QR Poster linking to shs-exit-pathway-finder.vercel.app"
+        width={2481}
+        height={3509}
+        sizes={forPrint ? '200mm' : '(max-width: 640px) 92vw, 540px'}
+        priority
         draggable={false}
+        referrerPolicy="no-referrer"
         className={`block w-full select-none ${
           forPrint ? 'max-h-[282mm] object-contain mx-auto' : 'h-auto'
         }`}

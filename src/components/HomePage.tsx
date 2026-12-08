@@ -1,7 +1,10 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
-import { SPRING } from '../utils/motion';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
+import { preloadRouteView } from '../utils/routePreload';
 import {
   ArrowRight,
   Bookmark,
@@ -39,7 +42,6 @@ import {
   SaikiKCoffeeJellyIcon,
   TesdaWrenchGearIcon,
 } from './FandomMotifs';
-import { getAllPrograms } from '../utils/directory';
 import { copyTextSafely } from '../utils/features';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
@@ -71,7 +73,11 @@ interface HomePageProps {
   onOpenQrPoster: () => void;
   onOpenAbout: () => void;
   onNavigate: (route: AppRoute) => void;
+  onNavigateHash?: (hrefHash: string) => void;
   savedCount: number;
+  courseProfileCount?: number;
+  tesdaQualificationCount?: number;
+  careerPathCount?: number;
 }
 
 const IOS_SPRING = SPRING.snappy;
@@ -107,11 +113,14 @@ export function HomePage({
   onOpenQrPoster,
   onOpenAbout,
   onNavigate,
+  onNavigateHash,
   savedCount,
+  courseProfileCount = 119,
+  tesdaQualificationCount = 18,
+  careerPathCount = 46,
 }: HomePageProps) {
   const { t, lang } = useLanguage();
   const fil = lang === 'fil';
-  const courseProfileCount = getAllPrograms().length;
   const withCourseCount = (value: string) =>
     value.replace(/\b(?:90|96|98|99|106|114|119)\b/g, String(courseProfileCount));
 
@@ -189,6 +198,10 @@ export function HomePage({
         unsubscribeFeedback = remote.subscribePublicFeedback((remoteEntries) => {
           setFeedbackEntries(remoteEntries);
         });
+      }).catch(() => {
+        if (active) {
+          setAuthReady(true);
+        }
       });
     };
 
@@ -425,7 +438,12 @@ export function HomePage({
       {/* First Fold: Untouched Interactive Hero Wheel -> Layered Overlapping Title -> Vertical iOS 26 Liquid-Glass Cards */}
       <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-6 sm:px-6 sm:pt-1 sm:pb-8 lg:pt-0 lg:pb-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start lg:justify-center text-center">
-          <HeroInfographic>
+          <HeroInfographic
+            courseProfileCount={courseProfileCount}
+            tesdaQualificationCount={tesdaQualificationCount}
+            careerPathCount={careerPathCount}
+            onNavigateHash={onNavigateHash}
+          >
             <div className="mx-auto flex w-full flex-col items-center text-center">
               {/* Layered 3 Hero Texts overlapping lower edge of the interactive hero wheel */}
               <div className="pointer-events-none mx-auto flex max-w-2xl flex-col items-center rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(54,32,16,0.72)_0%,rgba(54,32,16,0.4)_58%,transparent_86%)] px-3 py-1">
@@ -528,6 +546,9 @@ export function HomePage({
                     {/* 1. Strengthened SHS — Calmer Muted Honey-Ochre Liquid Glass */}
                     <button
                       type="button"
+                      onPointerEnter={() => preloadRouteView('tracks')}
+                      onTouchStart={() => preloadRouteView('tracks')}
+                      onFocus={() => preloadRouteView('tracks')}
                       onClick={onStartExplore}
                       className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
                     >
@@ -612,6 +633,9 @@ export function HomePage({
                     {/* 2. Previous Curriculum Pathways — Soft Warm Stone Liquid Glass */}
                     <button
                       type="button"
+                      onPointerEnter={() => preloadRouteView('strands')}
+                      onTouchStart={() => preloadRouteView('strands')}
+                      onFocus={() => preloadRouteView('strands')}
                       onClick={onOpenPreviousPathways}
                       className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
                     >
@@ -669,35 +693,47 @@ export function HomePage({
                     </button>
                   </div>
 
-                  {/* 3. Secondary Action Row: Tutorial (Muted Gold Glass) + Commute & Fares (Warm Stone Glass) + Saved Circle */}
-                  <div className="relative z-10 mt-2 sm:mt-2.5 flex items-center justify-center gap-2 sm:gap-2.5">
-                    <button
+                  {/* 3. Secondary Action Row: Unified Subpage Liquid-Glass Pill Buttons (Tutorial + Commute & Fares + Saved) */}
+                  <div className="relative z-10 mt-2.5 sm:mt-3 flex items-center justify-center gap-2 sm:gap-2.5">
+                    <motion.button
                       type="button"
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={IOS_SPRING}
                       onClick={onOpenTutorial}
-                      className="ios-glass-btn-gold inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#24150B] whitespace-nowrap cursor-pointer"
+                      className="ios26-btn-gold inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#231710] whitespace-nowrap cursor-pointer"
                     >
                       <HelpCircle
                         className="h-4 w-4 text-[#382314] shrink-0"
                         aria-hidden="true"
                       />
                       <span>{t.home.btnTutorial}</span>
-                    </button>
+                    </motion.button>
 
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={IOS_SPRING}
                       onClick={onOpenCommute}
-                      className="ios-glass-btn-clear inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#24150B] whitespace-nowrap cursor-pointer"
+                      className="ios26-btn-light inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#231710] whitespace-nowrap cursor-pointer"
                     >
                       <Bus
-                        className="h-4 w-4 text-[#6E491B] shrink-0"
+                        className="h-4 w-4 text-[#9A6B00] shrink-0"
                         aria-hidden="true"
                       />
                       <span>{t.home.btnCommute}</span>
-                    </button>
+                    </motion.button>
 
                     {savedCount > 0 && (
-                      <button
+                      <motion.button
                         type="button"
+                        whileHover={{ y: -1 }}
+                        whileTap={{ scale: 0.94 }}
+                        transition={IOS_SPRING}
+                        onPointerEnter={() => preloadRouteView('shortlist-modal')}
+                        onTouchStart={() => preloadRouteView('shortlist-modal')}
+                        onFocus={() => preloadRouteView('shortlist-modal')}
                         onClick={onOpenShortlist}
                         aria-label={
                           fil
@@ -705,13 +741,13 @@ export function HomePage({
                             : `Open ${savedCount} saved courses`
                         }
                         title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
-                        className="ios-glass-btn-clear inline-flex h-[42px] w-[42px] sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full text-[#382314] cursor-pointer"
+                        className="ios26-btn-stone inline-flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full text-[#382314] cursor-pointer"
                       >
                         <Bookmark
                           className="h-[18px] w-[18px] text-[#382314] fill-[#382314]/15"
                           aria-hidden="true"
                         />
-                      </button>
+                      </motion.button>
                     )}
                   </div>
                 </div>
@@ -773,7 +809,10 @@ export function HomePage({
             </div>
 
             {/* Featured Warm School-Brown Reference Card (Exit 01 · Higher Education) — Exact Visual Language from Reference Screenshot */}
-            <article className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9]">
+            <motion.article
+              {...cardScrollRevealProps(0)}
+              className="ios-glass-dark relative mt-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] text-[#FFFDF9]"
+            >
               {/* Warm sunlit bronze aura */}
               <div
                 aria-hidden="true"
@@ -913,7 +952,7 @@ export function HomePage({
                   </div>
                 </dl>
               </div>
-            </article>
+            </motion.article>
 
             {/* Exits 02, 03, 04: Liquid-Glass Architectural Cards Grid (.ios-card specular rim + top light-yellow sheen) */}
             <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -954,11 +993,12 @@ export function HomePage({
                   Icon: MoraTriquetraIcon,
                   route: { view: 'work-business', exitType: 'entrepreneurship' } as AppRoute,
                 },
-              ].map((card) => {
+              ].map((card, cardIdx) => {
                 const Motif = card.Icon;
                 return (
-                  <article
+                  <motion.article
                     key={card.id}
+                    {...cardScrollRevealProps(cardIdx + 1)}
                     className="ios-card flex flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-6"
                   >
                     <div>
@@ -987,20 +1027,26 @@ export function HomePage({
 
                     <button
                       type="button"
+                      onPointerEnter={() => preloadRouteView(card.route.view)}
+                      onTouchStart={() => preloadRouteView(card.route.view)}
+                      onFocus={() => preloadRouteView(card.route.view)}
                       onClick={() => onNavigate(card.route)}
                       className="ios26-btn-stone mt-5 inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#331F12] cursor-pointer"
                     >
                       <span>{card.cta}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-[#4A2E1A]" aria-hidden="true" />
                     </button>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
           </div>
 
           {/* 2. Liquid Glass Curriculum Split Panel + Utility Strip (No nested slop, clean hairlines) */}
-          <div className="ios-glass overflow-hidden rounded-[28px] shadow-[0_14px_34px_-18px_rgba(59,35,18,0.16)]">
+          <motion.div
+            {...cardScrollRevealProps(0)}
+            className="ios-glass overflow-hidden rounded-[28px] shadow-[0_14px_34px_-18px_rgba(59,35,18,0.16)]"
+          >
             <div className="grid divide-y divide-[#5C3A21]/12 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
               {/* Left: Strengthened SHS */}
               <div className="flex flex-col justify-between p-6 sm:p-8">
@@ -1120,10 +1166,13 @@ export function HomePage({
                 <QrCode className="h-4 w-4 shrink-0 text-[#5C3A21] transition-transform group-hover:scale-110" aria-hidden="true" />
               </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* 3. Closing Warm School-Brown Reference Banner */}
-          <div className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10">
+          <motion.div
+            {...cardScrollRevealProps(1)}
+            className="ios-glass-dark relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#2D1A0E] via-[#3A2312] to-[#4A2E1A] px-6 py-9 text-center text-[#FFFDF9] shadow-[0_18px_40px_-16px_rgba(59,35,18,0.42)] sm:px-10"
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 600 180"
@@ -1158,6 +1207,9 @@ export function HomePage({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.96 }}
                   transition={IOS_SPRING}
+                  onPointerEnter={() => preloadRouteView('tracks')}
+                  onTouchStart={() => preloadRouteView('tracks')}
+                  onFocus={() => preloadRouteView('tracks')}
                   onClick={onStartExplore}
                   className="ios26-btn-gold inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm sm:text-base font-bold text-[#231710] cursor-pointer"
                 >
@@ -1175,7 +1227,7 @@ export function HomePage({
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* 4. Community Feedback, Verified Google Reviews & Moderator Queue */}
           <section

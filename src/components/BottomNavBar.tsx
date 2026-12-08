@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -40,11 +42,17 @@ export function BottomNavBar({
 }: BottomNavBarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(isTapSoundEnabled);
-  const [tapStyle, setTapStyleState] = useState<TapStyleOption>(getTapStyle);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [tapStyle, setTapStyleState] = useState<TapStyleOption>('compass');
 
-  useEffect(() => subscribeTapSoundPref(setSoundEnabled), []);
-  useEffect(() => subscribeTapStylePref(setTapStyleState), []);
+  useEffect(() => {
+    setSoundEnabled(isTapSoundEnabled());
+    return subscribeTapSoundPref(setSoundEnabled);
+  }, []);
+  useEffect(() => {
+    setTapStyleState(getTapStyle());
+    return subscribeTapStylePref(setTapStyleState);
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -211,19 +219,19 @@ export function BottomNavBar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: 0.12, ease: 'easeOut' }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-30 bg-[#3B2312]/30 backdrop-blur-[2px] lg:hidden print:hidden"
+              className="fixed inset-0 z-30 bg-[#3B2312]/36 lg:hidden print:hidden"
             />
             <motion.div
               key="bottom-menu-sheet"
               role="dialog"
               aria-label="Mobile menu"
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.96 }}
-              transition={SPRING.sheet}
-              className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:hidden print:hidden"
+              exit={{ opacity: 0, y: 8, scale: 0.985 }}
+              transition={{ ...SPRING.snappy, opacity: { duration: 0.12 } }}
+              className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md will-change-transform lg:hidden print:hidden"
             >
               <div className="overflow-hidden rounded-3xl border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] shadow-[0_14px_32px_rgba(92,58,33,0.16)]">
                 <div className="flex items-center justify-between border-b border-[#EDE3D4] bg-[#FAF4E8] px-4 py-3.5">

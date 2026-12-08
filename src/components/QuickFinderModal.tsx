@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
@@ -122,9 +124,10 @@ export function QuickFinderModal({
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
+                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 onClick={onClose}
                 aria-label="Close quick search"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="ios26-btn-stone inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>

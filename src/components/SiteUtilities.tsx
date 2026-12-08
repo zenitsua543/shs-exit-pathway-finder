@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Check, Info, WifiOff } from 'lucide-react';
@@ -112,13 +114,12 @@ export function GlobalToastBanner() {
  * Quiet offline notice pill shown ONLY when the browser loses network connectivity.
  */
 export function OfflineNoticePill() {
-  const [isOffline, setIsOffline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine === false : false,
-  );
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
     const handleOffline = () => setIsOffline(true);
     const handleOnline = () => setIsOffline(false);
+    setIsOffline(navigator.onLine === false);
     window.addEventListener('offline', handleOffline);
     window.addEventListener('online', handleOnline);
     return () => {

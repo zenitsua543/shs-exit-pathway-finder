@@ -2,29 +2,35 @@ import { buildZipArchive, type ZipFileEntry } from './zip';
 
 const ARCHIVE_ROOT = 'shs-exit-project-source';
 
-const textFiles = import.meta.glob(
-  [
-    '/src/**/*.{ts,tsx,js,jsx,css,json,md,svg}',
-    '!/src/**/*.test.{ts,tsx}',
-    '/index.html',
-    '/package.json',
-    '/tsconfig.json',
-    '/vite.config.ts',
-    '/server.ts',
-    '/vercel.json',
-    '/netlify.toml',
-    '/metadata.json',
-    '/README.md',
-  ],
-  { query: '?raw', import: 'default' },
-) as Record<string, () => Promise<string>>;
+const EXPORTABLE_CORE_PATHS: ReadonlyArray<string> = [
+  '/src/app/layout.tsx',
+  '/src/app/loading.tsx',
+  '/src/app/page.tsx',
+  '/src/app/globals.css',
+  '/src/app/api/project-export/route.ts',
+  '/src/components/SiteShell.tsx',
+  '/src/components/RouteViews.tsx',
+  '/src/firebase.ts',
+  '/src/i18n/LanguageContext.tsx',
+  '/src/i18n/translations.ts',
+  '/src/types/directory.ts',
+  '/src/data/curriculum.ts',
+  '/src/data/directory.ts',
+  '/src/data/institutions.ts',
+  '/src/data/peac.ts',
+  '/src/data/tesda.ts',
+  '/src/data/workAndBusiness.ts',
+  '/package.json',
+  '/next.config.ts',
+  '/postcss.config.mjs',
+  '/tsconfig.json',
+  '/metadata.json',
+  '/README.md',
+];
 
-// Static files inside /public are served at root URLs and must be fetched explicitly
-// so hosting deployments (Vercel, Netlify, Cloudflare Pages) include the school seal & assets.
 const PUBLIC_STATIC_FILES: ReadonlyArray<{
   zipPath: string;
   fetchUrl: string;
-  isText?: boolean;
 }> = [
   {
     zipPath: 'public/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg',
@@ -77,14 +83,12 @@ const PUBLIC_STATIC_FILES: ReadonlyArray<{
 ];
 
 const GENERATED_GITIGNORE = `node_modules
+.next
 dist
 .DS_Store
 *.local
 .env
 .env.*
-`;
-
-const GENERATED_CLOUDFLARE_REDIRECTS = `/* /index.html 200
 `;
 
 export interface ProjectZipResult {
@@ -99,17 +103,22 @@ function toArchivePath(sourcePath: string): string {
   return `${ARCHIVE_ROOT}/${sourcePath.replace(/^\/+/, '')}`;
 }
 
-function decodeDataUrl(_dataUrl: string): Uint8Array | null {
-  return null;
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
 }
 
 export function getExportableTextFilePaths(): string[] {
-  return Object.keys(textFiles).sort();
+  return [...EXPORTABLE_CORE_PATHS].sort();
 }
 
 export function getExportableFilePaths(): string[] {
   return [
-    ...Object.keys(textFiles),
+    ...EXPORTABLE_CORE_PATHS,
     ...PUBLIC_STATIC_FILES.map((item) => `/${item.zipPath}`),
   ].sort();
 }
@@ -122,62 +131,30 @@ async function collectEntries(): Promise<{
   const entries: ZipFileEntry[] = [];
   const skippedPaths: string[] = [];
 
-  const textResults = await Promise.allSettled(
-    Object.entries(textFiles).map(async ([path, load]) => {
-      const content = await load();
-      return {
-        path: toArchivePath(path),
-        data: encoder.encode(content),
-      };
-    }),
-  );
+  const res = await fetch('/api/project-export');
+  if (!res.ok) {
+    throw new Error(`Project export endpoint returned HTTP ${res.status}`);
+  }
 
-  Object.keys(textFiles).forEach((path, index) => {
-    const result = textResults[index];
-    if (result.status === 'fulfilled') {
-      entries.push(result.value);
-    } else {
-      skippedPaths.push(path);
-    }
-  });
+  const payload = (await res.json()) as {
+    files?: Array<{ path: string; dataBase64: string }>;
+    skippedPaths?: string[];
+  };
 
-  void decodeDataUrl;
+  for (const file of payload.files ?? []) {
+    entries.push({
+      path: toArchivePath(file.path),
+      data: base64ToUint8Array(file.dataBase64),
+    });
+  }
 
-  const publicResults = await Promise.allSettled(
-    PUBLIC_STATIC_FILES.map(async (item) => {
-      const response = await fetch(item.fetchUrl);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} for ${item.fetchUrl}`);
-      }
-      const contentType = response.headers.get('content-type') ?? '';
-      if (!item.isText && contentType.includes('text/html')) {
-        throw new Error(`Received HTML fallback instead of ${item.fetchUrl}`);
-      }
-      const buffer = await response.arrayBuffer();
-      return {
-        path: toArchivePath(item.zipPath),
-        data: new Uint8Array(buffer),
-      };
-    }),
-  );
+  for (const skipped of payload.skippedPaths ?? []) {
+    skippedPaths.push(skipped);
+  }
 
-  PUBLIC_STATIC_FILES.forEach((item, index) => {
-    const result = publicResults[index];
-    if (result.status === 'fulfilled') {
-      entries.push(result.value);
-    } else {
-      skippedPaths.push(item.zipPath);
-    }
-  });
-
-  // Always include deploy-ready helper files for GitHub / Netlify / Cloudflare / Vercel
   entries.push({
     path: toArchivePath('.gitignore'),
     data: encoder.encode(GENERATED_GITIGNORE),
-  });
-  entries.push({
-    path: toArchivePath('public/_redirects'),
-    data: encoder.encode(GENERATED_CLOUDFLARE_REDIRECTS),
   });
 
   entries.sort((a, b) => a.path.localeCompare(b.path));

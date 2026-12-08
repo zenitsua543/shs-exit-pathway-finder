@@ -1,5 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { cardScrollRevealProps } from '../utils/motion';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -1361,7 +1364,7 @@ export function UniversityDirectoryPage({
               ) : (
                 <>
                   <div className="mt-4 grid gap-5 md:grid-cols-2">
-                    {visibleEntries.map(({ entry, program, strand }) => {
+                    {visibleEntries.map(({ entry, program, strand }, entryIdx) => {
                       const isPublic = entry.sector === 'Public';
                       const instObj = getInstitutionById(entry.institutionId);
                       const support = instObj
@@ -1372,8 +1375,9 @@ export function UniversityDirectoryPage({
                         'Reported Closed / Unverified';
 
                       return (
-                        <article
+                        <motion.article
                           key={entry.id}
+                          {...cardScrollRevealProps(entryIdx)}
                           className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
                         >
                           <span
@@ -1595,7 +1599,7 @@ export function UniversityDirectoryPage({
                             </button>
                           </div>
                           </div>
-                        </article>
+                        </motion.article>
                       );
                     })}
                   </div>
@@ -1669,7 +1673,7 @@ export function UniversityDirectoryPage({
                 </div>
               ) : (
                 <div className="mt-4 grid gap-5 md:grid-cols-2">
-                  {filteredInstitutions.map((inst) => {
+                  {filteredInstitutions.map((inst, instIdx) => {
                     const activeBranch = getSmartCardBranch(inst);
                     const campuses = inst.campuses ?? [];
                     const cardProvince = activeBranch?.province ?? inst.province;
@@ -1690,8 +1694,9 @@ export function UniversityDirectoryPage({
                     const support = getInstitutionSupportProfile(inst);
 
                     return (
-                      <article
+                      <motion.article
                         key={inst.id}
+                        {...cardScrollRevealProps(instIdx)}
                         className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
                       >
                         <span
@@ -1956,7 +1961,7 @@ export function UniversityDirectoryPage({
                           </button>
                         </div>
                         </div>
-                      </article>
+                      </motion.article>
                     );
                   })}
                 </div>

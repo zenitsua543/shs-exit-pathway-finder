@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import {
   AnimatePresence,
   animate,
@@ -19,8 +22,6 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getAllPrograms } from '../utils/directory';
-import { TESDA_PROGRAMS } from '../data/tesda';
 import { getHeroCenterDepthPng } from '../utils/heroBackdropPng';
 import { GojoGlassesIcon } from './FandomMotifs';
 import {
@@ -43,10 +44,6 @@ import {
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
-
-const careerPathCount = new Set(
-  TESDA_PROGRAMS.flatMap((program) => program.careerPaths),
-).size;
 
 function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -185,9 +182,6 @@ function buildBezelTicksPaths(cx: number, cy: number): { majorPath: string; mino
 
 const BEZEL_TICKS = buildBezelTicksPaths(CX, CY);
 
-const courseProfileCount = getAllPrograms().length;
-const tesdaQualificationCount = TESDA_PROGRAMS.length;
-
 interface CategoryStation {
   id: ConstellationCategoryId;
   shortLabel: string;
@@ -199,87 +193,113 @@ interface CategoryStation {
   Icon: LucideIcon;
 }
 
-const STATIONS: readonly CategoryStation[] = [
-  {
-    id: 'academic',
-    shortLabel: 'Academic',
-    title: 'Academic Track',
-    count: 5,
-    unit: 'Elective Clusters',
-    summary: 'University-prep clusters spanning STEM, Business, Arts & Humanities.',
-    hrefHash: '#/tracks',
-    Icon: BookOpen,
-  },
-  {
-    id: 'techpro',
-    shortLabel: 'TechPro',
-    title: 'TechPro Track',
-    count: 10,
-    unit: 'Elective Clusters',
-    summary: 'Hands-on ICT, hospitality, health, and trades tied to college or TESDA.',
-    hrefHash: '#/tracks/techpro',
-    Icon: Wrench,
-  },
-  {
-    id: 'college',
-    shortLabel: 'College',
-    title: 'College Courses',
-    count: courseProfileCount,
-    unit: 'Course Profiles',
-    summary: 'Local Bataan & Pampanga degrees with tuition and PRC board info.',
-    hrefHash: '#/universities',
-    Icon: Landmark,
-  },
-  {
-    id: 'tesda',
-    shortLabel: 'TESDA',
-    title: 'TESDA Skills',
-    count: tesdaQualificationCount,
-    unit: 'Qualifications',
-    summary: 'TESDA National Certificate II & III programs across Bataan & Pampanga.',
-    hrefHash: '#/tesda',
-    Icon: GraduationCap,
-  },
-  {
-    id: 'careers',
-    shortLabel: 'Careers',
-    title: 'Work & Biz Hubs',
-    count: careerPathCount,
-    unit: 'Work & Biz Hubs',
-    summary: 'Jobs at AFAB/Clark plus DTI, DA & DOST youth startup grants.',
-    hrefHash: '#/work-business',
-    Icon: Briefcase,
-  },
-  {
-    id: 'strand',
-    shortLabel: 'Strand',
-    title: 'Previous SHS Strands',
-    count: 10,
-    unit: 'Classic Strands',
-    summary: 'ABM, HUMSS, STEM, GAS, TVL-HE, TVL-ICT, AFA, IA, Sports & Arts.',
-    hrefHash: '#/strands',
-    Icon: Compass,
-  },
-];
+function buildStations({
+  courseProfileCount,
+  tesdaQualificationCount,
+  careerPathCount,
+}: {
+  courseProfileCount: number;
+  tesdaQualificationCount: number;
+  careerPathCount: number;
+}): readonly CategoryStation[] {
+  return [
+    {
+      id: 'academic',
+      shortLabel: 'Academic',
+      title: 'Academic Track',
+      count: 5,
+      unit: 'Elective Clusters',
+      summary: 'University-prep clusters spanning STEM, Business, Arts & Humanities.',
+      hrefHash: '#/tracks',
+      Icon: BookOpen,
+    },
+    {
+      id: 'techpro',
+      shortLabel: 'TechPro',
+      title: 'TechPro Track',
+      count: 10,
+      unit: 'Elective Clusters',
+      summary: 'Hands-on ICT, hospitality, health, and trades tied to college or TESDA.',
+      hrefHash: '#/tracks/techpro',
+      Icon: Wrench,
+    },
+    {
+      id: 'college',
+      shortLabel: 'College',
+      title: 'College Courses',
+      count: courseProfileCount,
+      unit: 'Course Profiles',
+      summary: 'Local Bataan & Pampanga degrees with tuition and PRC board info.',
+      hrefHash: '#/universities',
+      Icon: Landmark,
+    },
+    {
+      id: 'tesda',
+      shortLabel: 'TESDA',
+      title: 'TESDA Skills',
+      count: tesdaQualificationCount,
+      unit: 'Qualifications',
+      summary: 'TESDA National Certificate II & III programs across Bataan & Pampanga.',
+      hrefHash: '#/tesda',
+      Icon: GraduationCap,
+    },
+    {
+      id: 'careers',
+      shortLabel: 'Careers',
+      title: 'Work & Biz Hubs',
+      count: careerPathCount,
+      unit: 'Work & Biz Hubs',
+      summary: 'Jobs at AFAB/Clark plus DTI, DA & DOST youth startup grants.',
+      hrefHash: '#/work-business',
+      Icon: Briefcase,
+    },
+    {
+      id: 'strand',
+      shortLabel: 'Strand',
+      title: 'Previous SHS Strands',
+      count: 10,
+      unit: 'Classic Strands',
+      summary: 'ABM, HUMSS, STEM, GAS, TVL-HE, TVL-ICT, AFA, IA, Sports & Arts.',
+      hrefHash: '#/strands',
+      Icon: Compass,
+    },
+  ];
+}
 
 export function HeroInfographic({
   children,
+  courseProfileCount = 119,
+  tesdaQualificationCount = 18,
+  careerPathCount = 46,
+  onNavigateHash,
 }: {
   children?: ReactNode;
+  courseProfileCount?: number;
+  tesdaQualificationCount?: number;
+  careerPathCount?: number;
+  onNavigateHash?: (hrefHash: string) => void;
 }) {
   const { t, lang } = useLanguage();
   const copy = t.home.infographic;
   const reduceMotion = Boolean(useReducedMotion());
-  const heroDepthPng = useMemo(() => getHeroCenterDepthPng(), []);
-  const stations = STATIONS;
+  const [heroDepthPng, setHeroDepthPng] = useState<string | null>(null);
+  const stations = useMemo(
+    () =>
+      buildStations({
+        courseProfileCount,
+        tesdaQualificationCount,
+        careerPathCount,
+      }),
+    [careerPathCount, courseProfileCount, tesdaQualificationCount],
+  );
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(min-width: 768px)').matches
-      : true,
-  );
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    setHeroDepthPng(getHeroCenterDepthPng());
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -993,7 +1013,11 @@ export function HeroInfographic({
       target?.closest('[data-branch-href]')?.getAttribute('data-branch-href') ||
       upEl?.closest('[data-branch-href]')?.getAttribute('data-branch-href');
     if (branchHref) {
-      window.location.hash = branchHref;
+      if (onNavigateHash) {
+        onNavigateHash(branchHref);
+      } else {
+        window.location.hash = branchHref;
+      }
     }
   };
 
@@ -1037,18 +1061,24 @@ export function HeroInfographic({
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
-          {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited PNG, 60fps) */}
-          <img
-            src="/assets/fandom/zoltraak-outer.png"
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-            draggable={false}
+          {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited optimized PNG, 60fps) */}
+          <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none object-contain opacity-[0.19] transform-gpu will-change-transform ${
+            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none opacity-[0.19] transform-gpu will-change-transform ${
               reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
             }`}
-          />
+          >
+            <Image
+              src="/assets/fandom/zoltraak-outer.png"
+              alt=""
+              fill
+              sizes="(max-width: 640px) 330px, 470px"
+              priority
+              draggable={false}
+              referrerPolicy="no-referrer"
+              className="object-contain"
+            />
+          </div>
 
           {/* Pre-rendered 60fps static cartography, Golden-Ratio spiral & horizon brackets PNG */}
           {heroDepthPng && (

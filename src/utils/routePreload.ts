@@ -101,12 +101,12 @@ export function preloadWaveOne(): void {
   runOnce('about', loadAboutProjectPage);
   runOnce('search-modal', loadQuickFinderModal);
   runOnce('commute-modal', loadCommutePlannerModal);
+  runOnce('shortlist-modal', loadShortlistModal);
 }
 
 export function preloadWaveTwo(): void {
   runOnce('strand-programs', loadProgramDirectoryPage);
   runOnce('program-detail', loadProgramDetailPage);
-  runOnce('shortlist-modal', loadShortlistModal);
   runOnce('tutorial-modal', loadTutorialModal);
   runOnce('admission-modal', loadAdmissionGuideModal);
   runOnce('qr-poster-modal', loadQrPosterModal);

@@ -1,8 +1,11 @@
+'use client';
+
 import {
   createContext,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -28,7 +31,7 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: TRANSLATIONS.en,
 });
 
-function getInitialLanguage(): AppLanguage {
+function getStoredLanguage(): AppLanguage {
   if (typeof window === 'undefined') return 'en';
   try {
     const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
@@ -39,13 +42,24 @@ function getInitialLanguage(): AppLanguage {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<AppLanguage>(getInitialLanguage);
+  const [lang, setLangState] = useState<AppLanguage>('en');
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage write errors
+    const stored = getStoredLanguage();
+    hydratedRef.current = true;
+    if (stored !== 'en') {
+      setLangState(stored);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hydratedRef.current) {
+      try {
+        window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch {
+        // Ignore storage write errors
+      }
     }
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang === 'fil' ? 'tl' : 'en';

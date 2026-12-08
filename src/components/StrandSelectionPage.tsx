@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, HelpCircle, Layers, Search } from 'lucide-react';
@@ -11,7 +13,7 @@ import {
   getStrandSummaryStats,
   type StrandFamily,
 } from '../utils/directory';
-import { SPRING } from '../utils/motion';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { FrierenStaffIcon } from './FandomMotifs';
 import { StrandArtwork } from './StrandArtwork';
@@ -314,7 +316,7 @@ export function StrandSelectionPage({
 
       {/* 10 Previous-Curriculum Strand Folio Cards Grid */}
       <div className="mt-5 grid flex-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleStrands.map((strand) => {
+        {visibleStrands.map((strand, strandIdx) => {
           const stats = getStrandSummaryStats(strand.id);
           const localized = t.strands.trackCopy[strand.id];
           const accent = STRAND_ACCENT_STYLES[strand.id];
@@ -327,6 +329,7 @@ export function StrandSelectionPage({
             <motion.button
               key={strand.id}
               type="button"
+              {...cardScrollRevealProps(strandIdx)}
               whileHover={{ y: -3, transition: SPRING.snappy }}
               whileTap={{ scale: 0.975, transition: SPRING.snappy }}
               onClick={() =>

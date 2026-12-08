@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Rich parchment/linen paper texture layered with a non-cheap architectural
  * astrolabe lattice grid and staggered miniature academic/navigation icons.

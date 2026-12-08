@@ -1,7 +1,10 @@
+'use client';
+
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
-import { buildRouteHash } from '../utils/directory';
+import { buildRoutePath } from '../utils/directory';
 
 export interface BreadcrumbItem {
   label: string;
@@ -38,16 +41,25 @@ export function Breadcrumbs({
                 />
               )}
               {item.route && !isLast ? (
-                <a
-                  href={buildRouteHash(item.route)}
+                <Link
+                  href={buildRoutePath(item.route)}
                   onClick={(e) => {
+                    if (
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey ||
+                      e.button !== 0
+                    ) {
+                      return;
+                    }
                     e.preventDefault();
                     onNavigate(item.route!);
                   }}
                   className="hover:text-[#9A6B00] hover:underline transition-colors"
                 >
                   {item.label}
-                </a>
+                </Link>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}

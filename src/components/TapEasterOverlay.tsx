@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { getTapStyle, playTapSound, subscribeTapStylePref, type TapStyleOption } from '../utils/tapSound';
@@ -10,11 +12,12 @@ interface TapBurst {
 
 export function TapEasterOverlay() {
   const reduceMotion = useReducedMotion();
-  const [tapStyle, setTapStyleState] = useState<TapStyleOption>(getTapStyle);
+  const [tapStyle, setTapStyleState] = useState<TapStyleOption>('compass');
   const [bursts, setBursts] = useState<TapBurst[]>([]);
   const nextIdRef = useRef(1);
 
   useEffect(() => {
+    setTapStyleState(getTapStyle());
     return subscribeTapStylePref(setTapStyleState);
   }, []);
 

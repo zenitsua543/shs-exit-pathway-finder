@@ -732,12 +732,11 @@ export function filterUniversityEntries(
     });
 }
 
-export function parseRouteHash(rawHash: string): AppRoute {
-  const withoutHash = rawHash.replace(/^#/, '');
-  const queryIndex = withoutHash.indexOf('?');
-  const pathPart = queryIndex !== -1 ? withoutHash.slice(0, queryIndex) : withoutHash;
-  const queryPart = queryIndex !== -1 ? withoutHash.slice(queryIndex + 1) : '';
-  const cleaned = pathPart.replace(/^\/+|\/+$/g, '');
+function parseRouteSegmentsAndQuery(
+  cleanedPath: string,
+  queryPart: string,
+): AppRoute {
+  const cleaned = cleanedPath.replace(/^\/+|\/+$/g, '');
 
   if (!cleaned) {
     return { view: 'home' };
@@ -838,20 +837,33 @@ export function parseRouteHash(rawHash: string): AppRoute {
   return { view: 'home' };
 }
 
-export function buildRouteHash(route: AppRoute): string {
+export function parseRouteHash(rawHash: string): AppRoute {
+  const withoutHash = rawHash.replace(/^#/, '');
+  const queryIndex = withoutHash.indexOf('?');
+  const pathPart = queryIndex !== -1 ? withoutHash.slice(0, queryIndex) : withoutHash;
+  const queryPart = queryIndex !== -1 ? withoutHash.slice(queryIndex + 1) : '';
+  return parseRouteSegmentsAndQuery(pathPart, queryPart);
+}
+
+export function parseRoutePath(pathname: string, search = ''): AppRoute {
+  const queryPart = search.startsWith('?') ? search.slice(1) : search;
+  return parseRouteSegmentsAndQuery(pathname, queryPart);
+}
+
+export function buildRoutePath(route: AppRoute): string {
   switch (route.view) {
     case 'home':
-      return '#/';
+      return '/';
     case 'tracks':
-      return '#/tracks';
+      return '/tracks';
     case 'cluster-programs':
-      return `#/tracks/${route.clusterId}`;
+      return `/tracks/${route.clusterId}`;
     case 'strands':
-      return '#/strands';
+      return '/strands';
     case 'strand-programs':
-      return `#/strands/${route.strandId}`;
+      return `/strands/${route.strandId}`;
     case 'program-detail':
-      return `#/programs/${route.programId}`;
+      return `/programs/${route.programId}`;
     case 'universities': {
       const params = new URLSearchParams();
       if (route.programId) {
@@ -870,10 +882,10 @@ export function buildRouteHash(route: AppRoute): string {
         params.set('tab', route.tab);
       }
       const query = params.toString();
-      return query ? `#/universities?${query}` : '#/universities';
+      return query ? `/universities?${query}` : '/universities';
     }
     case 'tesda':
-      return route.strandId ? `#/tesda?track=${route.strandId}` : '#/tesda';
+      return route.strandId ? `/tesda?track=${route.strandId}` : '/tesda';
     case 'work-business': {
       const params = new URLSearchParams();
       if (route.exitType) {
@@ -883,9 +895,13 @@ export function buildRouteHash(route: AppRoute): string {
         params.set('track', route.strandId);
       }
       const query = params.toString();
-      return query ? `#/work-business?${query}` : '#/work-business';
+      return query ? `/work-business?${query}` : '/work-business';
     }
     case 'about':
-      return '#/about';
+      return '/about';
   }
+}
+
+export function buildRouteHash(route: AppRoute): string {
+  return `#${buildRoutePath(route)}`;
 }

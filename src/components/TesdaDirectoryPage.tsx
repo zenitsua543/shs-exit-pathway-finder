@@ -1,6 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { SPRING } from '../utils/motion';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import {
   Award,
   Bookmark,
@@ -332,7 +334,7 @@ export function TesdaDirectoryPage({
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
-              {filteredPrograms.map((course) => {
+              {filteredPrograms.map((course, courseIdx) => {
                 const centers = course.centerIds
                   .map((cid) => getTesdaCenterById(cid))
                   .filter((c): c is TesdaCenter => Boolean(c))
@@ -342,8 +344,9 @@ export function TesdaDirectoryPage({
                 const isSaved = savedProgramIds.includes(shortlistKey);
 
                 return (
-                  <article
+                  <motion.article
                     key={course.id}
+                    {...cardScrollRevealProps(courseIdx)}
                     className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                   >
                     <span
@@ -458,7 +461,7 @@ export function TesdaDirectoryPage({
                       </div>
                     </div>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -509,11 +512,12 @@ export function TesdaDirectoryPage({
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {filteredCenters.map((center) => {
+            {filteredCenters.map((center, centerIdx) => {
               const isPublicCenter = isPotentialFreeTvetProvider(center);
               return (
-                <article
+                <motion.article
                   key={center.id}
+                  {...cardScrollRevealProps(centerIdx)}
                   className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
                 >
                   <span
@@ -602,7 +606,7 @@ export function TesdaDirectoryPage({
                     </button>
                   </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>

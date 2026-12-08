@@ -1,9 +1,12 @@
+'use client';
+
 import { useState } from 'react';
+import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { RESEARCH_PROJECT_INFO } from '../data/directory';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
-import { buildRouteHash } from '../utils/directory';
+import { buildRoutePath } from '../utils/directory';
 import { DEVELOPER_CREDITS } from '../utils/feedback';
 import { preloadRouteView } from '../utils/routePreload';
 import {
@@ -42,6 +45,15 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
     event: React.MouseEvent<HTMLAnchorElement>,
     route: AppRoute,
   ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
     event.preventDefault();
     onNavigate(route);
   };
@@ -79,16 +91,16 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
               { label: t.footer.aboutLink, route: { view: 'about' } as AppRoute },
             ]
           ).map((item) => (
-            <a
+            <Link
               key={item.route.view}
-              href={buildRouteHash(item.route)}
+              href={buildRoutePath(item.route)}
               onPointerEnter={() => preloadRouteView(item.route.view)}
               onFocus={() => preloadRouteView(item.route.view)}
               onClick={(e) => handleLinkClick(e, item.route)}
               className="hover:text-[#9A6B00] hover:underline"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -149,13 +161,13 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[#5C4738]">
             <span>Grade 12 St. Stephen (TVL) &amp; St. Roch (Sports)</span>
             <span aria-hidden="true">·</span>
-            <a
-              href={buildRouteHash({ view: 'about' })}
+            <Link
+              href={buildRoutePath({ view: 'about' })}
               onClick={(e) => handleLinkClick(e, { view: 'about' })}
               className="font-semibold text-[#9A6B00] hover:underline"
             >
               Project Credits &amp; Contact
-            </a>
+            </Link>
             <span aria-hidden="true">·</span>
             <a
               href={`mailto:${DEVELOPER_CREDITS.email}`}

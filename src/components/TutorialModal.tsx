@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, STEP_VARIANTS } from '../utils/motion';
@@ -182,10 +184,11 @@ export function TutorialModal({
               </div>
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.9 }}
+                whileTap={{ scale: 0.92 }}
+                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 onClick={onClose}
                 aria-label="Close tutorial"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="ios26-btn-stone inline-flex h-10 w-10 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </motion.button>
@@ -246,9 +249,10 @@ export function TutorialModal({
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 disabled={isFirst}
                 onClick={() => goTo(slideIndex - 1)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#5C3A21]/14 bg-white px-4 py-2 text-xs font-semibold text-[#231710] hover:bg-[#FAF7F2] disabled:opacity-40"
+                className="ios26-btn-light inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#3E2716] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Prev</span>
@@ -265,14 +269,14 @@ export function TutorialModal({
                       aria-selected={active}
                       aria-label={`Tutorial step ${idx + 1}`}
                       onClick={() => goTo(idx)}
-                      className="p-1"
+                      className="p-1 cursor-pointer"
                     >
                       <motion.span
                         animate={{
                           width: active ? 22 : 8,
                           backgroundColor: active ? '#D99B00' : 'rgba(92,58,33,0.22)',
                         }}
-                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                         className="block h-2 rounded-full"
                       />
                     </button>
@@ -285,11 +289,12 @@ export function TutorialModal({
                   type="button"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                   onClick={() => {
                     onClose();
                     onNavigate({ view: 'tracks' });
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+                  className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                 >
                   <span>Explore the Two Tracks</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -298,8 +303,9 @@ export function TutorialModal({
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                   onClick={() => goTo(slideIndex + 1)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+                  className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

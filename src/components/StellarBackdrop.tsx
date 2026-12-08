@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { getStellarSkyBackdropPng } from '../utils/heroBackdropPng';
 
@@ -23,7 +25,11 @@ const SKY_TWINKLE_STARS: ReadonlyArray<{
 
 export function StellarBackdrop() {
   const reduceMotion = useReducedMotion();
-  const skyBackdropPng = useMemo(() => getStellarSkyBackdropPng(), []);
+  const [skyBackdropPng, setSkyBackdropPng] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSkyBackdropPng(getStellarSkyBackdropPng());
+  }, []);
 
   return (
     <div

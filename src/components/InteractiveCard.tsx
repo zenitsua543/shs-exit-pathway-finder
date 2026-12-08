@@ -1,6 +1,8 @@
+'use client';
+
 import { useRef } from 'react';
 import { motion } from 'motion/react';
-import { SPRING } from '../utils/motion';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
 
 interface InteractiveCardProps {
   children: React.ReactNode;
@@ -46,6 +48,7 @@ export function InteractiveCard({
   return (
     <motion.div
       ref={cardRef}
+      {...cardScrollRevealProps(index)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       whileHover={{ y: -2, transition: IOS_SPRING }}

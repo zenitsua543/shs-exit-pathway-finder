@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
@@ -241,7 +243,7 @@ export function CommutePlannerModal({
                         onChangeOrigin(selectedPresetId, '');
                       }}
                       aria-label="Clear typed current location"
-                      className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-[#756153] hover:text-[#231710]"
+                      className="ios26-btn-stone absolute top-1/2 right-2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-full text-[#5C4738] hover:text-[#231710] cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

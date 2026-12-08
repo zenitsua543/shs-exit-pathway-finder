@@ -1,9 +1,13 @@
+'use client';
+
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { Search, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
-import { buildRouteHash } from '../utils/directory';
+import { buildRoutePath } from '../utils/directory';
 import {
   isTapSoundEnabled,
   setTapSoundEnabled,
@@ -27,10 +31,13 @@ export function Header({
   onOpenQuickSearch,
   onStartExplore,
 }: HeaderProps) {
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(isTapSoundEnabled);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const { lang, setLang, t } = useLanguage();
 
-  useEffect(() => subscribeTapSoundPref(setSoundEnabled), []);
+  useEffect(() => {
+    setSoundEnabled(isTapSoundEnabled());
+    return subscribeTapSoundPref(setSoundEnabled);
+  }, []);
 
   const handleToggleSound = () => {
     const next = !soundEnabled;
@@ -62,6 +69,15 @@ export function Header({
     event: React.MouseEvent<HTMLAnchorElement>,
     route: AppRoute,
   ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
     event.preventDefault();
     onNavigate(route);
   };
@@ -100,20 +116,23 @@ export function Header({
             title="MMDBCSI Official Facebook Page"
             className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-2 ring-[#F4B400] transition-transform hover:scale-105 active:scale-95"
           >
-            <img
+            <Image
               src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
               alt="Mother Margherita De Brincat Catholic School, Inc. seal"
-              decoding="sync"
+              width={40}
+              height={40}
+              priority
+              referrerPolicy="no-referrer"
               className="h-full w-full rounded-full object-cover"
             />
           </a>
-          <a
-            href={buildRouteHash({ view: 'home' })}
+          <Link
+            href={buildRoutePath({ view: 'home' })}
             onClick={(e) => handleLinkClick(e, { view: 'home' })}
             className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#FDE68A]"
           >
             SHS Exit
-          </a>
+          </Link>
         </div>
 
         {/* Inline Top Search Bar inside Solid Brown Header (both Mobile & Desktop) */}
@@ -144,9 +163,9 @@ export function Header({
           {navItems.map((item) => {
             const active = isActive(item.key);
             return (
-              <a
+              <Link
                 key={item.key}
-                href={buildRouteHash(item.route)}
+                href={buildRoutePath(item.route)}
                 onPointerEnter={() => preloadRouteView(item.route.view)}
                 onFocus={() => preloadRouteView(item.route.view)}
                 onClick={(e) => handleLinkClick(e, item.route)}
@@ -165,7 +184,7 @@ export function Header({
                     className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#F4B400]"
                   />
                 )}
-              </a>
+              </Link>
             );
           })}
         </nav>
