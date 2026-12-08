@@ -1,15 +1,11 @@
 'use client';
 
-import { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
 import type { ClusterId, StrandId } from '../types/directory';
-import { parseRoutePath } from '../utils/directory';
 import { AboutProjectPage } from './AboutProjectPage';
 import { ClusterDirectoryPage } from './ClusterDirectoryPage';
 import { HomePage } from './HomePage';
 import { ProgramDetailPage } from './ProgramDetailPage';
 import { ProgramDirectoryPage } from './ProgramDirectoryPage';
-import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { useAppShell } from './SiteShell';
 import { StrandSelectionPage } from './StrandSelectionPage';
 import { TesdaDirectoryPage } from './TesdaDirectoryPage';
@@ -123,11 +119,13 @@ export function ProgramDetailView({ programId }: { programId: string }) {
   );
 }
 
-function UniversitiesViewInner() {
-  const searchParams = useSearchParams();
-  const { prefs, navigateTo, openCommute, openAdmissionGuide } = useAppShell();
-  const parsed = parseRoutePath('/universities', searchParams.toString());
-  const route = parsed.view === 'universities' ? parsed : { view: 'universities' as const };
+export function UniversitiesView() {
+  const { currentRoute, prefs, navigateTo, openCommute, openAdmissionGuide } =
+    useAppShell();
+  const route =
+    currentRoute.view === 'universities'
+      ? currentRoute
+      : { view: 'universities' as const };
 
   return (
     <UniversityDirectoryPage
@@ -145,20 +143,13 @@ function UniversitiesViewInner() {
   );
 }
 
-export function UniversitiesView() {
-  return (
-    <Suspense fallback={<RouteLoadingSkeleton />}>
-      <UniversitiesViewInner />
-    </Suspense>
-  );
-}
-
-function TesdaViewInner() {
-  const searchParams = useSearchParams();
-  const { savedProgramIds, toggleSaved, navigateTo, openCommute } =
+export function TesdaView() {
+  const { currentRoute, savedProgramIds, toggleSaved, navigateTo, openCommute } =
     useAppShell();
-  const parsed = parseRoutePath('/tesda', searchParams.toString());
-  const route = parsed.view === 'tesda' ? parsed : { view: 'tesda' as const };
+  const route =
+    currentRoute.view === 'tesda'
+      ? currentRoute
+      : { view: 'tesda' as const };
 
   return (
     <TesdaDirectoryPage
@@ -171,22 +162,12 @@ function TesdaViewInner() {
   );
 }
 
-export function TesdaView() {
-  return (
-    <Suspense fallback={<RouteLoadingSkeleton />}>
-      <TesdaViewInner />
-    </Suspense>
-  );
-}
-
-function WorkBusinessViewInner() {
-  const searchParams = useSearchParams();
-  const { savedProgramIds, toggleSaved, navigateTo, openCommute } =
+export function WorkBusinessView() {
+  const { currentRoute, savedProgramIds, toggleSaved, navigateTo, openCommute } =
     useAppShell();
-  const parsed = parseRoutePath('/work-business', searchParams.toString());
   const route =
-    parsed.view === 'work-business'
-      ? parsed
+    currentRoute.view === 'work-business'
+      ? currentRoute
       : { view: 'work-business' as const };
 
   return (
@@ -198,14 +179,6 @@ function WorkBusinessViewInner() {
       onNavigate={navigateTo}
       onOpenCommute={openCommute}
     />
-  );
-}
-
-export function WorkBusinessView() {
-  return (
-    <Suspense fallback={<RouteLoadingSkeleton />}>
-      <WorkBusinessViewInner />
-    </Suspense>
   );
 }
 

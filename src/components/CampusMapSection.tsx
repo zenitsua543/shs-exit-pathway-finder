@@ -119,14 +119,14 @@ export function CampusMapSection({
                     <button
                       type="button"
                       onClick={() => onSelectInstitution(selectedInst.id)}
-                      className="min-h-[38px] rounded-xl bg-[#4A2E1A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#3E2616]"
+                      className="ios26-btn-dark min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
                     >
                       View Profile
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenCommute(selectedInst.id)}
-                      className="min-h-[38px] rounded-xl border border-[#D99B00] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#4A2E1A] hover:bg-[#F4B400]"
+                      className="ios26-btn-amber-soft min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold text-[#4A2E1A] cursor-pointer"
                     >
                       Plan Commute
                     </button>

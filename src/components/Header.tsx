@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { Search, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
@@ -143,7 +143,7 @@ export function Header({
           onClick={onOpenQuickSearch}
           title={`${t.nav.searchPlaceholder} (/ or Ctrl+K)`}
           aria-label={t.nav.searchPlaceholder}
-          className="flex min-h-[40px] bg-[#FEFDF8] hover:bg-white flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#5C4738] transition-transform active:scale-[0.97]"
+          className="ios26-btn-light flex min-h-[40px] flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#433227] cursor-pointer"
         >
           <Search
             className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
@@ -156,70 +156,74 @@ export function Header({
         </button>
 
         {/* Zone 2: Clean Desktop Navigation Links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-[#FDF6EC]"
-        >
-          {navItems.map((item) => {
-            const active = isActive(item.key);
-            return (
-              <Link
-                key={item.key}
-                href={buildRoutePath(item.route)}
-                onPointerEnter={() => preloadRouteView(item.route.view)}
-                onFocus={() => preloadRouteView(item.route.view)}
-                onClick={(e) => handleLinkClick(e, item.route)}
-                aria-current={active ? 'page' : undefined}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
-                  active
-                    ? 'text-white font-semibold'
-                    : 'text-[#FDF6EC]/85 hover:text-[#FDE68A]'
-                }`}
-              >
-                {item.label}
-                {active && (
-                  <motion.span
-                    layoutId="header-nav-underline"
-                    transition={{ type: 'spring', stiffness: 480, damping: 32 }}
-                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#F4B400]"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        <LayoutGroup id="header-nav">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-[#FDF6EC]"
+          >
+            {navItems.map((item) => {
+              const active = isActive(item.key);
+              return (
+                <Link
+                  key={item.key}
+                  href={buildRoutePath(item.route)}
+                  onPointerEnter={() => preloadRouteView(item.route.view)}
+                  onFocus={() => preloadRouteView(item.route.view)}
+                  onClick={(e) => handleLinkClick(e, item.route)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-2 whitespace-nowrap shrink-0 transition-colors ${
+                    active
+                      ? 'text-white font-semibold'
+                      : 'text-[#FDF6EC]/85 hover:text-[#FDE68A]'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="header-nav-underline"
+                      transition={SPRING.tab}
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#F4B400]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
         {/* Zone 3: Language Switcher (EN | FIL) + Desktop Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label={t.nav.langToggleAria}
-            className="ios-smoked-track inline-flex h-9 items-center rounded-full p-0.5 shrink-0"
-          >
-            {(['en', 'fil'] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                aria-pressed={lang === code}
-                className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#FFFDF9] focus-visible:outline-offset-1 cursor-pointer ${
-                  lang === code
-                    ? 'text-[#2D1A0E]'
-                    : 'text-[#FDF6EC]/90 hover:text-[#FDE68A]'
-                }`}
-              >
-                {lang === code && (
-                  <motion.span
-                    layoutId="lang-toggle-pill"
-                    transition={SPRING.bouncy}
-                    className="absolute inset-0 rounded-full bg-gradient-to-b from-[#FFD447] to-[#F4B400] shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1.5px_2px_rgba(168,116,0,0.45),0_2px_6px_rgba(0,0,0,0.28)]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative">{code.toUpperCase()}</span>
-              </button>
-            ))}
-          </div>
+          <LayoutGroup id="header-lang">
+            <div
+              role="group"
+              aria-label={t.nav.langToggleAria}
+              className="ios-smoked-track inline-flex h-9 items-center rounded-full p-0.5 shrink-0"
+            >
+              {(['en', 'fil'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={lang === code}
+                  className={`relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#FFFDF9] focus-visible:outline-offset-1 cursor-pointer ${
+                    lang === code
+                      ? 'text-[#2D1A0E]'
+                      : 'text-[#FDF6EC]/90 hover:text-[#FDE68A]'
+                  }`}
+                >
+                  {lang === code && (
+                    <motion.span
+                      layoutId="lang-toggle-pill"
+                      transition={SPRING.tab}
+                      className="ios26-btn-gold absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative">{code.toUpperCase()}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
 
           <button
             type="button"
@@ -227,7 +231,7 @@ export function Header({
             aria-pressed={soundEnabled}
             aria-label={soundEnabled ? 'Mute tap sound effects' : 'Enable tap sound effects'}
             title={soundEnabled ? 'Tap sounds: On' : 'Tap sounds: Muted'}
-            className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#4A2E1A] text-[#FDE68A] transition-colors hover:border-[#F4B400] hover:text-[#F4B400] active:scale-92"
+            className="ios26-btn-dark hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full text-[#FDE68A] cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -244,7 +248,7 @@ export function Header({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={IOS_TAP}
-            className="hidden lg:inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#F4B400] px-5 py-2 text-xs font-bold text-[#3B2312] whitespace-nowrap shrink-0 transition-colors hover:bg-[#FFC41C]"
+            className="ios26-btn-gold hidden lg:inline-flex min-h-[42px] items-center justify-center rounded-full px-5 py-2 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {t.nav.explore}
           </motion.button>

@@ -30,6 +30,7 @@ export const viewport: Viewport = {
   themeColor: '#5C3A21',
   width: 'device-width',
   initialScale: 1,
+  interactiveWidget: 'resizes-visual',
 };
 
 export default function RootLayout({

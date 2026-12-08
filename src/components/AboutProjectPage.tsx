@@ -857,10 +857,10 @@ export function AboutProjectPage({
                   onClick={() => setRating(value)}
                   aria-label={`Rate ${value} out of 5 stars`}
                   aria-pressed={rating === value}
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer ${
                     value <= rating
-                      ? 'border-[#D99B00] bg-[#FFFBEB]'
-                      : 'border-[#5C3A21]/15 bg-[#FFFDF9]'
+                      ? 'ios26-btn-amber-soft'
+                      : 'ios26-btn-stone'
                   }`}
                 >
                   <Star

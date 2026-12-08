@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { ArrowRight, Bookmark, RotateCcw, Search } from 'lucide-react';
 import type { AppRoute, StrandId } from '../types/directory';
@@ -29,6 +30,7 @@ export function ProgramDirectoryPage({
   onToggleSaved,
   onNavigate,
 }: ProgramDirectoryPageProps) {
+  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -36,6 +38,13 @@ export function ProgramDirectoryPage({
     setSelectedCategory('');
     setSearchQuery('');
   }, [strandId]);
+
+  useEffect(() => {
+    const programs = getProgramsByStrand(strandId);
+    for (const program of programs) {
+      router.prefetch(`/programs/${program.id}`);
+    }
+  }, [strandId, router]);
 
   const strand = getStrandById(strandId);
   const allStrandPrograms = getProgramsByStrand(strandId);
@@ -93,7 +102,7 @@ export function ProgramDirectoryPage({
         <p className="text-xs font-medium text-[#756153]">
           Switch previous-curriculum pathway
         </p>
-        <div className="inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center rounded-[24px] sm:rounded-full ios-glass-soft p-1.5">
+        <div className="inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center rounded-[24px] sm:rounded-full ios-tablist-track p-1.5">
           {allStrands.map((item) => {
             const isCurrent = item.id === strand.id;
             return (
@@ -107,7 +116,7 @@ export function ProgramDirectoryPage({
                 className={`relative min-h-[42px] rounded-full px-4 py-2 font-sans text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                   isCurrent
                     ? 'ios26-btn-gold font-bold text-[#231710]'
-                    : 'text-[#5C4738] font-semibold hover:text-[#231710] border border-transparent'
+                    : 'ios26-btn-light font-semibold text-[#433227]'
                 }`}
               >
                 {item.code}

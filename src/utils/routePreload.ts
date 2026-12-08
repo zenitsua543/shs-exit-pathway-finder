@@ -102,6 +102,7 @@ export function preloadWaveOne(): void {
   runOnce('search-modal', loadQuickFinderModal);
   runOnce('commute-modal', loadCommutePlannerModal);
   runOnce('shortlist-modal', loadShortlistModal);
+  runOnce('feedback-remote', loadFeedbackRemote);
 }
 
 export function preloadWaveTwo(): void {

@@ -801,16 +801,17 @@ export function ProgramDetailPage({
               <div>
                 {/* Quick Province & Sector Filter Controls */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="ios-glass inline-flex rounded-full p-1">
+                  <div className="ios-tablist-track inline-flex gap-1 rounded-full p-1">
                     {(['All', 'Bataan', 'Pampanga'] as const).map((prov) => (
                       <button
                         key={prov}
                         type="button"
+                        aria-pressed={provinceFilter === prov}
                         onClick={() => setProvinceFilter(prov)}
                         className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs cursor-pointer ${
                           provinceFilter === prov
                             ? 'ios26-btn-gold text-[#231710] font-bold'
-                            : 'font-semibold text-[#5C4738] hover:text-[#231710]'
+                            : 'ios26-btn-light font-semibold text-[#433227]'
                         }`}
                       >
                         {prov}
@@ -818,16 +819,17 @@ export function ProgramDetailPage({
                     ))}
                   </div>
 
-                  <div className="ios-glass inline-flex rounded-full p-1">
+                  <div className="ios-tablist-track inline-flex gap-1 rounded-full p-1">
                     {(['All', 'Public', 'Private'] as const).map((sec) => (
                       <button
                         key={sec}
                         type="button"
+                        aria-pressed={sectorFilter === sec}
                         onClick={() => setSectorFilter(sec)}
                         className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs cursor-pointer ${
                           sectorFilter === sec
                             ? 'ios26-btn-gold text-[#231710] font-bold'
-                            : 'font-semibold text-[#5C4738] hover:text-[#231710]'
+                            : 'ios26-btn-light font-semibold text-[#433227]'
                         }`}
                       >
                         {sec}

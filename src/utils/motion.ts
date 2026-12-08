@@ -8,12 +8,14 @@ import type { Transition, Variants } from 'motion/react';
 export const SPRING = {
   /** Buttons, taps, toggles — fast with a crisp settle. */
   snappy: { type: 'spring', stiffness: 580, damping: 35, mass: 0.65 },
+  /** Segmented tabs & sliding nav indicators — crisp, zero sloppy wobble. */
+  tab: { type: 'spring', stiffness: 520, damping: 38, mass: 0.7 },
   /** Pages and large surfaces — smooth, no visible wobble. */
   smooth: { type: 'spring', stiffness: 360, damping: 32, mass: 0.85 },
   /** Sheets and modals — fast, crisp, zero sluggish lag. */
-  sheet: { type: 'spring', stiffness: 540, damping: 34, mass: 0.65 },
+  sheet: { type: 'spring', stiffness: 540, damping: 36, mass: 0.65 },
   /** Small playful accents (badges, hubs, counters). */
-  bouncy: { type: 'spring', stiffness: 440, damping: 20, mass: 0.75 },
+  bouncy: { type: 'spring', stiffness: 440, damping: 24, mass: 0.75 },
   /** Scroll reveals — crisp and responsive. */
   gentle: { type: 'spring', stiffness: 260, damping: 28, mass: 0.85 },
 } as const satisfies Record<string, Transition>;
@@ -36,11 +38,11 @@ export const PRESS_SOFT = {
 
 export const PAGE_BLUR_EASE = [0.22, 1, 0.36, 1] as const;
 
-/** GPU-composited page transition paired with TopDownBlurSweep curtain. */
+/** Compositor-only GPU page entrance (zero animating backdrop-filter lag). */
 export const PAGE_BLUR_ENTER = {
-  initial: { opacity: 0.01, y: 12 },
+  initial: { opacity: 0.01, y: 8 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.24, ease: PAGE_BLUR_EASE },
+  transition: { duration: 0.18, ease: PAGE_BLUR_EASE },
 } as const;
 
 export const PAGE_BLUR_REDUCED = {
@@ -65,12 +67,12 @@ export function cardScrollRevealProps(index: number = 0) {
 }
 
 export const PAGE_VARIANTS: Variants = {
-  enter: { opacity: 0, y: 16, scale: 0.99 },
+  enter: { opacity: 0, y: 12, scale: 0.992 },
   center: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { ...SPRING.smooth, opacity: { duration: 0.2, ease: 'easeOut' } },
+    transition: { ...SPRING.smooth, opacity: { duration: 0.18, ease: 'easeOut' } },
   },
   exit: {
     opacity: 0,
@@ -102,6 +104,26 @@ export const SHEET_VARIANTS: Variants = {
     y: 10,
     scale: 0.986,
     transition: { duration: 0.12, ease: EASE_OUT_EXIT },
+  },
+};
+
+/** Top-anchored quick search modal descending smoothly from the header search bar. */
+export const SEARCH_SHEET_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: -12, scale: 0.978 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      ...SPRING.sheet,
+      opacity: { duration: 0.14, ease: 'easeOut' },
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -8,
+    scale: 0.984,
+    transition: { duration: 0.11, ease: EASE_OUT_EXIT },
   },
 };
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   ArrowRight,
   Bookmark,
@@ -213,53 +213,47 @@ export function WorkBusinessDirectoryPage({
 
       {/* Segmented Exit Type Switcher */}
       <div className="mt-7 flex justify-center">
-        <div
-          role="tablist"
-          aria-label="Work and Business exit categories"
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-glass-soft p-1.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={exitType === ''}
-            onClick={() => setExitType('')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              exitType === ''
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
+        <LayoutGroup id="work-dir-tabs">
+          <div
+            role="tablist"
+            aria-label="Work and Business exit categories"
+            className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-tablist-track p-1.5"
           >
-            All Exits ({WORK_AND_BUSINESS_OPPORTUNITIES.length})
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={exitType === 'employment'}
-            onClick={() => setExitType('employment')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              exitType === 'employment'
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
-          >
-            Exit 3 · Employment ({employmentCount})
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={exitType === 'entrepreneurship'}
-            onClick={() => setExitType('entrepreneurship')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              exitType === 'entrepreneurship'
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
-          >
-            Exit 4 · Entrepreneurship ({entrepreneurshipCount})
-          </button>
-        </div>
+            {(
+              [
+                { id: '' as const, label: `All Exits (${WORK_AND_BUSINESS_OPPORTUNITIES.length})` },
+                { id: 'employment' as const, label: `Exit 3 · Employment (${employmentCount})` },
+                { id: 'entrepreneurship' as const, label: `Exit 4 · Entrepreneurship (${entrepreneurshipCount})` },
+              ]
+            ).map((tab) => {
+              const selected = exitType === tab.id;
+              return (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setExitType(tab.id)}
+                  className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    selected
+                      ? 'font-bold text-[#231710]'
+                      : 'text-[#433227] font-semibold hover:text-[#231710]'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="work-dir-tab-pill"
+                      transition={SPRING.tab}
+                      className="ios26-btn-gold absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* Filters Card (Matches TesdaDirectoryPage exact tokens) */}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { ArrowRight, HelpCircle, Layers, Search } from 'lucide-react';
 import { TESDA_PROGRAMS } from '../data/tesda';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -270,42 +270,52 @@ export function StrandSelectionPage({
 
       {/* Segmented Strand Family Filter Bar (Liquid Glass Track) */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="tablist"
-          aria-label={
-            fil
-              ? 'Salain ang mga dating strand'
-              : 'Filter previous curriculum strands'
-          }
-          className="ios-glass-soft inline-flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-full p-1.5 sm:w-auto"
-        >
-          {filterTabs.map((tab) => {
-            const active = familyFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFamilyFilter(tab.id)}
-                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs whitespace-nowrap shrink-0 sm:flex-initial cursor-pointer ${
-                  active
-                    ? 'ios26-btn-gold font-bold text-[#3B2312]'
-                    : 'font-bold text-[#5C4738] hover:text-[#231710]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`tabular-nums ${
-                    active ? 'text-[#5C3A21]' : 'text-[#756153]'
+        <LayoutGroup id="strand-family-tabs">
+          <div
+            role="tablist"
+            aria-label={
+              fil
+                ? 'Salain ang mga dating strand'
+                : 'Filter previous curriculum strands'
+            }
+            className="ios-tablist-track inline-flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-full p-1.5 sm:w-auto"
+          >
+            {filterTabs.map((tab) => {
+              const active = familyFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFamilyFilter(tab.id)}
+                  className={`relative inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs whitespace-nowrap shrink-0 transition-colors sm:flex-initial cursor-pointer ${
+                    active
+                      ? 'font-bold text-[#3B2312]'
+                      : 'font-bold text-[#5C4738] hover:text-[#231710]'
                   }`}
                 >
-                  ({tab.count})
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {active && (
+                    <motion.span
+                      layoutId="strand-filter-pill"
+                      transition={SPRING.tab}
+                      className="ios26-btn-gold absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                  <span
+                    className={`relative z-10 tabular-nums ${
+                      active ? 'text-[#5C3A21]' : 'text-[#756153]'
+                    }`}
+                  >
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         <p className="text-xs font-medium text-[#5C4738] tabular-nums">
           {fil

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
+import { BACKDROP_VARIANTS, SEARCH_SHEET_VARIANTS } from '../utils/motion';
 import {
   ArrowRight,
   BookOpen,
@@ -43,13 +43,32 @@ export function QuickFinderModal({
   const [query, setQuery] = useState('');
   const [recentItems, setRecentItems] = useState<RecentlyViewedItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const focusedForOpenRef = useRef(false);
 
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setRecentItems(loadRecentlyViewed());
-      const timer = setTimeout(() => inputRef.current?.focus(), 60);
-      return () => clearTimeout(timer);
+      focusedForOpenRef.current = false;
+
+      const isFineDesktop =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (isFineDesktop || prefersReduced) {
+        const timer = window.setTimeout(() => {
+          if (!focusedForOpenRef.current) {
+            focusedForOpenRef.current = true;
+            inputRef.current?.focus({ preventScroll: true });
+          }
+        }, 40);
+        return () => window.clearTimeout(timer);
+      }
+    } else {
+      focusedForOpenRef.current = false;
     }
   }, [isOpen]);
 
@@ -100,15 +119,21 @@ export function QuickFinderModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-[#231710]/40 px-4 pt-16 sm:pt-24"
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-[#231710]/42 px-4 pt-16 sm:pt-24 will-change-[opacity]"
         >
           <motion.div
-            variants={SHEET_VARIANTS}
+            variants={SEARCH_SHEET_VARIANTS}
             initial="hidden"
             animate="visible"
             exit="exit"
+            onAnimationComplete={(definition) => {
+              if (definition === 'visible' && !focusedForOpenRef.current) {
+                focusedForOpenRef.current = true;
+                inputRef.current?.focus({ preventScroll: true });
+              }
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[82svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[82svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
           >
             <div className="flex shrink-0 items-center gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4">
               <Search className="h-5 w-5 text-[#9A6B00] shrink-0" aria-hidden="true" />

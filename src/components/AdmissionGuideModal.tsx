@@ -140,7 +140,7 @@ export function AdmissionGuideModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close admission guide"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFE4D2] text-[#231710] hover:bg-[#E2D2BA]"
+                className="ios26-btn-stone inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -299,7 +299,7 @@ export function AdmissionGuideModal({
               <button
                 type="button"
                 onClick={handleCopyLetter}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D99B00] bg-[#F4B400] px-4 py-2.5 font-sans text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] hover:bg-[#FFC41C]"
+                className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-1.5 rounded-full px-5 py-2.5 font-sans text-xs font-bold text-[#231710] cursor-pointer"
               >
                 {copied ? (
                   <>

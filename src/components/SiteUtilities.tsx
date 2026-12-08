@@ -9,7 +9,11 @@ import { subscribeToast, type ToastItem } from '../utils/toast';
 /**
  * Floating Back-to-Top capsule button using a passive rAF scroll check.
  */
-export function ScrollProgressAndBackToTop() {
+export function ScrollProgressAndBackToTop({
+  hiddenForKeyboard = false,
+}: {
+  hiddenForKeyboard?: boolean;
+}) {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export function ScrollProgressAndBackToTop() {
 
   return (
     <AnimatePresence>
-      {showBackToTop && (
+      {showBackToTop && !hiddenForKeyboard && (
         <motion.button
           type="button"
           initial={{ opacity: 0, y: 12, scale: 0.92 }}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -44,6 +45,7 @@ export function ClusterDirectoryPage({
   onNavigate,
   onOpenCommute,
 }: ClusterDirectoryPageProps) {
+  const router = useRouter();
   const { lang } = useLanguage();
   const fil = lang === 'fil';
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -53,6 +55,13 @@ export function ClusterDirectoryPage({
     setSelectedCategory('');
     setSearchQuery('');
   }, [clusterId]);
+
+  useEffect(() => {
+    const programs = getProgramsByCluster(clusterId);
+    for (const program of programs) {
+      router.prefetch(`/programs/${program.id}`);
+    }
+  }, [clusterId, router]);
 
   const cluster = getClusterById(clusterId);
 
@@ -138,7 +147,7 @@ export function ClusterDirectoryPage({
             ? `Iba pang cluster sa ${track?.shortName ?? 'Track'}`
             : `Switch ${track?.shortName ?? 'Track'} cluster`}
         </p>
-        <div className="ios-glass-soft flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full p-1.5">
+        <div className="ios-tablist-track flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full p-1.5">
           {trackClusters.map((item) => {
             const isCurrent = item.id === cluster.id;
             const fullName = fil ? item.nameFil : item.name;

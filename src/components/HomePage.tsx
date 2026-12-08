@@ -222,7 +222,7 @@ export function HomePage({
       observer.observe(feedbackSectionRef.current);
     }
 
-    const timer = window.setTimeout(startRemoteSync, 650);
+    const timer = window.setTimeout(startRemoteSync, 120);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -1292,7 +1292,7 @@ export function HomePage({
                       type="button"
                       onClick={() => void refreshAdminRecords()}
                       disabled={adminLoading || Boolean(adminBusyAction)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#5C3A21]/25 bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#5C3A21] hover:border-[#D99B00] disabled:opacity-60"
+                      className="ios26-btn-light inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${adminLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
                       <span>Refresh Queue</span>
@@ -1325,7 +1325,7 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteAll(false)}
-                          className="inline-flex min-h-[38px] items-center rounded-xl border border-[#5C3A21]/25 bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#5C3A21]"
+                          className="ios26-btn-light inline-flex min-h-[38px] items-center rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -1580,10 +1580,10 @@ export function HomePage({
                           onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${value} out of 5 stars`}
                           aria-pressed={ratingInput === value}
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer ${
                             active
-                              ? 'border-[#D99B00] bg-[#FFF6D6]'
-                              : 'border-[#5C3A21]/15 bg-[#FAF4E8] hover:border-[#D99B00]'
+                              ? 'ios26-btn-amber-soft'
+                              : 'ios26-btn-stone'
                           }`}
                         >
                           <Star

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { cardScrollRevealProps } from '../utils/motion';
+import { LayoutGroup, motion } from 'motion/react';
+import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -460,55 +460,52 @@ export function UniversityDirectoryPage({
 
       {/* Single-Row Crisp 3-Tab Switcher (never wraps onto 2 awkward lines) */}
       <div className="mt-5">
-        <div
-          role="tablist"
-          aria-label="Directory View"
-          className="ios-glass-soft mx-auto grid w-full max-w-xl grid-cols-3 gap-1.5 rounded-full p-1.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'offerings'}
-            onClick={() => handleTabSwitch('offerings')}
-            className={`min-h-[44px] rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap truncate cursor-pointer ${
-              activeTab === 'offerings'
-                ? 'ios26-btn-gold text-[#231710]'
-                : 'border border-transparent text-[#5C4738] hover:text-[#3B2312]'
-            }`}
+        <LayoutGroup id="univ-dir-tabs">
+          <div
+            role="tablist"
+            aria-label="Directory View"
+            className="ios-tablist-track mx-auto grid w-full max-w-xl grid-cols-3 gap-1.5 rounded-full p-1.5"
           >
-            Course Offerings
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'institutions'}
-            onClick={() => handleTabSwitch('institutions')}
-            className={`min-h-[44px] rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap truncate cursor-pointer ${
-              activeTab === 'institutions'
-                ? 'ios26-btn-gold text-[#231710]'
-                : 'border border-transparent text-[#5C4738] hover:text-[#3B2312]'
-            }`}
-          >
-            Schools ({allActiveInstitutions.length})
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'school-detail'}
-            onClick={() => handleTabSwitch('school-detail')}
-            className={`min-h-[44px] rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap truncate cursor-pointer ${
-              activeTab === 'school-detail'
-                ? 'ios26-btn-gold text-[#231710]'
-                : 'border border-transparent text-[#5C4738] hover:text-[#3B2312]'
-            }`}
-          >
-            {activeInstitutionObj
-              ? `Profile: ${activeInstitutionObj.name.split('(')[0].trim().slice(0, 12)}`
-              : 'School Profile'}
-          </button>
-        </div>
+            {(
+              [
+                { id: 'offerings' as const, label: 'Course Offerings' },
+                { id: 'institutions' as const, label: `Schools (${allActiveInstitutions.length})` },
+                {
+                  id: 'school-detail' as const,
+                  label: activeInstitutionObj
+                    ? `Profile: ${activeInstitutionObj.name.split('(')[0].trim().slice(0, 12)}`
+                    : 'School Profile',
+                },
+              ]
+            ).map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => handleTabSwitch(tab.id)}
+                  className={`relative min-h-[44px] rounded-full px-3 py-2 text-xs whitespace-nowrap truncate transition-colors cursor-pointer ${
+                    selected
+                      ? 'font-bold text-[#231710]'
+                      : 'font-semibold text-[#5C4738] hover:text-[#3B2312]'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="univ-dir-tab-pill"
+                      transition={SPRING.tab}
+                      className="ios26-btn-gold absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* TAB 3: DEDICATED SCHOOL PROFILE, CONTACTS, REQUIREMENTS & FARES */}

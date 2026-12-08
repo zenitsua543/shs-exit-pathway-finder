@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import {
   Award,
@@ -159,53 +159,47 @@ export function TesdaDirectoryPage({
 
       {/* Segmented View Switcher */}
       <div className="mt-7 flex justify-center">
-        <div
-          role="tablist"
-          aria-label="TESDA directory sections"
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-glass-soft p-1.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'courses'}
-            onClick={() => setActiveTab('courses')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              activeTab === 'courses'
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
+        <LayoutGroup id="tesda-dir-tabs">
+          <div
+            role="tablist"
+            aria-label="TESDA directory sections"
+            className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[24px] sm:rounded-full ios-tablist-track p-1.5"
           >
-            TESDA Courses ({TESDA_PROGRAMS.length})
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'centers'}
-            onClick={() => setActiveTab('centers')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              activeTab === 'centers'
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
-          >
-            Bataan &amp; Pampanga Centers ({TESDA_CENTERS.length})
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'guide'}
-            onClick={() => setActiveTab('guide')}
-            className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
-              activeTab === 'guide'
-                ? 'ios26-btn-gold font-bold text-[#231710]'
-                : 'text-[#433227] font-semibold hover:text-[#231710] border border-transparent'
-            }`}
-          >
-            Scholarships &amp; Requirements
-          </button>
-        </div>
+            {(
+              [
+                { id: 'courses' as const, label: `TESDA Courses (${TESDA_PROGRAMS.length})` },
+                { id: 'centers' as const, label: `Bataan & Pampanga Centers (${TESDA_CENTERS.length})` },
+                { id: 'guide' as const, label: 'Scholarships & Requirements' },
+              ]
+            ).map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative min-h-[44px] rounded-full px-4.5 py-2 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    selected
+                      ? 'font-bold text-[#231710]'
+                      : 'text-[#433227] font-semibold hover:text-[#231710]'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="tesda-dir-tab-pill"
+                      transition={SPRING.tab}
+                      className="ios26-btn-gold absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* Filters for Courses & Centers */}

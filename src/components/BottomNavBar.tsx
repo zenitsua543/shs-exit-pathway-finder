@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   Briefcase,
   Building2,
@@ -33,12 +33,14 @@ interface BottomNavBarProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
   onOpenCommute: () => void;
+  hiddenForKeyboard?: boolean;
 }
 
 export function BottomNavBar({
   currentRoute,
   onNavigate,
   onOpenCommute,
+  hiddenForKeyboard = false,
 }: BottomNavBarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,6 +59,12 @@ export function BottomNavBar({
   useEffect(() => {
     setMenuOpen(false);
   }, [currentRoute.view]);
+
+  useEffect(() => {
+    if (hiddenForKeyboard && menuOpen) {
+      setMenuOpen(false);
+    }
+  }, [hiddenForKeyboard, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -341,6 +349,7 @@ export function BottomNavBar({
                         <button
                           key={opt.id}
                           type="button"
+                          aria-pressed={tapStyle === opt.id}
                           onClick={() => setTapStyle(opt.id)}
                           className={`min-h-[34px] rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                             tapStyle === opt.id
@@ -362,52 +371,64 @@ export function BottomNavBar({
 
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:hidden print:hidden"
+        aria-hidden={hiddenForKeyboard && !menuOpen}
+        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md transition-[transform,opacity] duration-150 ease-out will-change-transform lg:hidden print:hidden ${
+          hiddenForKeyboard && !menuOpen
+            ? 'pointer-events-none translate-y-28 opacity-0'
+            : 'translate-y-0 opacity-100'
+        }`}
       >
-        <div className="ios-glass grid h-[64px] grid-cols-4 items-center rounded-full px-1.5">
-          {items.map((item) => {
-            const Icon = item.icon;
-            return (
-              <motion.button
-                key={item.key}
-                type="button"
-                onPointerEnter={() => preloadRouteView(item.preload)}
-                onTouchStart={() => preloadRouteView(item.preload)}
-                onFocus={() => preloadRouteView(item.preload)}
-                onClick={item.onClick}
-                whileTap={{ scale: 0.9 }}
-                transition={SPRING.snappy}
-                aria-current={item.active && item.key !== 'menu' ? 'page' : undefined}
-                aria-expanded={item.key === 'menu' ? menuOpen : undefined}
-                className={`relative flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-full px-1.5 transition-colors ${
-                  item.active
-                    ? 'text-[#5C3A21] font-bold'
-                    : 'text-[#4A3527] hover:text-[#3B2312] font-medium'
-                }`}
-              >
-                {item.active && (
-                  <motion.span
-                    layoutId="bottom-nav-active-lens"
-                    transition={SPRING.bouncy}
-                    style={{ willChange: 'transform' }}
-                    className="ios-lens absolute inset-0 rounded-full"
-                    aria-hidden="true"
-                  />
-                )}
-                <motion.span
-                  className="relative inline-flex"
-                  animate={{ scale: item.active ? 1.08 : 1 }}
-                  transition={SPRING.bouncy}
+        <LayoutGroup id="bottom-nav-tabs">
+          <div className="ios-glass grid h-[64px] grid-cols-4 items-center rounded-full px-1.5">
+            {items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onPointerEnter={() => preloadRouteView(item.preload)}
+                  onTouchStart={() => preloadRouteView(item.preload)}
+                  onFocus={() => preloadRouteView(item.preload)}
+                  onClick={item.onClick}
+                  aria-current={item.active && item.key !== 'menu' ? 'page' : undefined}
+                  aria-expanded={item.key === 'menu' ? menuOpen : undefined}
+                  tabIndex={hiddenForKeyboard && !menuOpen ? -1 : undefined}
+                  className={`relative flex h-[54px] items-center justify-center rounded-full px-1.5 transition-colors cursor-pointer ${
+                    item.active
+                      ? 'text-[#5C3A21] font-bold'
+                      : 'text-[#4A3527] hover:text-[#3B2312] font-medium'
+                  }`}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </motion.span>
-                <span className="relative max-w-full truncate text-[11px] leading-tight whitespace-nowrap">
-                  {item.label}
-                </span>
-              </motion.button>
-            );
-          })}
-        </div>
+                  {item.active && (
+                    <motion.span
+                      layoutId="bottom-nav-active-lens"
+                      transition={SPRING.tab}
+                      style={{ willChange: 'transform' }}
+                      className="ios-lens absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <motion.span
+                    whileTap={{ scale: 0.92 }}
+                    transition={SPRING.snappy}
+                    className="relative flex w-full flex-col items-center justify-center gap-0.5"
+                  >
+                    <motion.span
+                      className="inline-flex"
+                      animate={{ scale: item.active ? 1.06 : 1 }}
+                      transition={SPRING.tab}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </motion.span>
+                    <span className="max-w-full truncate text-[11px] leading-tight whitespace-nowrap">
+                      {item.label}
+                    </span>
+                  </motion.span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </nav>
     </>
   );

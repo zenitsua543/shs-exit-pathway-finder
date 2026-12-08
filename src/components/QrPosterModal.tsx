@@ -144,7 +144,7 @@ export function QrPosterModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close QR poster preview"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C3A21]/15 bg-[#EFE4D2] text-[#4A2E1A] hover:bg-[#FFFBEB]"
+                className="ios26-btn-stone flex h-10 w-10 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -165,7 +165,7 @@ export function QrPosterModal({
                   type="button"
                   onClick={handleDownloadPng}
                   disabled={pngDownloading}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00]/80 bg-[#FFFBEB] px-4 py-2 text-xs font-bold text-[#4A2E1A] transition-colors hover:bg-[#FFC41C] disabled:opacity-60"
+                  className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
                 >
                   {pngSaved ? (
                     <>
@@ -184,7 +184,7 @@ export function QrPosterModal({
                 <button
                   type="button"
                   onClick={onPrintPoster}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D99B00] bg-[#F4B400] px-4 py-2 text-xs font-bold text-[#231710] shadow-[0_2px_0_#D99B00] transition-colors hover:bg-[#FFC41C]"
+                  className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
                   <span>Print A4 Poster</span>

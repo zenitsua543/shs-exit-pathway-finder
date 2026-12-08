@@ -23,17 +23,17 @@ import {
 import { Bookmark } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from '../types/directory';
+import { SHS_CLUSTERS } from '../data/curriculum';
 import {
   buildRoutePath,
+  getAllStrands,
   getProgramById,
   parseRouteHash,
   parseRoutePath,
 } from '../utils/directory';
 import { toggleSavedProgramId } from '../utils/features';
-import { lazyWithRetry } from '../utils/lazyWithRetry';
 import {
   DOCK_VARIANTS,
-  PAGE_BLUR_EASE,
   PAGE_BLUR_ENTER,
   PAGE_BLUR_REDUCED,
   PRESS,
@@ -41,22 +41,22 @@ import {
 } from '../utils/motion';
 import { getPageTitle, recordRecentlyViewed } from '../utils/pageMeta';
 import {
-  loadAdmissionGuideModal,
-  loadPrintableFamilySummary,
-  loadQrPosterModal,
-  loadQrPosterSheet,
-  loadQuickFinderModal,
-  loadShortlistModal,
   preloadRouteView,
   scheduleBottomTabPreload,
 } from '../utils/routePreload';
+import { useMobileKeyboardOpen } from '../utils/useMobileKeyboardOpen';
 import { showToast } from '../utils/toast';
+import { AdmissionGuideModal } from './AdmissionGuideModal';
 import { BottomNavBar } from './BottomNavBar';
 import { CommutePlannerModal } from './CommutePlannerModal';
 import { EditorialWarmBackdrop } from './EditorialWarmBackdrop';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { PrintableFamilySummary } from './PrintableFamilySummary';
+import { QrPosterModal, QrPosterSheet } from './QrPosterModal';
+import { QuickFinderModal } from './QuickFinderModal';
 import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
+import { ShortlistModal } from './ShortlistModal';
 import {
   GlobalToastBanner,
   OfflineNoticePill,
@@ -65,13 +65,6 @@ import {
 import { StellarBackdrop } from './StellarBackdrop';
 import { TapEasterOverlay } from './TapEasterOverlay';
 import { TutorialModal } from './TutorialModal';
-
-const AdmissionGuideModal = lazyWithRetry(loadAdmissionGuideModal);
-const PrintableFamilySummary = lazyWithRetry(loadPrintableFamilySummary);
-const QrPosterModal = lazyWithRetry(loadQrPosterModal);
-const QrPosterSheet = lazyWithRetry(loadQrPosterSheet);
-const QuickFinderModal = lazyWithRetry(loadQuickFinderModal);
-const ShortlistModal = lazyWithRetry(loadShortlistModal);
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
 const PREFS_STORAGE_KEY = 'shs_exit_mmdbcsi_student_prefs';
@@ -147,7 +140,7 @@ class ChunkErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#D99B00]/75 bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] hover:bg-[#FFC41C]"
+            className="ios26-btn-gold mt-4 inline-flex min-h-[46px] items-center justify-center rounded-full px-5 py-2.5 text-xs font-bold text-[#3B2312] cursor-pointer"
           >
             Reload Page
           </button>
@@ -158,13 +151,13 @@ class ChunkErrorBoundary extends Component<
   }
 }
 
-function useHasOpened(isOpen: boolean): boolean {
+function useHasOpened(isOpen: boolean, prewarm = false): boolean {
   const [hasOpened, setHasOpened] = useState(isOpen);
   useEffect(() => {
-    if (isOpen && !hasOpened) {
+    if ((isOpen || prewarm) && !hasOpened) {
       setHasOpened(true);
     }
-  }, [isOpen, hasOpened]);
+  }, [isOpen, prewarm, hasOpened]);
   return hasOpened || isOpen;
 }
 
@@ -239,33 +232,6 @@ function scrollToTopInstant() {
   document.body.scrollTop = 0;
 }
 
-function TopDownBlurSweep() {
-  const [done, setDone] = useState(false);
-  if (done) return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={{ y: '-12%', opacity: 0.96 }}
-      animate={{ y: '108%', opacity: 0 }}
-      transition={{
-        y: { duration: 0.36, ease: PAGE_BLUR_EASE },
-        opacity: { duration: 0.34, ease: 'easeOut' },
-      }}
-      onAnimationComplete={() => setDone(true)}
-      className="pointer-events-none fixed inset-0 z-20 will-change-transform"
-      style={{
-        backdropFilter: 'blur(7px)',
-        WebkitBackdropFilter: 'blur(7px)',
-        maskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 30%, #000 66%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 30%, #000 66%)',
-      }}
-    />
-  );
-}
-
 function AnimatedPageStage({
   stageKey,
   children,
@@ -293,11 +259,8 @@ function AnimatedPageStage({
       initial={shouldAnimate ? preset.initial : false}
       animate={preset.animate}
       transition={preset.transition}
-      className="relative z-10"
+      className="relative z-10 will-change-[transform,opacity]"
     >
-      {shouldAnimate && !reduceMotion && (
-        <TopDownBlurSweep key={`sweep:${stageKey}`} />
-      )}
       <ChunkErrorBoundary>
         <Suspense fallback={<RouteLoadingSkeleton />}>{children}</Suspense>
       </ChunkErrorBoundary>
@@ -333,13 +296,48 @@ function SiteShellInner({ children }: { children: ReactNode }) {
     schoolName?: string;
   }>({});
 
-  const quickSearchMounted = useHasOpened(quickSearchOpen);
-  const shortlistMounted = useHasOpened(shortlistOpen);
-  const commuteMounted = useHasOpened(commuteOpen);
-  const admissionMounted = useHasOpened(admissionGuideOpen);
-  const tutorialMounted = useHasOpened(tutorialOpen);
+  const [modalsPrewarmed, setModalsPrewarmed] = useState(false);
+  const keyboardOpen = useMobileKeyboardOpen();
+  const anyModalOpen =
+    quickSearchOpen ||
+    shortlistOpen ||
+    commuteOpen ||
+    admissionGuideOpen ||
+    tutorialOpen ||
+    qrPosterOpen;
+
+  useEffect(() => {
+    if (!anyModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [anyModalOpen]);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setModalsPrewarmed(true), {
+        timeout: 180,
+      });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setModalsPrewarmed(true), 60);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const quickSearchMounted = useHasOpened(quickSearchOpen, modalsPrewarmed);
+  const shortlistMounted = useHasOpened(shortlistOpen, modalsPrewarmed);
+  const commuteMounted = useHasOpened(commuteOpen, modalsPrewarmed);
+  const admissionMounted = useHasOpened(admissionGuideOpen, modalsPrewarmed);
+  const tutorialMounted = useHasOpened(tutorialOpen, modalsPrewarmed);
   const qrPosterMounted = useHasOpened(
     qrPosterOpen || printMode === 'qr-poster',
+    modalsPrewarmed,
   );
 
   useEffect(() => {
@@ -404,7 +402,7 @@ function SiteShellInner({ children }: { children: ReactNode }) {
   useEffect(() => scheduleBottomTabPreload(), []);
 
   useEffect(() => {
-    const routesToPrefetch = [
+    const primaryRoutes = [
       '/',
       '/tracks',
       '/strands',
@@ -413,11 +411,30 @@ function SiteShellInner({ children }: { children: ReactNode }) {
       '/work-business',
       '/about',
     ];
-    const timer = window.setTimeout(() => {
-      for (const href of routesToPrefetch) {
-        router.prefetch(href);
+    for (const href of primaryRoutes) {
+      router.prefetch(href);
+    }
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const prefetchSecondaryRoutes = () => {
+      for (const cluster of SHS_CLUSTERS) {
+        router.prefetch(`/tracks/${cluster.id}`);
       }
-    }, 150);
+      for (const strand of getAllStrands()) {
+        router.prefetch(`/strands/${strand.id}`);
+      }
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetchSecondaryRoutes, {
+        timeout: 350,
+      });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetchSecondaryRoutes, 120);
     return () => window.clearTimeout(timer);
   }, [router]);
 
@@ -689,46 +706,54 @@ function SiteShellInner({ children }: { children: ReactNode }) {
             currentRoute={currentRoute}
             onNavigate={navigateTo}
             onOpenCommute={() => openCommute('bpsu')}
+            hiddenForKeyboard={keyboardOpen || anyModalOpen}
           />
 
           <AnimatePresence>
-            {savedProgramIds.length > 0 && (
-              <motion.div
-                variants={DOCK_VARIANTS}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                layout="position"
-                transition={SPRING.sheet}
-                className={`fixed right-4 bottom-[88px] lg:bottom-4 z-30 ${
+            {savedProgramIds.length > 0 && !anyModalOpen && (
+              <div
+                className={`fixed right-4 bottom-[88px] lg:bottom-4 z-30 transition-[transform,opacity] duration-150 ${
                   currentRoute.view === 'home' ? 'hidden lg:block' : ''
+                } ${
+                  keyboardOpen
+                    ? 'max-lg:pointer-events-none max-lg:translate-y-24 max-lg:opacity-0'
+                    : ''
                 }`}
               >
-                <motion.button
-                  type="button"
-                  {...PRESS}
-                  onClick={() => setShortlistOpen(true)}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#D99B00]/75 bg-[#F4B400] px-5 py-2.5 text-xs font-bold text-[#3B2312] shadow-md transition-colors hover:bg-[#FFC41C]"
+                <motion.div
+                  variants={DOCK_VARIANTS}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout="position"
+                  transition={SPRING.sheet}
                 >
-                  <Bookmark
-                    className="h-4 w-4 text-[#5C3A21]"
-                    aria-hidden="true"
-                  />
-                  <span className="tabular-nums">
-                    Saved &amp; Compare (
-                    <motion.span
-                      key={savedProgramIds.length}
-                      initial={{ scale: 1.6, color: '#9A6B00' }}
-                      animate={{ scale: 1, color: '#3B2312' }}
-                      transition={SPRING.bouncy}
-                      className="inline-block"
-                    >
-                      {savedProgramIds.length}
-                    </motion.span>
-                    )
-                  </span>
-                </motion.button>
-              </motion.div>
+                  <motion.button
+                    type="button"
+                    {...PRESS}
+                    onClick={() => setShortlistOpen(true)}
+                    className="ios26-btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
+                  >
+                    <Bookmark
+                      className="h-4 w-4 text-[#4A2E1A]"
+                      aria-hidden="true"
+                    />
+                    <span className="tabular-nums">
+                      Saved &amp; Compare (
+                      <motion.span
+                        key={savedProgramIds.length}
+                        initial={{ scale: 1.5, color: '#6E491B' }}
+                        animate={{ scale: 1, color: '#231710' }}
+                        transition={SPRING.tab}
+                        className="inline-block"
+                      >
+                        {savedProgramIds.length}
+                      </motion.span>
+                      )
+                    </span>
+                  </motion.button>
+                </motion.div>
+              </div>
             )}
           </AnimatePresence>
 
@@ -803,7 +828,7 @@ function SiteShellInner({ children }: { children: ReactNode }) {
             </Suspense>
           </ChunkErrorBoundary>
 
-          <ScrollProgressAndBackToTop />
+          <ScrollProgressAndBackToTop hiddenForKeyboard={keyboardOpen || anyModalOpen} />
           <GlobalToastBanner />
         </div>
       </MotionConfig>
