@@ -422,142 +422,203 @@ export function HomePage({
                   />
                 </div>
 
-                <div className="mt-2.5 flex flex-col gap-2 sm:gap-2.5">
-                  {/* 1. Strengthened SHS — Gold Liquid Glass */}
-                  <button
-                    type="button"
-                    onClick={onStartExplore}
-                    className="ios-glass-btn-gold group relative flex w-full min-h-[62px] sm:min-h-[70px] items-center justify-between gap-3 overflow-hidden rounded-[22px] px-3.5 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
+                {/* Tactile Liquid Glass Showcase Box with sweeping amber-gold & obsidian curves */}
+                <div className="ios-curriculum-tray mt-2 rounded-[26px] sm:rounded-[28px] p-2 sm:p-3">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 480 240"
+                    preserveAspectRatio="xMidYMid slice"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
                   >
-                    {/* Unique dual-track orbital watermark (Strengthened SHS only) */}
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 120 88"
+                    <defs>
+                      <radialGradient id="tray-sun-bloom" cx="32%" cy="22%" r="68%">
+                        <stop offset="0%" stopColor="#FFD23F" stopOpacity="0.88" />
+                        <stop offset="46%" stopColor="#D98B0A" stopOpacity="0.48" />
+                        <stop offset="100%" stopColor="#1B0F08" stopOpacity="0" />
+                      </radialGradient>
+                      <linearGradient id="tray-amber-sweep" x1="0%" y1="0%" x2="90%" y2="100%">
+                        <stop offset="0%" stopColor="#F4B400" stopOpacity="0.72" />
+                        <stop offset="55%" stopColor="#9A5B06" stopOpacity="0.46" />
+                        <stop offset="100%" stopColor="#26150A" stopOpacity="0.15" />
+                      </linearGradient>
+                      <linearGradient id="tray-dark-wave" x1="25%" y1="15%" x2="100%" y2="95%">
+                        <stop offset="0%" stopColor="#140B05" stopOpacity="0.92" />
+                        <stop offset="100%" stopColor="#2D1A0E" stopOpacity="0.72" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Warm sunlit radial glow on top-left -> middle */}
+                    <rect width="480" height="240" fill="url(#tray-sun-bloom)" />
+
+                    {/* Sweeping geometric gold-cream ribbon curve (mirrors iOS 26 refraction curves) */}
+                    <path
+                      d="M -20 -10 C 120 10, 265 48, 305 245 L -20 245 Z"
+                      fill="url(#tray-amber-sweep)"
+                    />
+
+                    {/* Crisp contrasting dark obsidian arc cutting across bottom-right */}
+                    <path
+                      d="M 195 245 C 215 112, 315 36, 495 16 L 495 245 Z"
+                      fill="url(#tray-dark-wave)"
+                    />
+
+                    {/* Subtle warm gold arc hairline & orbital star accent tying tray to sky wheel */}
+                    <path
+                      d="M 195 245 C 215 112, 315 36, 495 16"
                       fill="none"
-                      className="pointer-events-none absolute -right-1 top-1/2 h-22 w-28 -translate-y-1/2 text-[#4A2E1A]/[0.16]"
-                    >
-                      <circle cx="72" cy="44" r="30" stroke="currentColor" strokeWidth="1.6" strokeDasharray="4 4" />
-                      <circle cx="72" cy="44" r="18" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M50 22L94 66M94 22L50 66" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-                    </svg>
-
-                    <span className="relative z-10 flex min-w-0 items-center gap-3">
-                      <span className="flex h-10.5 w-10.5 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          className="h-5 w-5"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M5 17.5V7.5L10.5 4.5V14.5L5 17.5Z"
-                            fill="currentColor"
-                            fillOpacity="0.95"
-                          />
-                          <path
-                            d="M13.5 19.5V9.5L19 6.5V16.5L13.5 19.5Z"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5C3A21]">
-                          {fil ? 'Bagong 2 Track' : 'New 2 Tracks'}
-                        </span>
-                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
-                          {t.home.btnExplore}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4A2E1A]">
-                          {t.home.strengthenedSummary}
-                        </span>
-                      </span>
-                    </span>
-
-                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#FDE68A] transition-transform duration-200 group-hover:translate-x-0.5">
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </button>
-
-                  {/* 2. Previous Curriculum Pathways — Clear Liquid Glass */}
-                  <button
-                    type="button"
-                    onClick={onOpenPreviousPathways}
-                    className="ios-glass-btn-clear group relative flex w-full min-h-[62px] sm:min-h-[70px] items-center justify-between gap-3 overflow-hidden rounded-[22px] px-3.5 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
-                  >
-                    <Compass
-                      aria-hidden="true"
-                      strokeWidth={1.2}
-                      className="pointer-events-none absolute -right-2 top-1/2 h-22 w-22 -translate-y-1/2 text-[#784606]/[0.12]"
+                      stroke="#FDE68A"
+                      strokeOpacity="0.22"
+                      strokeWidth="1.2"
                     />
-                    <span className="relative z-10 flex min-w-0 items-center gap-3">
-                      <span className="flex h-10.5 w-10.5 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#F4B400] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
-                        <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#784606]">
-                          {fil ? '10 Dating Strand' : '10 Classic Strands'}
-                        </span>
-                        <span className="mt-0.5 block font-display text-[15px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1E120A]">
-                          {t.strands.breadcrumbCurrent}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#5C3A21]">
-                          ABM · HUMSS · STEM · TVL · Sports
-                        </span>
-                      </span>
-                    </span>
-
-                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </button>
-                </div>
-
-                {/* 3. Secondary Action Row: Tutorial (Gold Glass) + Commute & Fares (Clear Glass) + Saved Circle */}
-                <div className="mt-2.5 flex items-center justify-center gap-2 sm:gap-2.5">
-                  <button
-                    type="button"
-                    onClick={onOpenTutorial}
-                    className="ios-glass-btn-gold inline-flex min-h-[44px] sm:min-h-[46px] flex-1 sm:flex-initial sm:min-w-[156px] items-center justify-center gap-2 rounded-[22px] px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-extrabold text-[#1E120A] whitespace-nowrap cursor-pointer"
-                  >
-                    <HelpCircle
-                      className="h-4 w-4 text-[#2D1A0E] shrink-0"
-                      aria-hidden="true"
+                    <circle
+                      cx="388"
+                      cy="62"
+                      r="54"
+                      fill="none"
+                      stroke="#F4B400"
+                      strokeOpacity="0.14"
+                      strokeWidth="1"
+                      strokeDasharray="3 5"
                     />
-                    <span>{t.home.btnTutorial}</span>
-                  </button>
+                  </svg>
 
-                  <button
-                    type="button"
-                    onClick={onOpenCommute}
-                    className="ios-glass-btn-clear inline-flex min-h-[44px] sm:min-h-[46px] flex-1 sm:flex-initial sm:min-w-[176px] items-center justify-center gap-2 rounded-[22px] px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-extrabold text-[#1E120A] whitespace-nowrap cursor-pointer"
-                  >
-                    <Bus
-                      className="h-4 w-4 text-[#784606] shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{t.home.btnCommute}</span>
-                  </button>
-
-                  {savedCount > 0 && (
+                  <div className="relative z-10 flex flex-col gap-2 sm:gap-2.5">
+                    {/* 1. Strengthened SHS — Translucent Gold-Tinted Liquid Glass */}
                     <button
                       type="button"
-                      onClick={onOpenShortlist}
-                      aria-label={
-                        fil
-                          ? `Buksan ang ${savedCount} naka-save na kurso`
-                          : `Open ${savedCount} saved courses`
-                      }
-                      title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
-                      className="ios-glass-btn-clear inline-flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full text-[#784606] cursor-pointer"
+                      onClick={onStartExplore}
+                      className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
                     >
-                      <Bookmark
-                        className="h-[18px] w-[18px] text-[#784606] fill-[#784606]/15"
+                      {/* Unique dual-track orbital watermark (Strengthened SHS only) */}
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 120 88"
+                        fill="none"
+                        className="pointer-events-none absolute -right-1 top-1/2 h-22 w-28 -translate-y-1/2 text-[#4A2E1A]/[0.16]"
+                      >
+                        <circle cx="72" cy="44" r="30" stroke="currentColor" strokeWidth="1.6" strokeDasharray="4 4" />
+                        <circle cx="72" cy="44" r="18" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M50 22L94 66M94 22L50 66" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                      </svg>
+
+                      <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            className="h-5 w-5"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M5 17.5V7.5L10.5 4.5V14.5L5 17.5Z"
+                              fill="currentColor"
+                              fillOpacity="0.95"
+                            />
+                            <path
+                              d="M13.5 19.5V9.5L19 6.5V16.5L13.5 19.5Z"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4A2B12]">
+                            {fil ? 'Bagong 2 Track' : 'New 2 Tracks'}
+                          </span>
+                          <span className="mt-0.5 block font-display text-[14.5px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#1A0E06]">
+                            {t.home.btnExplore}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#3B2110]">
+                            {t.home.strengthenedSummary}
+                          </span>
+                        </span>
+                      </span>
+
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#FDE68A] transition-transform duration-200 group-hover:translate-x-0.5">
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </button>
+
+                    {/* 2. Previous Curriculum Pathways — Translucent Clear Liquid Glass */}
+                    <button
+                      type="button"
+                      onClick={onOpenPreviousPathways}
+                      className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#1E120A] cursor-pointer"
+                    >
+                      <Compass
+                        aria-hidden="true"
+                        strokeWidth={1.2}
+                        className="pointer-events-none absolute -right-2 top-1/2 h-22 w-22 -translate-y-1/2 text-[#784606]/[0.12]"
+                      />
+                      <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#2D1A0E] text-[#F4B400] shadow-[inset_0_1px_0_rgba(255,240,210,0.2)] transition-transform duration-200 group-hover:scale-105">
+                          <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#784606]">
+                            {fil ? '10 Dating Strand' : '10 Classic Strands'}
+                          </span>
+                          <span className="mt-0.5 block truncate font-display text-[14.25px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.02em] text-[#1A0E06]">
+                            {t.strands.breadcrumbCurrent}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4A2E1A]">
+                            ABM · HUMSS · STEM · TVL · Sports
+                          </span>
+                        </span>
+                      </span>
+
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#2D1A0E] text-[#F4B400] transition-transform duration-200 group-hover:translate-x-0.5">
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 3. Secondary Action Row: Tutorial (Tinted Gold Glass) + Commute & Fares (Clear Glass) + Saved Circle */}
+                  <div className="relative z-10 mt-2 sm:mt-2.5 flex items-center justify-center gap-2 sm:gap-2.5">
+                    <button
+                      type="button"
+                      onClick={onOpenTutorial}
+                      className="ios-glass-btn-gold inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#1A0E06] whitespace-nowrap cursor-pointer"
+                    >
+                      <HelpCircle
+                        className="h-4 w-4 text-[#2D1A0E] shrink-0"
                         aria-hidden="true"
                       />
+                      <span>{t.home.btnTutorial}</span>
                     </button>
-                  )}
+
+                    <button
+                      type="button"
+                      onClick={onOpenCommute}
+                      className="ios-glass-btn-clear inline-flex min-h-[42px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[22px] px-3 sm:px-4 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#1A0E06] whitespace-nowrap cursor-pointer"
+                    >
+                      <Bus
+                        className="h-4 w-4 text-[#784606] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{t.home.btnCommute}</span>
+                    </button>
+
+                    {savedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={onOpenShortlist}
+                        aria-label={
+                          fil
+                            ? `Buksan ang ${savedCount} naka-save na kurso`
+                            : `Open ${savedCount} saved courses`
+                        }
+                        title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
+                        className="ios-glass-btn-clear inline-flex h-[42px] w-[42px] sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full text-[#2D1A0E] cursor-pointer"
+                      >
+                        <Bookmark
+                          className="h-[18px] w-[18px] text-[#3B2110] fill-[#3B2110]/15"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             </div>
