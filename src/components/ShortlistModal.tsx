@@ -459,7 +459,7 @@ export function ShortlistModal({
                                 aria-pressed={isPickedForCompare}
                                 className={`min-h-[34px] rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer ${
                                   isPickedForCompare
-                                    ? 'ios26-btn-dark text-[#FDE68A]'
+                                    ? 'ios26-btn-dark text-[#FFFDF9]'
                                     : 'ios26-btn-stone text-[#4A2E1A]'
                                 }`}
                               >
@@ -649,7 +649,7 @@ export function ShortlistModal({
                             aria-pressed={selected}
                             className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                               selected
-                                ? 'ios26-btn-dark text-[#FDE68A]'
+                                ? 'ios26-btn-dark text-[#FFFDF9]'
                                 : 'ios26-btn-light text-[#433227]'
                             }`}
                           >

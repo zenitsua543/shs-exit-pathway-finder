@@ -202,7 +202,7 @@ function OfferingList({
                             aria-pressed={isSelected}
                             className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer ${
                               isSelected
-                                ? 'ios26-btn-dark text-[#FDE68A] font-bold'
+                                ? 'ios26-btn-dark text-[#FFFDF9] font-bold'
                                 : 'ios26-btn-light text-[#433227] font-semibold'
                             }`}
                           >
@@ -404,12 +404,12 @@ export function ProgramDetailPage({
             aria-pressed={isSaved}
             className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer ${
               isSaved
-                ? 'ios26-btn-dark text-[#FDE68A]'
+                ? 'ios26-btn-dark text-[#FFFDF9]'
                 : 'ios26-btn-light text-[#3B2312]'
             }`}
           >
             <Bookmark
-              className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#FDE68A]' : 'text-[#9A6B00]'}`}
+              className={`h-3.5 w-3.5 ${isSaved ? 'text-[#FFFDF9] fill-[#FFFDF9]' : 'text-[#9A6B00]'}`}
               aria-hidden="true"
             />
             <span>{isSaved ? t.programDetail.savedCourse : t.programDetail.saveCourse}</span>

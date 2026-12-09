@@ -143,10 +143,10 @@ export function Header({
           onClick={onOpenQuickSearch}
           title={`${t.nav.searchPlaceholder} (/ or Ctrl+K)`}
           aria-label={t.nav.searchPlaceholder}
-          className="ios26-btn-light flex min-h-[40px] flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#433227] cursor-pointer"
+          className="ios26-btn-clear-dark flex min-h-[40px] flex-1 min-w-0 max-w-[215px] sm:max-w-xs lg:max-w-[240px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-xs text-[#FFFDF9] cursor-pointer"
         >
           <Search
-            className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+            className="h-3.5 w-3.5 shrink-0 text-[#FDE68A]"
             aria-hidden="true"
           />
           <span className="truncate font-sans font-medium">
@@ -231,7 +231,7 @@ export function Header({
             aria-pressed={soundEnabled}
             aria-label={soundEnabled ? 'Mute tap sound effects' : 'Enable tap sound effects'}
             title={soundEnabled ? 'Tap sounds: On' : 'Tap sounds: Muted'}
-            className="ios26-btn-dark hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full text-[#FDE68A] cursor-pointer"
+            className="ios26-btn-dark hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full text-[#FFFDF9] cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="h-4 w-4" aria-hidden="true" />

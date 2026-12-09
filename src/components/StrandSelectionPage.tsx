@@ -204,9 +204,9 @@ export function StrandSelectionPage({
               <button
                 type="button"
                 onClick={onOpenQuickSearch}
-                className="ios26-btn-light inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#231710] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ios26-btn-clear-dark inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Search className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
+                <Search className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
                 <span>{t.strands.searchBtn}</span>
               </button>
 

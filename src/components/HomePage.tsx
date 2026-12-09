@@ -492,14 +492,14 @@ export function HomePage({
                   >
                     <defs>
                       <radialGradient id="tray-sun-bloom" cx="32%" cy="22%" r="68%">
-                        <stop offset="0%" stopColor="#F0C44A" stopOpacity="0.78" />
-                        <stop offset="46%" stopColor="#C98412" stopOpacity="0.44" />
-                        <stop offset="100%" stopColor="#1B0F08" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#7A4608" stopOpacity="0.82" />
+                        <stop offset="46%" stopColor="#4A2807" stopOpacity="0.56" />
+                        <stop offset="100%" stopColor="#140B05" stopOpacity="0" />
                       </radialGradient>
                       <linearGradient id="tray-amber-sweep" x1="0%" y1="0%" x2="90%" y2="100%">
-                        <stop offset="0%" stopColor="#E2AC24" stopOpacity="0.62" />
-                        <stop offset="55%" stopColor="#9A5B06" stopOpacity="0.42" />
-                        <stop offset="100%" stopColor="#26150A" stopOpacity="0.15" />
+                        <stop offset="0%" stopColor="#6A3B08" stopOpacity="0.72" />
+                        <stop offset="55%" stopColor="#3C2006" stopOpacity="0.52" />
+                        <stop offset="100%" stopColor="#140B05" stopOpacity="0.22" />
                       </linearGradient>
                       <linearGradient id="tray-dark-wave" x1="25%" y1="15%" x2="100%" y2="95%">
                         <stop offset="0%" stopColor="#140B05" stopOpacity="0.92" />
@@ -550,14 +550,14 @@ export function HomePage({
                       onTouchStart={() => preloadRouteView('tracks')}
                       onFocus={() => preloadRouteView('tracks')}
                       onClick={onStartExplore}
-                      className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
+                      className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#FFFDF9] cursor-pointer"
                     >
                       {/* Delicate celestial astrolabe arc watermark peeking off the upper-right edge */}
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 120 120"
                         fill="none"
-                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#2E180B]/[0.17]"
+                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#FFF8E6]/[0.16]"
                       >
                         <circle
                           cx="62"
@@ -592,7 +592,7 @@ export function HomePage({
                       </svg>
 
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#382314] text-[#F7EBD5] shadow-[inset_0_1px_0_rgba(255,240,210,0.18)] transition-transform duration-200 group-hover:scale-105">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#F4B400]/22 border border-[#FDE68A]/45 text-[#FDE68A] shadow-[inset_0_1px_0_rgba(255,248,230,0.22)] transition-transform duration-200 group-hover:scale-105">
                           <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -613,38 +613,38 @@ export function HomePage({
                           </svg>
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4F3119]">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FDE68A]">
                             {fil ? 'Bagong 2 Track' : 'New 2 Tracks'}
                           </span>
-                          <span className="mt-0.5 block font-display text-[14.5px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#24150B]">
+                          <span className="mt-0.5 block font-display text-[14.5px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.015em] text-[#FFFDF9]">
                             {t.home.btnExplore}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#422816]">
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#FFF6E5]/90">
                             {t.home.strengthenedSummary}
                           </span>
                         </span>
                       </span>
 
-                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#382314] text-[#F5DFAC] transition-transform duration-200 group-hover:translate-x-0.5">
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-white/16 border border-white/25 text-[#FFFDF9] transition-transform duration-200 group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </button>
 
-                    {/* 2. Previous Curriculum Pathways — Soft Warm Stone Liquid Glass */}
+                    {/* 2. Previous Curriculum Pathways — Soft Smoked Obsidian-Pearl Liquid Glass */}
                     <button
                       type="button"
                       onPointerEnter={() => preloadRouteView('strands')}
                       onTouchStart={() => preloadRouteView('strands')}
                       onFocus={() => preloadRouteView('strands')}
                       onClick={onOpenPreviousPathways}
-                      className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#24150B] cursor-pointer"
+                      className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#FFFDF9] cursor-pointer"
                     >
                       {/* Delicate cartographer's compass rose watermark peeking off the upper-right edge */}
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 120 120"
                         fill="none"
-                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#6B4218]/[0.15]"
+                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-white/[0.15]"
                       >
                         <circle cx="62" cy="58" r="48" stroke="currentColor" strokeWidth="1.25" />
                         <circle
@@ -671,23 +671,23 @@ export function HomePage({
                         <circle cx="62" cy="58" r="5" stroke="currentColor" strokeWidth="1.1" />
                       </svg>
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#382314] text-[#E4C06C] shadow-[inset_0_1px_0_rgba(255,240,210,0.18)] transition-transform duration-200 group-hover:scale-105">
+                        <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-white/14 border border-white/28 text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-transform duration-200 group-hover:scale-105">
                           <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#6E491B]">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FDE68A]">
                             {fil ? '10 Dating Strand' : '10 Classic Strands'}
                           </span>
-                          <span className="mt-0.5 block truncate font-display text-[14.25px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.02em] text-[#24150B]">
+                          <span className="mt-0.5 block truncate font-display text-[14.25px] sm:text-[16.5px] font-extrabold leading-tight tracking-[-0.02em] text-[#FFFDF9]">
                             {t.strands.breadcrumbCurrent}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#4F3420]">
+                          <span className="mt-0.5 block truncate text-[11px] sm:text-[11.5px] font-semibold text-[#F5E6D3]/90">
                             ABM · HUMSS · STEM · TVL · Sports
                           </span>
                         </span>
                       </span>
 
-                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#382314] text-[#E4C06C] transition-transform duration-200 group-hover:translate-x-0.5">
+                      <span className="relative z-10 flex h-8.5 w-8.5 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-white/14 border border-white/25 text-[#FFFDF9] transition-transform duration-200 group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </button>
@@ -716,10 +716,10 @@ export function HomePage({
                       whileTap={{ scale: 0.96 }}
                       transition={IOS_SPRING}
                       onClick={onOpenCommute}
-                      className="ios26-btn-light inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#231710] whitespace-nowrap cursor-pointer"
+                      className="ios26-btn-clear-dark inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#FFFDF9] whitespace-nowrap cursor-pointer"
                     >
                       <Bus
-                        className="h-4 w-4 text-[#9A6B00] shrink-0"
+                        className="h-4 w-4 text-[#FDE68A] shrink-0"
                         aria-hidden="true"
                       />
                       <span>{t.home.btnCommute}</span>
@@ -741,10 +741,10 @@ export function HomePage({
                             : `Open ${savedCount} saved courses`
                         }
                         title={fil ? `Naka-save (${savedCount})` : `Saved (${savedCount})`}
-                        className="ios26-btn-stone inline-flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full text-[#382314] cursor-pointer"
+                        className="ios26-btn-clear-dark inline-flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full text-[#FFFDF9] cursor-pointer"
                       >
                         <Bookmark
-                          className="h-[18px] w-[18px] text-[#382314] fill-[#382314]/15"
+                          className="h-[18px] w-[18px] text-[#FFFDF9] fill-[#FFFDF9]/15"
                           aria-hidden="true"
                         />
                       </motion.button>
@@ -897,9 +897,9 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={onStartExplore}
-                      className="ios26-btn-light inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#231710] cursor-pointer"
+                      className="ios26-btn-clear-dark inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold text-[#FFFDF9] cursor-pointer"
                     >
-                      <Layers className="h-4 w-4 text-[#9A6B00] shrink-0" aria-hidden="true" />
+                      <Layers className="h-4 w-4 text-[#FDE68A] shrink-0" aria-hidden="true" />
                       <span>
                         {fil ? 'Gabay sa Tracks' : 'Pick SHS Track First'}
                       </span>
@@ -1220,9 +1220,9 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={onOpenQrPoster}
-                  className="ios26-btn-light inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#231710] cursor-pointer"
+                  className="ios26-btn-clear-dark inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#FFFDF9] cursor-pointer"
                 >
-                  <QrCode className="h-4 w-4 text-[#5C3A21]" aria-hidden="true" />
+                  <QrCode className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
                   <span>{fil ? 'School QR Poster' : 'Print School QR Poster'}</span>
                 </button>
               </div>

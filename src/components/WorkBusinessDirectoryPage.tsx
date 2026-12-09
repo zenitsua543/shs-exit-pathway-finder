@@ -198,9 +198,9 @@ export function WorkBusinessDirectoryPage({
             <button
               type="button"
               onClick={() => onNavigate({ view: 'tesda' })}
-              className="ios26-btn-light inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
+              className="ios26-btn-clear-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#FFFDF9] cursor-pointer"
             >
-              <Layers className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
               <span>
                 {fil
                   ? 'Tingnan din: TESDA Skills (Exit 2)'

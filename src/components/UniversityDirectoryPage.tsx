@@ -416,20 +416,20 @@ export function UniversityDirectoryPage({
                 schoolName: activeInstitutionObj?.name,
               })
             }
-            className="ios26-btn-light flex min-h-[50px] items-center justify-between gap-2.5 rounded-full px-5 py-2.5 text-left text-[#3B2312] cursor-pointer"
+            className="ios26-btn-clear-dark flex min-h-[50px] items-center justify-between gap-2.5 rounded-full px-5 py-2.5 text-left text-[#FFFDF9] cursor-pointer"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <FileText className="h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+              <FileText className="h-4 w-4 shrink-0 text-[#FDE68A]" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block truncate text-xs font-bold">
                   How to Apply &amp; LOI
                 </span>
-                <span className="block truncate text-[10px] font-medium text-[#6B5342]">
+                <span className="block truncate text-[10px] font-medium text-[#F5E6D3]/80">
                   Docs &amp; sample letter
                 </span>
               </span>
             </span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FDE68A]" aria-hidden="true" />
           </button>
 
           <button
@@ -440,20 +440,20 @@ export function UniversityDirectoryPage({
                 strandId: selectedStrand || undefined,
               })
             }
-            className="ios26-btn-light flex min-h-[50px] items-center justify-between gap-2.5 rounded-full px-5 py-2.5 text-left text-[#3B2312] cursor-pointer"
+            className="ios26-btn-clear-dark flex min-h-[50px] items-center justify-between gap-2.5 rounded-full px-5 py-2.5 text-left text-[#FFFDF9] cursor-pointer"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <GraduationCap className="h-4 w-4 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+              <GraduationCap className="h-4 w-4 shrink-0 text-[#FDE68A]" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block truncate text-xs font-bold">
                   TESDA NC II / III
                 </span>
-                <span className="block truncate text-[10px] font-medium text-[#6B5342]">
+                <span className="block truncate text-[10px] font-medium text-[#F5E6D3]/80">
                   Free trade &amp; skills track
                 </span>
               </span>
             </span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FDE68A]" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -147,11 +147,11 @@ export function TesdaDirectoryPage({
               href="https://e-tesda.gov.ph/"
               target="_blank"
               rel="noopener noreferrer"
-              className="ios26-btn-light inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710]"
+              className="ios26-btn-clear-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#FFFDF9]"
             >
-              <Laptop className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
+              <Laptop className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
               <span>e-TESDA Free Online Courses</span>
-              <ExternalLink className="h-3.5 w-3.5 text-[#756153]" aria-hidden="true" />
+              <ExternalLink className="h-3.5 w-3.5 text-[#F5E6D3]/80" aria-hidden="true" />
             </a>
           </div>
         </div>
