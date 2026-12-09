@@ -58,8 +58,8 @@ export function EditorialWarmBackdrop() {
             <path
               d="M 180 0 V 360 M 0 180 H 360 M 360 0 V 360 M 0 360 H 360"
               stroke="#7D4E00"
-              strokeOpacity="0.068"
-              strokeWidth="0.9"
+              strokeOpacity="0.095"
+              strokeWidth="0.95"
               fill="none"
             />
 
@@ -67,8 +67,8 @@ export function EditorialWarmBackdrop() {
             <path
               d="M 90 0 L 180 90 L 90 180 L 0 90 Z M 270 0 L 360 90 L 270 180 L 180 90 Z M 90 180 L 180 270 L 90 360 L 0 270 Z M 270 180 L 360 270 L 270 360 L 180 270 Z"
               stroke="#B8741A"
-              strokeOpacity="0.065"
-              strokeWidth="0.75"
+              strokeOpacity="0.088"
+              strokeWidth="0.8"
               strokeDasharray="3 5"
               fill="none"
             />
@@ -77,8 +77,8 @@ export function EditorialWarmBackdrop() {
             <path
               d="M 0 0 L 360 360 M 360 0 L 0 360"
               stroke="#9A6212"
-              strokeOpacity="0.042"
-              strokeWidth="0.75"
+              strokeOpacity="0.06"
+              strokeWidth="0.8"
               fill="none"
             />
 

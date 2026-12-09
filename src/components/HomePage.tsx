@@ -491,26 +491,26 @@ export function HomePage({
                     className="pointer-events-none absolute inset-0 h-full w-full"
                   >
                     <defs>
-                      <radialGradient id="tray-sun-bloom" cx="32%" cy="22%" r="68%">
-                        <stop offset="0%" stopColor="#7A4608" stopOpacity="0.82" />
-                        <stop offset="46%" stopColor="#4A2807" stopOpacity="0.56" />
+                      <radialGradient id="tray-sun-bloom" cx="28%" cy="20%" r="70%">
+                        <stop offset="0%" stopColor="#8F530A" stopOpacity="0.86" />
+                        <stop offset="48%" stopColor="#4F2B07" stopOpacity="0.58" />
                         <stop offset="100%" stopColor="#140B05" stopOpacity="0" />
                       </radialGradient>
-                      <linearGradient id="tray-amber-sweep" x1="0%" y1="0%" x2="90%" y2="100%">
-                        <stop offset="0%" stopColor="#6A3B08" stopOpacity="0.72" />
-                        <stop offset="55%" stopColor="#3C2006" stopOpacity="0.52" />
-                        <stop offset="100%" stopColor="#140B05" stopOpacity="0.22" />
+                      <linearGradient id="tray-amber-sweep" x1="0%" y1="0%" x2="92%" y2="100%">
+                        <stop offset="0%" stopColor="#854B0B" stopOpacity="0.78" />
+                        <stop offset="52%" stopColor="#4A2707" stopOpacity="0.58" />
+                        <stop offset="100%" stopColor="#140B05" stopOpacity="0.28" />
                       </linearGradient>
                       <linearGradient id="tray-dark-wave" x1="25%" y1="15%" x2="100%" y2="95%">
-                        <stop offset="0%" stopColor="#140B05" stopOpacity="0.92" />
-                        <stop offset="100%" stopColor="#2D1A0E" stopOpacity="0.72" />
+                        <stop offset="0%" stopColor="#140B05" stopOpacity="0.94" />
+                        <stop offset="100%" stopColor="#2A170B" stopOpacity="0.76" />
                       </linearGradient>
                     </defs>
 
                     {/* Warm sunlit radial glow on top-left -> middle */}
                     <rect width="480" height="240" fill="url(#tray-sun-bloom)" />
 
-                    {/* Sweeping geometric gold-cream ribbon curve (mirrors iOS 26 refraction curves) */}
+                    {/* Sweeping geometric bronze-amber ribbon curve (refracts visibly behind translucent glass) */}
                     <path
                       d="M -20 -10 C 120 10, 265 48, 305 245 L -20 245 Z"
                       fill="url(#tray-amber-sweep)"
@@ -522,13 +522,20 @@ export function HomePage({
                       fill="url(#tray-dark-wave)"
                     />
 
-                    {/* Subtle warm gold arc hairline & orbital star accent tying tray to sky wheel */}
+                    {/* Luminous golden wave ribbons so glass refraction visibly bends lines underneath */}
+                    <path
+                      d="M -10 154 C 132 108, 250 132, 490 54"
+                      fill="none"
+                      stroke="#F4B400"
+                      strokeOpacity="0.44"
+                      strokeWidth="2.2"
+                    />
                     <path
                       d="M 195 245 C 215 112, 315 36, 495 16"
                       fill="none"
                       stroke="#FDE68A"
-                      strokeOpacity="0.22"
-                      strokeWidth="1.2"
+                      strokeOpacity="0.4"
+                      strokeWidth="1.6"
                     />
                     <circle
                       cx="388"
@@ -536,9 +543,18 @@ export function HomePage({
                       r="54"
                       fill="none"
                       stroke="#F4B400"
-                      strokeOpacity="0.14"
-                      strokeWidth="1"
+                      strokeOpacity="0.24"
+                      strokeWidth="1.2"
                       strokeDasharray="3 5"
+                    />
+                    <circle
+                      cx="108"
+                      cy="182"
+                      r="68"
+                      fill="none"
+                      stroke="#FDE68A"
+                      strokeOpacity="0.16"
+                      strokeWidth="1.1"
                     />
                   </svg>
 

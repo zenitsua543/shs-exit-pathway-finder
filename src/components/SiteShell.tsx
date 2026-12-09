@@ -316,6 +316,18 @@ function SiteShellInner({ children }: { children: ReactNode }) {
   }, [anyModalOpen]);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+    const ua = navigator.userAgent;
+    const isBlink =
+      'chrome' in window &&
+      !/CriOS|FxiOS|EdgiOS|Firefox/i.test(ua) &&
+      Boolean(window.CSS?.supports?.('backdrop-filter', 'blur(2px)'));
+    if (isBlink) {
+      document.documentElement.classList.add('has-svg-backdrop-refract');
+    }
+  }, []);
+
+  useEffect(() => {
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -676,6 +688,43 @@ function SiteShellInner({ children }: { children: ReactNode }) {
         </Suspense>
 
         <EditorialWarmBackdrop />
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          className="pointer-events-none fixed h-0 w-0 overflow-hidden print:hidden"
+        >
+          <defs>
+            <filter
+              id="ios26-liquid-refract"
+              x="-18%"
+              y="-18%"
+              width="136%"
+              height="136%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.009 0.016"
+                numOctaves="1"
+                seed="11"
+                result="rawWave"
+              />
+              <feGaussianBlur
+                in="rawWave"
+                stdDeviation="2.5"
+                result="smoothLens"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="smoothLens"
+                scale="26"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
         <TapEasterOverlay />
 
         <a
