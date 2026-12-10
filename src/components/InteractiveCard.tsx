@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef } from 'react';
 import { motion } from 'motion/react';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';

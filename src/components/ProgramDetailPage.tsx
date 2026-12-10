@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { SPRING } from '../utils/motion';

@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { ArrowRight, HelpCircle, Layers, Search } from 'lucide-react';

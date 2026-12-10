@@ -1,8 +1,5 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { getStellarSkyBackdropPng } from '../utils/heroBackdropPng';
 
 const SKY_TWINKLE_STARS: ReadonlyArray<{
   top: string;
@@ -25,17 +22,31 @@ const SKY_TWINKLE_STARS: ReadonlyArray<{
 
 export function StellarBackdrop() {
   const reduceMotion = useReducedMotion();
-  const [skyBackdropPng, setSkyBackdropPng] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
-    setSkyBackdropPng(getStellarSkyBackdropPng());
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
+
+  const playState = isInView && !reduceMotion ? 'running' : 'paused';
 
   return (
     <div
+      ref={rootRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[690px] sm:h-[730px] lg:h-[750px] overflow-hidden"
       style={{
+        contain: 'strict',
         maskImage:
           'linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.24) 91%, transparent 100%)',
         WebkitMaskImage:
@@ -49,22 +60,23 @@ export function StellarBackdrop() {
             'linear-gradient(180deg, #180E07 0%, #29170C 34%, #412614 64%, rgba(104, 65, 36, 0.62) 84%, rgba(246, 238, 224, 0) 100%)',
         }}
       >
-        {skyBackdropPng && (
-          <img
-            src={skyBackdropPng}
-            alt=""
-            decoding="sync"
-            draggable={false}
-            className="h-full w-full select-none object-cover object-top"
-          />
-        )}
+        <img
+          src="/assets/hero-sky-backdrop.webp"
+          alt=""
+          width={960}
+          height={547}
+          fetchPriority="high"
+          decoding="async"
+          draggable={false}
+          className="h-full w-full select-none object-cover object-top"
+        />
 
-        {/* Twinkling Ambient Sky Stars */}
+        {/* Twinkling Ambient Sky Stars (paused automatically when scrolled off-screen) */}
         {!reduceMotion &&
           SKY_TWINKLE_STARS.map((star, idx) => (
             <span
               key={idx}
-              className="stellar-star absolute rounded-full bg-[#FFFBEB] shadow-[0_0_6px_rgba(253, 230, 138,0.75)]"
+              className="stellar-star absolute rounded-full bg-[#FFFBEB]"
               style={{
                 top: star.top,
                 left: star.left,
@@ -72,16 +84,18 @@ export function StellarBackdrop() {
                 height: `${star.size}px`,
                 animationDelay: star.delay,
                 animationDuration: star.duration,
+                animationPlayState: playState,
               }}
             />
           ))}
 
-        {/* Staggered Diagonal Shooting Stars */}
+        {/* Staggered Diagonal Shooting Stars (paused automatically off-screen) */}
         {!reduceMotion && (
           <>
             <div
               className="stellar-shooting-star absolute top-[72px] right-[10%] h-[1.5px] w-[78px] rounded-full opacity-0"
               style={{
+                animationPlayState: playState,
                 background:
                   'linear-gradient(90deg, rgba(254, 252, 232, 0.95) 0%, rgba(253, 230, 138, 0.48) 42%, transparent 100%)',
               }}
@@ -90,6 +104,7 @@ export function StellarBackdrop() {
               className="stellar-shooting-star absolute top-[185px] right-[26%] h-[1.2px] w-[58px] rounded-full opacity-0"
               style={{
                 animationDelay: '4.4s',
+                animationPlayState: playState,
                 background:
                   'linear-gradient(90deg, rgba(254, 252, 232, 0.85) 0%, rgba(253, 230, 138, 0.38) 45%, transparent 100%)',
               }}

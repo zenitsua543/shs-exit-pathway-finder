@@ -33,6 +33,8 @@ export const EXPORT_PUBLIC_ASSET_FILES: ReadonlyArray<string> = [
   'public/assets/fandom/element-cryo.png',
   'public/assets/fandom/element-geo.png',
   'public/assets/fandom/zoltraak-outer.png',
+  'public/assets/hero-sky-backdrop.webp',
+  'public/assets/hero-center-depth.webp',
 ];
 
 export const ALLOWED_SRC_EXTS = new Set([

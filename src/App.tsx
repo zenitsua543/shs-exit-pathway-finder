@@ -1,7 +1,6 @@
 import {
   Component,
   Suspense,
-  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -28,6 +27,7 @@ import {
   parseRoutePath,
 } from './utils/directory';
 import { toggleSavedProgramId } from './utils/features';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import {
   DOCK_VARIANTS,
   PAGE_BLUR_ENTER,
@@ -50,6 +50,7 @@ import {
   loadStrandSelectionPage,
   loadTesdaDirectoryPage,
   loadTrackSelectionPage,
+  loadTutorialModal,
   loadUniversityDirectoryPage,
   loadWorkBusinessDirectoryPage,
   preloadRouteView,
@@ -62,6 +63,7 @@ import {
   computePointerLightCoords,
   evaluateOpticalGlassCapability,
   readBrowserOpticalEnvironment,
+  type OpticalGlassTier,
 } from './utils/liquidGlass';
 import { BottomNavBar } from './components/BottomNavBar';
 import { EditorialWarmBackdrop } from './components/EditorialWarmBackdrop';
@@ -75,30 +77,31 @@ import {
   ScrollProgressAndBackToTop,
 } from './components/SiteUtilities';
 import { StellarBackdrop } from './components/StellarBackdrop';
-import { TapEasterOverlay } from './components/TapEasterOverlay';
 
-const TrackSelectionPage = lazy(loadTrackSelectionPage);
-const ClusterDirectoryPage = lazy(loadClusterDirectoryPage);
-const StrandSelectionPage = lazy(loadStrandSelectionPage);
-const ProgramDirectoryPage = lazy(loadProgramDirectoryPage);
-const ProgramDetailPage = lazy(loadProgramDetailPage);
-const UniversityDirectoryPage = lazy(loadUniversityDirectoryPage);
-const TesdaDirectoryPage = lazy(loadTesdaDirectoryPage);
-const WorkBusinessDirectoryPage = lazy(loadWorkBusinessDirectoryPage);
-const AboutProjectPage = lazy(loadAboutProjectPage);
-
-const QuickFinderModal = lazy(loadQuickFinderModal);
-const ShortlistModal = lazy(loadShortlistModal);
-const CommutePlannerModal = lazy(loadCommutePlannerModal);
-const AdmissionGuideModal = lazy(loadAdmissionGuideModal);
-const TutorialModal = lazy(() =>
-  import('./components/TutorialModal').then((m) => ({
-    default: m.TutorialModal,
+const TapEasterOverlay = lazyWithRetry(() =>
+  import('./components/TapEasterOverlay').then((m) => ({
+    default: m.TapEasterOverlay,
   })),
 );
-const QrPosterModal = lazy(loadQrPosterModal);
-const QrPosterSheet = lazy(loadQrPosterSheet);
-const PrintableFamilySummary = lazy(loadPrintableFamilySummary);
+
+const TrackSelectionPage = lazyWithRetry(loadTrackSelectionPage);
+const ClusterDirectoryPage = lazyWithRetry(loadClusterDirectoryPage);
+const StrandSelectionPage = lazyWithRetry(loadStrandSelectionPage);
+const ProgramDirectoryPage = lazyWithRetry(loadProgramDirectoryPage);
+const ProgramDetailPage = lazyWithRetry(loadProgramDetailPage);
+const UniversityDirectoryPage = lazyWithRetry(loadUniversityDirectoryPage);
+const TesdaDirectoryPage = lazyWithRetry(loadTesdaDirectoryPage);
+const WorkBusinessDirectoryPage = lazyWithRetry(loadWorkBusinessDirectoryPage);
+const AboutProjectPage = lazyWithRetry(loadAboutProjectPage);
+
+const QuickFinderModal = lazyWithRetry(loadQuickFinderModal);
+const ShortlistModal = lazyWithRetry(loadShortlistModal);
+const CommutePlannerModal = lazyWithRetry(loadCommutePlannerModal);
+const AdmissionGuideModal = lazyWithRetry(loadAdmissionGuideModal);
+const TutorialModal = lazyWithRetry(loadTutorialModal);
+const QrPosterModal = lazyWithRetry(loadQrPosterModal);
+const QrPosterSheet = lazyWithRetry(loadQrPosterSheet);
+const PrintableFamilySummary = lazyWithRetry(loadPrintableFamilySummary);
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
 const PREFS_STORAGE_KEY = 'shs_exit_mmdbcsi_student_prefs';
@@ -313,6 +316,20 @@ function AppShell() {
     tutorialOpen ||
     qrPosterOpen;
 
+  const [opticalTier, setOpticalTier] = useState<OpticalGlassTier>('css-fallback');
+  const [tapOverlayMounted, setTapOverlayMounted] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const armTapOverlay = () => setTapOverlayMounted(true);
+    window.addEventListener('pointerdown', armTapOverlay, { once: true, passive: true });
+    const idleTimer = window.setTimeout(armTapOverlay, 2000);
+    return () => {
+      window.removeEventListener('pointerdown', armTapOverlay);
+      window.clearTimeout(idleTimer);
+    };
+  }, []);
+
   useEffect(() => {
     if (!anyModalOpen) return;
     return acquireBodyScrollLock();
@@ -325,14 +342,21 @@ function AppShell() {
       const capability = evaluateOpticalGlassCapability(
         readBrowserOpticalEnvironment(),
       );
+      const isNarrowOrTouch =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+
+      const effectiveClasses = isNarrowOrTouch ? [] : capability.classesToApply;
+      setOpticalTier(isNarrowOrTouch ? 'css-fallback' : capability.tier);
+
       const root = document.documentElement;
       root.classList.toggle(
         'has-svg-backdrop-refract',
-        capability.classesToApply.includes('has-svg-backdrop-refract'),
+        effectiveClasses.includes('has-svg-backdrop-refract'),
       );
       root.classList.toggle(
         'has-svg-prism-refract',
-        capability.classesToApply.includes('has-svg-prism-refract'),
+        effectiveClasses.includes('has-svg-prism-refract'),
       );
     };
 
@@ -342,6 +366,7 @@ function AppShell() {
       '(prefers-reduced-motion: reduce)',
       '(prefers-reduced-transparency: reduce)',
       '(prefers-contrast: more)',
+      '(max-width: 768px)',
     ]
       .filter(() => typeof window.matchMedia === 'function')
       .map((query) => window.matchMedia(query));
@@ -359,8 +384,15 @@ function AppShell() {
         '.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue, .ios26-btn-bronze';
       let activeEl: HTMLElement | null = null;
       let cachedRect: DOMRect | null = null;
+      let moveRafId = 0;
+      let pendingX = 0;
+      let pendingY = 0;
 
       const clearActive = () => {
+        if (moveRafId !== 0) {
+          window.cancelAnimationFrame(moveRafId);
+          moveRafId = 0;
+        }
         if (activeEl) {
           activeEl.style.removeProperty('--lg-x');
           activeEl.style.removeProperty('--lg-y');
@@ -382,13 +414,20 @@ function AppShell() {
 
       const onPointerMove = (event: PointerEvent) => {
         if (!activeEl || !cachedRect) return;
-        const { xPct, yPct } = computePointerLightCoords(
-          event.clientX,
-          event.clientY,
-          cachedRect,
-        );
-        activeEl.style.setProperty('--lg-x', `${xPct}%`);
-        activeEl.style.setProperty('--lg-y', `${yPct}%`);
+        pendingX = event.clientX;
+        pendingY = event.clientY;
+        if (moveRafId !== 0) return;
+        moveRafId = window.requestAnimationFrame(() => {
+          moveRafId = 0;
+          if (!activeEl || !cachedRect) return;
+          const { xPct, yPct } = computePointerLightCoords(
+            pendingX,
+            pendingY,
+            cachedRect,
+          );
+          activeEl.style.setProperty('--lg-x', `${xPct}%`);
+          activeEl.style.setProperty('--lg-y', `${yPct}%`);
+        });
       };
 
       const onPointerOut = (event: PointerEvent) => {
@@ -821,295 +860,303 @@ function AppShell() {
       </Suspense>
 
       <EditorialWarmBackdrop />
-      <svg
-        aria-hidden="true"
-        width="0"
-        height="0"
-        className="pointer-events-none fixed h-0 w-0 overflow-hidden print:hidden"
-      >
-        <defs>
-          <filter
-            id="ios26-liquid-refract"
-            x="-14%"
-            y="-14%"
-            width="128%"
-            height="128%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feMorphology
-              in="SourceAlpha"
-              operator="erode"
-              radius="3.2"
-              result="erodedCore"
-            />
-            <feGaussianBlur
-              in="erodedCore"
-              stdDeviation="7.5"
-              result="bevelAlpha"
-            />
-            <feGaussianBlur
-              in="SourceAlpha"
-              stdDeviation="18"
-              result="domeAlpha"
-            />
-            <feComposite
-              in="bevelAlpha"
-              in2="domeAlpha"
-              operator="arithmetic"
-              k1="0"
-              k2="0.66"
-              k3="0.34"
-              k4="0"
-              result="lensHeight"
-            />
-            <feColorMatrix
-              in="lensHeight"
-              type="matrix"
-              values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
-              result="heightRG"
-            />
-            <feConvolveMatrix
-              in="heightRG"
-              order="3 3"
-              kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
-              divisor="1"
-              bias="0.5"
-              preserveAlpha="true"
-              result="gradXRaw"
-            />
-            <feConvolveMatrix
-              in="heightRG"
-              order="3 3"
-              kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
-              divisor="1"
-              bias="0.5"
-              preserveAlpha="true"
-              result="gradYRaw"
-            />
-            <feColorMatrix
-              in="gradXRaw"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="gradX"
-            />
-            <feColorMatrix
-              in="gradYRaw"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="gradY"
-            />
-            <feComposite
-              in="gradX"
-              in2="gradY"
-              operator="arithmetic"
-              k1="0"
-              k2="1"
-              k3="1"
-              k4="0"
-              result="meniscusMap"
-            />
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.008 0.015"
-              numOctaves="1"
-              seed="11"
-              result="rawWave"
-            />
-            <feGaussianBlur
-              in="rawWave"
-              stdDeviation="2.5"
-              result="softWave"
-            />
-            <feComposite
-              in="meniscusMap"
-              in2="softWave"
-              operator="arithmetic"
-              k1="0"
-              k2="0.86"
-              k3="0.14"
-              k4="0"
-              result="lensMap"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lensMap"
-              scale="25"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="refracted"
-            />
-            <feComposite in="refracted" in2="SourceAlpha" operator="in" />
-          </filter>
+      {(opticalTier === 'refract' || opticalTier === 'prism') && (
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          className="pointer-events-none fixed h-0 w-0 overflow-hidden print:hidden"
+        >
+          <defs>
+            <filter
+              id="ios26-liquid-refract"
+              x="-14%"
+              y="-14%"
+              width="128%"
+              height="128%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feMorphology
+                in="SourceAlpha"
+                operator="erode"
+                radius="3.2"
+                result="erodedCore"
+              />
+              <feGaussianBlur
+                in="erodedCore"
+                stdDeviation="7.5"
+                result="bevelAlpha"
+              />
+              <feGaussianBlur
+                in="SourceAlpha"
+                stdDeviation="18"
+                result="domeAlpha"
+              />
+              <feComposite
+                in="bevelAlpha"
+                in2="domeAlpha"
+                operator="arithmetic"
+                k1="0"
+                k2="0.66"
+                k3="0.34"
+                k4="0"
+                result="lensHeight"
+              />
+              <feColorMatrix
+                in="lensHeight"
+                type="matrix"
+                values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
+                result="heightRG"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradXRaw"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradYRaw"
+              />
+              <feColorMatrix
+                in="gradXRaw"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradX"
+              />
+              <feColorMatrix
+                in="gradYRaw"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradY"
+              />
+              <feComposite
+                in="gradX"
+                in2="gradY"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="meniscusMap"
+              />
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.008 0.015"
+                numOctaves="1"
+                seed="11"
+                result="rawWave"
+              />
+              <feGaussianBlur
+                in="rawWave"
+                stdDeviation="2.5"
+                result="softWave"
+              />
+              <feComposite
+                in="meniscusMap"
+                in2="softWave"
+                operator="arithmetic"
+                k1="0"
+                k2="0.86"
+                k3="0.14"
+                k4="0"
+                result="lensMap"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="lensMap"
+                scale="25"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="refracted"
+              />
+              <feComposite in="refracted" in2="SourceAlpha" operator="in" />
+            </filter>
 
-          <filter
-            id="ios26-liquid-refract-prism"
-            x="-14%"
-            y="-14%"
-            width="128%"
-            height="128%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feMorphology
-              in="SourceAlpha"
-              operator="erode"
-              radius="3.2"
-              result="erodedCore"
-            />
-            <feGaussianBlur
-              in="erodedCore"
-              stdDeviation="7.5"
-              result="bevelAlpha"
-            />
-            <feGaussianBlur
-              in="SourceAlpha"
-              stdDeviation="18"
-              result="domeAlpha"
-            />
-            <feComposite
-              in="bevelAlpha"
-              in2="domeAlpha"
-              operator="arithmetic"
-              k1="0"
-              k2="0.66"
-              k3="0.34"
-              k4="0"
-              result="lensHeight"
-            />
-            <feColorMatrix
-              in="lensHeight"
-              type="matrix"
-              values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
-              result="heightRG"
-            />
-            <feConvolveMatrix
-              in="heightRG"
-              order="3 3"
-              kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
-              divisor="1"
-              bias="0.5"
-              preserveAlpha="true"
-              result="gradXRaw"
-            />
-            <feConvolveMatrix
-              in="heightRG"
-              order="3 3"
-              kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
-              divisor="1"
-              bias="0.5"
-              preserveAlpha="true"
-              result="gradYRaw"
-            />
-            <feColorMatrix
-              in="gradXRaw"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="gradX"
-            />
-            <feColorMatrix
-              in="gradYRaw"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="gradY"
-            />
-            <feComposite
-              in="gradX"
-              in2="gradY"
-              operator="arithmetic"
-              k1="0"
-              k2="1"
-              k3="1"
-              k4="0"
-              result="meniscusMap"
-            />
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.008 0.015"
-              numOctaves="1"
-              seed="11"
-              result="rawWave"
-            />
-            <feGaussianBlur
-              in="rawWave"
-              stdDeviation="2.5"
-              result="softWave"
-            />
-            <feComposite
-              in="meniscusMap"
-              in2="softWave"
-              operator="arithmetic"
-              k1="0"
-              k2="0.86"
-              k3="0.14"
-              k4="0"
-              result="lensMap"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lensMap"
-              scale="30"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="dispR"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lensMap"
-              scale="26"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="dispG"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lensMap"
-              scale="22"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="dispB"
-            />
-            <feColorMatrix
-              in="dispR"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="chanR"
-            />
-            <feColorMatrix
-              in="dispG"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="chanG"
-            />
-            <feColorMatrix
-              in="dispB"
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-              result="chanB"
-            />
-            <feComposite
-              in="chanR"
-              in2="chanG"
-              operator="arithmetic"
-              k1="0"
-              k2="1"
-              k3="1"
-              k4="0"
-              result="chanRG"
-            />
-            <feComposite
-              in="chanRG"
-              in2="chanB"
-              operator="arithmetic"
-              k1="0"
-              k2="1"
-              k3="1"
-              k4="0"
-              result="chanRGB"
-            />
-            <feComposite in="chanRGB" in2="SourceAlpha" operator="in" />
-          </filter>
-        </defs>
-      </svg>
-      <TapEasterOverlay />
+            {opticalTier === 'prism' && (
+              <filter
+                id="ios26-liquid-refract-prism"
+                x="-14%"
+                y="-14%"
+                width="128%"
+                height="128%"
+                colorInterpolationFilters="sRGB"
+              >
+                <feMorphology
+                  in="SourceAlpha"
+                  operator="erode"
+                  radius="3.2"
+                  result="erodedCore"
+                />
+                <feGaussianBlur
+                  in="erodedCore"
+                  stdDeviation="7.5"
+                  result="bevelAlpha"
+                />
+                <feGaussianBlur
+                  in="SourceAlpha"
+                  stdDeviation="18"
+                  result="domeAlpha"
+                />
+                <feComposite
+                  in="bevelAlpha"
+                  in2="domeAlpha"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="0.66"
+                  k3="0.34"
+                  k4="0"
+                  result="lensHeight"
+                />
+                <feColorMatrix
+                  in="lensHeight"
+                  type="matrix"
+                  values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
+                  result="heightRG"
+                />
+                <feConvolveMatrix
+                  in="heightRG"
+                  order="3 3"
+                  kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
+                  divisor="1"
+                  bias="0.5"
+                  preserveAlpha="true"
+                  result="gradXRaw"
+                />
+                <feConvolveMatrix
+                  in="heightRG"
+                  order="3 3"
+                  kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
+                  divisor="1"
+                  bias="0.5"
+                  preserveAlpha="true"
+                  result="gradYRaw"
+                />
+                <feColorMatrix
+                  in="gradXRaw"
+                  type="matrix"
+                  values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                  result="gradX"
+                />
+                <feColorMatrix
+                  in="gradYRaw"
+                  type="matrix"
+                  values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                  result="gradY"
+                />
+                <feComposite
+                  in="gradX"
+                  in2="gradY"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="1"
+                  k3="1"
+                  k4="0"
+                  result="meniscusMap"
+                />
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.008 0.015"
+                  numOctaves="1"
+                  seed="11"
+                  result="rawWave"
+                />
+                <feGaussianBlur
+                  in="rawWave"
+                  stdDeviation="2.5"
+                  result="softWave"
+                />
+                <feComposite
+                  in="meniscusMap"
+                  in2="softWave"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="0.86"
+                  k3="0.14"
+                  k4="0"
+                  result="lensMap"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="lensMap"
+                  scale="30"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                  result="dispR"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="lensMap"
+                  scale="26"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                  result="dispG"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="lensMap"
+                  scale="22"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                  result="dispB"
+                />
+                <feColorMatrix
+                  in="dispR"
+                  type="matrix"
+                  values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                  result="chanR"
+                />
+                <feColorMatrix
+                  in="dispG"
+                  type="matrix"
+                  values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                  result="chanG"
+                />
+                <feColorMatrix
+                  in="dispB"
+                  type="matrix"
+                  values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                  result="chanB"
+                />
+                <feComposite
+                  in="chanR"
+                  in2="chanG"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="1"
+                  k3="1"
+                  k4="0"
+                  result="chanRG"
+                />
+                <feComposite
+                  in="chanRG"
+                  in2="chanB"
+                  operator="arithmetic"
+                  k1="0"
+                  k2="1"
+                  k3="1"
+                  k4="0"
+                  result="chanRGB"
+                />
+                <feComposite in="chanRGB" in2="SourceAlpha" operator="in" />
+              </filter>
+            )}
+          </defs>
+        </svg>
+      )}
+      {tapOverlayMounted && (
+        <Suspense fallback={null}>
+          <TapEasterOverlay />
+        </Suspense>
+      )}
 
       <a
         href="#main-content"

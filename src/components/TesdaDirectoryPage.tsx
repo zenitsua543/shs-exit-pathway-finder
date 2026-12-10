@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';

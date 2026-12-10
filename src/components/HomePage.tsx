@@ -723,7 +723,7 @@ export function HomePage({
   return (
     <div className="relative overflow-x-clip">
       {/* First Fold: Untouched Interactive Hero Wheel -> Layered Overlapping Title -> Vertical iOS 26 Liquid-Glass Cards */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-6 sm:px-6 sm:pt-1 sm:pb-8 lg:pt-0 lg:pb-6 lg:px-8">
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-58px)] sm:min-h-[calc(100svh-66px)] max-w-6xl flex-col justify-start lg:justify-center px-3.5 pt-0 pb-24 sm:px-6 sm:pt-1 sm:pb-12 lg:pt-0 lg:pb-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start lg:justify-center text-center">
           <HeroInfographic
             courseProfileCount={courseProfileCount}
@@ -977,7 +977,7 @@ export function HomePage({
                 </div>
 
                 {/* Subtle Interactive Scroll-for-More Cue (sits cleanly in breathing gap above Exits) */}
-                <div className="mt-4 flex justify-center sm:mt-5">
+                <div className="mt-2.5 flex justify-center sm:mt-5">
                   <button
                     type="button"
                     onClick={() => {
@@ -2075,7 +2075,7 @@ export function HomePage({
                 )}
 
                 {/* Support Us Panel */}
-                <div className="relative overflow-hidden rounded-2xl border border-[#D99B00]/60 bg-[#FFFBEB] p-4 sm:p-5">
+                <div className="relative rounded-2xl border border-[#D99B00]/60 bg-[#FFFBEB] p-4 sm:p-5">
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute right-2.5 bottom-2 opacity-35"

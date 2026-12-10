@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { getTapStyle, playTapSound, subscribeTapStylePref, type TapStyleOption } from '../utils/tapSound';
@@ -98,11 +96,11 @@ export function TapEasterOverlay() {
         <div
           key={burst.id}
           style={{
-            left: burst.x,
-            top: burst.y,
-            transform: 'translate(-50%, -50%)',
+            left: 0,
+            top: 0,
+            transform: `translate3d(${burst.x}px, ${burst.y}px, 0) translate(-50%, -50%)`,
           }}
-          className="absolute"
+          className="absolute will-change-transform"
         >
           {tapStyle === 'ring' && (
             <motion.span
@@ -111,7 +109,7 @@ export function TapEasterOverlay() {
               transition={{ duration: 0.2, ease: [0.32, 0, 0.2, 1] }}
               style={{
                 borderColor: '#F4B400',
-                boxShadow: '0 0 0 1.5px #231710, inset 0 0 0 1px #FFFDF9',
+                boxShadow: '0 0 0 1.5px #231710',
               }}
               className="block h-9 w-9 rounded-full border-2"
             />
@@ -124,7 +122,7 @@ export function TapEasterOverlay() {
               transition={{ duration: 0.2, ease: [0.32, 0, 0.2, 1] }}
               style={{
                 backgroundColor: '#F4B400',
-                boxShadow: '0 0 0 2px #231710, 0 0 10px rgba(244, 180, 0,0.85)',
+                boxShadow: '0 0 0 2px #231710',
               }}
               className="block h-4 w-4 rounded-full"
             />
@@ -136,7 +134,7 @@ export function TapEasterOverlay() {
               animate={{ scale: 0, opacity: 0.9, rotate: 25 }}
               transition={{ duration: 0.22, ease: [0.32, 0, 0.2, 1] }}
             >
-              <svg viewBox="0 0 32 32" className="h-7 w-7 drop-shadow-md" fill="none">
+              <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none">
                 <path
                   d="M16 2L19 13L30 16L19 19L16 30L13 19L2 16L13 13L16 2Z"
                   fill="#231710"

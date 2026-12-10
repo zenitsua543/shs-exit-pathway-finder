@@ -1,5 +1,3 @@
-'use client';
-
 import type { ClusterId } from '../types/directory';
 import {
   CodeTerminalChipIcon,

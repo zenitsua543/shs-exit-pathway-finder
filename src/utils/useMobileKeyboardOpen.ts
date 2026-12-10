@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
 
 const NON_KEYBOARD_INPUT_TYPES = new Set([

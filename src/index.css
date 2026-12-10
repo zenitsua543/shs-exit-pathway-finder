@@ -178,11 +178,8 @@
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      inset 0 6px 12px -10px rgba(255, 255, 255, 0.36),
-      inset 0 -8px 16px -12px rgba(92, 58, 33, 0.08),
       0 0 0 0.5px rgba(92, 58, 33, 0.14),
-      0 12px 32px -14px rgba(35, 23, 16, 0.22),
-      0 2px 6px rgba(35, 23, 16, 0.05);
+      0 12px 28px -14px rgba(35, 23, 16, 0.22);
     transition:
       background-color 220ms ease,
       box-shadow 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -196,10 +193,8 @@
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.38),
-      inset 0 5px 10px -9px rgba(255, 255, 255, 0.32),
-      inset 0 -8px 14px -12px rgba(92, 58, 33, 0.07),
       0 0 0 0.5px rgba(92, 58, 33, 0.1),
-      0 8px 22px -12px rgba(35, 23, 16, 0.14);
+      0 8px 20px -12px rgba(35, 23, 16, 0.14);
   }
 
   /* Sheets and modals: luminous frosted parchment surface (no expensive animating backdrop-filter) */
@@ -209,11 +204,9 @@
       #fffcf6;
     border: 1px solid transparent;
     box-shadow:
-      inset 0 12px 24px -18px rgba(255, 255, 255, 0.9),
-      inset 0 -18px 30px -24px rgba(255, 255, 255, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88),
       0 0 0 0.5px rgba(92, 58, 33, 0.14),
-      0 26px 60px -18px rgba(35, 23, 16, 0.34),
-      0 6px 18px rgba(35, 23, 16, 0.08);
+      0 24px 52px -18px rgba(35, 23, 16, 0.34);
   }
 
   /* Brand-tinted glass for dark featured cards */
@@ -225,11 +218,8 @@
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 244, 218, 0.24),
-      inset 0 10px 18px -15px rgba(255, 240, 210, 0.22),
-      inset 0 -14px 24px -18px rgba(244, 180, 0, 0.24),
       0 0 0 0.5px rgba(24, 13, 6, 0.32),
-      0 14px 34px -14px rgba(35, 23, 16, 0.45),
-      0 2px 8px rgba(35, 23, 16, 0.14);
+      0 14px 32px -14px rgba(35, 23, 16, 0.45);
   }
 
   .ios-glass-dark::before {
@@ -248,11 +238,9 @@
       radial-gradient(60% 85% at 16% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 54%),
       radial-gradient(56% 85% at 86% 100%, rgba(255, 246, 214, 0.22) 0%, rgba(255, 246, 214, 0) 58%),
       linear-gradient(155deg, rgba(255, 253, 249, 0.34) 0%, rgba(246, 238, 224, 0.14) 54%, rgba(255, 251, 242, 0.26) 100%);
-    backdrop-filter: blur(6px) saturate(124%) brightness(1.03);
+    backdrop-filter: blur(5px) saturate(122%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.48),
-      inset 0 5px 10px -8px rgba(255, 255, 255, 0.38),
-      inset 0 -6px 12px -9px rgba(92, 58, 33, 0.1),
       0 5px 14px -4px rgba(35, 23, 16, 0.18),
       0 0 0 0.5px rgba(92, 58, 33, 0.12);
   }
@@ -720,10 +708,6 @@
     backdrop-filter: url(#ios26-liquid-refract) blur(2.2px) saturate(124%) brightness(1.03);
   }
 
-  html.has-svg-backdrop-refract .ios-glass {
-    backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(122%) brightness(1.03);
-  }
-
   html.has-svg-backdrop-refract .ios26-btn-light,
   html.has-svg-backdrop-refract .ios26-btn-stone {
     backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(120%) brightness(1.03);
@@ -757,10 +741,6 @@
     backdrop-filter: url(#ios26-liquid-refract-prism) blur(2.2px) saturate(124%) brightness(1.03);
   }
 
-  html.has-svg-prism-refract .ios-glass {
-    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3.4px) saturate(122%) brightness(1.03);
-  }
-
   html.has-svg-prism-refract .ios26-btn-gold {
     backdrop-filter: url(#ios26-liquid-refract-prism) blur(3px) saturate(148%) brightness(1.04);
   }
@@ -773,43 +753,10 @@
     backdrop-filter: url(#ios26-liquid-refract-prism) blur(3.2px) saturate(146%) brightness(1.04);
   }
 
-  /* Keep nested buttons inside animating modals/sheets free of expensive SVG displacement filters */
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-gold,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-clear-dark,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-light,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-stone,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-amber-soft,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-dark,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-blue,
-  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-bronze,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-gold,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-clear-dark,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-light,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-stone,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-amber-soft,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-dark,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-blue,
-  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-bronze,
-  .ios-glass-strong .ios26-btn-gold,
-  .ios-glass-strong .ios26-btn-clear-dark,
-  .ios-glass-strong .ios26-btn-light,
-  .ios-glass-strong .ios26-btn-stone,
-  .ios-glass-strong .ios26-btn-amber-soft,
-  .ios-glass-strong .ios26-btn-dark,
-  .ios-glass-strong .ios26-btn-blue,
-  .ios-glass-strong .ios26-btn-bronze,
-  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-gold,
-  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-light,
-  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-stone,
-  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-bronze,
-  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-gold,
-  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-light,
-  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-stone,
-  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-bronze,
-  .ios-sheet-surface .ios26-btn-gold,
-  .ios-sheet-surface .ios26-btn-light,
-  .ios-sheet-surface .ios26-btn-stone,
-  .ios-sheet-surface .ios26-btn-bronze {
+  /* Keep nested buttons inside blurred/glass panels, modals, sheets, and tracks free of nested SVG displacement filters */
+  html.has-svg-backdrop-refract :is(.ios-glass, .ios-glass-soft, .ios-glass-dark, .ios-glass-strong, .ios-sheet-surface, .ios-tablist-track, .ios-smoked-track) :is(.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue, .ios26-btn-bronze),
+  html.has-svg-prism-refract :is(.ios-glass, .ios-glass-soft, .ios-glass-dark, .ios-glass-strong, .ios-sheet-surface, .ios-tablist-track, .ios-smoked-track) :is(.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue, .ios26-btn-bronze),
+  :is(.ios-glass, .ios-glass-soft, .ios-glass-dark, .ios-glass-strong, .ios-sheet-surface, .ios-tablist-track, .ios-smoked-track) :is(.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue, .ios26-btn-bronze) {
     backdrop-filter: blur(6px) saturate(126%);
   }
 
@@ -1186,15 +1133,40 @@
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.56),
-      inset 0 8px 16px -14px rgba(255, 255, 255, 0.52),
-      inset 0 -10px 20px -16px rgba(244, 180, 0, 0.18),
       0 0 0 0.5px rgba(92, 58, 33, 0.12),
-      0 10px 26px -14px rgba(35, 23, 16, 0.16),
-      0 2px 6px rgba(35, 23, 16, 0.04);
+      0 10px 24px -14px rgba(35, 23, 16, 0.16);
     transition:
-      transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
-      box-shadow 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 260ms ease;
+      transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
+      box-shadow 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 200ms ease;
+  }
+
+  /* Defer layout/paint work for off-screen content sections on long pages */
+  .below-fold-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 540px;
+  }
+}
+
+/* Mobile & touch GPU guard: disable expensive SVG filter passes and cap blur radius <= 5px */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .ios-glass,
+  .ios-glass-soft,
+  .ios-glass-dark,
+  .ios-tablist-track,
+  .ios-smoked-track,
+  .ios-lens,
+  .ios-glass-btn-gold,
+  .ios-glass-btn-clear,
+  .ios26-btn-gold,
+  .ios26-btn-clear-dark,
+  .ios26-btn-light,
+  .ios26-btn-stone,
+  .ios26-btn-amber-soft,
+  .ios26-btn-dark,
+  .ios26-btn-blue,
+  .ios26-btn-bronze {
+    backdrop-filter: blur(4px) saturate(118%) !important;
   }
 }
 
@@ -1513,6 +1485,22 @@
   .stellar-nebula,
   .stellar-shooting-star {
     animation: none !important;
+  }
+  .ios-card,
+  .tap-card,
+  .ios-lens,
+  .ios-glass-btn-gold,
+  .ios-glass-btn-clear,
+  .ios26-btn-gold,
+  .ios26-btn-clear-dark,
+  .ios26-btn-light,
+  .ios26-btn-stone,
+  .ios26-btn-amber-soft,
+  .ios26-btn-dark,
+  .ios26-btn-blue,
+  .ios26-btn-bronze {
+    transition: none !important;
+    transform: none !important;
   }
 }
 

@@ -1,26 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useInView,
-  useReducedMotion,
-} from 'motion/react';
-import {
-  ArrowUpRight,
-  BookOpen,
-  Briefcase,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  GraduationCap,
-  Landmark,
-  Wrench,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getHeroCenterDepthPng } from '../utils/heroBackdropPng';
-import { GojoGlassesIcon } from './FandomMotifs';
 import {
   CONSTELLATION_CATEGORY_IDS,
   EMBLEM_CENTER,
@@ -32,76 +12,25 @@ import {
   getAllSkySlots,
   getCategoryNodeItems,
   getNearestSkySectorIndex,
-  getPointerAngleDeg,
   getSkySectorEdges,
   pointOnQuadBezier,
   pointOnTiltedEllipse,
-  stepWheelInertia,
-  wrapAngleDelta,
   computeInitialConstellationGeometry,
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
 
-function CountUp({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduceMotion = useReducedMotion();
-  const prevValueRef = useRef(0);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (!inView || reduceMotion) {
-      node.textContent = String(value);
-      prevValueRef.current = value;
-      return;
-    }
-    const startVal = prevValueRef.current;
-    const controls = animate(startVal, value, {
-      duration: 0.4,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => {
-        node.textContent = String(Math.round(latest));
-      },
-      onComplete: () => {
-        prevValueRef.current = value;
-      },
-    });
-    return () => controls.stop();
-  }, [inView, reduceMotion, value]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-    </span>
-  );
-}
-
 const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
 const MAX_EDGE_POOL = 9;
 const INITIAL_WHEEL_ROTATION_DEG = 28;
+const AUTO_STEP_INTERVAL_MS = 2300;
+const WHEEL_DRIFT_DEG_PER_SEC = 2.4;
+
 const INITIAL_CONSTELLATION_GEOMETRY = computeInitialConstellationGeometry(
   INITIAL_WHEEL_ROTATION_DEG,
   0,
 );
-
-function getHubClientCoords(svgEl: SVGSVGElement | null): { x: number; y: number } | null {
-  if (!svgEl) return null;
-  const ctm = typeof svgEl.getScreenCTM === 'function' ? svgEl.getScreenCTM() : null;
-  if (ctm) {
-    return {
-      x: ctm.a * CX + ctm.c * CY + ctm.e,
-      y: ctm.b * CX + ctm.d * CY + ctm.f,
-    };
-  }
-  const rect = svgEl.getBoundingClientRect();
-  return {
-    x: rect.left + rect.width * (CX / 340),
-    y: rect.top + rect.height * (CY / 380),
-  };
-}
 
 const HEXAGRAM_EDGES: readonly [number, number][] = [
   [0, 2],
@@ -114,15 +43,15 @@ const HEXAGRAM_EDGES: readonly [number, number][] = [
 
 /** Subtle orbiting destiny sparks swirling lightly around Grade 12 Sun */
 const FATE_PARTICLES = [
-  { radius: 52, speed: 0.38, phase: 0.4, size: 1.6, color: '#FFFBEB' },
-  { radius: 84, speed: -0.26, phase: 2.1, size: 1.7, color: '#F4B400' },
-  { radius: 114, speed: 0.21, phase: 4.3, size: 1.8, color: '#FFFDF9' },
-  { radius: 142, speed: -0.16, phase: 5.5, size: 1.5, color: '#FFE27A' },
+  { radius: 52, speed: 0.42, phase: 0.4, size: 1.6, color: '#FFFBEB' },
+  { radius: 84, speed: -0.3, phase: 2.1, size: 1.7, color: '#F4B400' },
+  { radius: 114, speed: 0.24, phase: 4.3, size: 1.8, color: '#FFFDF9' },
+  { radius: 142, speed: -0.19, phase: 5.5, size: 1.5, color: '#FFE27A' },
 ];
 
 const ATOM_ELLIPSES = [
-  { initialTilt: -24, speedDeg: 4.5, rx: 146, ry: 42 },
-  { initialTilt: 32, speedDeg: -3.2, rx: 138, ry: 52 },
+  { initialTilt: -24, speedDeg: 4.8, rx: 146, ry: 42 },
+  { initialTilt: 32, speedDeg: -3.5, rx: 138, ry: 52 },
 ] as const;
 
 const RIBBON_PATHS = [
@@ -184,96 +113,17 @@ function buildBezelTicksPaths(cx: number, cy: number): { majorPath: string; mino
 
 const BEZEL_TICKS = buildBezelTicksPaths(CX, CY);
 
-interface CategoryStation {
-  id: ConstellationCategoryId;
-  shortLabel: string;
-  title: string;
-  count: number;
-  unit: string;
-  summary: string;
-  hrefHash: string;
-  Icon: LucideIcon;
-}
-
-function buildStations({
-  courseProfileCount,
-  tesdaQualificationCount,
-  careerPathCount,
-}: {
-  courseProfileCount: number;
-  tesdaQualificationCount: number;
-  careerPathCount: number;
-}): readonly CategoryStation[] {
-  return [
-    {
-      id: 'academic',
-      shortLabel: 'Academic',
-      title: 'Academic Track',
-      count: 5,
-      unit: 'Elective Clusters',
-      summary: 'University-prep clusters spanning STEM, Business, Arts & Humanities.',
-      hrefHash: '#/tracks',
-      Icon: BookOpen,
-    },
-    {
-      id: 'techpro',
-      shortLabel: 'TechPro',
-      title: 'TechPro Track',
-      count: 10,
-      unit: 'Elective Clusters',
-      summary: 'Hands-on ICT, hospitality, health, and trades tied to college or TESDA.',
-      hrefHash: '#/tracks/techpro',
-      Icon: Wrench,
-    },
-    {
-      id: 'college',
-      shortLabel: 'College',
-      title: 'College Courses',
-      count: courseProfileCount,
-      unit: 'Course Profiles',
-      summary: 'Local Bataan & Pampanga degrees with tuition and PRC board info.',
-      hrefHash: '#/universities',
-      Icon: Landmark,
-    },
-    {
-      id: 'tesda',
-      shortLabel: 'TESDA',
-      title: 'TESDA Skills',
-      count: tesdaQualificationCount,
-      unit: 'Qualifications',
-      summary: 'TESDA National Certificate II & III programs across Bataan & Pampanga.',
-      hrefHash: '#/tesda',
-      Icon: GraduationCap,
-    },
-    {
-      id: 'careers',
-      shortLabel: 'Careers',
-      title: 'Work & Biz Hubs',
-      count: careerPathCount,
-      unit: 'Work & Biz Hubs',
-      summary: 'Jobs at AFAB/Clark plus DTI, DA & DOST youth startup grants.',
-      hrefHash: '#/work-business',
-      Icon: Briefcase,
-    },
-    {
-      id: 'strand',
-      shortLabel: 'Strand',
-      title: 'Previous SHS Strands',
-      count: 10,
-      unit: 'Classic Strands',
-      summary: 'ABM, HUMSS, STEM, GAS, TVL-HE, TVL-ICT, AFA, IA, Sports & Arts.',
-      hrefHash: '#/strands',
-      Icon: Compass,
-    },
-  ];
-}
+const STATION_LABELS: ReadonlyArray<{ id: ConstellationCategoryId; shortLabel: string }> = [
+  { id: 'academic', shortLabel: 'Academic' },
+  { id: 'techpro', shortLabel: 'TechPro' },
+  { id: 'college', shortLabel: 'College' },
+  { id: 'tesda', shortLabel: 'TESDA' },
+  { id: 'careers', shortLabel: 'Careers' },
+  { id: 'strand', shortLabel: 'Strand' },
+];
 
 export function HeroInfographic({
   children,
-  courseProfileCount = 119,
-  tesdaQualificationCount = 18,
-  careerPathCount = 46,
-  onNavigateHash,
 }: {
   children?: ReactNode;
   courseProfileCount?: number;
@@ -284,24 +134,10 @@ export function HeroInfographic({
   const { t, lang } = useLanguage();
   const copy = t.home.infographic;
   const reduceMotion = Boolean(useReducedMotion());
-  const [heroDepthPng, setHeroDepthPng] = useState<string | null>(null);
-  const stations = useMemo(
-    () =>
-      buildStations({
-        courseProfileCount,
-        tesdaQualificationCount,
-        careerPathCount,
-      }),
-    [careerPathCount, courseProfileCount, tesdaQualificationCount],
-  );
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
-
-  useEffect(() => {
-    setHeroDepthPng(getHeroCenterDepthPng());
-  }, []);
+  const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -336,7 +172,6 @@ export function HeroInfographic({
   categoryItemsMapRef.current = categoryItemsMap;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
 
   // Refs for continuously spinning SVG layers (no 60Hz React setState)
   const ringRefs = useRef<(SVGGElement | null)[]>([]);
@@ -361,43 +196,26 @@ export function HeroInfographic({
   const starCrestRefs = useRef<(SVGGElement | null)[]>([]);
   const starLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Active star lock-in reticle & directional spoke light packet (replaces expanding ring pulse)
+  // Active star lock-in reticle & directional spoke light packet
   const starReticleRef = useRef<SVGGElement>(null);
   const spokeFlashRef = useRef<SVGGElement>(null);
 
   // Pooled omnidirectional constellation lines & 36 shared sky dot slots
   const edgePoolRefs = useRef<(SVGLineElement | null)[]>([]);
-  const skyDotGroupRefs = useRef<(SVGGElement | null)[]>([]);
   const skyDotAuraRefs = useRef<(SVGCircleElement | null)[]>([]);
   const skyDotCoreRefs = useRef<(SVGCircleElement | null)[]>([]);
   const skyDotLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Cached per-dot visual activation factor & dirty-check flags for zero wasted DOM writes
+  // Cached per-dot visual activation factor & dirty-check flags
   const dotActivationRef = useRef<Float32Array>(new Float32Array(40));
   const starLabelActiveRef = useRef<boolean[]>([true, false, false, false, false, false]);
   const starLabelYRef = useRef<number[]>([-22, -15.5, -15.5, -15.5, -15.5, -15.5]);
 
-  // Interactive gesture & wheel-spin physics inside refs
   const animStateRef = useRef({
     inView: true,
     elapsed: 0,
     groupRotation: INITIAL_WHEEL_ROTATION_DEG,
-    angularVelocity: 0,
     starHighlights: [1, 0, 0, 0, 0, 0] as number[],
-    dragging: false,
-    dragPointerId: -1,
-    dragStartX: 0,
-    dragStartY: 0,
-    dragHubX: 0,
-    dragHubY: 0,
-    hasDragHub: false,
-    lastPointerAngleDeg: 0,
-    lastPointerTime: 0,
-    dragMoved: false,
-    downStarIndex: null as number | null,
-    downBranchHref: null as string | null,
-    suppressClickUntil: 0,
-    pauseAutoUntil: 0,
     lastAutoStepAt: 0,
     burstAge: 99,
     burstCleared: true,
@@ -407,63 +225,17 @@ export function HeroInfographic({
     lastBoundKey: '',
   });
 
-  const activeStation = stations[activeIndex];
-  const ActiveIcon = activeStation.Icon;
-
-  const selectCategory = (index: number, fromUserInteraction: boolean) => {
-    const safeIdx = ((index % stations.length) + stations.length) % stations.length;
-    const state = animStateRef.current;
-    if (safeIdx !== activeIndexRef.current) {
-      // Illuminate & expand star in place WITHOUT rotating it to top!
-      state.burstAge = 0;
-      state.burstCleared = false;
-      state.branchProgress = 0;
-      state.activeCategoryId = stations[safeIdx].id;
-      state.lastBoundKey = '';
-      setActiveIndex(safeIdx);
-    } else {
-      state.branchProgress = Math.min(state.branchProgress, 0.35);
-      state.burstAge = 0;
-      state.burstCleared = false;
-    }
-
-    if (fromUserInteraction) {
-      const now = performance.now();
-      state.pauseAutoUntil = now + 6000;
-      state.lastAutoStepAt = now;
-    }
-  };
-
-  const handleStep = (delta: -1 | 1) => {
-    selectCategory(activeIndex + delta, true);
-  };
-
-  // Visibility & IntersectionObserver pause guard
+  // Main single requestAnimationFrame loop — completely cancelled when off-screen or hidden (0% idle CPU/GPU)
   useEffect(() => {
     const el = rootRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        animStateRef.current.inView = entry.isIntersecting;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // Main single requestAnimationFrame loop for rotations, stars, particles & omnidirectional constellations
-  useEffect(() => {
+    const state = animStateRef.current;
     let rafId = 0;
     let lastTs = performance.now();
-    const state = animStateRef.current;
     state.lastAutoStepAt = lastTs;
 
     const tick = (now: number) => {
-      rafId = window.requestAnimationFrame(tick);
-
       if (document.visibilityState === 'hidden' || !state.inView) {
-        lastTs = now;
+        rafId = 0;
         return;
       }
 
@@ -476,14 +248,8 @@ export function HeroInfographic({
       }
       const tSec = state.elapsed;
 
-      // Auto-advance highlight between stars every 6.5s when idle (keeps wheel where spun!)
-      if (
-        !reduceMotion &&
-        !state.dragging &&
-        Math.abs(state.angularVelocity) < 4 &&
-        now >= state.pauseAutoUntil &&
-        now - state.lastAutoStepAt >= 6500
-      ) {
+      // Brisk automatic star cycle every ~2.3s
+      if (!reduceMotion && now - state.lastAutoStepAt >= AUTO_STEP_INTERVAL_MS) {
         const nextIdx = (activeIndexRef.current + 1) % CONSTELLATION_CATEGORY_IDS.length;
         state.lastAutoStepAt = now;
         state.burstAge = 0;
@@ -494,30 +260,22 @@ export function HeroInfographic({
         setActiveIndex(nextIdx);
       }
 
-      // Free wheel angular inertia + subtle celestial drift when not spinning
-      if (!state.dragging) {
-        if (Math.abs(state.angularVelocity) > 0.01) {
-          const nextSpin = stepWheelInertia(state.groupRotation, state.angularVelocity, dt, 3.0);
-          state.groupRotation = nextSpin.groupRotationDeg;
-          state.angularVelocity = nextSpin.angularVelocityDegPerSec;
-        } else if (!reduceMotion && now >= state.pauseAutoUntil) {
-          state.groupRotation += 1.6 * dt;
-        }
+      if (!reduceMotion) {
+        state.groupRotation += WHEEL_DRIFT_DEG_PER_SEC * dt;
       }
 
       // Rotate the 6 main ring layers
-      const ringSpeeds = [2, -13, -3, 5, -7, 11];
+      const ringSpeeds = [2.2, -13, -3.2, 5.4, -7.2, 11.5];
       for (let i = 0; i < ringSpeeds.length; i += 1) {
-        const el = ringRefs.current[i];
-        if (el) {
-          el.setAttribute(
+        const ringEl = ringRefs.current[i];
+        if (ringEl) {
+          ringEl.setAttribute(
             'transform',
             `rotate(${(ringSpeeds[i] * tSec).toFixed(2)} ${CX} ${CY})`,
           );
         }
       }
 
-      // Rotate hub hexagon (-15 deg/s), dashed gold ring (+20 deg/s), & minor star crest (+4 deg/s)
       if (hubHexRef.current) {
         hubHexRef.current.setAttribute(
           'transform',
@@ -537,7 +295,7 @@ export function HeroInfographic({
         );
       }
 
-      // Rotate the 2 asymmetric celestial ecliptic orbits + move opposing orbital points
+      // Rotate 2 asymmetric celestial ecliptic orbits + orbital points
       for (let i = 0; i < ATOM_ELLIPSES.length; i += 1) {
         const atom = ATOM_ELLIPSES[i];
         const tiltNow = atom.initialTilt + atom.speedDeg * tSec;
@@ -561,7 +319,7 @@ export function HeroInfographic({
         }
       }
 
-      // Orbit one clean glint particle along each baked PNG diagonal ribbon
+      // Orbit glint particle along each baked diagonal ribbon
       for (let rIdx = 0; rIdx < RIBBON_PATHS.length; rIdx += 1) {
         const rib = RIBBON_PATHS[rIdx];
         const refEl = ribbonParticleRefs.current[rIdx];
@@ -570,7 +328,7 @@ export function HeroInfographic({
           refEl.setAttribute('opacity', '0');
           continue;
         }
-        const phase = (tSec * 0.16 + rIdx * 0.45) % 1;
+        const phase = (tSec * 0.18 + rIdx * 0.45) % 1;
         const easedT = easeCosine01(phase);
         const pos = pointOnQuadBezier(rib.p0, rib.p1, rib.p2, easedT);
         refEl.setAttribute('cx', pos.x.toFixed(2));
@@ -578,12 +336,12 @@ export function HeroInfographic({
         refEl.setAttribute('opacity', (fadeSine01(phase) * 0.85).toFixed(3));
       }
 
-      // Destiny Fate Sparks swirling around Grade 12 Sun ("deciding your fate")
+      // Orbiting destiny sparks around Grade 12 sun
       for (let f = 0; f < FATE_PARTICLES.length; f += 1) {
-        const el = fateParticleRefs.current[f];
-        if (!el) continue;
+        const fpEl = fateParticleRefs.current[f];
+        if (!fpEl) continue;
         if (reduceMotion) {
-          el.setAttribute('opacity', '0');
+          fpEl.setAttribute('opacity', '0');
           continue;
         }
         const fp = FATE_PARTICLES[f];
@@ -591,11 +349,11 @@ export function HeroInfographic({
         const fx = CX + fp.radius * Math.cos(theta);
         const fy = CY + fp.radius * Math.sin(theta);
         const pulse = 0.55 + 0.45 * Math.sin(tSec * 2.8 + fp.phase * 3);
-        el.setAttribute('transform', `translate(${fx.toFixed(2)}, ${fy.toFixed(2)})`);
-        el.setAttribute('opacity', pulse.toFixed(3));
+        fpEl.setAttribute('transform', `translate(${fx.toFixed(2)}, ${fy.toFixed(2)})`);
+        fpEl.setAttribute('opacity', pulse.toFixed(3));
       }
 
-      // Compute 6 faceted main star positions + smooth scale highlights
+      // Compute 6 faceted main star positions + brisk scale highlights
       const starPositions: { x: number; y: number }[] = [];
       const currentActiveIdx = activeIndexRef.current;
 
@@ -603,7 +361,7 @@ export function HeroInfographic({
         const targetH = i === currentActiveIdx ? 1 : 0;
         state.starHighlights[i] = reduceMotion
           ? targetH
-          : expApproach(state.starHighlights[i], targetH, 6.5, dt);
+          : expApproach(state.starHighlights[i], targetH, 13.5, dt);
         const h = state.starHighlights[i];
 
         const angleDeg = i * 60 + state.groupRotation;
@@ -645,7 +403,6 @@ export function HeroInfographic({
 
         const lbl = starLabelRefs.current[i];
         if (lbl) {
-          // Smooth sub-pixel transform on top of each star (zero snapping or glyph-weight pop)
           const targetLabelY = -(15.5 + h * 6.5);
           if (Math.abs(targetLabelY - starLabelYRef.current[i]) > 0.015) {
             starLabelYRef.current[i] = targetLabelY;
@@ -692,16 +449,16 @@ export function HeroInfographic({
         }
       }
 
-      // Celestial Star-Lock Reticle + Solar Beam Ignition on category switch (zero circular ring pulse)
+      // Brisk star-lock reticle & spoke solar pulse (~0.24s)
       const activeStarPos = starPositions[currentActiveIdx];
-      if (state.burstAge < 0.8) {
+      if (state.burstAge < 0.6) {
         state.burstAge += dt;
       }
-      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.44);
+      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.24);
       const lockEase = 1 - Math.pow(1 - lockRaw, 3);
       if (starReticleRef.current && activeStarPos) {
         const retScale = 1.65 - lockEase * 0.65;
-        const retRot = (1 - lockEase) * 45 + (reduceMotion ? 0 : tSec * 12);
+        const retRot = (1 - lockEase) * 45 + (reduceMotion ? 0 : tSec * 14);
         starReticleRef.current.setAttribute(
           'transform',
           `translate(${activeStarPos.x.toFixed(2)} ${activeStarPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${retScale.toFixed(3)})`,
@@ -709,8 +466,8 @@ export function HeroInfographic({
         starReticleRef.current.setAttribute('opacity', (0.35 + lockEase * 0.55).toFixed(3));
       }
       if (spokeFlashRef.current && activeStarPos) {
-        if (!reduceMotion && state.burstAge < 0.48) {
-          const beamT = Math.min(1, state.burstAge / 0.44);
+        if (!reduceMotion && state.burstAge < 0.26) {
+          const beamT = Math.min(1, state.burstAge / 0.24);
           const u = 1 - Math.pow(1 - beamT, 2);
           const bx = CX + (activeStarPos.x - CX) * u;
           const by = CY + (activeStarPos.y - CY) * u;
@@ -729,20 +486,19 @@ export function HeroInfographic({
         }
       }
 
-      // Dynamic Nearest-Sector Constellation Routing + Runtime Label Swapping
+      // Nearest-sector constellation routing + fast label swapping
       const activeStar = starPositions[currentActiveIdx];
       const activeStarAngle = currentActiveIdx * 60 + state.groupRotation;
       const nearestSectorIdx = getNearestSkySectorIndex(activeStarAngle);
 
       if (nearestSectorIdx !== state.activeSectorIdx) {
         state.activeSectorIdx = nearestSectorIdx;
-        // Re-draw constellation smoothly into the newly approached sky sector
-        state.branchProgress = Math.min(state.branchProgress, 0.28);
+        state.branchProgress = Math.min(state.branchProgress, 0.35);
       }
 
       state.branchProgress = reduceMotion
         ? 1
-        : expApproach(state.branchProgress, 1, 5.2, dt);
+        : expApproach(state.branchProgress, 1, 11.0, dt);
 
       const desk = isDesktopRef.current;
       const activeCat = state.activeCategoryId;
@@ -751,7 +507,6 @@ export function HeroInfographic({
       const activeEdges = getSkySectorEdges(nearestSectorIdx, catItems.length);
       const slots = skySlotsRef.current;
 
-      // Sync text labels & clickable route links only when category, sector, or layout changes
       const boundKey = `${activeCat}:${nearestSectorIdx}:${desk ? 'd' : 'm'}:${lang}`;
       if (state.lastBoundKey !== boundKey) {
         state.lastBoundKey = boundKey;
@@ -759,33 +514,20 @@ export function HeroInfographic({
           const slot = slots[sIdx];
           const isMatched =
             slot.sectorIndex === nearestSectorIdx && slot.slotIndex < catItems.length;
-          const grp = skyDotGroupRefs.current[sIdx];
           const lbl = skyDotLabelRefs.current[sIdx];
 
-          if (isMatched) {
-            const item = catItems[slot.slotIndex];
-            if (grp) {
-              grp.setAttribute('data-branch-href', item.hrefHash);
-              grp.style.pointerEvents = 'auto';
-              grp.style.cursor = 'pointer';
-            }
-            if (lbl) {
+          if (lbl) {
+            if (isMatched) {
+              const item = catItems[slot.slotIndex];
               lbl.textContent = desk ? item.label : item.shortLabel;
-            }
-          } else {
-            if (grp) {
-              grp.setAttribute('data-branch-href', '');
-              grp.style.pointerEvents = 'none';
-              grp.style.cursor = 'default';
-            }
-            if (lbl) {
+            } else {
               lbl.textContent = '';
             }
           }
         }
       }
 
-      // Update pooled edge lines connecting the illuminated star in-place -> nearest sky sector
+      // Update pooled constellation branch lines smoothly
       for (let eIdx = 0; eIdx < MAX_EDGE_POOL; eIdx += 1) {
         const lineEl = edgePoolRefs.current[eIdx];
         if (!lineEl) continue;
@@ -808,12 +550,12 @@ export function HeroInfographic({
           }
         }
 
-        const segDelay = (edge.order / 6) * 0.25;
-        const segRaw = Math.max(0, Math.min(1, (state.branchProgress - segDelay) / 0.75));
+        const segDelay = (edge.order / 6) * 0.2;
+        const segRaw = Math.max(0, Math.min(1, (state.branchProgress - segDelay) / 0.72));
         const easedSeg = 1 - Math.pow(1 - segRaw, 2.2);
 
         if (edge.isChord) {
-          const chordAlpha = Math.max(0, (easedSeg - 0.55) / 0.45);
+          const chordAlpha = Math.max(0, (easedSeg - 0.5) / 0.5);
           lineEl.setAttribute('x1', fromPos.x.toFixed(2));
           lineEl.setAttribute('y1', fromPos.y.toFixed(2));
           lineEl.setAttribute('x2', toPos.x.toFixed(2));
@@ -838,20 +580,20 @@ export function HeroInfographic({
         }
       }
 
-      // Ease each of the 36 sky dots between quiet resting dot (0) and lit constellation node (1)
+      // Brisk activation easing across 36 sky dots
       const glowCache = dotActivationRef.current;
       for (let dIdx = 0; dIdx < slots.length; dIdx += 1) {
         const slot = slots[dIdx];
         const isLit =
           slot.sectorIndex === nearestSectorIdx && slot.slotIndex < catItems.length;
-        const segDelay = (slot.slotIndex / 6) * 0.25;
-        const segReady = Math.max(0, Math.min(1, (state.branchProgress - segDelay) / 0.75));
+        const segDelay = (slot.slotIndex / 6) * 0.2;
+        const segReady = Math.max(0, Math.min(1, (state.branchProgress - segDelay) / 0.72));
         const targetGlow = isLit ? 1 - Math.pow(1 - segReady, 2.2) : 0;
 
         const prevGlow = glowCache[dIdx];
         const nextGlow = reduceMotion
           ? targetGlow
-          : expApproach(prevGlow, targetGlow, isLit ? 10.5 : 26.0, dt);
+          : expApproach(prevGlow, targetGlow, isLit ? 20.0 : 36.0, dt);
 
         const settledValue = Math.abs(nextGlow - targetGlow) < 0.02 ? targetGlow : nextGlow;
         if (settledValue === prevGlow) {
@@ -886,163 +628,59 @@ export function HeroInfographic({
           }
         }
       }
+
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (rafId !== 0) return;
+      if (document.visibilityState === 'hidden' || !state.inView) return;
+      lastTs = performance.now();
+      state.lastAutoStepAt = lastTs;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const visible = entry.isIntersecting;
+          state.inView = visible;
+          setIsInView(visible);
+          if (visible) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.02 },
+      );
+      observer.observe(el);
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startLoop();
+
+    return () => {
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [lang, reduceMotion]);
 
-  // Track active pointer drag globally on window so fast iOS/Android/Desktop spins never cancel when leaving SVG edges
-  const dragPointerMoveRef = useRef<(e: PointerEvent) => void>(() => {});
-  const dragPointerUpRef = useRef<(e: PointerEvent) => void>(() => {});
-
-  const handleWheelPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    const state = animStateRef.current;
-    const hub = getHubClientCoords(svgRef.current);
-    const downTarget = e.target as Element | null;
-    const starAttr = downTarget?.closest('[data-star-index]')?.getAttribute('data-star-index');
-    const branchAttr = downTarget?.closest('[data-branch-href]')?.getAttribute('data-branch-href');
-
-    state.downStarIndex =
-      starAttr !== null && starAttr !== undefined && !Number.isNaN(Number(starAttr))
-        ? Number(starAttr)
-        : null;
-    state.downBranchHref = branchAttr || null;
-    state.dragging = true;
-    state.dragPointerId = e.pointerId;
-    state.dragStartX = e.clientX;
-    state.dragStartY = e.clientY;
-    state.dragHubX = hub?.x ?? 0;
-    state.dragHubY = hub?.y ?? 0;
-    state.hasDragHub = Boolean(hub);
-    state.dragMoved = false;
-    state.angularVelocity = 0;
-    state.lastPointerTime = performance.now();
-    state.lastPointerAngleDeg = hub
-      ? getPointerAngleDeg(e.clientX - hub.x, e.clientY - hub.y)
-      : 0;
-    state.pauseAutoUntil = state.lastPointerTime + 6000;
-    setIsDragging(true);
-  };
-
-  const applyWheelPointerMove = (clientX: number, clientY: number, pointerId: number) => {
-    const state = animStateRef.current;
-    if (!state.dragging || state.dragPointerId !== pointerId) return;
-    const dx = clientX - state.dragStartX;
-    const dy = clientY - state.dragStartY;
-    if (!state.dragMoved && Math.hypot(dx, dy) > 5) {
-      state.dragMoved = true;
-    }
-
-    if (!state.hasDragHub) return;
-
-    const radiusFromHub = Math.hypot(clientX - state.dragHubX, clientY - state.dragHubY);
-    if (radiusFromHub < 8) return;
-
-    const currentAngle = getPointerAngleDeg(
-      clientX - state.dragHubX,
-      clientY - state.dragHubY,
-    );
-    const deltaAngle = wrapAngleDelta(state.lastPointerAngleDeg, currentAngle);
-    const now = performance.now();
-
-    if (state.dragMoved) {
-      state.groupRotation += deltaAngle;
-      const dtMs = Math.max(4, now - state.lastPointerTime);
-      const instantVel = Math.max(-720, Math.min(720, (deltaAngle / dtMs) * 1000));
-      state.angularVelocity = state.angularVelocity * 0.55 + instantVel * 0.45;
-      state.pauseAutoUntil = now + 6000;
-    }
-
-    state.lastPointerAngleDeg = currentAngle;
-    state.lastPointerTime = now;
-  };
-
-  const finishWheelPointerDrag = (
-    clientX: number,
-    clientY: number,
-    pointerId: number,
-    targetEl: EventTarget | null,
-    isCancel = false,
-  ) => {
-    const state = animStateRef.current;
-    if (!state.dragging || state.dragPointerId !== pointerId) return;
-    state.dragging = false;
-    state.dragPointerId = -1;
-    setIsDragging(false);
-
-    const downStar = state.downStarIndex;
-    const downBranch = state.downBranchHref;
-    state.downStarIndex = null;
-    state.downBranchHref = null;
-
-    if (isCancel) {
-      state.angularVelocity = 0;
-      return;
-    }
-
-    const now = performance.now();
-    if (now - state.lastPointerTime > 85) {
-      state.angularVelocity = 0;
-    }
-
-    state.suppressClickUntil = now + 220;
-
-    if (state.dragMoved) {
-      return;
-    }
-
-    const target = targetEl instanceof Element ? targetEl : null;
-    const upEl =
-      typeof document !== 'undefined' && (clientX !== 0 || clientY !== 0)
-        ? document.elementFromPoint(clientX, clientY)
-        : null;
-    const starAttr =
-      downStar !== null
-        ? String(downStar)
-        : target?.closest('[data-star-index]')?.getAttribute('data-star-index') ??
-          upEl?.closest('[data-star-index]')?.getAttribute('data-star-index');
-    if (starAttr !== null && starAttr !== undefined) {
-      const idx = Number(starAttr);
-      if (!Number.isNaN(idx)) {
-        selectCategory(idx, true);
-        return;
-      }
-    }
-    const branchHref =
-      downBranch ||
-      target?.closest('[data-branch-href]')?.getAttribute('data-branch-href') ||
-      upEl?.closest('[data-branch-href]')?.getAttribute('data-branch-href');
-    if (branchHref) {
-      if (onNavigateHash) {
-        onNavigateHash(branchHref);
-      } else {
-        window.location.hash = branchHref;
-      }
-    }
-  };
-
-  dragPointerMoveRef.current = (e: PointerEvent) => {
-    applyWheelPointerMove(e.clientX, e.clientY, e.pointerId);
-  };
-  dragPointerUpRef.current = (e: PointerEvent) => {
-    finishWheelPointerDrag(e.clientX, e.clientY, e.pointerId, e.target, e.type === 'pointercancel');
-  };
-
-  useEffect(() => {
-    if (!isDragging) return;
-    const onMove = (e: PointerEvent) => dragPointerMoveRef.current(e);
-    const onEnd = (e: PointerEvent) => dragPointerUpRef.current(e);
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-    };
-  }, [isDragging]);
+  const activeStation = STATION_LABELS[activeIndex];
 
   return (
     <div ref={rootRef} className="relative w-full">
@@ -1051,60 +689,58 @@ export function HeroInfographic({
       </span>
 
       {/* =====================================================================
-          HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Large Wheel Behind Lower Title)
+          HERO STELLAR CONSTELLATION & CEL-SHADED 8-RAY SUN (Full-Scale Showcase)
          ===================================================================== */}
       <figure className="relative z-10 m-0 -mt-6 sm:-mt-9 lg:-mt-12 flex w-full flex-col items-center justify-center overflow-visible">
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
-        <div
-          onPointerDown={handleWheelPointerDown}
-          style={{ touchAction: 'none' }}
-          className={`relative z-10 w-[356px] max-w-[95vw] sm:w-[464px] lg:w-[508px] select-none rounded-full ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-        >
-          {/* Subtle Frieren Zoltraak outer sacred ring (GPU-composited optimized PNG, 60fps) */}
+        <div className="pointer-events-none relative z-10 w-[356px] max-w-[95vw] sm:w-[464px] lg:w-[508px] select-none rounded-full">
+          {/* Subtle Zoltraak outer ring (pauses CSS spin automatically off-screen) */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none opacity-[0.19] transform-gpu will-change-transform ${
+            style={{
+              animationPlayState: isInView && !reduceMotion ? 'running' : 'paused',
+            }}
+            className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none opacity-[0.19] transform-gpu ${
               reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
             }`}
           >
             <img
               src="/assets/fandom/zoltraak-outer.png"
               alt=""
+              width={468}
+              height={468}
+              fetchPriority="high"
+              decoding="async"
               draggable={false}
               referrerPolicy="no-referrer"
               className="h-full w-full object-contain"
             />
           </div>
 
-          {/* Pre-rendered 60fps static cartography, Golden-Ratio spiral & horizon brackets PNG */}
-          {heroDepthPng && (
-            <img
-              src={heroDepthPng}
-              alt=""
-              decoding="sync"
-              draggable={false}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
-            />
-          )}
+          {/* Static pre-rendered astronomical cartography WebP underlay */}
+          <img
+            src="/assets/hero-center-depth.webp"
+            alt=""
+            width={544}
+            height={608}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
+          />
 
           <svg
-            ref={svgRef}
             viewBox="0 0 340 380"
             role="img"
             aria-label="Grade 12 Stellar Constellation Emblem"
-            style={{ touchAction: 'none' }}
             className="relative z-10 h-auto w-full select-none overflow-visible"
           >
-            {/* Full circular pointer hit surface so iOS WebKit & mobile browsers catch spin drags anywhere */}
-            <circle cx={CX} cy={CY} r="176" fill="#000000" fillOpacity="0.001" pointerEvents="all" />
             <title>SHS Exit Grade 12 Stellar Constellation</title>
             <desc>
-              Interactive rotating constellation emblem with Academic, TechPro, College,
-              TESDA, Careers, and Strand stars connected across the surrounding starfield.
+              Automated rotating constellation emblem highlighting Academic, TechPro,
+              College, TESDA, Careers, and Strand pathways across the surrounding starfield.
             </desc>
 
             <defs>
@@ -1114,26 +750,9 @@ export function HeroInfographic({
                 <stop offset="68%" stopColor="#F2B705" stopOpacity="0.18" />
                 <stop offset="100%" stopColor="#F2B705" stopOpacity="0" />
               </radialGradient>
-
-              <linearGradient id="mitya-spire-shade" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#FFF4D6" />
-                <stop offset="100%" stopColor="#C47D18" />
-              </linearGradient>
-
-              <radialGradient id="astrolabe-dial-core" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#462815" />
-                <stop offset="65%" stopColor="#26140A" />
-                <stop offset="100%" stopColor="#160B05" />
-              </radialGradient>
-
-              <linearGradient id="astrolabe-needle-ivory" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFFDF9" />
-                <stop offset="52%" stopColor="#FFE99C" />
-                <stop offset="100%" stopColor="#C9881E" />
-              </linearGradient>
             </defs>
 
-            {/* Single quiet glint particle gliding along each baked PNG diagonal ribbon */}
+            {/* Quiet glint particle gliding along diagonal ribbons */}
             <g aria-hidden="true">
               {RIBBON_PATHS.map((_, idx) => (
                 <circle
@@ -1148,7 +767,7 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Intentional Anime / JRPG Cardinal Waypoint Ticks at Perimeter */}
+            {/* Cardinal Waypoint Ticks at Perimeter */}
             <g aria-hidden="true" opacity="0.68">
               {[0, 90, 180, 270].map((deg) => (
                 <g key={`hud-tick-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
@@ -1161,9 +780,8 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* 6 Concentric Rotating Rings (Restored astrolabe silhouette) */}
+            {/* 6 Concentric Rotating Rings */}
             <g aria-hidden="true">
-              {/* 1. Outer dashed ring r=150 (+2 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[0] = el;
@@ -1181,7 +799,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 2. Light-yellow 44-deg arc r=142 (-13 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[1] = el;
@@ -1197,7 +814,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 3. Watch-bezel 72-tick ring r=132 (-3 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[2] = el;
@@ -1228,7 +844,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 4. Segmented heavy gold ring r=116 (+5 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[3] = el;
@@ -1246,7 +861,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 5. Fine dotted ring r=96 (-7 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[4] = el;
@@ -1264,7 +878,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 6. Bright 70-deg comet arc r=84 (+11 deg/s) */}
               <g
                 ref={(el) => {
                   ringRefs.current[5] = el;
@@ -1320,8 +933,8 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Celestial Star-Lock Diamond Reticle & Solar Meridian Beam (Replaces Burst Rings) */}
-            <g aria-hidden="true" pointerEvents="none">
+            {/* Celestial Star-Lock Diamond Reticle & Solar Meridian Beam */}
+            <g aria-hidden="true">
               <g
                 ref={starReticleRef}
                 transform={INITIAL_CONSTELLATION_GEOMETRY.starReticleTransform}
@@ -1344,7 +957,7 @@ export function HeroInfographic({
               </g>
             </g>
 
-            {/* Hub Hexagon (-15 deg/s) + Inner Dashed Ring (+20 deg/s) */}
+            {/* Hub Hexagon + Inner Dashed Ring */}
             <g aria-hidden="true">
               <g ref={hubHexRef}>
                 <polygon
@@ -1370,7 +983,7 @@ export function HeroInfographic({
             </g>
 
             {/* Subtle Orbiting Destiny Sparks */}
-            <g aria-hidden="true" pointerEvents="none">
+            <g aria-hidden="true">
               {FATE_PARTICLES.map((fp, fIdx) => (
                 <g
                   key={`fate-${fIdx}`}
@@ -1386,54 +999,48 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Constellation Hexagram Lines & Spokes (clean without noisy particle confetti) */}
+            {/* Constellation Hexagram Lines & Spokes */}
             <g aria-hidden="true">
               {HEXAGRAM_EDGES.map(([a, b], idx) => {
                 const edge = INITIAL_CONSTELLATION_GEOMETRY.hexagramEdges[idx];
                 return (
-                  <g key={`hex-${a}-${b}`}>
-                    <line
-                      ref={(el) => {
-                        hexLineRefs.current[idx] = el;
-                      }}
-                      x1={edge.x1}
-                      y1={edge.y1}
-                      x2={edge.x2}
-                      y2={edge.y2}
-                      stroke="#F2B705"
-                      strokeWidth="0.9"
-                      strokeOpacity="0.22"
-                    />
-                  </g>
+                  <line
+                    key={`hex-${a}-${b}`}
+                    ref={(el) => {
+                      hexLineRefs.current[idx] = el;
+                    }}
+                    x1={edge.x1}
+                    y1={edge.y1}
+                    x2={edge.x2}
+                    y2={edge.y2}
+                    stroke="#F2B705"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.22"
+                  />
                 );
               })}
 
-              {stations.map((st, idx) => {
+              {STATION_LABELS.map((st, idx) => {
                 const starPos = INITIAL_CONSTELLATION_GEOMETRY.stars[idx];
                 return (
-                  <g key={`spoke-${st.id}`}>
-                    <line
-                      ref={(el) => {
-                        spokeRefs.current[idx] = el;
-                      }}
-                      x1={CX}
-                      y1={CY}
-                      x2={starPos.x.toFixed(2)}
-                      y2={starPos.y.toFixed(2)}
-                      stroke="#FFF4D6"
-                      strokeWidth="1.2"
-                      strokeOpacity="0.35"
-                    />
-                  </g>
+                  <line
+                    key={`spoke-${st.id}`}
+                    ref={(el) => {
+                      spokeRefs.current[idx] = el;
+                    }}
+                    x1={CX}
+                    y1={CY}
+                    x2={starPos.x.toFixed(2)}
+                    y2={starPos.y.toFixed(2)}
+                    stroke="#FFF4D6"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.35"
+                  />
                 );
               })}
             </g>
 
-            {/* =================================================================
-                OMNIDIRECTIONAL CONSTELLATION SKY FIELD (36 Pooled Sky Slots)
-                - Quiet ambient dots until linked to the nearest illuminated main star
-                - Labels & links dynamically update in RAF as the wheel rotates
-               ================================================================= */}
+            {/* Pooled Omnidirectional Constellation Edges */}
             <g aria-hidden="true">
               {Array.from({ length: MAX_EDGE_POOL }, (_, eIdx) => (
                 <line
@@ -1448,27 +1055,14 @@ export function HeroInfographic({
               ))}
             </g>
 
-            <g>
+            {/* Sky Field Dots & Labels */}
+            <g aria-hidden="true">
               {skySlots.map((slot, idx) => {
                 const placement = isDesktop ? slot.desktop : slot.mobile;
                 const baseFontSize = isDesktop ? '10.5' : '8.5';
 
                 return (
-                  <g
-                    key={slot.id}
-                    ref={(el) => {
-                      skyDotGroupRefs.current[idx] = el;
-                    }}
-                    transform={`translate(${placement.x} ${placement.y})`}
-                    data-branch-href=""
-                    style={{
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    {/* Tap hit zone active only when dynamically linked */}
-                    <circle cx="0" cy="0" r={isDesktop ? '13' : '11'} fill="transparent" />
-
-                    {/* Warm aura fading in smoothly via RAF when linked */}
+                  <g key={slot.id} transform={`translate(${placement.x} ${placement.y})`}>
                     <circle
                       ref={(el) => {
                         skyDotAuraRefs.current[idx] = el;
@@ -1479,8 +1073,6 @@ export function HeroInfographic({
                       fill="#F2B705"
                       fillOpacity="0"
                     />
-
-                    {/* Ambient quiet sky dot -> bright constellation node when linked */}
                     <circle
                       ref={(el) => {
                         skyDotCoreRefs.current[idx] = el;
@@ -1494,8 +1086,6 @@ export function HeroInfographic({
                       strokeWidth="1"
                       strokeOpacity="0"
                     />
-
-                    {/* Crisp unstroked dynamic label swapped via RAF (lightweight CSS textShadow instead of slow SVG filter) */}
                     <text
                       ref={(el) => {
                         skyDotLabelRefs.current[idx] = el;
@@ -1511,7 +1101,7 @@ export function HeroInfographic({
                       opacity="0"
                       style={{
                         visibility: 'hidden',
-                        textShadow: '0 1px 4px rgba(14, 8, 4, 0.96), 0 0 2px rgba(14, 8, 4, 0.92)',
+                        textShadow: '0 1px 4px rgba(14, 8, 4, 0.96)',
                       }}
                     />
                   </g>
@@ -1519,13 +1109,8 @@ export function HeroInfographic({
               })}
             </g>
 
-            {/* =================================================================
-                MINIMALIST CEL-SHADED 8-RAY PHILIPPINE SUN EMBLEM (JRPG Crest)
-                - Open minimal smoked core (no heavy opaque brown disc!)
-                - Sharp two-tone anime vector facets on 4 large + 4 small rays
-               ================================================================= */}
+            {/* Cel-Shaded 8-Ray Philippine Sun Emblem */}
             <g aria-hidden="true">
-              {/* Rotating open filigree hexagon behind the 8-ray sun */}
               <g ref={hubMinorStarRef}>
                 <polygon
                   points={regularHexagonPoints(CX, CY, 28.5)}
@@ -1536,7 +1121,6 @@ export function HeroInfographic({
                 />
               </g>
 
-              {/* 4 SMALLER Intercardinal Rays (45, 135, 225, 315 deg) — crisp 2-tone */}
               {PH_INTERCARDINAL_DEGS.map((deg) => (
                 <g key={`minor-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
                   <path
@@ -1550,10 +1134,8 @@ export function HeroInfographic({
                 </g>
               ))}
 
-              {/* 4 BIGGER Primary Cardinal Tripartite Sun Rays (0, 90, 180, 270 deg) */}
               {PH_CARDINAL_DEGS.map((deg) => (
                 <g key={`major-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
-                  {/* Flanking Philippine Sun Side Sub-Rays */}
                   <path
                     d={`M ${CX - 7.8} ${CY - 37.5} L ${CX - 2.6} ${CY - 17} L ${CX - 5.4} ${CY - 16} Z`}
                     fill="#FFE27A"
@@ -1568,7 +1150,6 @@ export function HeroInfographic({
                     strokeWidth="0.5"
                     strokeLinejoin="round"
                   />
-                  {/* Central Sharp Two-Tone Cel-Shaded Blade */}
                   <path
                     d={`M ${CX} ${CY - 50} L ${CX} ${CY - 16.5} L ${CX - 3.8} ${CY - 16.5} Z`}
                     fill="#FFFDF9"
@@ -1587,7 +1168,6 @@ export function HeroInfographic({
                 </g>
               ))}
 
-              {/* Minimal Translucent Core Ring (Replaces heavy opaque AI dark slab) */}
               <circle
                 cx={CX}
                 cy={CY}
@@ -1625,38 +1205,16 @@ export function HeroInfographic({
               </text>
             </g>
 
-            {/* =================================================================
-                SIX INTERACTIVE MAIN STARS (Shine + Illuminate, Zero Circles!)
-               ================================================================= */}
+            {/* Six Automated Constellation Stars */}
             <g>
-              {stations.map((st, idx) => (
+              {STATION_LABELS.map((st, idx) => (
                 <g
                   key={st.id}
                   ref={(el) => {
                     starGroupRefs.current[idx] = el;
                   }}
                   transform={INITIAL_CONSTELLATION_GEOMETRY.stars[idx].transform}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Select ${st.shortLabel} star`}
-                  aria-pressed={idx === activeIndex}
-                  data-star-index={idx}
-                  onClick={() => {
-                    if (performance.now() < animStateRef.current.suppressClickUntil) return;
-                    selectCategory(idx, true);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      selectCategory(idx, true);
-                    }
-                  }}
-                  className="cursor-pointer focus:outline-none"
                 >
-                  {/* Large reliable pointer hit target */}
-                  <circle cx="0" cy="0" r="28" fill="#000" fillOpacity="0" pointerEvents="all" />
-
-                  {/* Outer soft solar illumination aura (no hard circle border) */}
                   <circle
                     ref={(el) => {
                       starGlowRefs.current[idx] = el;
@@ -1668,7 +1226,6 @@ export function HeroInfographic({
                     fillOpacity="0.22"
                   />
 
-                  {/* Bright inner core light bloom */}
                   <circle
                     ref={(el) => {
                       starInnerGlowRefs.current[idx] = el;
@@ -1680,7 +1237,6 @@ export function HeroInfographic({
                     fillOpacity="0.12"
                   />
 
-                  {/* Radiant 4-point cross-shine light beams when star shines & illuminates */}
                   <g
                     ref={(el) => {
                       starFlareRefs.current[idx] = el;
@@ -1701,7 +1257,6 @@ export function HeroInfographic({
                     />
                   </g>
 
-                  {/* Sculpted Faceted 4-Point Celestial Star Jewel */}
                   <g
                     ref={(el) => {
                       starCrestRefs.current[idx] = el;
@@ -1732,7 +1287,6 @@ export function HeroInfographic({
                     <circle cx="0" cy="0" r="2.3" fill="#FFFDF9" />
                   </g>
 
-                  {/* Crisp unstroked editorial display label with lightweight CSS textShadow */}
                   <text
                     ref={(el) => {
                       starLabelRefs.current[idx] = el;
@@ -1751,9 +1305,8 @@ export function HeroInfographic({
                     fontWeight="600"
                     letterSpacing="0.06em"
                     opacity={idx === 0 ? '1' : '0.86'}
-                    pointerEvents="all"
                     style={{
-                      textShadow: '0 1px 4px rgba(14, 8, 4, 0.96), 0 0 2px rgba(14, 8, 4, 0.92)',
+                      textShadow: '0 1px 4px rgba(14, 8, 4, 0.96)',
                     }}
                   >
                     {st.shortLabel}

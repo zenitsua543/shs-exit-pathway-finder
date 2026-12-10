@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, SPRING } from '../utils/motion';
