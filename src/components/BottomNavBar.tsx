@@ -17,8 +17,13 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
-import { SPRING } from '../utils/motion';
+import {
+  BACKDROP_VARIANTS,
+  DROPDOWN_VARIANTS,
+  SPRING,
+} from '../utils/motion';
 import { preloadRouteView, type PreloadTarget } from '../utils/routePreload';
+import { acquireBodyScrollLock } from '../utils/scrollLock';
 import {
   getTapStyle,
   isTapSoundEnabled,
@@ -68,14 +73,13 @@ export function BottomNavBar({
 
   useEffect(() => {
     if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
@@ -224,24 +228,24 @@ export function BottomNavBar({
             <motion.div
               key="bottom-menu-backdrop"
               aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12, ease: 'easeOut' }}
+              variants={BACKDROP_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-30 bg-[#3B2312]/36 lg:hidden print:hidden"
+              className="fixed inset-0 z-30 bg-[#3B2312]/36 will-change-[opacity] lg:hidden print:hidden"
             />
             <motion.div
               key="bottom-menu-sheet"
               role="dialog"
               aria-label="Mobile menu"
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.985 }}
-              transition={{ ...SPRING.snappy, opacity: { duration: 0.12 } }}
-              className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md will-change-transform lg:hidden print:hidden"
+              variants={DROPDOWN_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md will-change-[transform,opacity] lg:hidden print:hidden"
             >
-              <div className="overflow-hidden rounded-3xl border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] shadow-[0_14px_32px_rgba(92,58,33,0.16)]">
+              <div className="ios-sheet-surface overflow-hidden rounded-3xl border border-[#DFD2BE] bg-[#FFFDF9] text-[#3B2312] shadow-[0_14px_32px_rgba(92,58,33,0.16)]">
                 <div className="flex items-center justify-between border-b border-[#EDE3D4] bg-[#FAF4E8] px-4 py-3.5">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6B00]">
@@ -265,11 +269,9 @@ export function BottomNavBar({
                   {menuDestinations.map((dest) => {
                     const DestIcon = dest.icon;
                     return (
-                      <motion.button
+                      <button
                         key={dest.key}
                         type="button"
-                        whileTap={{ scale: 0.98 }}
-                        transition={SPRING.snappy}
                         onPointerEnter={() => preloadRouteView(dest.preload)}
                         onTouchStart={() => preloadRouteView(dest.preload)}
                         onFocus={() => preloadRouteView(dest.preload)}
@@ -313,7 +315,7 @@ export function BottomNavBar({
                         >
                           →
                         </span>
-                      </motion.button>
+                      </button>
                     );
                   })}
 

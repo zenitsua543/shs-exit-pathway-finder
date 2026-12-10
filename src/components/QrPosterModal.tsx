@@ -10,7 +10,7 @@ import {
   QrCode,
   X,
 } from 'lucide-react';
-import { BACKDROP_VARIANTS, SHEET_VARIANTS, SPRING } from '../utils/motion';
+import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
 
 const OFFICIAL_POSTER_SRC = '/assets/aistudio/print-poster-qr_11ac49b3.png';
 
@@ -109,8 +109,7 @@ export function QrPosterModal({
           initial="hidden"
           animate="visible"
           exit="exit"
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 sm:p-5 print:hidden"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/45 p-3 sm:p-5 print:hidden will-change-[opacity]"
           onClick={onClose}
         >
           <motion.div
@@ -118,8 +117,7 @@ export function QrPosterModal({
             initial="hidden"
             animate="visible"
             exit="exit"
-            transition={SPRING.sheet}
-            className="ios-glass-strong flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[32px]"
+            className="ios-glass-strong flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[32px] will-change-[transform,opacity]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

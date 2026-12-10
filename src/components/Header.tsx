@@ -23,8 +23,6 @@ interface HeaderProps {
   onStartExplore: () => void;
 }
 
-const IOS_TAP = SPRING.snappy;
-
 export function Header({
   currentRoute,
   onNavigate,
@@ -240,18 +238,15 @@ export function Header({
             )}
           </button>
 
-          <motion.button
+          <button
             type="button"
             onPointerEnter={() => preloadRouteView('tracks')}
             onFocus={() => preloadRouteView('tracks')}
             onClick={onStartExplore}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.94 }}
-            transition={IOS_TAP}
             className="ios26-btn-gold hidden lg:inline-flex min-h-[42px] items-center justify-center rounded-full px-5 py-2 text-xs font-bold text-[#231710] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {t.nav.explore}
-          </motion.button>
+          </button>
         </div>
       </div>
     </header>

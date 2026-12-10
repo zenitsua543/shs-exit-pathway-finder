@@ -2,9 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
-import { SPRING } from '../utils/motion';
 import {
   Award,
   Check,
@@ -39,13 +37,15 @@ import {
   type FeedbackEntry,
 } from '../utils/feedback';
 import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
-import {
-  signInWithGoogleForFeedback,
-  signOutFeedbackUser,
-  submitPublicFeedback,
-  subscribeFeedbackAuth,
-  subscribePublicFeedback,
-} from '../utils/feedbackRemote';
+
+type FeedbackRemoteModule = typeof import('../utils/feedbackRemote');
+let aboutFeedbackRemotePromise: Promise<FeedbackRemoteModule> | null = null;
+function getFeedbackRemote(): Promise<FeedbackRemoteModule> {
+  if (!aboutFeedbackRemotePromise) {
+    aboutFeedbackRemotePromise = import('../utils/feedbackRemote');
+  }
+  return aboutFeedbackRemotePromise;
+}
 import {
   downloadProjectSourceZip,
   getExportableFilePaths,
@@ -79,8 +79,6 @@ interface AboutProjectPageProps {
   onOpenQrPoster: () => void;
 }
 
-const IOS_SPRING = SPRING.snappy;
-
 export function AboutProjectPage({
   onNavigate,
   onOpenTutorial,
@@ -109,17 +107,30 @@ export function AboutProjectPage({
   const sourceFiles = getExportableFilePaths();
 
   useEffect(() => {
-    const unsubAuth = subscribeFeedbackAuth(({ user, ready }) => {
-      setAuthUser(user);
-      setAuthReady(ready);
-      if (user?.displayName) {
-        setAuthor((prev) => prev || user.displayName || '');
-      }
-    });
-    const unsubFeedback = subscribePublicFeedback((entries) => {
-      setFeedbackEntries(entries);
-    });
+    let active = true;
+    let unsubAuth = () => {};
+    let unsubFeedback = () => {};
+
+    void getFeedbackRemote()
+      .then((remote) => {
+        if (!active) return;
+        unsubAuth = remote.subscribeFeedbackAuth(({ user, ready }) => {
+          setAuthUser(user);
+          setAuthReady(ready);
+          if (user?.displayName) {
+            setAuthor((prev) => prev || user.displayName || '');
+          }
+        });
+        unsubFeedback = remote.subscribePublicFeedback((entries) => {
+          setFeedbackEntries(entries);
+        });
+      })
+      .catch(() => {
+        if (active) setAuthReady(true);
+      });
+
     return () => {
+      active = false;
       unsubAuth();
       unsubFeedback();
     };
@@ -130,7 +141,8 @@ export function AboutProjectPage({
     setAuthBusy(true);
     setSubmittedNote(null);
     try {
-      const signedIn = await signInWithGoogleForFeedback();
+      const remote = await getFeedbackRemote();
+      const signedIn = await remote.signInWithGoogleForFeedback();
       if (signedIn.displayName) {
         setAuthor((prev) => prev || signedIn.displayName || '');
       }
@@ -148,7 +160,8 @@ export function AboutProjectPage({
     if (authBusy) return;
     setAuthBusy(true);
     try {
-      await signOutFeedbackUser();
+      const remote = await getFeedbackRemote();
+      await remote.signOutFeedbackUser();
       setSubmittedNote(null);
     } finally {
       setAuthBusy(false);
@@ -226,7 +239,8 @@ export function AboutProjectPage({
     setIsSubmitting(true);
     setSubmittedNote(null);
     try {
-      const saved = await submitPublicFeedback({
+      const remote = await getFeedbackRemote();
+      const saved = await remote.submitPublicFeedback({
         author,
         sectionOrRole,
         rating,
@@ -548,17 +562,14 @@ export function AboutProjectPage({
             New to SHS Exit? Walk through a quick 4-slide guide made for {RESEARCH_PROJECT_INFO.schoolAbbreviation} Grade 12 students on picking your track, saving courses, checking TESDA options, and planning your commute.
           </p>
           <div className="mt-5">
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.94 }}
-              transition={IOS_SPRING}
               onClick={onOpenTutorial}
               className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
               <span>Open Interactive Tutorial</span>
-            </motion.button>
+            </button>
           </div>
         </article>
 
@@ -571,10 +582,10 @@ export function AboutProjectPage({
           </div>
           <p className="mt-5 text-sm leading-relaxed text-[#433227]">
             Includes all <span className="font-sans font-semibold tabular-nums">{sourceFiles.length}</span>{' '}
-            project files, <code className="font-mono text-xs text-[#231710]">public/</code> logos &amp; assets, plus{' '}
-            <code className="font-mono text-xs text-[#231710]">vercel.json</code>,{' '}
-            <code className="font-mono text-xs text-[#231710]">netlify.toml</code>, and{' '}
-            <code className="font-mono text-xs text-[#231710]">_redirects</code> so you can deploy straight to Vercel, Netlify, or Cloudflare Pages.
+            Next.js project files, <code className="font-mono text-xs text-[#231710]">public/</code> logos &amp; assets, plus{' '}
+            <code className="font-mono text-xs text-[#231710]">next.config.ts</code>,{' '}
+            <code className="font-mono text-xs text-[#231710]">vercel.json</code>, and{' '}
+            <code className="font-mono text-xs text-[#231710]">netlify.toml</code> so you can deploy straight to Vercel, Netlify, or Node hosting.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -587,12 +598,9 @@ export function AboutProjectPage({
               <span>Download Website Files (.zip)</span>
             </a>
 
-            <motion.button
+            <button
               type="button"
               disabled={downloading}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.94 }}
-              transition={IOS_SPRING}
               onClick={handleDownloadSource}
               className="ios26-btn-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#231710] cursor-pointer disabled:opacity-60"
             >
@@ -602,7 +610,7 @@ export function AboutProjectPage({
                   ? 'Preparing ZIP...'
                   : 'Rebuild ZIP'}
               </span>
-            </motion.button>
+            </button>
 
             {zipResult && (
               <a

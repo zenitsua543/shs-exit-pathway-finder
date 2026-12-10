@@ -1,95 +1,12 @@
+import exportManifest from '../data/exportManifest.json';
+import {
+  EXPORT_PUBLIC_ASSET_FILES,
+  EXPORT_ROOT_FILES,
+  GENERATED_GITIGNORE,
+  STATIC_ZIP_FILENAME,
+  toArchivePath,
+} from './projectExportManifest';
 import { buildZipArchive, type ZipFileEntry } from './zip';
-
-const ARCHIVE_ROOT = 'shs-exit-project-source';
-
-const EXPORTABLE_CORE_PATHS: ReadonlyArray<string> = [
-  '/src/app/layout.tsx',
-  '/src/app/loading.tsx',
-  '/src/app/page.tsx',
-  '/src/app/globals.css',
-  '/src/app/api/project-export/route.ts',
-  '/src/components/SiteShell.tsx',
-  '/src/components/RouteViews.tsx',
-  '/src/firebase.ts',
-  '/src/i18n/LanguageContext.tsx',
-  '/src/i18n/translations.ts',
-  '/src/types/directory.ts',
-  '/src/data/curriculum.ts',
-  '/src/data/directory.ts',
-  '/src/data/institutions.ts',
-  '/src/data/peac.ts',
-  '/src/data/tesda.ts',
-  '/src/data/workAndBusiness.ts',
-  '/package.json',
-  '/next.config.ts',
-  '/postcss.config.mjs',
-  '/tsconfig.json',
-  '/metadata.json',
-  '/README.md',
-];
-
-const PUBLIC_STATIC_FILES: ReadonlyArray<{
-  zipPath: string;
-  fetchUrl: string;
-}> = [
-  {
-    zipPath: 'public/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg',
-    fetchUrl: '/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg',
-  },
-  {
-    zipPath: 'public/assets/aistudio/received_4648486112095613_047fcebd.webp',
-    fetchUrl: '/assets/aistudio/received_4648486112095613_047fcebd.webp',
-  },
-  {
-    zipPath: 'public/assets/aistudio/2yv5x9hto5f61_e489effe.png',
-    fetchUrl: '/assets/aistudio/2yv5x9hto5f61_e489effe.png',
-  },
-  {
-    zipPath: 'public/assets/aistudio/print-poster-qr_11ac49b3.png',
-    fetchUrl: '/assets/aistudio/print-poster-qr_11ac49b3.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-pyro.png',
-    fetchUrl: '/assets/fandom/element-pyro.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-hydro.png',
-    fetchUrl: '/assets/fandom/element-hydro.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-anemo.png',
-    fetchUrl: '/assets/fandom/element-anemo.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-electro.png',
-    fetchUrl: '/assets/fandom/element-electro.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-dendro.png',
-    fetchUrl: '/assets/fandom/element-dendro.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-cryo.png',
-    fetchUrl: '/assets/fandom/element-cryo.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/element-geo.png',
-    fetchUrl: '/assets/fandom/element-geo.png',
-  },
-  {
-    zipPath: 'public/assets/fandom/zoltraak-outer.png',
-    fetchUrl: '/assets/fandom/zoltraak-outer.png',
-  },
-];
-
-const GENERATED_GITIGNORE = `node_modules
-.next
-dist
-.DS_Store
-*.local
-.env
-.env.*
-`;
 
 export interface ProjectZipResult {
   fileCount: number;
@@ -97,10 +14,6 @@ export interface ProjectZipResult {
   filename: string;
   downloadUrl: string;
   skippedPaths: string[];
-}
-
-function toArchivePath(sourcePath: string): string {
-  return `${ARCHIVE_ROOT}/${sourcePath.replace(/^\/+/, '')}`;
 }
 
 function base64ToUint8Array(base64: string): Uint8Array {
@@ -113,14 +26,19 @@ function base64ToUint8Array(base64: string): Uint8Array {
 }
 
 export function getExportableTextFilePaths(): string[] {
-  return [...EXPORTABLE_CORE_PATHS].sort();
+  return [...exportManifest.srcFiles, ...EXPORT_ROOT_FILES]
+    .map((p) => `/${p.replace(/^\/+/, '')}`)
+    .sort();
 }
 
 export function getExportableFilePaths(): string[] {
   return [
-    ...EXPORTABLE_CORE_PATHS,
-    ...PUBLIC_STATIC_FILES.map((item) => `/${item.zipPath}`),
-  ].sort();
+    ...exportManifest.srcFiles,
+    ...EXPORT_ROOT_FILES,
+    ...EXPORT_PUBLIC_ASSET_FILES,
+  ]
+    .map((p) => `/${p.replace(/^\/+/, '')}`)
+    .sort();
 }
 
 async function collectEntries(): Promise<{
@@ -180,7 +98,7 @@ export async function downloadProjectSourceZip(): Promise<ProjectZipResult> {
   const url = URL.createObjectURL(blob);
   activeDownloadObjectUrl = url;
 
-  const filename = `${ARCHIVE_ROOT}.zip`;
+  const filename = STATIC_ZIP_FILENAME;
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;

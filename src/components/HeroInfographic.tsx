@@ -41,6 +41,7 @@ import {
   pointOnTiltedEllipse,
   stepWheelInertia,
   wrapAngleDelta,
+  computeInitialConstellationGeometry,
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
@@ -84,6 +85,10 @@ const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
 const MAX_EDGE_POOL = 9;
 const INITIAL_WHEEL_ROTATION_DEG = 28;
+const INITIAL_CONSTELLATION_GEOMETRY = computeInitialConstellationGeometry(
+  INITIAL_WHEEL_ROTATION_DEG,
+  0,
+);
 
 function getHubClientCoords(svgEl: SVGSVGElement | null): { x: number; y: number } | null {
   if (!svgEl) return null;
@@ -1323,7 +1328,11 @@ export function HeroInfographic({
 
             {/* Celestial Star-Lock Diamond Reticle & Solar Meridian Beam (Replaces Burst Rings) */}
             <g aria-hidden="true" pointerEvents="none">
-              <g ref={starReticleRef} transform={`translate(${CX} ${CY})`} opacity="0.88">
+              <g
+                ref={starReticleRef}
+                transform={INITIAL_CONSTELLATION_GEOMETRY.starReticleTransform}
+                opacity="0.88"
+              >
                 <path
                   d="M -13 -6 L -13 -13 L -6 -13 M 6 -13 L 13 -13 L 13 -6 M 13 6 L 13 13 L 6 13 M -6 13 L -13 13 L -13 6"
                   fill="none"
@@ -1385,31 +1394,45 @@ export function HeroInfographic({
 
             {/* Constellation Hexagram Lines & Spokes (clean without noisy particle confetti) */}
             <g aria-hidden="true">
-              {HEXAGRAM_EDGES.map(([a, b], idx) => (
-                <g key={`hex-${a}-${b}`}>
-                  <line
-                    ref={(el) => {
-                      hexLineRefs.current[idx] = el;
-                    }}
-                    stroke="#F2B705"
-                    strokeWidth="0.9"
-                    strokeOpacity="0.22"
-                  />
-                </g>
-              ))}
+              {HEXAGRAM_EDGES.map(([a, b], idx) => {
+                const edge = INITIAL_CONSTELLATION_GEOMETRY.hexagramEdges[idx];
+                return (
+                  <g key={`hex-${a}-${b}`}>
+                    <line
+                      ref={(el) => {
+                        hexLineRefs.current[idx] = el;
+                      }}
+                      x1={edge.x1}
+                      y1={edge.y1}
+                      x2={edge.x2}
+                      y2={edge.y2}
+                      stroke="#F2B705"
+                      strokeWidth="0.9"
+                      strokeOpacity="0.22"
+                    />
+                  </g>
+                );
+              })}
 
-              {stations.map((st, idx) => (
-                <g key={`spoke-${st.id}`}>
-                  <line
-                    ref={(el) => {
-                      spokeRefs.current[idx] = el;
-                    }}
-                    stroke="#FFF4D6"
-                    strokeWidth="1.2"
-                    strokeOpacity="0.35"
-                  />
-                </g>
-              ))}
+              {stations.map((st, idx) => {
+                const starPos = INITIAL_CONSTELLATION_GEOMETRY.stars[idx];
+                return (
+                  <g key={`spoke-${st.id}`}>
+                    <line
+                      ref={(el) => {
+                        spokeRefs.current[idx] = el;
+                      }}
+                      x1={CX}
+                      y1={CY}
+                      x2={starPos.x.toFixed(2)}
+                      y2={starPos.y.toFixed(2)}
+                      stroke="#FFF4D6"
+                      strokeWidth="1.2"
+                      strokeOpacity="0.35"
+                    />
+                  </g>
+                );
+              })}
             </g>
 
             {/* =================================================================
@@ -1618,6 +1641,7 @@ export function HeroInfographic({
                   ref={(el) => {
                     starGroupRefs.current[idx] = el;
                   }}
+                  transform={INITIAL_CONSTELLATION_GEOMETRY.stars[idx].transform}
                   role="button"
                   tabIndex={0}
                   aria-label={`Select ${st.shortLabel} star`}

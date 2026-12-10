@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'motion/react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
 import { buildRoutePath } from '../utils/directory';
@@ -73,17 +72,14 @@ export function Breadcrumbs({
         })}
       </nav>
 
-      <motion.button
+      <button
         type="button"
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.94 }}
-        transition={{ type: 'spring', stiffness: 520, damping: 28 }}
         onClick={() => onNavigate(backRoute)}
         className="ios26-btn-light inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#3B2312] whitespace-nowrap shrink-0 cursor-pointer"
       >
         <ArrowLeft className="h-4 w-4 text-[#5C3A21]" aria-hidden="true" />
         <span>{backLabel}</span>
-      </motion.button>
+      </button>
     </div>
   );
 }

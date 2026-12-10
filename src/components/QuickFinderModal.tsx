@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SEARCH_SHEET_VARIANTS } from '../utils/motion';
 import {
@@ -47,7 +47,6 @@ export function QuickFinderModal({
 
   useEffect(() => {
     if (isOpen) {
-      setQuery('');
       setRecentItems(loadRecentlyViewed());
       focusedForOpenRef.current = false;
 
@@ -81,18 +80,36 @@ export function QuickFinderModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const { programs, institutions } = searchGlobalDirectory(query);
-  const { qualifications: tesdaPrograms, centers: tesdaCenters } =
-    searchTesdaDirectory(query);
-  const workItems = searchWorkBusinessDirectory(query);
   const normalizedQ = query.trim().toLowerCase();
-  const matchingClusters = normalizedQ
-    ? SHS_CLUSTERS.filter((cluster) =>
-        `${cluster.name} ${cluster.nameFil} ${cluster.summary} ${cluster.trackId}`
-          .toLowerCase()
-          .includes(normalizedQ),
-      ).slice(0, 5)
-    : [];
+  const { programs, institutions } = useMemo(
+    () =>
+      isOpen && normalizedQ
+        ? searchGlobalDirectory(query)
+        : { programs: [], institutions: [] },
+    [isOpen, normalizedQ, query],
+  );
+  const { qualifications: tesdaPrograms, centers: tesdaCenters } = useMemo(
+    () =>
+      isOpen && normalizedQ
+        ? searchTesdaDirectory(query)
+        : { qualifications: [], centers: [] },
+    [isOpen, normalizedQ, query],
+  );
+  const workItems = useMemo(
+    () => (isOpen && normalizedQ ? searchWorkBusinessDirectory(query) : []),
+    [isOpen, normalizedQ, query],
+  );
+  const matchingClusters = useMemo(
+    () =>
+      isOpen && normalizedQ
+        ? SHS_CLUSTERS.filter((cluster) =>
+            `${cluster.name} ${cluster.nameFil} ${cluster.summary} ${cluster.trackId}`
+              .toLowerCase()
+              .includes(normalizedQ),
+          ).slice(0, 5)
+        : [],
+    [isOpen, normalizedQ],
+  );
   const matchesPeac =
     normalizedQ.length >= 2 &&
     ('peac voucher shs vp esc gastepe private education'.includes(normalizedQ) ||
@@ -108,7 +125,7 @@ export function QuickFinderModal({
     matchesPeac;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setQuery('')}>
       {isOpen && (
         <motion.div
           role="dialog"
@@ -146,16 +163,14 @@ export function QuickFinderModal({
                 aria-label="Search college courses, TESDA programs, and schools"
                 className="w-full bg-transparent text-base text-[#231710] placeholder:text-[#756153] focus:outline-none"
               />
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 onClick={onClose}
                 aria-label="Close quick search"
                 className="ios26-btn-stone inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
-              </motion.button>
+              </button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto p-5">

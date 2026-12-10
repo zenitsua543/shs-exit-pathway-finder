@@ -36,6 +36,8 @@ import {
 import { copyTextSafely } from '../utils/features';
 import { SaikiKCoffeeJellyIcon } from './FandomMotifs';
 
+const ALL_STRANDS = getAllStrands();
+
 interface ShortlistModalProps {
   isOpen: boolean;
   savedIds: string[];
@@ -117,21 +119,21 @@ export function ShortlistModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const strands = getAllStrands();
-
   const resolvedRows = useMemo(
     () =>
-      savedIds
-        .map((entryId) =>
-          resolveShortlistCompareRow({
-            entryId,
-            customOrigin,
-            selectedPresetId,
-            selectedSchoolByProgram,
-            selectedBranchByProgram,
-          }),
-        )
-        .filter((row): row is ShortlistCompareRow => Boolean(row)),
+      savedIds.length === 0
+        ? []
+        : savedIds
+            .map((entryId) =>
+              resolveShortlistCompareRow({
+                entryId,
+                customOrigin,
+                selectedPresetId,
+                selectedSchoolByProgram,
+                selectedBranchByProgram,
+              }),
+            )
+            .filter((row): row is ShortlistCompareRow => Boolean(row)),
     [
       savedIds,
       customOrigin,
@@ -146,6 +148,12 @@ export function ShortlistModal({
     setSelectedCompareIds((prev) => {
       const kept = prev.filter((id) => validIds.has(id)).slice(0, 3);
       if (kept.length >= Math.min(2, resolvedRows.length)) {
+        if (
+          kept.length === prev.length &&
+          kept.every((id, index) => id === prev[index])
+        ) {
+          return prev;
+        }
         return kept;
       }
       const next = [...kept];
@@ -154,6 +162,12 @@ export function ShortlistModal({
         if (!next.includes(row.entryId)) {
           next.push(row.entryId);
         }
+      }
+      if (
+        next.length === prev.length &&
+        next.every((id, index) => id === prev[index])
+      ) {
+        return prev;
       }
       return next;
     });
@@ -234,7 +248,7 @@ export function ShortlistModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-3 sm:p-4 print:hidden"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-3 sm:p-4 print:hidden will-change-[opacity]"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -242,7 +256,7 @@ export function ShortlistModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90svh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] sm:rounded-[32px] ios-glass-strong"
+            className="flex max-h-[90svh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] sm:rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
           >
             {/* Header */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-4 py-4 sm:px-6">
@@ -627,7 +641,7 @@ export function ShortlistModal({
                           }
                           className="rounded-xl border border-[#5C3A21]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
                         >
-                          {strands.map((s) => (
+                          {ALL_STRANDS.map((s) => (
                             <option key={s.id} value={s.id}>
                               {s.code}
                             </option>
@@ -905,7 +919,7 @@ export function ShortlistModal({
                         }
                         className="mt-1 block min-h-[38px] w-full rounded-xl border border-[#5C3A21]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
                       >
-                        {strands.map((s) => (
+                        {ALL_STRANDS.map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.code}
                           </option>

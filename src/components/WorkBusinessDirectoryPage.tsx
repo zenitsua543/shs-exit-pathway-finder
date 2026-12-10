@@ -33,6 +33,7 @@ import type {
 } from '../types/directory';
 import { getAllStrands, getStrandById } from '../utils/directory';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, SPRING } from '../utils/motion';
+import { acquireBodyScrollLock } from '../utils/scrollLock';
 import { Breadcrumbs } from './Breadcrumbs';
 import { NoFaceIcon } from './FandomMotifs';
 import { InteractiveCard } from './InteractiveCard';
@@ -45,8 +46,6 @@ interface WorkBusinessDirectoryPageProps {
   onNavigate: (route: AppRoute) => void;
   onOpenCommute: (targetId: string) => void;
 }
-
-const IOS_SPRING = SPRING.snappy;
 
 export function WorkBusinessDirectoryPage({
   initialExitType,
@@ -81,14 +80,13 @@ export function WorkBusinessDirectoryPage({
 
   useEffect(() => {
     if (!activeDetail) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveDetail(null);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKey);
     };
   }, [activeDetail]);
@@ -351,16 +349,14 @@ export function WorkBusinessDirectoryPage({
           </div>
 
           <div className="md:col-span-2">
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.94 }}
-              transition={IOS_SPRING}
               onClick={handleReset}
               className="ios26-btn-light inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset</span>
-            </motion.button>
+            </button>
           </div>
         </div>
       </div>
@@ -536,7 +532,7 @@ export function WorkBusinessDirectoryPage({
                 animate="visible"
                 exit="exit"
                 onClick={() => setActiveDetail(null)}
-                className="fixed inset-0 z-[70] flex items-center justify-center bg-[#231710]/45 p-4"
+                className="fixed inset-0 z-[70] flex items-center justify-center bg-[#231710]/45 p-4 will-change-[opacity]"
               >
                 <motion.div
                   variants={SHEET_VARIANTS}
@@ -544,7 +540,7 @@ export function WorkBusinessDirectoryPage({
                   animate="visible"
                   exit="exit"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+                  className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
                 >
                   <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
                     <div className="min-w-0">

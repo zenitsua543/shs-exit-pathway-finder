@@ -48,8 +48,6 @@ interface TesdaDirectoryPageProps {
 
 type TesdaTab = 'courses' | 'centers' | 'guide';
 
-const IOS_SPRING = SPRING.snappy;
-
 export function TesdaDirectoryPage({
   initialTrackId,
   savedProgramIds = [],
@@ -277,16 +275,14 @@ export function TesdaDirectoryPage({
             </div>
 
             <div className="md:col-span-2">
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.94 }}
-                transition={IOS_SPRING}
                 onClick={handleReset}
                 className="ios26-btn-light inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#231710] whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Reset</span>
-              </motion.button>
+              </button>
             </div>
           </div>
         </div>

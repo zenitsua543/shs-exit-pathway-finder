@@ -15,6 +15,18 @@ function seededRand(seed: number): () => number {
   };
 }
 
+function encodeCanvasDataUrl(canvas: HTMLCanvasElement): string | null {
+  try {
+    const webpUrl = canvas.toDataURL('image/webp', 0.9);
+    if (webpUrl.startsWith('data:image/webp')) {
+      return webpUrl;
+    }
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
 function drawFourPointGlint(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -23,19 +35,17 @@ function drawFourPointGlint(
   alpha: number,
   color = '#FFF4D6',
 ) {
-  ctx.save();
-  ctx.translate(cx, cy);
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.moveTo(0, -radius);
-  ctx.quadraticCurveTo(radius * 0.16, -radius * 0.16, radius, 0);
-  ctx.quadraticCurveTo(radius * 0.16, radius * 0.16, 0, radius);
-  ctx.quadraticCurveTo(-radius * 0.16, radius * 0.16, -radius, 0);
-  ctx.quadraticCurveTo(-radius * 0.16, -radius * 0.16, 0, -radius);
+  ctx.moveTo(cx, cy - radius);
+  ctx.quadraticCurveTo(cx + radius * 0.16, cy - radius * 0.16, cx + radius, cy);
+  ctx.quadraticCurveTo(cx + radius * 0.16, cy + radius * 0.16, cx, cy + radius);
+  ctx.quadraticCurveTo(cx - radius * 0.16, cy + radius * 0.16, cx - radius, cy);
+  ctx.quadraticCurveTo(cx - radius * 0.16, cy - radius * 0.16, cx, cy - radius);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
+  ctx.globalAlpha = 1;
 }
 
 function drawRadialGlow(
@@ -255,14 +265,13 @@ export function getStellarSkyBackdropPng(): string | null {
       drawFourPointGlint(ctx, x, y, radius * 3.1, baseAlpha * 0.86, tint);
     }
 
-    ctx.save();
     ctx.globalAlpha = baseAlpha;
     ctx.fillStyle = tint;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 
   // Feather lower edge so canvas dissolves invisibly right at the hero curriculum buttons
   ctx.save();
@@ -280,11 +289,7 @@ export function getStellarSkyBackdropPng(): string | null {
   ctx.fillRect(0, fadeStart, width, fadeHeight);
   ctx.restore();
 
-  try {
-    cachedSkyBackdropPng = canvas.toDataURL('image/png');
-  } catch {
-    cachedSkyBackdropPng = null;
-  }
+  cachedSkyBackdropPng = encodeCanvasDataUrl(canvas);
   return cachedSkyBackdropPng;
 }
 
@@ -450,14 +455,13 @@ export function getHeroCenterDepthPng(): string | null {
     const dx = cx + Math.cos(ang) * dist;
     const dy = cy + Math.sin(ang) * dist;
     if (dx < 8 || dx > vw - 8 || dy < 8 || dy > vh - 8) continue;
-    ctx.save();
     ctx.globalAlpha = 0.18 + dustRng() * 0.42;
     ctx.fillStyle = i % 3 === 0 ? '#FFE27A' : '#FFF4D6';
     ctx.beginPath();
     ctx.arc(dx, dy, 0.55 + dustRng() * 0.85, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 
   // Sharp 4-point anime star glints around hero astrolabe
   const microStars: Array<[number, number, number]> = [
@@ -479,10 +483,6 @@ export function getHeroCenterDepthPng(): string | null {
     drawFourPointGlint(ctx, sx, sy, sr, 0.74, '#FFF4D6');
   }
 
-  try {
-    cachedHeroDepthPng = canvas.toDataURL('image/png');
-  } catch {
-    cachedHeroDepthPng = null;
-  }
+  cachedHeroDepthPng = encodeCanvasDataUrl(canvas);
   return cachedHeroDepthPng;
 }

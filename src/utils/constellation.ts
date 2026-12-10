@@ -726,3 +726,60 @@ export function getSkySectorEdges(
   }
   return edges;
 }
+
+export interface InitialConstellationGeometry {
+  stars: Array<{ x: number; y: number; transform: string }>;
+  hexagramEdges: Array<{ x1: string; y1: string; x2: string; y2: string }>;
+  starReticleTransform: string;
+}
+
+const DEFAULT_HEXAGRAM_PAIRS: readonly [number, number][] = [
+  [0, 2],
+  [1, 3],
+  [2, 4],
+  [3, 5],
+  [4, 0],
+  [5, 1],
+];
+
+/**
+ * Pure frame-0 geometry so SSR HTML renders the 6 stars, spokes, hexagram, and
+ * active star reticle at their orbital coordinates immediately (zero (0,0) stacking).
+ */
+export function computeInitialConstellationGeometry(
+  rotationDeg = 28,
+  activeIndex = 0,
+): InitialConstellationGeometry {
+  const stars = STAR_ORBIT_RADII.map((radius, idx) => {
+    const angleDeg = idx * 60 + rotationDeg;
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    const x = EMBLEM_CENTER.x + radius * Math.cos(rad);
+    const y = EMBLEM_CENTER.y + radius * Math.sin(rad);
+    return {
+      x,
+      y,
+      transform: `translate(${x.toFixed(2)} ${y.toFixed(2)})`,
+    };
+  });
+
+  const hexagramEdges = DEFAULT_HEXAGRAM_PAIRS.map(([a, b]) => {
+    const pA = stars[a];
+    const pB = stars[b];
+    return {
+      x1: pA.x.toFixed(2),
+      y1: pA.y.toFixed(2),
+      x2: pB.x.toFixed(2),
+      y2: pB.y.toFixed(2),
+    };
+  });
+
+  const safeIdx = ((activeIndex % stars.length) + stars.length) % stars.length;
+  const activeStar = stars[safeIdx];
+
+  return {
+    stars,
+    hexagramEdges,
+    starReticleTransform: `translate(${activeStar.x.toFixed(2)} ${activeStar.y.toFixed(2)})`,
+  };
+}
+

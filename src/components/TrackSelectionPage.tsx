@@ -21,7 +21,7 @@ import {
   getProgramsByCluster,
   getTesdaByCluster,
 } from '../utils/directory';
-import { SPRING, cardScrollRevealProps } from '../utils/motion';
+import { cardScrollRevealProps } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
 import { DrStoneFlaskIcon } from './FandomMotifs';
@@ -292,51 +292,53 @@ export function TrackSelectionPage({
                   const tesdaCount = getTesdaByCluster(cluster.id).length;
 
                   return (
-                    <motion.button
+                    <motion.div
                       key={cluster.id}
-                      type="button"
                       {...cardScrollRevealProps(clusterIdx)}
-                      whileHover={{ y: -2.5, transition: SPRING.snappy }}
-                      whileTap={{ scale: 0.975, transition: SPRING.snappy }}
-                      onClick={() =>
-                        onNavigate({
-                          view: 'cluster-programs',
-                          clusterId: cluster.id,
-                        })
-                      }
-                      className="ios-card group flex h-full flex-col justify-between rounded-2xl p-4 text-left cursor-pointer"
+                      className="h-full"
                     >
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11px] font-bold tracking-wide text-[#9A6B00] tabular-nums">
-                            {alignedCount} {fil ? 'Kurso' : 'Courses'}
-                            {tesdaCount > 0 ? ` · ${tesdaCount} TESDA` : ''}
-                          </span>
-                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] p-1 transition-transform duration-200 group-hover:scale-105">
-                            <ElectiveAnimeIcon clusterId={cluster.id} className="h-7 w-7" />
-                          </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate({
+                            view: 'cluster-programs',
+                            clusterId: cluster.id,
+                          })
+                        }
+                        className="ios-card group flex h-full w-full flex-col justify-between rounded-2xl p-4 text-left cursor-pointer"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-[11px] font-bold tracking-wide text-[#9A6B00] tabular-nums">
+                              {alignedCount} {fil ? 'Kurso' : 'Courses'}
+                              {tesdaCount > 0 ? ` · ${tesdaCount} TESDA` : ''}
+                            </span>
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] p-1 transition-transform duration-200 group-hover:scale-105">
+                              <ElectiveAnimeIcon clusterId={cluster.id} className="h-7 w-7" />
+                            </span>
+                          </div>
+
+                          <h3 className="mt-2.5 font-display text-sm font-extrabold leading-snug text-[#231710] group-hover:text-[#5C3A21]">
+                            {fil ? cluster.nameFil : cluster.name}
+                          </h3>
+
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#5C4738]">
+                            {fil ? cluster.summaryFil : cluster.summary}
+                          </p>
                         </div>
 
-                        <h3 className="mt-2.5 font-display text-sm font-extrabold leading-snug text-[#231710] group-hover:text-[#5C3A21]">
-                          {fil ? cluster.nameFil : cluster.name}
-                        </h3>
-
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#5C4738]">
-                          {fil ? cluster.summaryFil : cluster.summary}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between border-t border-[#5C3A21]/10 pt-2.5 text-xs font-bold text-[#5C3A21]">
-                        <span>
-                          {fil
-                            ? 'Tingnan ang mga kurso'
-                            : 'Explore aligned courses'}
-                        </span>
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </motion.button>
+                        <div className="mt-4 flex items-center justify-between border-t border-[#5C3A21]/10 pt-2.5 text-xs font-bold text-[#5C3A21]">
+                          <span>
+                            {fil
+                              ? 'Tingnan ang mga kurso'
+                              : 'Explore aligned courses'}
+                          </span>
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                        </div>
+                      </button>
+                    </motion.div>
                   );
                 })}
               </div>

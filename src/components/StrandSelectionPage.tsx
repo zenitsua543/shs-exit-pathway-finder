@@ -336,82 +336,84 @@ export function StrandSelectionPage({
               : t.strands.coursesPlural;
 
           return (
-            <motion.button
+            <motion.div
               key={strand.id}
-              type="button"
               {...cardScrollRevealProps(strandIdx)}
-              whileHover={{ y: -3, transition: SPRING.snappy }}
-              whileTap={{ scale: 0.975, transition: SPRING.snappy }}
-              onClick={() =>
-                onNavigate({ view: 'strand-programs', strandId: strand.id })
-              }
-              className={`ios-card group flex h-full flex-col overflow-hidden rounded-[24px] text-left transition-[border-color,box-shadow] duration-150 ${accent.hoverBorder} hover:shadow-[0_4px_0_#D99B00,0_18px_34px_-16px_rgba(74,46,26,0.2)] active:border-[#4A2E1A] active:shadow-[0_0_0_3px_#F4B400,0_1px_0_#4A2E1A] cursor-pointer`}
+              className="h-full"
             >
-              {/* Signature top color hairline bar */}
-              <span aria-hidden="true" className={`h-1.5 w-full shrink-0 ${accent.topBar}`} />
-
-              {/* Upper Illustrated Crest Band */}
-              <div
-                className={`w-full border-b border-[#5C3A21]/[0.08] px-5 pt-3.5 pb-4 ${accent.stageWash}`}
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate({ view: 'strand-programs', strandId: strand.id })
+                }
+                className={`ios-card group flex h-full w-full flex-col overflow-hidden rounded-[24px] text-left transition-[border-color,box-shadow] duration-150 ${accent.hoverBorder} hover:shadow-[0_4px_0_#D99B00,0_18px_34px_-16px_rgba(74,46,26,0.2)] active:border-[#4A2E1A] active:shadow-[0_0_0_3px_#F4B400,0_1px_0_#4A2E1A] cursor-pointer`}
               >
-                <div className="mb-2.5 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#5C4738]">
-                    {getFamilyDisplayLabel(strand.id)}
-                  </span>
-                  <span
-                    className={`font-display text-sm font-extrabold tracking-wide tabular-nums ${accent.codeColor}`}
-                  >
-                    {strand.code}
-                  </span>
+                {/* Signature top color hairline bar */}
+                <span aria-hidden="true" className={`h-1.5 w-full shrink-0 ${accent.topBar}`} />
+
+                {/* Upper Illustrated Crest Band */}
+                <div
+                  className={`w-full border-b border-[#5C3A21]/[0.08] px-5 pt-3.5 pb-4 ${accent.stageWash}`}
+                >
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#5C4738]">
+                      {getFamilyDisplayLabel(strand.id)}
+                    </span>
+                    <span
+                      className={`font-display text-sm font-extrabold tracking-wide tabular-nums ${accent.codeColor}`}
+                    >
+                      {strand.code}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-center py-0.5">
+                    <StrandArtwork strandId={strand.id} />
+                  </div>
                 </div>
 
-                <div className="flex justify-center py-0.5">
-                  <StrandArtwork strandId={strand.id} />
-                </div>
-              </div>
+                {/* Lower Editorial Copy & Preview Fields */}
+                <div className="flex w-full flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <h2 className="font-display text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#231710] transition-colors group-hover:text-[#5C3A21]">
+                      {localized.name}
+                    </h2>
 
-              {/* Lower Editorial Copy & Preview Fields */}
-              <div className="flex w-full flex-1 flex-col justify-between p-5 sm:p-6">
-                <div>
-                  <h2 className="font-display text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#231710] transition-colors group-hover:text-[#5C3A21]">
-                    {localized.name}
-                  </h2>
-
-                  <p className={`mt-1 text-xs font-semibold ${accent.taglineColor}`}>
-                    {localized.tagline}
-                  </p>
-
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#5C4738]">
-                    {localized.summary}
-                  </p>
-
-                  {stats.topCategories.length > 0 && (
-                    <p className="mt-3.5 text-xs leading-relaxed text-[#6B5546]">
-                      <span className="font-semibold text-[#231710]">
-                        {fil ? 'Mga larangan:' : 'Focus fields:'}
-                      </span>{' '}
-                      {stats.topCategories.join(' · ')}
+                    <p className={`mt-1 text-xs font-semibold ${accent.taglineColor}`}>
+                      {localized.tagline}
                     </p>
-                  )}
-                </div>
 
-                {/* Tactile Card Footer */}
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#5C3A21]/[0.08] pt-3.5">
-                  <span className="text-xs font-bold text-[#5C3A21] tabular-nums">
-                    {stats.courseCount} {courseLabel} · {stats.tesdaCount} TESDA
-                  </span>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#5C4738]">
+                      {localized.summary}
+                    </p>
 
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#231710]">
-                    <span>
-                      {t.strands.explorePrefix} {strand.code}
+                    {stats.topCategories.length > 0 && (
+                      <p className="mt-3.5 text-xs leading-relaxed text-[#6B5546]">
+                        <span className="font-semibold text-[#231710]">
+                          {fil ? 'Mga larangan:' : 'Focus fields:'}
+                        </span>{' '}
+                        {stats.topCategories.join(' · ')}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Tactile Card Footer */}
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#5C3A21]/[0.08] pt-3.5">
+                    <span className="text-xs font-bold text-[#5C3A21] tabular-nums">
+                      {stats.courseCount} {courseLabel} · {stats.tesdaCount} TESDA
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+
+                    <span className="inline-flex items-center gap-2 text-xs font-bold text-[#231710]">
+                      <span>
+                        {t.strands.explorePrefix} {strand.code}
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </div>
-              </div>
-            </motion.button>
+              </button>
+            </motion.div>
           );
         })}
       </div>

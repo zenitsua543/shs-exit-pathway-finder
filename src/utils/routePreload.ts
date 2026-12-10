@@ -210,12 +210,12 @@ export function scheduleBottomTabPreload(): () => void {
         () => {
           if (!cancelled) preloadWaveTwo();
         },
-        { timeout: 650 },
+        { timeout: 2200 },
       );
     } else {
       timerTwo = window.setTimeout(() => {
         if (!cancelled) preloadWaveTwo();
-      }, 220);
+      }, 900);
     }
   };
 
@@ -227,7 +227,7 @@ export function scheduleBottomTabPreload(): () => void {
           scheduleWaveTwo();
         }
       },
-      { timeout: 280 },
+      { timeout: 1200 },
     );
   } else {
     timerOne = window.setTimeout(() => {
@@ -235,7 +235,7 @@ export function scheduleBottomTabPreload(): () => void {
         preloadWaveOne();
         scheduleWaveTwo();
       }
-    }, 60);
+    }, 450);
   }
 
   return () => {

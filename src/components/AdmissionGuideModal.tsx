@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
 import {
@@ -15,6 +15,8 @@ import { getAllStrands } from '../utils/directory';
 import { copyTextSafely } from '../utils/features';
 import type { StrandId } from '../types/directory';
 import { generateAdmissionLetterTemplate } from '../utils/pathwaysExtras';
+
+const ALL_STRANDS = getAllStrands();
 
 interface AdmissionGuideModalProps {
   isOpen: boolean;
@@ -65,10 +67,17 @@ export function AdmissionGuideModal({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      setStudentTrack(defaultTrack);
-      if (defaultProgramName) setProgramName(defaultProgramName);
-      if (defaultSchoolName) setSchoolName(defaultSchoolName);
+    if (!isOpen) return;
+    setStudentTrack((prev) => (prev === defaultTrack ? prev : defaultTrack));
+    if (defaultProgramName) {
+      setProgramName((prev) =>
+        prev === defaultProgramName ? prev : defaultProgramName,
+      );
+    }
+    if (defaultSchoolName) {
+      setSchoolName((prev) =>
+        prev === defaultSchoolName ? prev : defaultSchoolName,
+      );
     }
   }, [isOpen, defaultTrack, defaultProgramName, defaultSchoolName]);
 
@@ -81,13 +90,16 @@ export function AdmissionGuideModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const strands = getAllStrands();
-  const letterText = generateAdmissionLetterTemplate({
-    studentName,
-    studentTrack,
-    programName,
-    schoolName,
-  });
+  const letterText = useMemo(
+    () =>
+      generateAdmissionLetterTemplate({
+        studentName,
+        studentTrack,
+        programName,
+        schoolName,
+      }),
+    [studentName, studentTrack, programName, schoolName],
+  );
 
   const handleCopyLetter = async () => {
     const ok = await copyTextSafely(letterText);
@@ -109,7 +121,7 @@ export function AdmissionGuideModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4 will-change-[opacity]"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -117,7 +129,7 @@ export function AdmissionGuideModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[90svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
           >
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
@@ -243,7 +255,7 @@ export function AdmissionGuideModal({
                       }
                       className="mt-1 block min-h-[40px] w-full rounded-xl border border-[#5C3A21]/15 bg-white px-3 py-1.5 font-sans text-sm text-[#231710]"
                     >
-                      {strands.map((s) => (
+                      {ALL_STRANDS.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.code} — {s.name}
                         </option>

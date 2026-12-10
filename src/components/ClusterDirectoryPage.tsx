@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   Bookmark,
@@ -198,9 +197,8 @@ export function ClusterDirectoryPage({
           </div>
 
           {(selectedCategory || searchQuery) && (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.94 }}
               onClick={() => {
                 setSelectedCategory('');
                 setSearchQuery('');
@@ -209,7 +207,7 @@ export function ClusterDirectoryPage({
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
-            </motion.button>
+            </button>
           )}
         </div>
 
@@ -306,9 +304,8 @@ export function ClusterDirectoryPage({
                     onNavigate({ view: 'program-detail', programId: program.id })
                   }
                   topRightAction={
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.85 }}
                       onClick={() => onToggleSaved(program.id)}
                       aria-label={
                         isSaved
@@ -326,7 +323,7 @@ export function ClusterDirectoryPage({
                         className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
                         aria-hidden="true"
                       />
-                    </motion.button>
+                    </button>
                   }
                 >
                   <div className="w-full pr-11">

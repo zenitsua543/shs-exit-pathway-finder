@@ -148,3 +148,27 @@ test('getCategoryNodeItems and getSkySectorEdges supply valid items and edges fo
     ['STEM', 'ABM', 'HUMSS', 'HE', 'ICT', 'SPORTS'],
   );
 });
+
+import { computeInitialConstellationGeometry } from './constellation';
+
+test('computeInitialConstellationGeometry computes non-origin frame-0 star, hexagram, and reticle coordinates', () => {
+  const geom = computeInitialConstellationGeometry(28, 0);
+  assert.equal(geom.stars.length, 6);
+  assert.equal(geom.hexagramEdges.length, 6);
+
+  for (let i = 0; i < geom.stars.length; i += 1) {
+    const star = geom.stars[i];
+    const distFromCenter = Math.hypot(
+      star.x - EMBLEM_CENTER.x,
+      star.y - EMBLEM_CENTER.y,
+    );
+    assert.ok(
+      Math.abs(distFromCenter - STAR_ORBIT_RADII[i]) < 0.01,
+      `Star ${i} orbital radius mismatch: ${distFromCenter}`,
+    );
+    assert.match(star.transform, /^translate\(-?\d+\.\d{2} -?\d+\.\d{2}\)$/);
+  }
+
+  assert.equal(geom.starReticleTransform, geom.stars[0].transform);
+});
+

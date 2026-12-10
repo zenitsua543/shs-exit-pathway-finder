@@ -13,6 +13,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   AnimatePresence,
@@ -36,7 +37,6 @@ import {
   DOCK_VARIANTS,
   PAGE_BLUR_ENTER,
   PAGE_BLUR_REDUCED,
-  PRESS,
   SPRING,
 } from '../utils/motion';
 import { getPageTitle, recordRecentlyViewed } from '../utils/pageMeta';
@@ -44,19 +44,19 @@ import {
   preloadRouteView,
   scheduleBottomTabPreload,
 } from '../utils/routePreload';
+import { acquireBodyScrollLock } from '../utils/scrollLock';
 import { useMobileKeyboardOpen } from '../utils/useMobileKeyboardOpen';
 import { showToast } from '../utils/toast';
-import { AdmissionGuideModal } from './AdmissionGuideModal';
+import {
+  computePointerLightCoords,
+  evaluateOpticalGlassCapability,
+  readBrowserOpticalEnvironment,
+} from '../utils/liquidGlass';
 import { BottomNavBar } from './BottomNavBar';
-import { CommutePlannerModal } from './CommutePlannerModal';
 import { EditorialWarmBackdrop } from './EditorialWarmBackdrop';
 import { Footer } from './Footer';
 import { Header } from './Header';
-import { PrintableFamilySummary } from './PrintableFamilySummary';
-import { QrPosterModal, QrPosterSheet } from './QrPosterModal';
-import { QuickFinderModal } from './QuickFinderModal';
 import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
-import { ShortlistModal } from './ShortlistModal';
 import {
   GlobalToastBanner,
   OfflineNoticePill,
@@ -64,7 +64,39 @@ import {
 } from './SiteUtilities';
 import { StellarBackdrop } from './StellarBackdrop';
 import { TapEasterOverlay } from './TapEasterOverlay';
-import { TutorialModal } from './TutorialModal';
+
+const QuickFinderModal = dynamic(
+  () => import('./QuickFinderModal').then((m) => m.QuickFinderModal),
+  { ssr: false },
+);
+const ShortlistModal = dynamic(
+  () => import('./ShortlistModal').then((m) => m.ShortlistModal),
+  { ssr: false },
+);
+const CommutePlannerModal = dynamic(
+  () => import('./CommutePlannerModal').then((m) => m.CommutePlannerModal),
+  { ssr: false },
+);
+const AdmissionGuideModal = dynamic(
+  () => import('./AdmissionGuideModal').then((m) => m.AdmissionGuideModal),
+  { ssr: false },
+);
+const TutorialModal = dynamic(
+  () => import('./TutorialModal').then((m) => m.TutorialModal),
+  { ssr: false },
+);
+const QrPosterModal = dynamic(
+  () => import('./QrPosterModal').then((m) => m.QrPosterModal),
+  { ssr: false },
+);
+const QrPosterSheet = dynamic(
+  () => import('./QrPosterModal').then((m) => m.QrPosterSheet),
+  { ssr: false },
+);
+const PrintableFamilySummary = dynamic(
+  () => import('./PrintableFamilySummary').then((m) => m.PrintableFamilySummary),
+  { ssr: false },
+);
 
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
 const PREFS_STORAGE_KEY = 'shs_exit_mmdbcsi_student_prefs';
@@ -151,13 +183,13 @@ class ChunkErrorBoundary extends Component<
   }
 }
 
-function useHasOpened(isOpen: boolean, prewarm = false): boolean {
+function useHasOpened(isOpen: boolean): boolean {
   const [hasOpened, setHasOpened] = useState(isOpen);
   useEffect(() => {
-    if ((isOpen || prewarm) && !hasOpened) {
+    if (isOpen && !hasOpened) {
       setHasOpened(true);
     }
-  }, [isOpen, prewarm, hasOpened]);
+  }, [isOpen, hasOpened]);
   return hasOpened || isOpen;
 }
 
@@ -296,7 +328,6 @@ function SiteShellInner({ children }: { children: ReactNode }) {
     schoolName?: string;
   }>({});
 
-  const [modalsPrewarmed, setModalsPrewarmed] = useState(false);
   const keyboardOpen = useMobileKeyboardOpen();
   const anyModalOpen =
     quickSearchOpen ||
@@ -308,48 +339,117 @@ function SiteShellInner({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!anyModalOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
+    return acquireBodyScrollLock();
   }, [anyModalOpen]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
-    const ua = navigator.userAgent;
-    const isBlink =
-      'chrome' in window &&
-      !/CriOS|FxiOS|EdgiOS|Firefox/i.test(ua) &&
-      Boolean(window.CSS?.supports?.('backdrop-filter', 'blur(2px)'));
-    if (isBlink) {
-      document.documentElement.classList.add('has-svg-backdrop-refract');
-    }
-  }, []);
 
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    const syncOpticalClasses = () => {
+      const capability = evaluateOpticalGlassCapability(
+        readBrowserOpticalEnvironment(),
+      );
+      const root = document.documentElement;
+      root.classList.toggle(
+        'has-svg-backdrop-refract',
+        capability.classesToApply.includes('has-svg-backdrop-refract'),
+      );
+      root.classList.toggle(
+        'has-svg-prism-refract',
+        capability.classesToApply.includes('has-svg-prism-refract'),
+      );
     };
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setModalsPrewarmed(true), {
-        timeout: 180,
-      });
-      return () => win.cancelIdleCallback?.(id);
+
+    syncOpticalClasses();
+
+    const mediaQueries = [
+      '(prefers-reduced-motion: reduce)',
+      '(prefers-reduced-transparency: reduce)',
+      '(prefers-contrast: more)',
+    ]
+      .filter(() => typeof window.matchMedia === 'function')
+      .map((query) => window.matchMedia(query));
+
+    for (const mq of mediaQueries) {
+      mq.addEventListener?.('change', syncOpticalClasses);
     }
-    const timer = window.setTimeout(() => setModalsPrewarmed(true), 60);
-    return () => window.clearTimeout(timer);
+
+    let cleanupPointer = () => {};
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      const GLASS_BTN_SELECTOR =
+        '.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue';
+      let activeEl: HTMLElement | null = null;
+      let cachedRect: DOMRect | null = null;
+
+      const clearActive = () => {
+        if (activeEl) {
+          activeEl.style.removeProperty('--lg-x');
+          activeEl.style.removeProperty('--lg-y');
+          activeEl = null;
+          cachedRect = null;
+        }
+      };
+
+      const onPointerOver = (event: PointerEvent) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const nextEl = target?.closest<HTMLElement>(GLASS_BTN_SELECTOR) ?? null;
+        if (nextEl === activeEl) return;
+        clearActive();
+        if (nextEl) {
+          activeEl = nextEl;
+          cachedRect = nextEl.getBoundingClientRect();
+        }
+      };
+
+      const onPointerMove = (event: PointerEvent) => {
+        if (!activeEl || !cachedRect) return;
+        const { xPct, yPct } = computePointerLightCoords(
+          event.clientX,
+          event.clientY,
+          cachedRect,
+        );
+        activeEl.style.setProperty('--lg-x', `${xPct}%`);
+        activeEl.style.setProperty('--lg-y', `${yPct}%`);
+      };
+
+      const onPointerOut = (event: PointerEvent) => {
+        if (!activeEl) return;
+        const related = event.relatedTarget as Node | null;
+        if (!related || !activeEl.contains(related)) {
+          clearActive();
+        }
+      };
+
+      document.addEventListener('pointerover', onPointerOver, { passive: true });
+      document.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('pointerout', onPointerOut, { passive: true });
+
+      cleanupPointer = () => {
+        clearActive();
+        document.removeEventListener('pointerover', onPointerOver);
+        document.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('pointerout', onPointerOut);
+      };
+    }
+
+    return () => {
+      for (const mq of mediaQueries) {
+        mq.removeEventListener?.('change', syncOpticalClasses);
+      }
+      cleanupPointer();
+    };
   }, []);
 
-  const quickSearchMounted = useHasOpened(quickSearchOpen, modalsPrewarmed);
-  const shortlistMounted = useHasOpened(shortlistOpen, modalsPrewarmed);
-  const commuteMounted = useHasOpened(commuteOpen, modalsPrewarmed);
-  const admissionMounted = useHasOpened(admissionGuideOpen, modalsPrewarmed);
-  const tutorialMounted = useHasOpened(tutorialOpen, modalsPrewarmed);
+  const quickSearchMounted = useHasOpened(quickSearchOpen);
+  const shortlistMounted = useHasOpened(shortlistOpen);
+  const commuteMounted = useHasOpened(commuteOpen);
+  const admissionMounted = useHasOpened(admissionGuideOpen);
+  const tutorialMounted = useHasOpened(tutorialOpen);
   const qrPosterMounted = useHasOpened(
     qrPosterOpen || printMode === 'qr-poster',
-    modalsPrewarmed,
   );
 
   useEffect(() => {
@@ -442,11 +542,11 @@ function SiteShellInner({ children }: { children: ReactNode }) {
 
     if (typeof win.requestIdleCallback === 'function') {
       const id = win.requestIdleCallback(prefetchSecondaryRoutes, {
-        timeout: 350,
+        timeout: 1500,
       });
       return () => win.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(prefetchSecondaryRoutes, 120);
+    const timer = window.setTimeout(prefetchSecondaryRoutes, 600);
     return () => window.clearTimeout(timer);
   }, [router]);
 
@@ -695,17 +795,90 @@ function SiteShellInner({ children }: { children: ReactNode }) {
           className="pointer-events-none fixed h-0 w-0 overflow-hidden print:hidden"
         >
           <defs>
+            {/* Base iOS 26 Liquid Glass meniscus lens: analytical rounded-edge refraction + subtle center swell */}
             <filter
               id="ios26-liquid-refract"
-              x="-18%"
-              y="-18%"
-              width="136%"
-              height="136%"
+              x="-14%"
+              y="-14%"
+              width="128%"
+              height="128%"
               colorInterpolationFilters="sRGB"
             >
+              <feMorphology
+                in="SourceAlpha"
+                operator="erode"
+                radius="3.2"
+                result="erodedCore"
+              />
+              <feGaussianBlur
+                in="erodedCore"
+                stdDeviation="7.5"
+                result="bevelAlpha"
+              />
+              <feGaussianBlur
+                in="SourceAlpha"
+                stdDeviation="18"
+                result="domeAlpha"
+              />
+              <feComposite
+                in="bevelAlpha"
+                in2="domeAlpha"
+                operator="arithmetic"
+                k1="0"
+                k2="0.66"
+                k3="0.34"
+                k4="0"
+                result="lensHeight"
+              />
+              <feColorMatrix
+                in="lensHeight"
+                type="matrix"
+                values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
+                result="heightRG"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradXRaw"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradYRaw"
+              />
+              <feColorMatrix
+                in="gradXRaw"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradX"
+              />
+              <feColorMatrix
+                in="gradYRaw"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradY"
+              />
+              <feComposite
+                in="gradX"
+                in2="gradY"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="meniscusMap"
+              />
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.009 0.016"
+                baseFrequency="0.008 0.015"
                 numOctaves="1"
                 seed="11"
                 result="rawWave"
@@ -713,15 +886,195 @@ function SiteShellInner({ children }: { children: ReactNode }) {
               <feGaussianBlur
                 in="rawWave"
                 stdDeviation="2.5"
-                result="smoothLens"
+                result="softWave"
+              />
+              <feComposite
+                in="meniscusMap"
+                in2="softWave"
+                operator="arithmetic"
+                k1="0"
+                k2="0.86"
+                k3="0.14"
+                k4="0"
+                result="lensMap"
               />
               <feDisplacementMap
                 in="SourceGraphic"
-                in2="smoothLens"
+                in2="lensMap"
+                scale="25"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="refracted"
+              />
+              <feComposite in="refracted" in2="SourceAlpha" operator="in" />
+            </filter>
+
+            {/* Focal iOS 26 Liquid Glass prism lens: adds subtle R/G/B dispersion strictly at high-curvature meniscus rims */}
+            <filter
+              id="ios26-liquid-refract-prism"
+              x="-14%"
+              y="-14%"
+              width="128%"
+              height="128%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feMorphology
+                in="SourceAlpha"
+                operator="erode"
+                radius="3.2"
+                result="erodedCore"
+              />
+              <feGaussianBlur
+                in="erodedCore"
+                stdDeviation="7.5"
+                result="bevelAlpha"
+              />
+              <feGaussianBlur
+                in="SourceAlpha"
+                stdDeviation="18"
+                result="domeAlpha"
+              />
+              <feComposite
+                in="bevelAlpha"
+                in2="domeAlpha"
+                operator="arithmetic"
+                k1="0"
+                k2="0.66"
+                k3="0.34"
+                k4="0"
+                result="lensHeight"
+              />
+              <feColorMatrix
+                in="lensHeight"
+                type="matrix"
+                values="0 0 0 1 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1"
+                result="heightRG"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 0 1 -2 0 2 -1 0 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradXRaw"
+              />
+              <feConvolveMatrix
+                in="heightRG"
+                order="3 3"
+                kernelMatrix="-1 -2 -1 0 0 0 1 2 1"
+                divisor="1"
+                bias="0.5"
+                preserveAlpha="true"
+                result="gradYRaw"
+              />
+              <feColorMatrix
+                in="gradXRaw"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradX"
+              />
+              <feColorMatrix
+                in="gradYRaw"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gradY"
+              />
+              <feComposite
+                in="gradX"
+                in2="gradY"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="meniscusMap"
+              />
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.008 0.015"
+                numOctaves="1"
+                seed="11"
+                result="rawWave"
+              />
+              <feGaussianBlur
+                in="rawWave"
+                stdDeviation="2.5"
+                result="softWave"
+              />
+              <feComposite
+                in="meniscusMap"
+                in2="softWave"
+                operator="arithmetic"
+                k1="0"
+                k2="0.86"
+                k3="0.14"
+                k4="0"
+                result="lensMap"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="lensMap"
+                scale="30"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="dispR"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="lensMap"
                 scale="26"
                 xChannelSelector="R"
                 yChannelSelector="G"
+                result="dispG"
               />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="lensMap"
+                scale="22"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="dispB"
+              />
+              <feColorMatrix
+                in="dispR"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="chanR"
+              />
+              <feColorMatrix
+                in="dispG"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="chanG"
+              />
+              <feColorMatrix
+                in="dispB"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                result="chanB"
+              />
+              <feComposite
+                in="chanR"
+                in2="chanG"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="chanRG"
+              />
+              <feComposite
+                in="chanRG"
+                in2="chanB"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="chanRGB"
+              />
+              <feComposite in="chanRGB" in2="SourceAlpha" operator="in" />
             </filter>
           </defs>
         </svg>
@@ -777,9 +1130,8 @@ function SiteShellInner({ children }: { children: ReactNode }) {
                   layout="position"
                   transition={SPRING.sheet}
                 >
-                  <motion.button
+                  <button
                     type="button"
-                    {...PRESS}
                     onClick={() => setShortlistOpen(true)}
                     className="ios26-btn-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
                   >
@@ -800,7 +1152,7 @@ function SiteShellInner({ children }: { children: ReactNode }) {
                       </motion.span>
                       )
                     </span>
-                  </motion.button>
+                  </button>
                 </motion.div>
               </div>
             )}

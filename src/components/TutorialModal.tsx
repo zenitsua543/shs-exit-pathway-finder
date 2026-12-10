@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, STEP_VARIANTS } from '../utils/motion';
 import {
@@ -118,28 +118,23 @@ export function TutorialModal({
   onClose,
   onNavigate,
 }: TutorialModalProps) {
-  const [slideIndex, setSlideIndex] = useState(0);
-  const prevSlideRef = useRef(slideIndex);
-  const direction = slideIndex >= prevSlideRef.current ? 1 : -1;
-  useEffect(() => {
-    prevSlideRef.current = slideIndex;
-  }, [slideIndex]);
-
-  useEffect(() => {
-    if (isOpen) {
-      setSlideIndex(0);
-    }
-  }, [isOpen]);
+  const [[slideIndex, direction], setSlide] = useState<[number, number]>([0, 1]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') {
-        setSlideIndex((prev) => Math.min(TUTORIAL_SLIDES.length - 1, prev + 1));
+        setSlide(([prev]) => {
+          const next = Math.min(TUTORIAL_SLIDES.length - 1, prev + 1);
+          return [next, next >= prev ? 1 : -1];
+        });
       }
       if (e.key === 'ArrowLeft') {
-        setSlideIndex((prev) => Math.max(0, prev - 1));
+        setSlide(([prev]) => {
+          const next = Math.max(0, prev - 1);
+          return [next, next >= prev ? 1 : -1];
+        });
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -151,11 +146,11 @@ export function TutorialModal({
   const isLast = slideIndex === TUTORIAL_SLIDES.length - 1;
 
   const goTo = (nextIdx: number) => {
-    setSlideIndex(nextIdx);
+    setSlide(([prev]) => [nextIdx, nextIdx >= prev ? 1 : -1]);
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setSlide([0, 1])}>
       {isOpen && (
         <motion.div
           role="dialog"
@@ -166,7 +161,7 @@ export function TutorialModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4 will-change-[opacity]"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -174,7 +169,7 @@ export function TutorialModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
           >
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#5C3A21]/[0.08] px-6 pt-5 pb-4">
@@ -182,21 +177,19 @@ export function TutorialModal({
                 <HelpCircle className="h-4 w-4 text-[#9A6B00]" aria-hidden="true" />
                 <span>How to Use SHS Exit (Grade 12 Guide)</span>
               </div>
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 onClick={onClose}
                 aria-label="Close tutorial"
                 className="ios26-btn-stone inline-flex h-10 w-10 items-center justify-center rounded-full text-[#231710] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
-              </motion.button>
+              </button>
             </div>
 
             {/* Slide Content */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-              <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-4">
+              <AnimatePresence mode="popLayout" custom={direction} initial={false}>
                 <motion.div
                   key={slideIndex}
                   custom={direction}
@@ -246,17 +239,15 @@ export function TutorialModal({
 
             {/* Footer Controls */}
             <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#5C3A21]/[0.08] px-6 pt-4 pb-5">
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                 disabled={isFirst}
                 onClick={() => goTo(slideIndex - 1)}
                 className="ios26-btn-light inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#3E2716] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Prev</span>
-              </motion.button>
+              </button>
 
               <div className="flex items-center gap-1.5" role="tablist" aria-label="Tutorial steps">
                 {TUTORIAL_SLIDES.map((_, idx) => {
@@ -285,11 +276,8 @@ export function TutorialModal({
               </div>
 
               {isLast ? (
-                <motion.button
+                <button
                   type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                   onClick={() => {
                     onClose();
                     onNavigate({ view: 'tracks' });
@@ -298,18 +286,16 @@ export function TutorialModal({
                 >
                   <span>Explore the Two Tracks</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </motion.button>
+                </button>
               ) : (
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 580, damping: 35, mass: 0.65 }}
                   onClick={() => goTo(slideIndex + 1)}
                   className="ios26-btn-gold inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-[#231710] cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </motion.button>
+                </button>
               )}
             </div>
           </motion.div>

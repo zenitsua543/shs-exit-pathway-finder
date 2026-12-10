@@ -11,6 +11,7 @@
     background-color: #f4ece0;
     color: #231710;
     font-family: var(--font-sans);
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -173,8 +174,7 @@
     background:
       radial-gradient(64% 90% at 14% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 54%),
       linear-gradient(160deg, rgba(255, 253, 248, 0.34) 0%, rgba(246, 238, 224, 0.18) 52%, rgba(255, 251, 244, 0.28) 100%);
-    backdrop-filter: blur(10px) saturate(185%) brightness(1.05);
-    -webkit-backdrop-filter: blur(10px) saturate(185%) brightness(1.05);
+    backdrop-filter: blur(10px) saturate(122%) brightness(1.03);
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.42),
@@ -192,8 +192,7 @@
     background:
       radial-gradient(62% 88% at 14% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 54%),
       linear-gradient(160deg, rgba(255, 252, 246, 0.3) 0%, rgba(246, 238, 224, 0.14) 55%, rgba(255, 250, 242, 0.24) 100%);
-    backdrop-filter: blur(8px) saturate(175%);
-    -webkit-backdrop-filter: blur(8px) saturate(175%);
+    backdrop-filter: blur(8px) saturate(118%);
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.38),
@@ -222,8 +221,7 @@
     background:
       linear-gradient(180deg, rgba(114, 74, 44, 0.72) 0%, rgba(68, 40, 22, 0.82) 55%, rgba(56, 32, 16, 0.88) 100%),
       rgba(68, 40, 22, 0.84);
-    backdrop-filter: blur(10px) saturate(165%);
-    -webkit-backdrop-filter: blur(10px) saturate(165%);
+    backdrop-filter: blur(10px) saturate(118%);
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 244, 218, 0.24),
@@ -250,8 +248,7 @@
       radial-gradient(60% 85% at 16% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 54%),
       radial-gradient(56% 85% at 86% 100%, rgba(255, 246, 214, 0.22) 0%, rgba(255, 246, 214, 0) 58%),
       linear-gradient(155deg, rgba(255, 253, 249, 0.34) 0%, rgba(246, 238, 224, 0.14) 54%, rgba(255, 251, 242, 0.26) 100%);
-    backdrop-filter: blur(6px) saturate(190%) brightness(1.06);
-    -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(6px) saturate(124%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.48),
       inset 0 5px 10px -8px rgba(255, 255, 255, 0.38),
@@ -291,8 +288,7 @@
         rgba(244, 235, 219, 0.54) 0%,
         rgba(255, 252, 245, 0.42) 100%
       );
-    backdrop-filter: blur(8px) saturate(165%);
-    -webkit-backdrop-filter: blur(8px) saturate(165%);
+    backdrop-filter: blur(8px) saturate(118%);
     border: 1px solid rgba(92, 58, 33, 0.12);
     box-shadow:
       inset 0 1.5px 3px rgba(92, 58, 33, 0.08),
@@ -302,8 +298,7 @@
   /* iOS 26 smoked-glass segmented track for header EN/FIL switcher */
   .ios-smoked-track {
     background: rgba(24, 14, 7, 0.62);
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(116%);
     border: 1px solid rgba(253, 230, 138, 0.16);
     box-shadow:
       inset 0 1px 2px rgba(0, 0, 0, 0.45),
@@ -423,8 +418,7 @@
       radial-gradient(54% 84% at 12% 0%, rgba(255, 236, 176, 0.12) 0%, rgba(255, 236, 176, 0) 56%),
       radial-gradient(48% 82% at 92% 100%, rgba(244, 180, 0, 0.16) 0%, rgba(244, 180, 0, 0) 60%),
       linear-gradient(148deg, rgba(224, 154, 24, 0.24) 0%, rgba(154, 92, 10, 0.11) 52%, rgba(196, 128, 18, 0.2) 100%);
-    backdrop-filter: blur(7px) saturate(190%) brightness(1.05);
-    -webkit-backdrop-filter: blur(7px) saturate(190%) brightness(1.05);
+    backdrop-filter: blur(7px) saturate(122%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 246, 212, 0.34),
       inset 0 6px 12px -10px rgba(255, 240, 198, 0.24),
@@ -455,8 +449,7 @@
       radial-gradient(52% 84% at 14% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 54%),
       radial-gradient(48% 82% at 88% 100%, rgba(255, 248, 234, 0.09) 0%, rgba(255, 248, 234, 0) 58%),
       linear-gradient(152deg, rgba(255, 252, 246, 0.12) 0%, rgba(255, 246, 232, 0.04) 54%, rgba(255, 250, 240, 0.09) 100%);
-    backdrop-filter: blur(7px) saturate(175%) brightness(1.06);
-    -webkit-backdrop-filter: blur(7px) saturate(175%) brightness(1.06);
+    backdrop-filter: blur(7px) saturate(120%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.32),
       inset 0 6px 12px -10px rgba(255, 255, 255, 0.2),
@@ -485,8 +478,7 @@
       radial-gradient(58% 86% at 22% 0%, rgba(255, 254, 242, 0.2) 0%, rgba(255, 254, 242, 0) 52%),
       radial-gradient(54% 84% at 80% 100%, rgba(244, 180, 0, 0.24) 0%, rgba(244, 180, 0, 0) 58%),
       linear-gradient(155deg, rgba(255, 230, 134, 0.64) 0%, rgba(244, 192, 48, 0.5) 54%, rgba(252, 218, 104, 0.6) 100%);
-    backdrop-filter: blur(8px) saturate(195%) brightness(1.1);
-    -webkit-backdrop-filter: blur(8px) saturate(195%) brightness(1.1);
+    backdrop-filter: blur(8px) saturate(126%) brightness(1.04);
     box-shadow:
       inset 0 1px 0 rgba(255, 254, 242, 0.56),
       inset 0 6px 12px -9px rgba(255, 253, 236, 0.36),
@@ -516,8 +508,7 @@
       radial-gradient(54% 84% at 14% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 54%),
       radial-gradient(48% 82% at 88% 100%, rgba(253, 230, 138, 0.1) 0%, rgba(253, 230, 138, 0) 58%),
       linear-gradient(155deg, rgba(255, 250, 242, 0.13) 0%, rgba(255, 246, 232, 0.04) 54%, rgba(255, 250, 240, 0.1) 100%);
-    backdrop-filter: blur(7px) saturate(185%) brightness(1.06);
-    -webkit-backdrop-filter: blur(7px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(7px) saturate(122%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.34),
       inset 0 5px 10px -9px rgba(255, 255, 255, 0.2),
@@ -545,8 +536,7 @@
     background:
       radial-gradient(54% 84% at 12% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 52%),
       linear-gradient(160deg, rgba(255, 254, 251, 0.28) 0%, rgba(248, 242, 232, 0.12) 54%, rgba(255, 252, 246, 0.22) 100%);
-    backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
-    -webkit-backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
+    backdrop-filter: blur(8px) saturate(120%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.56),
       inset 0 5px 10px -8px rgba(255, 255, 255, 0.32),
@@ -574,8 +564,7 @@
     background:
       radial-gradient(54% 84% at 88% 0%, rgba(255, 253, 246, 0.16) 0%, rgba(255, 253, 246, 0) 52%),
       linear-gradient(170deg, rgba(244, 232, 210, 0.34) 0%, rgba(224, 206, 174, 0.18) 54%, rgba(238, 224, 198, 0.28) 100%);
-    backdrop-filter: blur(8px) saturate(175%) brightness(1.04);
-    -webkit-backdrop-filter: blur(8px) saturate(175%) brightness(1.04);
+    backdrop-filter: blur(8px) saturate(118%) brightness(1.02);
     box-shadow:
       inset 0 1px 0 rgba(255, 254, 248, 0.48),
       inset 0 5px 10px -8px rgba(255, 254, 248, 0.28),
@@ -604,8 +593,7 @@
       radial-gradient(64% 96% at 86% 96%, rgba(244, 180, 0, 0.22) 0%, rgba(244, 180, 0, 0) 60%),
       radial-gradient(50% 80% at 14% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 52%),
       linear-gradient(155deg, rgba(255, 250, 232, 0.3) 0%, rgba(248, 228, 172, 0.16) 54%, rgba(255, 244, 204, 0.26) 100%);
-    backdrop-filter: blur(8px) saturate(185%) brightness(1.04);
-    -webkit-backdrop-filter: blur(8px) saturate(185%) brightness(1.04);
+    backdrop-filter: blur(8px) saturate(122%) brightness(1.02);
     box-shadow:
       inset 0 1px 0 rgba(255, 254, 244, 0.5),
       inset 0 5px 10px -8px rgba(255, 254, 244, 0.3),
@@ -635,8 +623,7 @@
       radial-gradient(54% 84% at 86% 0%, rgba(255, 242, 208, 0.12) 0%, rgba(255, 242, 208, 0) 54%),
       radial-gradient(50% 82% at 14% 100%, rgba(244, 180, 0, 0.14) 0%, rgba(244, 180, 0, 0) 58%),
       linear-gradient(160deg, rgba(78, 46, 24, 0.62) 0%, rgba(42, 23, 10, 0.48) 54%, rgba(60, 35, 17, 0.56) 100%);
-    backdrop-filter: blur(9px) saturate(175%) brightness(1.03);
-    -webkit-backdrop-filter: blur(9px) saturate(175%) brightness(1.03);
+    backdrop-filter: blur(9px) saturate(118%) brightness(1.02);
     box-shadow:
       inset 0 1px 0 rgba(255, 244, 218, 0.28),
       inset 0 6px 12px -9px rgba(255, 244, 218, 0.18),
@@ -666,8 +653,7 @@
       radial-gradient(56% 84% at 16% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 52%),
       radial-gradient(52% 82% at 86% 100%, rgba(186, 224, 255, 0.16) 0%, rgba(186, 224, 255, 0) 58%),
       linear-gradient(155deg, rgba(48, 124, 216, 0.64) 0%, rgba(26, 94, 188, 0.5) 54%, rgba(38, 108, 204, 0.6) 100%);
-    backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
-    -webkit-backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
+    backdrop-filter: blur(8px) saturate(120%) brightness(1.03);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.42),
       inset 0 6px 12px -9px rgba(255, 255, 255, 0.28),
@@ -690,27 +676,81 @@
       radial-gradient(32% 84% at 86% 94%, rgba(196, 230, 255, 0.34) 0%, rgba(230, 224, 255, 0.14) 44%, rgba(220, 240, 255, 0) 74%);
   }
 
-  /* Optical background refraction (Chromium Blink SVG displacement lens + crisp blur) */
+  /* Optical background refraction (Chromium Blink SVG meniscus lens + crisp blur, restrained natural saturation) */
   html.has-svg-backdrop-refract .ios-lens,
   html.has-svg-backdrop-refract .ios-glass-btn-gold,
   html.has-svg-backdrop-refract .ios-glass-btn-clear,
-  html.has-svg-backdrop-refract .ios26-btn-clear-dark,
+  html.has-svg-backdrop-refract .ios26-btn-clear-dark {
+    backdrop-filter: url(#ios26-liquid-refract) blur(2.2px) saturate(124%) brightness(1.03);
+  }
+
+  html.has-svg-backdrop-refract .ios-glass {
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(122%) brightness(1.03);
+  }
+
   html.has-svg-backdrop-refract .ios26-btn-light,
   html.has-svg-backdrop-refract .ios26-btn-stone,
   html.has-svg-backdrop-refract .ios26-btn-amber-soft {
-    backdrop-filter: url(#ios26-liquid-refract) blur(5px) saturate(195%) brightness(1.06);
-    -webkit-backdrop-filter: url(#ios26-liquid-refract) blur(5px) saturate(195%) brightness(1.06);
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(120%) brightness(1.03);
   }
 
   html.has-svg-backdrop-refract .ios26-btn-gold {
-    backdrop-filter: url(#ios26-liquid-refract) blur(6px) saturate(195%) brightness(1.1);
-    -webkit-backdrop-filter: url(#ios26-liquid-refract) blur(6px) saturate(195%) brightness(1.1);
+    backdrop-filter: url(#ios26-liquid-refract) blur(3px) saturate(126%) brightness(1.04);
   }
 
   html.has-svg-backdrop-refract .ios26-btn-dark,
   html.has-svg-backdrop-refract .ios26-btn-blue {
-    backdrop-filter: url(#ios26-liquid-refract) blur(6px) saturate(185%) brightness(1.04);
-    -webkit-backdrop-filter: url(#ios26-liquid-refract) blur(6px) saturate(185%) brightness(1.04);
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.6px) saturate(118%) brightness(1.02);
+  }
+
+  /* Edge RGB chromatic dispersion prism tier for focal Liquid Glass lenses on capable devices */
+  html.has-svg-prism-refract .ios-lens,
+  html.has-svg-prism-refract .ios-glass-btn-gold,
+  html.has-svg-prism-refract .ios-glass-btn-clear,
+  html.has-svg-prism-refract .ios26-btn-clear-dark {
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(2.2px) saturate(124%) brightness(1.03);
+  }
+
+  html.has-svg-prism-refract .ios-glass {
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3.4px) saturate(122%) brightness(1.03);
+  }
+
+  html.has-svg-prism-refract .ios26-btn-gold {
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3px) saturate(126%) brightness(1.04);
+  }
+
+  /* Keep nested buttons inside animating modals/sheets free of expensive SVG displacement filters */
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-gold,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-clear-dark,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-light,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-stone,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-amber-soft,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-dark,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-blue,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-gold,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-clear-dark,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-light,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-stone,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-amber-soft,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-dark,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-blue,
+  .ios-glass-strong .ios26-btn-gold,
+  .ios-glass-strong .ios26-btn-clear-dark,
+  .ios-glass-strong .ios26-btn-light,
+  .ios-glass-strong .ios26-btn-stone,
+  .ios-glass-strong .ios26-btn-amber-soft,
+  .ios-glass-strong .ios26-btn-dark,
+  .ios-glass-strong .ios26-btn-blue,
+  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-gold,
+  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-light,
+  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-stone,
+  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-gold,
+  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-light,
+  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-stone,
+  .ios-sheet-surface .ios26-btn-gold,
+  .ios-sheet-surface .ios26-btn-light,
+  .ios-sheet-surface .ios26-btn-stone {
+    backdrop-filter: blur(6px) saturate(116%);
   }
 
   /* Focus ring — high-contrast accessible keyboard indicator outside the glass */
@@ -871,7 +911,10 @@
     .ios26-btn-amber-soft:hover:not(:disabled):not([aria-disabled='true'])::after,
     .ios26-btn-dark:hover:not(:disabled):not([aria-disabled='true'])::after,
     .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true'])::after {
-      opacity: 0.9;
+      opacity: 0.94;
+      background:
+        radial-gradient(36% 88% at var(--lg-x, 18%) var(--lg-y, 8%), rgba(255, 255, 255, 0.5) 0%, rgba(253, 238, 184, 0.2) 44%, rgba(255, 255, 255, 0) 76%),
+        radial-gradient(34% 86% at calc(100% - var(--lg-x, 18%)) calc(100% - var(--lg-y, 8%)), rgba(255, 246, 212, 0.34) 0%, rgba(210, 232, 255, 0.14) 46%, rgba(255, 255, 255, 0) 76%);
     }
   }
 
@@ -900,7 +943,7 @@
   .ios26-btn-dark:active:not(:disabled):not([aria-disabled='true']),
   .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true']) {
     transform: translate3d(0, 1px, 0) scale(0.972);
-    filter: brightness(1.08) saturate(1.08);
+    filter: brightness(1.04) saturate(1.02);
   }
 
   .ios-glass-btn-gold:active:not(:disabled):not([aria-disabled='true']),
@@ -1126,6 +1169,7 @@
 }
 
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  html.has-svg-backdrop-refract .ios-glass,
   html.has-svg-backdrop-refract .ios-lens,
   html.has-svg-backdrop-refract .ios-glass-btn-gold,
   html.has-svg-backdrop-refract .ios-glass-btn-clear,
@@ -1135,9 +1179,14 @@
   html.has-svg-backdrop-refract .ios26-btn-stone,
   html.has-svg-backdrop-refract .ios26-btn-amber-soft,
   html.has-svg-backdrop-refract .ios26-btn-dark,
-  html.has-svg-backdrop-refract .ios26-btn-blue {
+  html.has-svg-backdrop-refract .ios26-btn-blue,
+  html.has-svg-prism-refract .ios-glass,
+  html.has-svg-prism-refract .ios-lens,
+  html.has-svg-prism-refract .ios-glass-btn-gold,
+  html.has-svg-prism-refract .ios-glass-btn-clear,
+  html.has-svg-prism-refract .ios26-btn-gold,
+  html.has-svg-prism-refract .ios26-btn-clear-dark {
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios-glass,
   .ios-glass-soft,
@@ -1146,54 +1195,44 @@
   .ios-lens {
     background: rgba(255, 252, 246, 0.97);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios-glass-dark,
   .ios-glass-btn-clear,
   .ios26-btn-clear-dark {
     background: #382112;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios-glass-btn-gold {
     background: #6d410a;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios-smoked-track {
     background: #2b190d;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-gold {
     background: linear-gradient(180deg, #e5b842 0%, #cc9a20 100%);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-light {
     background: #fffdf9;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-stone {
     background: #faf4e8;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-amber-soft {
     background: #fffbeb;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-dark {
     background: #4a2e1a;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .ios26-btn-blue {
     background: #2a72ce;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
-import { SPRING, cardScrollRevealProps } from '../utils/motion';
+import { cardScrollRevealProps } from '../utils/motion';
 import { preloadRouteView } from '../utils/routePreload';
 import {
   ArrowRight,
@@ -79,8 +79,6 @@ interface HomePageProps {
   tesdaQualificationCount?: number;
   careerPathCount?: number;
 }
-
-const IOS_SPRING = SPRING.snappy;
 
 function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }) {
   const iconClass = size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5';
@@ -222,7 +220,7 @@ export function HomePage({
       observer.observe(feedbackSectionRef.current);
     }
 
-    const timer = window.setTimeout(startRemoteSync, 120);
+    const timer = window.setTimeout(startRemoteSync, 2400);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -568,45 +566,6 @@ export function HomePage({
                       onClick={onStartExplore}
                       className="ios-glass-btn-gold group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#FFFDF9] cursor-pointer"
                     >
-                      {/* Delicate celestial astrolabe arc watermark peeking off the upper-right edge */}
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 120 120"
-                        fill="none"
-                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-[#FFF8E6]/[0.16]"
-                      >
-                        <circle
-                          cx="62"
-                          cy="58"
-                          r="48"
-                          stroke="currentColor"
-                          strokeWidth="1.25"
-                        />
-                        <circle
-                          cx="62"
-                          cy="58"
-                          r="38"
-                          stroke="currentColor"
-                          strokeWidth="1.05"
-                          strokeDasharray="2.5 5"
-                        />
-                        <ellipse
-                          cx="62"
-                          cy="58"
-                          rx="48"
-                          ry="17"
-                          transform="rotate(-26 62 58)"
-                          stroke="currentColor"
-                          strokeWidth="1"
-                          strokeOpacity="0.8"
-                        />
-                        <path
-                          d="M27 68 Q28.8 78.2 39 80 Q28.8 81.8 27 92 Q25.2 81.8 15 80 Q25.2 78.2 27 68 Z"
-                          fill="currentColor"
-                          fillOpacity="0.55"
-                        />
-                      </svg>
-
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#F4B400]/22 border border-[#FDE68A]/45 text-[#FDE68A] shadow-[inset_0_1px_0_rgba(255,248,230,0.22)] transition-transform duration-200 group-hover:scale-105">
                           <svg
@@ -655,37 +614,6 @@ export function HomePage({
                       onClick={onOpenPreviousPathways}
                       className="ios-glass-btn-clear group relative flex w-full min-h-[60px] sm:min-h-[68px] items-center justify-between gap-2.5 sm:gap-3 overflow-hidden rounded-[22px] px-3 py-2 sm:px-4 sm:py-2.5 text-left text-[#FFFDF9] cursor-pointer"
                     >
-                      {/* Delicate cartographer's compass rose watermark peeking off the upper-right edge */}
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 120 120"
-                        fill="none"
-                        className="pointer-events-none absolute -right-9 -top-12 h-32 w-32 text-white/[0.15]"
-                      >
-                        <circle cx="62" cy="58" r="48" stroke="currentColor" strokeWidth="1.25" />
-                        <circle
-                          cx="62"
-                          cy="58"
-                          r="39"
-                          stroke="currentColor"
-                          strokeWidth="1.15"
-                          strokeDasharray="1.5 5"
-                        />
-                        <path
-                          d="M62 18 V98 M22 58 H102"
-                          stroke="currentColor"
-                          strokeWidth="0.95"
-                          strokeOpacity="0.65"
-                        />
-                        <polygon
-                          points="62,28 67,53 92,58 67,63 62,88 57,63 32,58 57,53"
-                          stroke="currentColor"
-                          strokeWidth="1.1"
-                          fill="currentColor"
-                          fillOpacity="0.18"
-                        />
-                        <circle cx="62" cy="58" r="5" stroke="currentColor" strokeWidth="1.1" />
-                      </svg>
                       <span className="relative z-10 flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-white/14 border border-white/28 text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-transform duration-200 group-hover:scale-105">
                           <Compass className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
@@ -711,11 +639,8 @@ export function HomePage({
 
                   {/* 3. Secondary Action Row: Unified Subpage Liquid-Glass Pill Buttons (Tutorial + Commute & Fares + Saved) */}
                   <div className="relative z-10 mt-2.5 sm:mt-3 flex items-center justify-center gap-2 sm:gap-2.5">
-                    <motion.button
+                    <button
                       type="button"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                      transition={IOS_SPRING}
                       onClick={onOpenTutorial}
                       className="ios26-btn-gold inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#231710] whitespace-nowrap cursor-pointer"
                     >
@@ -724,13 +649,10 @@ export function HomePage({
                         aria-hidden="true"
                       />
                       <span>{t.home.btnTutorial}</span>
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
                       type="button"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                      transition={IOS_SPRING}
                       onClick={onOpenCommute}
                       className="ios26-btn-clear-dark inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#FFFDF9] whitespace-nowrap cursor-pointer"
                     >
@@ -739,14 +661,11 @@ export function HomePage({
                         aria-hidden="true"
                       />
                       <span>{t.home.btnCommute}</span>
-                    </motion.button>
+                    </button>
 
                     {savedCount > 0 && (
-                      <motion.button
+                      <button
                         type="button"
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.94 }}
-                        transition={IOS_SPRING}
                         onPointerEnter={() => preloadRouteView('shortlist-modal')}
                         onTouchStart={() => preloadRouteView('shortlist-modal')}
                         onFocus={() => preloadRouteView('shortlist-modal')}
@@ -763,7 +682,7 @@ export function HomePage({
                           className="h-[18px] w-[18px] text-[#FFFDF9] fill-[#FFFDF9]/15"
                           aria-hidden="true"
                         />
-                      </motion.button>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -1218,11 +1137,8 @@ export function HomePage({
                 {t.home.closingSub}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <motion.button
+                <button
                   type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={IOS_SPRING}
                   onPointerEnter={() => preloadRouteView('tracks')}
                   onTouchStart={() => preloadRouteView('tracks')}
                   onFocus={() => preloadRouteView('tracks')}
@@ -1231,7 +1147,7 @@ export function HomePage({
                 >
                   <span>{t.home.closingCta}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </motion.button>
+                </button>
 
                 <button
                   type="button"

@@ -82,65 +82,67 @@ export const PAGE_VARIANTS: Variants = {
   },
 };
 
+export const SHEET_EASE = [0.22, 1, 0.36, 1] as const;
+
 export const BACKDROP_VARIANTS: Variants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.14, ease: 'easeOut' } },
-  exit: { opacity: 0, transition: { duration: 0.12, ease: 'easeIn' } },
+  visible: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.14, ease: 'easeIn' } },
 };
 
 export const SHEET_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 14, scale: 0.982 },
+  hidden: { opacity: 0, y: 12, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      ...SPRING.sheet,
-      opacity: { duration: 0.14, ease: 'easeOut' },
+      duration: 0.22,
+      ease: SHEET_EASE,
     },
   },
   exit: {
     opacity: 0,
-    y: 10,
-    scale: 0.986,
-    transition: { duration: 0.12, ease: EASE_OUT_EXIT },
+    y: 8,
+    scale: 0.99,
+    transition: { duration: 0.14, ease: EASE_OUT_EXIT },
   },
 };
 
 /** Top-anchored quick search modal descending smoothly from the header search bar. */
 export const SEARCH_SHEET_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: -12, scale: 0.978 },
+  hidden: { opacity: 0, y: -10, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      ...SPRING.sheet,
-      opacity: { duration: 0.14, ease: 'easeOut' },
+      duration: 0.2,
+      ease: SHEET_EASE,
     },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    scale: 0.984,
-    transition: { duration: 0.11, ease: EASE_OUT_EXIT },
+    y: -6,
+    scale: 0.99,
+    transition: { duration: 0.13, ease: EASE_OUT_EXIT },
   },
 };
 
 /** Drop-down panels that grow from their trigger (e.g. the mobile menu). */
 export const DROPDOWN_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 12, scale: 0.98 },
+  hidden: { opacity: 0, y: 10, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { ...SPRING.snappy, opacity: { duration: 0.12, ease: 'easeOut' } },
+    transition: { duration: 0.2, ease: SHEET_EASE },
   },
   exit: {
     opacity: 0,
-    y: 10,
-    scale: 0.984,
-    transition: { duration: 0.11, ease: EASE_OUT_EXIT },
+    y: 8,
+    scale: 0.99,
+    transition: { duration: 0.13, ease: EASE_OUT_EXIT },
   },
 };
 
@@ -148,20 +150,20 @@ export const DROPDOWN_VARIANTS: Variants = {
 export const STEP_VARIANTS: Variants = {
   enter: (direction: number = 1) => ({
     opacity: 0,
-    x: 24 * direction,
-    scale: 0.988,
+    x: 20 * direction,
+    scale: 0.99,
   }),
   center: {
     opacity: 1,
     x: 0,
     scale: 1,
-    transition: { ...SPRING.snappy, opacity: { duration: 0.14, ease: 'easeOut' } },
+    transition: { duration: 0.2, ease: SHEET_EASE },
   },
   exit: (direction: number = 1) => ({
     opacity: 0,
-    x: -18 * direction,
-    scale: 0.988,
-    transition: { duration: 0.1, ease: EASE_OUT_EXIT },
+    x: -14 * direction,
+    scale: 0.99,
+    transition: { duration: 0.12, ease: EASE_OUT_EXIT },
   }),
 };
 
@@ -193,7 +195,7 @@ export const STAGGER_ITEM: Variants = {
 
 /** Floating docks and bottom bars that rise into place. */
 export const DOCK_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 28, scale: 0.96 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: SPRING.sheet },
-  exit: { opacity: 0, y: 20, scale: 0.97, transition: { duration: 0.12, ease: EASE_OUT_EXIT } },
+  hidden: { opacity: 0, y: 20, scale: 0.975 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: SHEET_EASE } },
+  exit: { opacity: 0, y: 16, scale: 0.985, transition: { duration: 0.14, ease: EASE_OUT_EXIT } },
 };

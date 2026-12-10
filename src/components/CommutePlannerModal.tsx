@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS } from '../utils/motion';
 import {
@@ -34,6 +34,19 @@ interface CommutePlannerModalProps {
 }
 
 const ALL_TARGETS = getAllCommuteTargets();
+const BATAAN_COLLEGES = ALL_TARGETS.filter(
+  (t) => t.province === 'Bataan' && t.kind === 'college',
+);
+const BATAAN_TESDA = ALL_TARGETS.filter(
+  (t) => t.province === 'Bataan' && t.kind === 'tesda',
+);
+const PAMPANGA_COLLEGES = ALL_TARGETS.filter(
+  (t) => t.province === 'Pampanga' && t.kind === 'college',
+);
+const PAMPANGA_TESDA = ALL_TARGETS.filter(
+  (t) => t.province === 'Pampanga' && t.kind === 'tesda',
+);
+const WORK_HUBS = ALL_TARGETS.filter((t) => t.kind === 'work');
 
 export function CommutePlannerModal({
   isOpen,
@@ -55,22 +68,21 @@ export function CommutePlannerModal({
   const [gpsMessage, setGpsMessage] = useState<string>('');
 
   useEffect(() => {
-    if (isOpen && initialInstitutionId) {
-      const resolved = resolveInstitutionRef(
-        initialInstitutionId,
-        initialBranchId || undefined,
+    if (!isOpen || !initialInstitutionId) return;
+    const resolved = resolveInstitutionRef(
+      initialInstitutionId,
+      initialBranchId || undefined,
+    );
+    if (resolved.institution) {
+      const nextTargetId = resolved.institution.id;
+      const nextBranchId = resolved.branch?.id ?? '';
+      setTargetId((prev) => (prev === nextTargetId ? prev : nextTargetId));
+      setBranchId((prev) => (prev === nextBranchId ? prev : nextBranchId));
+    } else if (getCommuteTargetById(initialInstitutionId)) {
+      setTargetId((prev) =>
+        prev === initialInstitutionId ? prev : initialInstitutionId,
       );
-      if (resolved.institution) {
-        setTargetId(resolved.institution.id);
-        setBranchId(resolved.branch?.id ?? '');
-      } else if (getCommuteTargetById(initialInstitutionId)) {
-        setTargetId(initialInstitutionId);
-        setBranchId('');
-      }
-    }
-    if (isOpen) {
-      setGpsStatus('idle');
-      setGpsMessage('');
+      setBranchId((prev) => (prev === '' ? prev : ''));
     }
   }, [isOpen, initialInstitutionId, initialBranchId]);
 
@@ -83,14 +95,19 @@ export function CommutePlannerModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const resolvedSchool = resolveInstitutionRef(targetId, branchId || undefined);
+  const resolvedSchool = useMemo(
+    () => resolveInstitutionRef(targetId, branchId || undefined),
+    [targetId, branchId],
+  );
   const availableBranches = resolvedSchool.institution?.campuses ?? [];
-  const targetDestination =
-    getCommuteTargetById(targetId, branchId || undefined) ?? ALL_TARGETS[0];
-  const plan = buildCommutePlan(
-    customOrigin,
-    targetDestination,
-    selectedPresetId,
+  const targetDestination = useMemo(
+    () =>
+      getCommuteTargetById(targetId, branchId || undefined) ?? ALL_TARGETS[0],
+    [targetId, branchId],
+  );
+  const plan = useMemo(
+    () => buildCommutePlan(customOrigin, targetDestination, selectedPresetId),
+    [customOrigin, targetDestination, selectedPresetId],
   );
 
   const handleUseMyGps = () => {
@@ -128,22 +145,13 @@ export function CommutePlannerModal({
         ? 'border-[#D99B00]/45 bg-[#FFFBEB] text-[#9A6B00]'
         : 'border-[#5C3A21]/20 bg-[#FAF7F2] text-[#4A2E1A]';
 
-  const bataanColleges = ALL_TARGETS.filter(
-    (t) => t.province === 'Bataan' && t.kind === 'college',
-  );
-  const bataanTesda = ALL_TARGETS.filter(
-    (t) => t.province === 'Bataan' && t.kind === 'tesda',
-  );
-  const pampangaColleges = ALL_TARGETS.filter(
-    (t) => t.province === 'Pampanga' && t.kind === 'college',
-  );
-  const pampangaTesda = ALL_TARGETS.filter(
-    (t) => t.province === 'Pampanga' && t.kind === 'tesda',
-  );
-  const workHubs = ALL_TARGETS.filter((t) => t.kind === 'work');
-
   return (
-    <AnimatePresence>
+    <AnimatePresence
+      onExitComplete={() => {
+        setGpsStatus('idle');
+        setGpsMessage('');
+      }}
+    >
       {isOpen && (
         <motion.div
           role="dialog"
@@ -154,7 +162,7 @@ export function CommutePlannerModal({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#231710]/40 p-4 will-change-[opacity]"
         >
           <motion.div
             variants={SHEET_VARIANTS}
@@ -162,7 +170,7 @@ export function CommutePlannerModal({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong"
+            className="flex max-h-[88svh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] ios-glass-strong will-change-[transform,opacity]"
           >
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#5C3A21]/[0.08] px-5 py-4 sm:px-6">
               <div className="flex items-start gap-2.5 min-w-0">
@@ -319,35 +327,35 @@ export function CommutePlannerModal({
                     className="mt-1.5 block min-h-[44px] w-full rounded-2xl border border-[#5C3A21]/15 bg-white px-3 py-2 font-sans text-sm text-[#231710]"
                   >
                     <optgroup label="Bataan TESDA Training Centers">
-                      {bataanTesda.map((t) => (
+                      {BATAAN_TESDA.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Bataan Colleges &amp; Universities">
-                      {bataanColleges.map((t) => (
+                      {BATAAN_COLLEGES.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Pampanga TESDA Training Centers">
-                      {pampangaTesda.map((t) => (
+                      {PAMPANGA_TESDA.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Pampanga Colleges &amp; Universities">
-                      {pampangaColleges.map((t) => (
+                      {PAMPANGA_COLLEGES.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Work &amp; Business Hubs (Bataan &amp; Pampanga)">
-                      {workHubs.map((t) => (
+                      {WORK_HUBS.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
