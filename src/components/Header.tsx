@@ -1,8 +1,4 @@
-'use client';
-
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { LayoutGroup, motion } from 'motion/react';
 import { Search, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -114,23 +110,22 @@ export function Header({
             title="MMDBCSI Official Facebook Page"
             className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-2 ring-[#F4B400] transition-transform hover:scale-105 active:scale-95"
           >
-            <Image
+            <img
               src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
               alt="Mother Margherita De Brincat Catholic School, Inc. seal"
               width={40}
               height={40}
-              priority
               referrerPolicy="no-referrer"
               className="h-full w-full rounded-full object-cover"
             />
           </a>
-          <Link
+          <a
             href={buildRoutePath({ view: 'home' })}
             onClick={(e) => handleLinkClick(e, { view: 'home' })}
             className="font-display text-base sm:text-lg font-bold tracking-[-0.03em] text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#FDE68A]"
           >
             SHS Exit
-          </Link>
+          </a>
         </div>
 
         {/* Inline Top Search Bar inside Solid Brown Header (both Mobile & Desktop) */}
@@ -162,7 +157,7 @@ export function Header({
             {navItems.map((item) => {
               const active = isActive(item.key);
               return (
-                <Link
+                <a
                   key={item.key}
                   href={buildRoutePath(item.route)}
                   onPointerEnter={() => preloadRouteView(item.route.view)}
@@ -183,7 +178,7 @@ export function Header({
                       className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#F4B400]"
                     />
                   )}
-                </Link>
+                </a>
               );
             })}
           </nav>

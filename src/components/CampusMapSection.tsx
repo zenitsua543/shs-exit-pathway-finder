@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { APIProvider, Map, AdvancedMarker, Pin, InfoWindow } from '@vis.gl/react-google-maps';
 import { MapPin } from 'lucide-react';
@@ -11,7 +9,9 @@ interface CampusMapSectionProps {
   onOpenCommute: (institutionId: string) => void;
 }
 
-const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+const API_KEY =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_GOOGLE_MAPS_API_KEY || '';
 
 const INSTITUTION_COORDS: Record<string, { lat: number; lng: number; address: string }> = {
   bpsu: { lat: 14.6781, lng: 120.5432, address: 'Capitol Compound, Balanga City, Bataan' },

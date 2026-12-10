@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, Bookmark, RotateCcw, Search } from 'lucide-react';
 import type { AppRoute, StrandId } from '../types/directory';
 import {
@@ -15,6 +12,7 @@ import {
 } from '../utils/directory';
 import { Breadcrumbs } from './Breadcrumbs';
 import { InteractiveCard } from './InteractiveCard';
+import { preloadRouteView } from '../utils/routePreload';
 
 interface ProgramDirectoryPageProps {
   strandId: StrandId;
@@ -29,7 +27,6 @@ export function ProgramDirectoryPage({
   onToggleSaved,
   onNavigate,
 }: ProgramDirectoryPageProps) {
-  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -39,11 +36,8 @@ export function ProgramDirectoryPage({
   }, [strandId]);
 
   useEffect(() => {
-    const programs = getProgramsByStrand(strandId);
-    for (const program of programs) {
-      router.prefetch(`/programs/${program.id}`);
-    }
-  }, [strandId, router]);
+    preloadRouteView('program-detail');
+  }, [strandId]);
 
   const strand = getStrandById(strandId);
   const allStrandPrograms = getProgramsByStrand(strandId);

@@ -36,23 +36,27 @@ test('readProjectExportFiles reads every expected file with zero skipped paths',
 
   for (const required of [
     'package.json',
-    'next.config.ts',
+    'index.html',
+    'vite.config.ts',
+    'server.ts',
     'firebase-applet-config.json',
-    'src/app/globals.css',
-    'src/app/layout.tsx',
-    'src/components/SiteShell.tsx',
+    'src/index.css',
+    'src/main.tsx',
+    'src/App.tsx',
     'src/components/HomePage.tsx',
-    'src/app/api/project-export/route.ts',
     'scripts/build-project-zip.ts',
   ]) {
     assert.ok(paths.has(required), `Missing required export file: ${required}`);
   }
 
   for (const forbidden of [
-    'vite.config.ts',
-    'index.html',
-    'server.ts',
-    'src/App.tsx',
+    'next.config.ts',
+    'next-env.d.ts',
+    'postcss.config.mjs',
+    'scripts/dev.mjs',
+    'src/app/layout.tsx',
+    'src/app/page.tsx',
+    'src/components/SiteShell.tsx',
     '.env',
     '.env.local',
   ]) {
@@ -60,7 +64,7 @@ test('readProjectExportFiles reads every expected file with zero skipped paths',
   }
 });
 
-test('static downloadable ZIP exists, is valid, and contains latest Next.js files', async () => {
+test('static downloadable ZIP exists, is valid, and contains latest Vite CSR files', async () => {
   const zipPath = path.join(ROOT_DIR, 'public', 'downloads', STATIC_ZIP_FILENAME);
   const buf = await fs.readFile(zipPath);
   assert.ok(buf.byteLength > 100_000, 'ZIP should be non-trivial size');
@@ -71,10 +75,12 @@ test('static downloadable ZIP exists, is valid, and contains latest Next.js file
   assert.equal(buf[3], 0x04);
 
   const utf8View = buf.toString('latin1');
-  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/src/app/globals.css`));
-  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/src/components/SiteShell.tsx`));
+  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/src/index.css`));
+  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/src/App.tsx`));
+  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/vite.config.ts`));
+  assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/index.html`));
   assert.ok(utf8View.includes(`${ARCHIVE_ROOT}/.gitignore`));
-  assert.ok(!utf8View.includes(`${ARCHIVE_ROOT}/vite.config.ts`));
-  assert.ok(!utf8View.includes(`${ARCHIVE_ROOT}/index.html`));
+  assert.ok(!utf8View.includes(`${ARCHIVE_ROOT}/next.config.ts`));
+  assert.ok(!utf8View.includes(`${ARCHIVE_ROOT}/src/components/SiteShell.tsx`));
   assert.ok(!utf8View.includes(`${ARCHIVE_ROOT}/public/downloads/`));
 });

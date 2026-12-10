@@ -1,13 +1,13 @@
-# SHS Exit — Next.js App Router Project
+# SHS Exit — React + Vite CSR Project
 
-This repository contains the **Next.js App Router** source for **SHS Exit**, the QR-accessible college pathways and university directory for Mother Margherita De Brincat Catholic School, Inc.
+This repository contains the **React 19 + Vite Client-Side Rendered (CSR) SPA** source for **SHS Exit**, the QR-accessible college pathways and university directory for Mother Margherita De Brincat Catholic School, Inc.
 
 ## Architecture
 
-- `src/app/layout.tsx`, `src/app/page.tsx`, and `src/app/globals.css`: Next.js App Router shell, metadata, fonts, and Tailwind CSS v4 styles including the warm iOS 26 Liquid Glass button and lens surfaces.
-- `src/components/SiteShell.tsx` and `src/utils/liquidGlass.ts`: Adaptive optical glass engine providing Blink/Chromium capability detection, SVG meniscus refraction (`#ios26-liquid-refract`), edge-localized RGB chromatic dispersion (`#ios26-liquid-refract-prism`), pointer-responsive hover sheen on desktop fine pointers, and automatic fallbacks for Safari/WebKit, Firefox, constrained hardware, reduced motion, and reduced transparency.
-- `src/app/api/project-export/route.ts` and `scripts/build-project-zip.ts`: Server-side export route and CLI packager (`npm run build:zip`) for bundling the complete project archive into `public/downloads/shs-exit-website-source.zip`.
-- `src/components/`: Interactive client components preserving the constellation hero, pathway directories, commute planner, shortlist comparison, and feedback system.
+- `index.html`, `src/main.tsx`, `src/App.tsx`, and `src/index.css`: Pure CSR entry point, History API + hash navigation, lazy-loaded route views, and Tailwind CSS v4 styles including the warm iOS 26 Liquid Glass button and lens surfaces.
+- `vite.config.ts`, `server.ts`, and `scripts/build-project-zip.ts`: Vite dev/build pipeline, Node static/SPA server (`npm run start`), `/api/project-export` handler, and CLI ZIP packager (`npm run build:zip`) for bundling `public/downloads/shs-exit-website-source.zip`.
+- `src/utils/liquidGlass.ts`: Adaptive optical glass engine providing Blink/Chromium capability detection, SVG meniscus refraction (`#ios26-liquid-refract`), edge-localized RGB chromatic dispersion (`#ios26-liquid-refract-prism`), pointer-responsive hover sheen on desktop fine pointers, and automatic fallbacks for Safari/WebKit, Firefox, constrained hardware, reduced motion, and reduced transparency.
+- `src/components/`: Interactive components preserving the constellation hero, pathway directories, commute planner, shortlist comparison, and Play Store–style feedback system.
 
 ## iOS 26 Liquid Glass Optical Design
 

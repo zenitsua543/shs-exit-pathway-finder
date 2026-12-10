@@ -14,6 +14,10 @@ service cloud.firestore {
       return request.resource.data;
     }
 
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedInVerified() {
       return request.auth != null
         && request.auth.token.email_verified == true;
@@ -26,6 +30,30 @@ service cloud.firestore {
 
     function isCleanText(text) {
       return !text.lower().matches('(^|.*[^a-z0-9])(fuck|fuk|fck|phuck|fawk|fack|fucker|fucking|fucked|motherfucker|mofo|fakyu|pakyu|pakyo|shit|shyt|sheyt|syet|bullshit|bitch|biatch|b1atch|ashole|asshole|cunt|kunt|fag|faggot|fagot|nigger|nigga|niga|putangina|potangina|putangna|tangina|tngina|tangna|kingina|taena|punyeta|poneta|gago|gagu|gaga|bobo|bubu|vovo|tanga|ulol|kupal|kopal|pakshet|pakset|tarantado|tarantada|hinayupak|kantot|kantut|hindot|hindut|jakol|jabol|etits|etitz|puke|poke|burat|tite|titi)([^a-z0-9].*|$)');
+    }
+
+    function likeCountOf(data) {
+      return ('likeCount' in data && data.likeCount is int) ? data.likeCount : 0;
+    }
+
+    function dislikeCountOf(data) {
+      return ('dislikeCount' in data && data.dislikeCount is int) ? data.dislikeCount : 0;
+    }
+
+    function voteDocPath(feedbackId, voterUid) {
+      return /databases/$(database)/documents/feedback/$(feedbackId)/votes/$(voterUid);
+    }
+
+    function feedbackDocPath(feedbackId) {
+      return /databases/$(database)/documents/feedback/$(feedbackId);
+    }
+
+    function prevVoteScore(path, kind) {
+      return exists(path) && get(path).data.vote == kind ? 1 : 0;
+    }
+
+    function nextVoteScore(path, kind) {
+      return existsAfter(path) && getAfter(path).data.vote == kind ? 1 : 0;
     }
 
     function isValidFeedback(data) {
@@ -47,16 +75,55 @@ service cloud.firestore {
           'comment',
           'status',
           'schemaVersion',
-          'createdAt'
+          'createdAt',
+          'updatedAt',
+          'likeCount',
+          'dislikeCount'
         ])
         && data.author is string && data.author.size() >= 1 && data.author.size() <= 60 && isCleanText(data.author)
-        && data.authorUid is string && data.authorUid == request.auth.uid
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
         && data.sectionOrRole is string && data.sectionOrRole.size() >= 1 && data.sectionOrRole.size() <= 60 && isCleanText(data.sectionOrRole)
         && data.rating is int && data.rating >= 1 && data.rating <= 5
         && data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 280 && isCleanText(data.comment)
         && data.status is string && data.status == 'published'
         && data.schemaVersion is int && data.schemaVersion == 2
-        && data.createdAt == request.time;
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('likeCount' in data) || (data.likeCount is int && data.likeCount >= 0))
+        && (!('dislikeCount' in data) || (data.dislikeCount is int && data.dislikeCount >= 0));
+    }
+
+    function isValidFeedbackVote(data, voterUid) {
+      return data.keys().hasAll(['voterUid', 'vote', 'updatedAt'])
+        && data.keys().hasOnly(['voterUid', 'vote', 'updatedAt'])
+        && data.voterUid is string && data.voterUid == request.auth.uid && data.voterUid == voterUid
+        && data.vote is string && data.vote in ['like', 'dislike']
+        && data.updatedAt == request.time;
+    }
+
+    function isAtomicFeedbackCounterSync(feedbackId, voterUid) {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['likeCount', 'dislikeCount'])
+        && incoming().likeCount is int && incoming().likeCount >= 0
+        && incoming().dislikeCount is int && incoming().dislikeCount >= 0
+        && incoming().likeCount == likeCountOf(existing())
+          + nextVoteScore(voteDocPath(feedbackId, voterUid), 'like')
+          - prevVoteScore(voteDocPath(feedbackId, voterUid), 'like')
+        && incoming().dislikeCount == dislikeCountOf(existing())
+          + nextVoteScore(voteDocPath(feedbackId, voterUid), 'dislike')
+          - prevVoteScore(voteDocPath(feedbackId, voterUid), 'dislike');
+    }
+
+    function parentCountersMatchVoteChange(feedbackId, voterUid) {
+      return exists(feedbackDocPath(feedbackId))
+        && existsAfter(feedbackDocPath(feedbackId))
+        && getAfter(feedbackDocPath(feedbackId)).data.status == 'published'
+        && getAfter(feedbackDocPath(feedbackId)).data.schemaVersion == 2
+        && likeCountOf(getAfter(feedbackDocPath(feedbackId)).data) == likeCountOf(get(feedbackDocPath(feedbackId)).data)
+          + nextVoteScore(voteDocPath(feedbackId, voterUid), 'like')
+          - prevVoteScore(voteDocPath(feedbackId, voterUid), 'like')
+        && dislikeCountOf(getAfter(feedbackDocPath(feedbackId)).data) == dislikeCountOf(get(feedbackDocPath(feedbackId)).data)
+          + nextVoteScore(voteDocPath(feedbackId, voterUid), 'dislike')
+          - prevVoteScore(voteDocPath(feedbackId, voterUid), 'dislike');
     }
 
     // Connectivity health-check doc
@@ -65,15 +132,72 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // Authenticated moderated Grade 12 student reviews (v2 public visibility + admin full moderation)
+    // Authenticated moderated Grade 12 student reviews (public read + author edit/delete + voter like/dislike sync)
     match /feedback/{feedbackId} {
       allow get: if isValidId(feedbackId)
-        && ((resource.data.status == 'published' && resource.data.schemaVersion == 2) || isBootstrapAdmin());
-      allow list: if (resource.data.status == 'published' && resource.data.schemaVersion == 2)
+        && ((existing().status == 'published' && existing().schemaVersion == 2) || isBootstrapAdmin());
+      allow list: if (existing().status == 'published' && existing().schemaVersion == 2)
         || isBootstrapAdmin();
-      allow create: if isSignedInVerified() && isValidId(feedbackId) && isValidFeedback(incoming());
-      allow update: if false;
-      allow delete: if isValidId(feedbackId) && isBootstrapAdmin();
+
+      allow create: if isSignedInVerified()
+        && isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && !('updatedAt' in incoming())
+        && (!('likeCount' in incoming()) || incoming().likeCount == 0)
+        && (!('dislikeCount' in incoming()) || incoming().dislikeCount == 0);
+
+      allow update: if isSignedInVerified()
+        && isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && existing().status == 'published'
+        && existing().schemaVersion == 2
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Action 1: Author edits own review text/rating
+          (
+            existing().authorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['author', 'sectionOrRole', 'rating', 'comment', 'updatedAt'])
+            && incoming().updatedAt == request.time
+          )
+          ||
+          // Action 2: Verified user atomically toggles their like/dislike reaction
+          isAtomicFeedbackCounterSync(feedbackId, request.auth.uid)
+        );
+
+      allow delete: if isValidId(feedbackId)
+        && (
+          isBootstrapAdmin()
+          || (isSignedInVerified() && existing().authorUid == request.auth.uid)
+        );
+
+      match /votes/{voterUid} {
+        allow get: if isValidId(feedbackId)
+          && isValidId(voterUid)
+          && isSignedInVerified()
+          && voterUid == request.auth.uid;
+        allow list: if false;
+
+        allow create, update: if isSignedInVerified()
+          && isValidId(feedbackId)
+          && isValidId(voterUid)
+          && voterUid == request.auth.uid
+          && isValidFeedbackVote(incoming(), voterUid)
+          && parentCountersMatchVoteChange(feedbackId, voterUid);
+
+        allow delete: if isValidId(feedbackId)
+          && isValidId(voterUid)
+          && (
+            isBootstrapAdmin()
+            || (
+              isSignedInVerified()
+              && voterUid == request.auth.uid
+              && parentCountersMatchVoteChange(feedbackId, voterUid)
+            )
+          );
+      }
     }
   }
 }

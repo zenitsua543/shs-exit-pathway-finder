@@ -1,7 +1,4 @@
-'use client';
-
 import { useState } from 'react';
-import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { RESEARCH_PROJECT_INFO } from '../data/directory';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -91,7 +88,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
               { label: t.footer.aboutLink, route: { view: 'about' } as AppRoute },
             ]
           ).map((item) => (
-            <Link
+            <a
               key={item.route.view}
               href={buildRoutePath(item.route)}
               onPointerEnter={() => preloadRouteView(item.route.view)}
@@ -100,7 +97,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
               className="hover:text-[#9A6B00] hover:underline"
             >
               {item.label}
-            </Link>
+            </a>
           ))}
         </nav>
 
@@ -161,13 +158,13 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[#5C4738]">
             <span>Grade 12 St. Stephen (TVL) &amp; St. Roch (Sports)</span>
             <span aria-hidden="true">·</span>
-            <Link
+            <a
               href={buildRoutePath({ view: 'about' })}
               onClick={(e) => handleLinkClick(e, { view: 'about' })}
               className="font-semibold text-[#9A6B00] hover:underline"
             >
               Project Credits &amp; Contact
-            </Link>
+            </a>
             <span aria-hidden="true">·</span>
             <a
               href={`mailto:${DEVELOPER_CREDITS.email}`}

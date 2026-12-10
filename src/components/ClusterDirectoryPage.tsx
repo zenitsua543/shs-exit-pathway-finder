@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Bookmark,
@@ -28,6 +25,7 @@ import {
 } from '../utils/directory';
 import { Breadcrumbs } from './Breadcrumbs';
 import { InteractiveCard } from './InteractiveCard';
+import { preloadRouteView } from '../utils/routePreload';
 
 interface ClusterDirectoryPageProps {
   clusterId: ClusterId;
@@ -44,7 +42,6 @@ export function ClusterDirectoryPage({
   onNavigate,
   onOpenCommute,
 }: ClusterDirectoryPageProps) {
-  const router = useRouter();
   const { lang } = useLanguage();
   const fil = lang === 'fil';
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -56,11 +53,8 @@ export function ClusterDirectoryPage({
   }, [clusterId]);
 
   useEffect(() => {
-    const programs = getProgramsByCluster(clusterId);
-    for (const program of programs) {
-      router.prefetch(`/programs/${program.id}`);
-    }
-  }, [clusterId, router]);
+    preloadRouteView('program-detail');
+  }, [clusterId]);
 
   const cluster = getClusterById(clusterId);
 

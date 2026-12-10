@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Image from 'next/image';
 import {
   AnimatePresence,
   animate,
@@ -1073,15 +1070,12 @@ export function HeroInfographic({
               reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
             }`}
           >
-            <Image
+            <img
               src="/assets/fandom/zoltraak-outer.png"
               alt=""
-              fill
-              sizes="(max-width: 640px) 330px, 470px"
-              priority
               draggable={false}
               referrerPolicy="no-referrer"
-              className="object-contain"
+              className="h-full w-full object-contain"
             />
           </div>
 

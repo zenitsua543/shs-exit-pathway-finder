@@ -6,8 +6,8 @@ import {
   GENERATED_GITIGNORE,
   isExportableSrcFilename,
   toArchivePath,
-} from './projectExportManifest';
-import { buildZipArchive, type ZipFileEntry } from './zip';
+} from './projectExportManifest.ts';
+import { buildZipArchive, type ZipFileEntry } from './zip.ts';
 
 export interface ExportedFilePayload {
   path: string;
@@ -22,7 +22,7 @@ export interface CollectedExportResult {
 export async function collectSrcRelativePaths(
   rootDir: string,
 ): Promise<string[]> {
-  const srcDir = path.resolve(/*turbopackIgnore: true*/ rootDir, 'src');
+  const srcDir = path.resolve(rootDir, 'src');
   const out: string[] = [];
 
   async function walk(dir: string): Promise<void> {

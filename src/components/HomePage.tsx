@@ -1,5 +1,3 @@
-'use client';
-
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
@@ -20,14 +18,17 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Pencil,
   QrCode,
   RefreshCw,
   Send,
   Share2,
   Shield,
   Star,
+  ThumbsDown,
+  ThumbsUp,
   Trash2,
-  Wrench,
+  X,
 } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -48,8 +49,12 @@ import {
   DEVELOPER_CREDITS,
   buildDeveloperMailto,
   computeFeedbackSummary,
+  computeReactionTransition,
+  filterAndSortFeedback,
   loadFeedbackEntries,
   type FeedbackEntry,
+  type FeedbackSortMode,
+  type FeedbackVoteChoice,
 } from '../utils/feedback';
 import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
 import type { AdminFeedbackRecord } from '../utils/feedbackRemote';
@@ -142,6 +147,24 @@ export function HomePage({
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
 
+  const [sortBy, setSortBy] = useState<FeedbackSortMode>('helpful');
+  const [starFilter, setStarFilter] = useState<number | null>(null);
+  const [userVotes, setUserVotes] = useState<Record<string, FeedbackVoteChoice | null>>({});
+  const [voteBusyId, setVoteBusyId] = useState<string | null>(null);
+  const fetchedVoteKeysRef = useRef<Set<string>>(new Set());
+
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [editAuthor, setEditAuthor] = useState('');
+  const [editSection, setEditSection] = useState('');
+  const [editRating, setEditRating] = useState(5);
+  const [editHoverRating, setEditHoverRating] = useState<number | null>(null);
+  const [editComment, setEditComment] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
+
   const [adminRecords, setAdminRecords] = useState<AdminFeedbackRecord[]>([]);
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
@@ -174,6 +197,7 @@ export function HomePage({
   }, [isAdmin]);
 
   const feedbackSectionRef = useRef<HTMLElement>(null);
+  const authPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -239,10 +263,54 @@ export function HomePage({
     }
   }, [isAdmin, refreshAdminRecords]);
 
+  const currentUid = authUser?.emailVerified ? authUser.uid : null;
+  const feedbackIdSignature = feedbackEntries.map((entry) => entry.id).join('|');
+
+  useEffect(() => {
+    if (!currentUid) {
+      fetchedVoteKeysRef.current.clear();
+      setUserVotes({});
+      setEditingReviewId(null);
+      setConfirmDeleteId(null);
+      return;
+    }
+    if (!feedbackIdSignature) return;
+
+    const idsToFetch = feedbackIdSignature
+      .split('|')
+      .filter((id) => id && !fetchedVoteKeysRef.current.has(`${currentUid}:${id}`));
+
+    if (idsToFetch.length === 0) return;
+
+    let cancelled = false;
+    idsToFetch.forEach((id) => fetchedVoteKeysRef.current.add(`${currentUid}:${id}`));
+
+    void getFeedbackRemote()
+      .then((remote) => remote.fetchUserFeedbackVotes(idsToFetch))
+      .then((fetched) => {
+        if (cancelled) return;
+        setUserVotes((prev) => ({ ...prev, ...fetched }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        idsToFetch.forEach((id) =>
+          fetchedVoteKeysRef.current.delete(`${currentUid}:${id}`),
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUid, feedbackIdSignature]);
+
   const summary = computeFeedbackSummary(feedbackEntries);
+  const filteredReviews = filterAndSortFeedback(feedbackEntries, {
+    sortBy,
+    starFilter,
+  });
   const visibleReviews = showAllReviews
-    ? summary.featured
-    : summary.featured.slice(0, 4);
+    ? filteredReviews
+    : filteredReviews.slice(0, 6);
 
   const handleGoogleSignIn = async () => {
     if (authBusy) return;
@@ -273,8 +341,229 @@ export function HomePage({
       const remote = await getFeedbackRemote();
       await remote.signOutFeedbackUser();
       setFeedbackNotice(null);
+      setUserVotes({});
+      fetchedVoteKeysRef.current.clear();
+      setEditingReviewId(null);
+      setConfirmDeleteId(null);
     } finally {
       setAuthBusy(false);
+    }
+  };
+
+  const handleToggleVote = async (
+    entry: FeedbackEntry,
+    targetVote: FeedbackVoteChoice,
+  ) => {
+    if (voteBusyId === entry.id) return;
+
+    if (!authUser || !authUser.emailVerified) {
+      const msg = fil
+        ? 'Mag-sign in gamit ang verified Google account para makapag-like o dislike ng review.'
+        : 'Sign in with a verified Google account to rate reviews helpful.';
+      setFeedbackNotice({ type: 'error', text: msg });
+      showToast(msg);
+      authPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const prevVote = userVotes[entry.id] ?? null;
+    const prevLikes = entry.likeCount ?? 0;
+    const prevDislikes = entry.dislikeCount ?? 0;
+    const transition = computeReactionTransition(
+      prevVote,
+      targetVote,
+      prevLikes,
+      prevDislikes,
+    );
+
+    setVoteBusyId(entry.id);
+    setUserVotes((prev) => ({ ...prev, [entry.id]: transition.nextVote }));
+    setFeedbackEntries((prev) =>
+      prev.map((item) =>
+        item.id === entry.id
+          ? {
+              ...item,
+              likeCount: transition.nextLikeCount,
+              dislikeCount: transition.nextDislikeCount,
+            }
+          : item,
+      ),
+    );
+
+    try {
+      const remote = await getFeedbackRemote();
+      const confirmed = await remote.toggleFeedbackReaction(entry.id, targetVote);
+      setUserVotes((prev) => ({ ...prev, [entry.id]: confirmed.nextVote }));
+      setFeedbackEntries((prev) =>
+        prev.map((item) =>
+          item.id === entry.id
+            ? {
+                ...item,
+                likeCount: confirmed.likeCount,
+                dislikeCount: confirmed.dislikeCount,
+              }
+            : item,
+        ),
+      );
+    } catch (err) {
+      setUserVotes((prev) => ({ ...prev, [entry.id]: prevVote }));
+      setFeedbackEntries((prev) =>
+        prev.map((item) =>
+          item.id === entry.id
+            ? { ...item, likeCount: prevLikes, dislikeCount: prevDislikes }
+            : item,
+        ),
+      );
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isPerm =
+        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
+      showToast(
+        isPerm
+          ? fil
+            ? 'Kailangan munang ma-deploy ang bagong Firestore security rules para sa votes.'
+            : 'Vote blocked by Firestore rules — deploy updated security rules to enable live reactions.'
+          : fil
+            ? 'Hindi na-save ang boto. Pakisubukan muli.'
+            : 'Could not save your vote. Please try again.',
+      );
+    } finally {
+      setVoteBusyId(null);
+    }
+  };
+
+  const startEditingReview = (entry: FeedbackEntry) => {
+    setConfirmDeleteId(null);
+    setEditingReviewId(entry.id);
+    setEditAuthor(entry.author);
+    setEditSection(entry.sectionOrRole);
+    setEditRating(entry.rating);
+    setEditHoverRating(null);
+    setEditComment(entry.comment);
+    setEditError(null);
+  };
+
+  const cancelEditingReview = () => {
+    setEditingReviewId(null);
+    setEditHoverRating(null);
+    setEditError(null);
+  };
+
+  const handleSaveReviewEdit = async (event: FormEvent, entry: FeedbackEntry) => {
+    event.preventDefault();
+    if (editSubmitting) return;
+
+    const moderation = moderateFeedbackSubmission({
+      author: editAuthor,
+      sectionOrRole: editSection,
+      comment: editComment,
+    });
+
+    if (!moderation.allowed) {
+      setEditError(
+        moderation.reason === 'empty'
+          ? fil
+            ? 'Pakilagay ang iyong mensahe bago i-save.'
+            : 'Please enter a review message before saving.'
+          : moderation.reason === 'inappropriate'
+            ? fil
+              ? 'May nakitang hindi angkop na salita. Pakigawang magalang ang mensahe.'
+              : 'Your edited review contains inappropriate language and cannot be saved.'
+            : fil
+              ? 'Lumampas sa 280-karakter ang review.'
+              : 'Your review must stay within 280 characters.',
+      );
+      return;
+    }
+
+    setEditSubmitting(true);
+    setEditError(null);
+    try {
+      const remote = await getFeedbackRemote();
+      const updated = await remote.updatePublicFeedback(entry.id, {
+        author: editAuthor,
+        sectionOrRole: editSection,
+        rating: editRating,
+        comment: editComment,
+      });
+
+      setFeedbackEntries((prev) =>
+        prev.map((item) =>
+          item.id === entry.id
+            ? {
+                ...item,
+                author: updated.author,
+                sectionOrRole: updated.sectionOrRole,
+                rating: updated.rating,
+                comment: updated.comment,
+                updatedAt: updated.updatedAt,
+                updatedAtMs: updated.updatedAtMs,
+              }
+            : item,
+        ),
+      );
+      setEditingReviewId(null);
+      showToast(fil ? 'Na-update na ang iyong review!' : 'Your review was updated!');
+      if (isAdmin) {
+        void refreshAdminRecords();
+      }
+    } catch (err) {
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isPerm =
+        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
+      setEditError(
+        isPerm
+          ? fil
+            ? 'Hindi ma-edit hanggang ma-deploy ang bagong Firestore security rules.'
+            : 'Editing requires deploying the updated Firestore security rules.'
+          : fil
+            ? 'Hindi ma-update ang review. Pakisubukan muli.'
+            : 'Could not update your review. Please try again.',
+      );
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const handleDeleteReview = async (entry: FeedbackEntry) => {
+    if (deleteBusyId) return;
+    const isOwner = Boolean(
+      authUser &&
+        authUser.emailVerified &&
+        entry.authorUid &&
+        authUser.uid === entry.authorUid,
+    );
+    if (!isOwner && !isAdmin) return;
+
+    setDeleteBusyId(entry.id);
+    try {
+      const remote = await getFeedbackRemote();
+      if (isOwner) {
+        await remote.deleteOwnFeedbackById(entry.id);
+      } else {
+        await remote.deleteFeedbackById(entry.id);
+      }
+      setFeedbackEntries((prev) => prev.filter((item) => item.id !== entry.id));
+      setAdminRecords((prev) => prev.filter((item) => item.id !== entry.id));
+      setConfirmDeleteId(null);
+      if (editingReviewId === entry.id) {
+        setEditingReviewId(null);
+      }
+      showToast(fil ? 'Nabura na ang review.' : 'Review deleted.');
+    } catch (err) {
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isPerm =
+        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
+      showToast(
+        isPerm
+          ? fil
+            ? 'Hindi mabura hanggang ma-deploy ang bagong Firestore security rules.'
+            : 'Deleting requires deploying the updated Firestore security rules.'
+          : fil
+            ? 'Hindi mabura ang review. Pakisubukan muli.'
+            : 'Could not delete this review. Please try again.',
+      );
+    } finally {
+      setDeleteBusyId(null);
     }
   };
 
@@ -1172,12 +1461,12 @@ export function HomePage({
             ref={feedbackSectionRef}
             id="student-feedback"
             aria-labelledby="home-feedback-heading"
-            className="ios-glass-soft rounded-[28px] p-6 shadow-[0_16px_38px_-18px_rgba(59,35,18,0.14)] sm:p-9"
+            className="ios-glass-soft scroll-mt-20 sm:scroll-mt-24 rounded-[28px] p-6 shadow-[0_16px_38px_-18px_rgba(59,35,18,0.14)] sm:p-9"
           >
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#5C3A21]/10 pb-5">
               <div>
                 <p className="font-sans text-xs font-bold uppercase tracking-wider text-[#9A6B00]">
-                  {fil ? 'Suporta at Rating ng Komunidad' : 'Community Feedback & Support'}
+                  {fil ? 'Suporta at Rating ng Komunidad' : 'Community Reviews & Ratings'}
                 </p>
                 <h2
                   id="home-feedback-heading"
@@ -1189,30 +1478,79 @@ export function HomePage({
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-3 rounded-2xl border border-[#D99B00]/55 bg-[#FFFBEB] px-4 py-2.5">
-                  <span className="font-display text-2xl font-extrabold text-[#231710] tabular-nums">
-                    {summary.total === 0 ? '—' : summary.average.toFixed(1)}
-                  </span>
-                  <div>
-                    <StarRow rating={summary.total === 0 ? 0 : summary.average} size="md" />
-                    <p className="mt-0.5 text-[11px] font-semibold text-[#5C3A21] tabular-nums">
-                      {summary.total} {summary.total === 1 ? 'verified rating' : 'verified ratings'}
-                    </p>
-                  </div>
-                </div>
+              {!authUser && authReady && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    authPanelRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'center',
+                    })
+                  }
+                  className="ios26-btn-light inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#5C3A21] cursor-pointer"
+                >
+                  <Pencil className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                  <span>{fil ? 'Magsulat ng Review' : 'Write a Review'}</span>
+                </button>
+              )}
+            </div>
 
-                {!authUser && authReady && (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignIn()}
-                    disabled={authBusy}
-                    className="ios26-btn-light inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#5C3A21] disabled:opacity-60 cursor-pointer"
-                  >
-                    <Shield className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                    <span>Moderator Sign-In</span>
-                  </button>
-                )}
+            {/* Play Store Rating Overview: Giant Score + Clickable 5-to-1 Star Breakdown */}
+            <div className="mt-5 grid gap-5 rounded-2xl border border-[#5C3A21]/12 bg-[#FFFDF9]/80 p-4 sm:grid-cols-12 sm:items-center sm:p-5">
+              <div className="flex items-center gap-4 sm:col-span-4 sm:flex-col sm:items-start sm:gap-1.5 sm:border-r sm:border-[#5C3A21]/10 sm:pr-5">
+                <span className="font-display text-4xl font-extrabold leading-none tracking-[-0.03em] text-[#231710] tabular-nums sm:text-5xl">
+                  {summary.total === 0 ? '0.0' : summary.average.toFixed(1)}
+                </span>
+                <div>
+                  <StarRow rating={summary.total === 0 ? 0 : summary.average} size="md" />
+                  <p className="mt-1 text-xs font-semibold text-[#5C4738] tabular-nums">
+                    {summary.total}{' '}
+                    {summary.total === 1
+                      ? fil
+                        ? 'na-verify na review'
+                        : 'verified review'
+                      : fil
+                        ? 'mga na-verify na review'
+                        : 'verified reviews'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-8">
+                {summary.distribution.map((bucket) => {
+                  const isActiveFilter = starFilter === bucket.star;
+                  return (
+                    <button
+                      key={bucket.star}
+                      type="button"
+                      onClick={() => {
+                        setStarFilter((prev) => (prev === bucket.star ? null : bucket.star));
+                        setShowAllReviews(false);
+                      }}
+                      aria-pressed={isActiveFilter}
+                      aria-label={`Filter by ${bucket.star} star reviews (${bucket.count})`}
+                      className={`group flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left transition-colors cursor-pointer ${
+                        isActiveFilter
+                          ? 'bg-[#FEF3C7]/85 ring-1 ring-[#D99B00]/60'
+                          : 'hover:bg-[#FAF4E8]'
+                      }`}
+                    >
+                      <span className="inline-flex w-8 shrink-0 items-center justify-end gap-0.5 text-xs font-bold text-[#231710] tabular-nums">
+                        <span>{bucket.star}</span>
+                        <Star className="h-3 w-3 fill-[#F4B400] text-[#D99B00]" aria-hidden="true" />
+                      </span>
+                      <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-[#5C3A21]/10">
+                        <span
+                          className="block h-full rounded-full bg-[#D99B00] transition-[width] duration-300"
+                          style={{ width: `${bucket.percent}%` }}
+                        />
+                      </span>
+                      <span className="w-10 shrink-0 text-right text-[11px] font-semibold text-[#5C4738] tabular-nums">
+                        {bucket.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1322,9 +1660,67 @@ export function HomePage({
             )}
 
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
-              {/* Left Column: Verified Student Reviews + Share & Support */}
+              {/* Left Column: Play Store Filter/Sort Controls, Interactive Student Reviews + Share & Support */}
               <div className="space-y-4 lg:col-span-7">
-                {visibleReviews.length === 0 ? (
+                {feedbackEntries.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label={fil ? 'Ayusin ang mga review' : 'Sort reviews'}
+                      className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
+                    >
+                      {(
+                        [
+                          { id: 'helpful', en: 'Most Helpful', enShort: 'Helpful', fil: 'Nakatulong' },
+                          { id: 'newest', en: 'Newest', enShort: 'Newest', fil: 'Pinakabago' },
+                          { id: 'highest', en: 'Highest', enShort: 'Highest', fil: 'Mataas' },
+                          { id: 'lowest', en: 'Lowest', enShort: 'Lowest', fil: 'Mababa' },
+                        ] as const
+                      ).map((opt) => {
+                        const active = sortBy === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setSortBy(opt.id)}
+                            aria-pressed={active}
+                            className={`inline-flex min-h-[34px] sm:min-h-[36px] items-center justify-center rounded-full px-2 sm:px-3.5 py-1 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                              active
+                                ? 'ios26-btn-gold text-[#231710]'
+                                : 'ios26-btn-stone text-[#433227]'
+                            }`}
+                          >
+                            {fil ? (
+                              opt.fil
+                            ) : opt.id === 'helpful' ? (
+                              <>
+                                <span className="sm:hidden">{opt.enShort}</span>
+                                <span className="hidden sm:inline">{opt.en}</span>
+                              </>
+                            ) : (
+                              opt.en
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {starFilter !== null && (
+                      <button
+                        type="button"
+                        onClick={() => setStarFilter(null)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#D99B00]/50 bg-[#FFFBEB] px-3 py-1 text-xs font-bold text-[#9A6B00] hover:bg-[#FEF3C7] cursor-pointer"
+                      >
+                        <span>
+                          {starFilter}★ · {fil ? 'I-clear' : 'Show all'}
+                        </span>
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {feedbackEntries.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-[#5C3A21]/25 bg-[#FFFDF9]/85 p-5 text-center">
                     <p className="font-display text-sm font-bold text-[#231710]">
                       {fil
@@ -1333,42 +1729,334 @@ export function HomePage({
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5C4738]">
                       {fil
-                        ? 'Nilinis ang mga dating mensahe at kailangan na ngayon ng Google Sign-In para maging ligtas at magalang ang feedback.'
-                        : 'All previous unauthenticated entries have been cleared. Verified Google Sign-In is now required to leave a review.'}
+                        ? 'Kailangan ang Google Sign-In para maging ligtas at magalang ang feedback.'
+                        : 'Verified Google Sign-In is required to share a review, vote helpfulness, or edit your own post.'}
                     </p>
                   </div>
+                ) : filteredReviews.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#5C3A21]/25 bg-[#FFFDF9]/85 p-5 text-center">
+                    <p className="font-display text-sm font-bold text-[#231710]">
+                      {fil
+                        ? `Walang review na may ${starFilter} star sa ngayon.`
+                        : `No ${starFilter}-star reviews yet.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setStarFilter(null)}
+                      className="ios26-btn-stone mt-3 inline-flex min-h-[38px] items-center rounded-full px-4 py-1.5 text-xs font-bold text-[#231710] cursor-pointer"
+                    >
+                      {fil ? 'Tingnan lahat ng review' : 'Show all ratings'}
+                    </button>
+                  </div>
                 ) : (
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    {visibleReviews.map((entry) => (
-                      <article
-                        key={entry.id}
-                        className="ios-card flex flex-col justify-between rounded-2xl p-4"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <StarRow rating={entry.rating} />
-                            <span className="text-[11px] font-semibold text-[#756153] tabular-nums">
-                              {entry.rating}.0 / 5
-                            </span>
+                  <div className="space-y-3">
+                    {visibleReviews.map((entry) => {
+                      const isOwner = Boolean(
+                        authUser &&
+                          authUser.emailVerified &&
+                          entry.authorUid &&
+                          authUser.uid === entry.authorUid,
+                      );
+                      const canDelete = isOwner || isAdmin;
+                      const isEditing = editingReviewId === entry.id;
+                      const isConfirmingDelete = confirmDeleteId === entry.id;
+                      const currentVote = userVotes[entry.id] ?? null;
+                      const likes = entry.likeCount ?? 0;
+                      const dislikes = entry.dislikeCount ?? 0;
+                      const busyVote = voteBusyId === entry.id;
+                      const busyDelete = deleteBusyId === entry.id;
+
+                      return (
+                        <article
+                          key={entry.id}
+                          className="ios-card rounded-2xl p-4 sm:p-5"
+                        >
+                          {/* Top Author & Rating Header */}
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span className="font-display text-sm font-bold text-[#231710]">
+                                  {entry.author}
+                                </span>
+                                {isOwner && (
+                                  <span className="text-[11px] font-bold text-[#9A6B00]">
+                                    · {fil ? 'Iyong review' : 'Your review'}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-0.5 text-[11px] font-medium text-[#5C4738]">
+                                {entry.sectionOrRole}
+                                <span aria-hidden="true"> · </span>
+                                <span className="tabular-nums">{entry.createdAt}</span>
+                                {entry.updatedAt && (
+                                  <>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>
+                                      {fil ? 'Na-edit' : 'Edited'} {entry.updatedAt}
+                                    </span>
+                                  </>
+                                )}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {isOwner && !isEditing && (
+                                <button
+                                  type="button"
+                                  onClick={() => startEditingReview(entry)}
+                                  aria-label={fil ? 'I-edit ang review' : 'Edit your review'}
+                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#5C3A21]/18 bg-[#FAF4E8] px-3 py-1 text-[11px] font-bold text-[#3E2716] hover:bg-[#FEF3C7] cursor-pointer"
+                                >
+                                  <Pencil className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
+                                  <span>{fil ? 'I-edit' : 'Edit'}</span>
+                                </button>
+                              )}
+
+                              {canDelete && !isConfirmingDelete && !isEditing && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingReviewId(null);
+                                    setConfirmDeleteId(entry.id);
+                                  }}
+                                  aria-label={fil ? 'Burahin ang review' : 'Delete review'}
+                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#9A3412]/25 bg-[#FFFDF9] px-3 py-1 text-[11px] font-bold text-[#9A3412] hover:bg-[#FEE2E2] cursor-pointer"
+                                >
+                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                  <span>{fil ? 'Burahin' : 'Delete'}</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
-                          <p className="mt-2.5 text-xs leading-relaxed text-[#433227]">
-                            “{entry.comment}”
-                          </p>
-                        </div>
-                        <div className="mt-3 border-t border-[#5C3A21]/10 pt-2.5">
-                          <p className="font-display text-xs font-bold text-[#231710]">
-                            {entry.author}
-                          </p>
-                          <p className="text-[11px] font-medium text-[#9A6B00]">
-                            {entry.sectionOrRole} · {entry.createdAt}
-                          </p>
-                        </div>
-                      </article>
-                    ))}
+
+                          {/* Star Row + Inline Confirm Delete Banner */}
+                          {!isEditing && (
+                            <div className="mt-2 flex items-center gap-2">
+                              <StarRow rating={entry.rating} />
+                              <span className="text-[11px] font-bold text-[#5C4738] tabular-nums">
+                                {entry.rating}.0
+                              </span>
+                            </div>
+                          )}
+
+                          {isConfirmingDelete && (
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#9A3412]/30 bg-[#FEF2F2] px-3.5 py-2.5">
+                              <p className="text-xs font-bold text-[#9A3412]">
+                                {fil
+                                  ? 'Sigurado ka bang buburahin ang review na ito?'
+                                  : 'Delete this review permanently?'}
+                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={busyDelete}
+                                  onClick={() => void handleDeleteReview(entry)}
+                                  className="inline-flex min-h-[34px] items-center rounded-full bg-[#9A3412] px-3.5 py-1 text-xs font-bold text-white hover:bg-[#7C2D12] disabled:opacity-60 cursor-pointer"
+                                >
+                                  {busyDelete
+                                    ? fil
+                                      ? 'Binubura...'
+                                      : 'Deleting...'
+                                    : fil
+                                      ? 'Oo, Burahin'
+                                      : 'Confirm Delete'}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyDelete}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#5C3A21]/20 bg-white px-3 py-1 text-xs font-bold text-[#433227] hover:bg-[#FAF4E8] cursor-pointer"
+                                >
+                                  {fil ? 'Kanselahin' : 'Cancel'}
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {isEditing ? (
+                            <form
+                              onSubmit={(event) => void handleSaveReviewEdit(event, entry)}
+                              className="mt-3 space-y-2.5 rounded-xl border border-[#D99B00]/45 bg-[#FFFBEB]/80 p-3.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wide text-[#5C3A21]">
+                                  {fil ? 'I-edit ang iyong review' : 'Edit Your Review'}
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  {[1, 2, 3, 4, 5].map((value) => {
+                                    const active = value <= (editHoverRating ?? editRating);
+                                    return (
+                                      <button
+                                        key={value}
+                                        type="button"
+                                        onClick={() => setEditRating(value)}
+                                        onMouseEnter={() => setEditHoverRating(value)}
+                                        onMouseLeave={() => setEditHoverRating(null)}
+                                        aria-label={`Set rating to ${value} stars`}
+                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D99B00]/35 bg-white cursor-pointer"
+                                      >
+                                        <Star
+                                          className={`h-4 w-4 ${
+                                            active
+                                              ? 'fill-[#F4B400] text-[#D99B00]'
+                                              : 'fill-transparent text-[#8B7765]'
+                                          }`}
+                                          aria-hidden="true"
+                                        />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                <input
+                                  type="text"
+                                  maxLength={60}
+                                  value={editAuthor}
+                                  onChange={(e) => setEditAuthor(e.target.value)}
+                                  placeholder="Your Name"
+                                  aria-label="Edit display name"
+                                  className="min-h-[38px] w-full rounded-xl border border-[#5C3A21]/20 bg-white px-3 py-1.5 text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  maxLength={60}
+                                  value={editSection}
+                                  onChange={(e) => setEditSection(e.target.value)}
+                                  placeholder="Section / Role"
+                                  aria-label="Edit section or role"
+                                  className="min-h-[38px] w-full rounded-xl border border-[#5C3A21]/20 bg-white px-3 py-1.5 text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
+                                />
+                              </div>
+
+                              <div>
+                                <textarea
+                                  rows={3}
+                                  maxLength={280}
+                                  value={editComment}
+                                  onChange={(e) => setEditComment(e.target.value)}
+                                  aria-label="Edit review comment"
+                                  className="w-full resize-none rounded-xl border border-[#5C3A21]/20 bg-white px-3 py-2 text-xs text-[#231710] focus:border-[#D99B00] focus:outline-none"
+                                />
+                                <div className="mt-1 flex items-center justify-between text-[11px] text-[#756153] tabular-nums">
+                                  <span>{editError ? '' : 'Keep feedback respectful'}</span>
+                                  <span>{editComment.length} / 280</span>
+                                </div>
+                              </div>
+
+                              {editError && (
+                                <p role="alert" className="text-xs font-semibold text-[#9A3412]">
+                                  {editError}
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="submit"
+                                  disabled={editSubmitting}
+                                  className="ios26-btn-gold inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-[#231710] cursor-pointer disabled:opacity-60"
+                                >
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>
+                                    {editSubmitting
+                                      ? fil
+                                        ? 'Sine-save...'
+                                        : 'Saving...'
+                                      : fil
+                                        ? 'I-save'
+                                        : 'Save Changes'}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={editSubmitting}
+                                  onClick={cancelEditingReview}
+                                  className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold text-[#433227] cursor-pointer"
+                                >
+                                  <span>{fil ? 'Kanselahin' : 'Cancel'}</span>
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <p className="mt-2.5 text-[13px] leading-relaxed text-[#2F2117] break-words">
+                              “{entry.comment}”
+                            </p>
+                          )}
+
+                          {/* Play Store "Was this helpful?" Like / Dislike Row */}
+                          {!isEditing && (
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#5C3A21]/10 pt-2.5">
+                              <span className="text-[11px] font-medium text-[#5C4738]">
+                                {likes > 0
+                                  ? fil
+                                    ? `${likes} ang nagsabing nakatulong`
+                                    : `${likes} ${likes === 1 ? 'person found this helpful' : 'people found this helpful'}`
+                                  : fil
+                                    ? 'Nakatulong ba ang review na ito?'
+                                    : 'Was this review helpful?'}
+                              </span>
+
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={busyVote}
+                                  onClick={() => void handleToggleVote(entry, 'like')}
+                                  aria-pressed={currentVote === 'like'}
+                                  aria-label={
+                                    fil
+                                      ? `Nakatulong (${likes})`
+                                      : `Like review (${likes})`
+                                  }
+                                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 ${
+                                    currentVote === 'like'
+                                      ? 'border-[#D99B00] bg-[#FEF3C7] text-[#78350F]'
+                                      : 'border-[#5C3A21]/18 bg-[#FFFDF9] text-[#433227] hover:bg-[#FAF4E8]'
+                                  }`}
+                                >
+                                  <ThumbsUp
+                                    className={`h-3.5 w-3.5 ${
+                                      currentVote === 'like' ? 'fill-[#F4B400] text-[#9A6B00]' : ''
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{likes}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busyVote}
+                                  onClick={() => void handleToggleVote(entry, 'dislike')}
+                                  aria-pressed={currentVote === 'dislike'}
+                                  aria-label={
+                                    fil
+                                      ? `Hindi nakatulong (${dislikes})`
+                                      : `Dislike review (${dislikes})`
+                                  }
+                                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-60 ${
+                                    currentVote === 'dislike'
+                                      ? 'border-[#9A3412]/55 bg-[#FEE2E2] text-[#9A3412]'
+                                      : 'border-[#5C3A21]/18 bg-[#FFFDF9] text-[#433227] hover:bg-[#FAF4E8]'
+                                  }`}
+                                >
+                                  <ThumbsDown
+                                    className={`h-3.5 w-3.5 ${
+                                      currentVote === 'dislike' ? 'fill-[#FCA5A5] text-[#9A3412]' : ''
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{dislikes}</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
 
-                {summary.featured.length > 4 && (
+                {filteredReviews.length > 6 && (
                   <div className="flex justify-start">
                     <button
                       type="button"
@@ -1380,8 +2068,8 @@ export function HomePage({
                           ? 'Itago ang iba pang review'
                           : 'Show fewer reviews'
                         : fil
-                          ? `Tingnan lahat ng review (${summary.featured.length})`
-                          : `Show all ${summary.featured.length} reviews`}
+                          ? `Tingnan lahat ng review (${filteredReviews.length})`
+                          : `Show all ${filteredReviews.length} reviews`}
                     </button>
                   </div>
                 )}
@@ -1459,7 +2147,10 @@ export function HomePage({
                 </p>
 
                 {/* Google Auth Verification Strip */}
-                <div className="mt-3 rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-3">
+                <div
+                  ref={authPanelRef}
+                  className="mt-3 rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-3"
+                >
                   {!authReady ? (
                     <p className="text-[11px] font-medium text-[#756153]">
                       Checking sign-in status...

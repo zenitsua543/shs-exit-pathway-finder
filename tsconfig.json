@@ -18,24 +18,24 @@
     "esModuleInterop": true,
     "incremental": true,
     "jsx": "react-jsx",
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
       "@/*": [
         "./*"
       ]
     },
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "strict": false
   },
   "include": [
-    "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    ".next/types/**/*.ts"
+    "vite.config.ts",
+    "server.ts"
   ],
-  "exclude": ["dist", ".next", "node_modules", "public"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "public"
+  ]
 }

@@ -1,14 +1,36 @@
 import { moderateFeedbackSubmission } from './feedbackModeration';
 
+export type FeedbackVoteChoice = 'like' | 'dislike';
+export type FeedbackSortMode = 'helpful' | 'newest' | 'highest' | 'lowest';
+
 export interface FeedbackEntry {
   id: string;
   author: string;
+  authorUid?: string;
   sectionOrRole: string;
   rating: number;
   comment: string;
   createdAt: string;
   createdAtMs?: number;
+  updatedAt?: string;
+  updatedAtMs?: number;
+  likeCount?: number;
+  dislikeCount?: number;
   isDeveloperNote?: boolean;
+}
+
+export interface RatingBreakdownBucket {
+  star: 5 | 4 | 3 | 2 | 1;
+  count: number;
+  percent: number;
+}
+
+export interface ReactionTransition {
+  nextVote: FeedbackVoteChoice | null;
+  likeDelta: number;
+  dislikeDelta: number;
+  nextLikeCount: number;
+  nextDislikeCount: number;
 }
 
 export interface TeamCreditMember {
@@ -117,34 +139,136 @@ export function saveUserFeedbackEntry(input: {
       comment: cleanComment,
       createdAt: today,
       createdAtMs: now,
+      likeCount: 0,
+      dislikeCount: 0,
     },
   ];
 }
 
-export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
-  average: number;
-  total: number;
-  featured: FeedbackEntry[];
-} {
-  if (entries.length === 0) {
-    return { average: 0, total: 0, featured: [] };
+export function computeRatingDistribution(
+  entries: readonly FeedbackEntry[],
+): RatingBreakdownBucket[] {
+  const total = entries.length;
+  const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
+    5: 0,
+    4: 0,
+    3: 0,
+    2: 0,
+    1: 0,
+  };
+
+  for (const entry of entries) {
+    const rounded = Math.min(5, Math.max(1, Math.round(entry.rating))) as
+      | 1
+      | 2
+      | 3
+      | 4
+      | 5;
+    counts[rounded] += 1;
   }
-  const sum = entries.reduce((acc, entry) => acc + entry.rating, 0);
-  const average = Math.round((sum / entries.length) * 10) / 10;
-  const sorted = [...entries].sort((a, b) => {
+
+  const stars: readonly (5 | 4 | 3 | 2 | 1)[] = [5, 4, 3, 2, 1];
+  return stars.map((star) => ({
+    star,
+    count: counts[star],
+    percent: total === 0 ? 0 : Math.round((counts[star] / total) * 100),
+  }));
+}
+
+export function filterAndSortFeedback(
+  entries: readonly FeedbackEntry[],
+  opts?: {
+    sortBy?: FeedbackSortMode;
+    starFilter?: number | null;
+  },
+): FeedbackEntry[] {
+  const sortBy = opts?.sortBy ?? 'newest';
+  const starFilter = opts?.starFilter ?? null;
+
+  const filtered =
+    starFilter !== null && starFilter >= 1 && starFilter <= 5
+      ? entries.filter((entry) => Math.round(entry.rating) === starFilter)
+      : [...entries];
+
+  return filtered.sort((a, b) => {
     if (a.isDeveloperNote !== b.isDeveloperNote) {
       return a.isDeveloperNote ? 1 : -1;
     }
+
+    if (sortBy === 'helpful') {
+      const scoreA = (a.likeCount ?? 0) - (a.dislikeCount ?? 0);
+      const scoreB = (b.likeCount ?? 0) - (b.dislikeCount ?? 0);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      const likesDiff = (b.likeCount ?? 0) - (a.likeCount ?? 0);
+      if (likesDiff !== 0) return likesDiff;
+    } else if (sortBy === 'highest') {
+      if (b.rating !== a.rating) return b.rating - a.rating;
+      const scoreDiff =
+        (b.likeCount ?? 0) -
+        (b.dislikeCount ?? 0) -
+        ((a.likeCount ?? 0) - (a.dislikeCount ?? 0));
+      if (scoreDiff !== 0) return scoreDiff;
+    } else if (sortBy === 'lowest') {
+      if (a.rating !== b.rating) return a.rating - b.rating;
+      const scoreDiff =
+        (b.likeCount ?? 0) -
+        (b.dislikeCount ?? 0) -
+        ((a.likeCount ?? 0) - (a.dislikeCount ?? 0));
+      if (scoreDiff !== 0) return scoreDiff;
+    }
+
     const msDiff = (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0);
     if (msDiff !== 0) return msDiff;
     const dateDiff = b.createdAt.localeCompare(a.createdAt);
     if (dateDiff !== 0) return dateDiff;
     return b.rating - a.rating;
   });
+}
+
+export function computeReactionTransition(
+  currentVote: FeedbackVoteChoice | null,
+  targetVote: FeedbackVoteChoice,
+  currentLikeCount = 0,
+  currentDislikeCount = 0,
+): ReactionTransition {
+  const nextVote: FeedbackVoteChoice | null =
+    currentVote === targetVote ? null : targetVote;
+
+  const prevLike = currentVote === 'like' ? 1 : 0;
+  const prevDislike = currentVote === 'dislike' ? 1 : 0;
+  const nextLike = nextVote === 'like' ? 1 : 0;
+  const nextDislike = nextVote === 'dislike' ? 1 : 0;
+
+  const likeDelta = nextLike - prevLike;
+  const dislikeDelta = nextDislike - prevDislike;
+
+  return {
+    nextVote,
+    likeDelta,
+    dislikeDelta,
+    nextLikeCount: Math.max(0, currentLikeCount + likeDelta),
+    nextDislikeCount: Math.max(0, currentDislikeCount + dislikeDelta),
+  };
+}
+
+export function computeFeedbackSummary(entries: readonly FeedbackEntry[]): {
+  average: number;
+  total: number;
+  featured: FeedbackEntry[];
+  distribution: RatingBreakdownBucket[];
+} {
+  const distribution = computeRatingDistribution(entries);
+  if (entries.length === 0) {
+    return { average: 0, total: 0, featured: [], distribution };
+  }
+  const sum = entries.reduce((acc, entry) => acc + entry.rating, 0);
+  const average = Math.round((sum / entries.length) * 10) / 10;
+  const sorted = filterAndSortFeedback(entries, { sortBy: 'newest' });
   return {
     average,
     total: entries.length,
     featured: sorted,
+    distribution,
   };
 }
 

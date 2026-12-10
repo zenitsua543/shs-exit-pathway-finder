@@ -2,7 +2,7 @@
   "entities": {
     "StudentFeedback": {
       "title": "StudentFeedback",
-      "description": "Authenticated Grade 12 student review and star rating persisted across sessions and devices without storing PII.",
+      "description": "Authenticated Grade 12 student review, star rating, edit timestamp, and helpfulness counters persisted across sessions without PII.",
       "type": "object",
       "properties": {
         "author": {
@@ -15,7 +15,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Firebase Auth UID of the authenticated author for anti-spoofing and moderation."
+          "description": "Firebase Auth UID of the authenticated author for ownership, edits, and self-deletion."
         },
         "sectionOrRole": {
           "type": "string",
@@ -41,12 +41,25 @@
         "schemaVersion": {
           "type": "integer",
           "enum": [2],
-          "description": "Schema version isolating newly authenticated v2 reviews from cleared v1 records."
+          "description": "Schema version isolating newly authenticated v2 reviews."
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp set via request.time upon creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via request.time when the author edits their review."
+        },
+        "likeCount": {
+          "type": "integer",
+          "description": "Non-negative helpfulness like counter synced atomically with votes subcollection."
+        },
+        "dislikeCount": {
+          "type": "integer",
+          "description": "Non-negative unhelpful dislike counter synced atomically with votes subcollection."
         }
       },
       "required": [
@@ -59,6 +72,30 @@
         "schemaVersion",
         "createdAt"
       ]
+    },
+    "FeedbackVote": {
+      "title": "FeedbackVote",
+      "description": "Per-user helpfulness vote ('like' or 'dislike') tied atomically to a parent StudentFeedback document.",
+      "type": "object",
+      "properties": {
+        "voterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the voter matching the document ID."
+        },
+        "vote": {
+          "type": "string",
+          "enum": ["like", "dislike"],
+          "description": "Whether the voter found the review helpful ('like') or not helpful ('dislike')."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via request.time when voting."
+        }
+      },
+      "required": ["voterUid", "vote", "updatedAt"]
     }
   },
   "firestore": {
@@ -66,7 +103,13 @@
       "schema": {
         "$ref": "#/entities/StudentFeedback"
       },
-      "description": "Collection storing authenticated, moderated v2 student reviews and admin moderation access."
+      "description": "Collection storing authenticated, moderated v2 student reviews with author editing, self-delete, admin moderation, and helpfulness counters."
+    },
+    "/feedback/{feedbackId}/votes/{voterUid}": {
+      "schema": {
+        "$ref": "#/entities/FeedbackVote"
+      },
+      "description": "Subcollection storing each verified user's single like/dislike vote per review, enforced atomically against parent counters."
     }
   }
 }

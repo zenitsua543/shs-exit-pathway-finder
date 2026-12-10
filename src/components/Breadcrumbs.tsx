@@ -1,6 +1,3 @@
-'use client';
-
-import Link from 'next/link';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
 import { buildRoutePath } from '../utils/directory';
@@ -40,7 +37,7 @@ export function Breadcrumbs({
                 />
               )}
               {item.route && !isLast ? (
-                <Link
+                <a
                   href={buildRoutePath(item.route)}
                   onClick={(e) => {
                     if (
@@ -58,7 +55,7 @@ export function Breadcrumbs({
                   className="hover:text-[#9A6B00] hover:underline transition-colors"
                 >
                   {item.label}
-                </Link>
+                </a>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}

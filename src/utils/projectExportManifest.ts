@@ -4,8 +4,9 @@ export const STATIC_ZIP_FILENAME = 'shs-exit-website-source.zip';
 
 export const EXPORT_ROOT_FILES: ReadonlyArray<string> = [
   'package.json',
-  'next.config.ts',
-  'postcss.config.mjs',
+  'index.html',
+  'vite.config.ts',
+  'server.ts',
   'tsconfig.json',
   'eslint.config.mjs',
   'metadata.json',
@@ -16,7 +17,6 @@ export const EXPORT_ROOT_FILES: ReadonlyArray<string> = [
   'firebase-applet-config.json',
   'firebase-blueprint.json',
   'firestore.rules',
-  'scripts/dev.mjs',
   'scripts/build-project-zip.ts',
 ];
 
@@ -47,7 +47,6 @@ export const ALLOWED_SRC_EXTS = new Set([
 ]);
 
 export const GENERATED_GITIGNORE = `node_modules
-.next
 dist
 .DS_Store
 *.local

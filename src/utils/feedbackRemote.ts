@@ -10,16 +10,24 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
-import { BOOTSTRAP_ADMIN_EMAIL, type FeedbackEntry } from './feedback';
+import {
+  BOOTSTRAP_ADMIN_EMAIL,
+  computeReactionTransition,
+  type FeedbackEntry,
+  type FeedbackVoteChoice,
+} from './feedback';
 import { moderateFeedbackSubmission } from './feedbackModeration';
 
 const FEEDBACK_COLLECTION = 'feedback';
@@ -61,13 +69,9 @@ export async function signOutFeedbackUser(): Promise<void> {
   await signOut(auth);
 }
 
-function parseCreatedAt(raw: unknown): { createdAt: string; createdAtMs: number } {
+function parseTimestampMs(raw: unknown): number | null {
   if (raw instanceof Timestamp) {
-    const ms = raw.toMillis();
-    return {
-      createdAt: new Date(ms).toISOString().slice(0, 10),
-      createdAtMs: ms,
-    };
+    return raw.toMillis();
   }
   if (
     raw &&
@@ -75,17 +79,35 @@ function parseCreatedAt(raw: unknown): { createdAt: string; createdAtMs: number 
     'toMillis' in raw &&
     typeof (raw as { toMillis: () => number }).toMillis === 'function'
   ) {
-    const ms = (raw as { toMillis: () => number }).toMillis();
-    return {
-      createdAt: new Date(ms).toISOString().slice(0, 10),
-      createdAtMs: ms,
-    };
+    return (raw as { toMillis: () => number }).toMillis();
   }
-  const now = Date.now();
+  return null;
+}
+
+function parseCreatedAt(raw: unknown): { createdAt: string; createdAtMs: number } {
+  const ms = parseTimestampMs(raw) ?? Date.now();
   return {
-    createdAt: new Date(now).toISOString().slice(0, 10),
-    createdAtMs: now,
+    createdAt: new Date(ms).toISOString().slice(0, 10),
+    createdAtMs: ms,
   };
+}
+
+function parseOptionalUpdatedAt(raw: unknown): {
+  updatedAt?: string;
+  updatedAtMs?: number;
+} {
+  const ms = parseTimestampMs(raw);
+  if (ms === null) return {};
+  return {
+    updatedAt: new Date(ms).toISOString().slice(0, 10),
+    updatedAtMs: ms,
+  };
+}
+
+function sanitizeCount(raw: unknown): number {
+  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0
+    ? Math.floor(raw)
+    : 0;
 }
 
 export function subscribePublicFeedback(
@@ -127,15 +149,21 @@ export function subscribePublicFeedback(
         }
 
         const { createdAt, createdAtMs } = parseCreatedAt(data.createdAt);
+        const { updatedAt, updatedAtMs } = parseOptionalUpdatedAt(data.updatedAt);
 
         remoteEntries.push({
           id: docSnap.id,
           author: author.slice(0, 60),
+          authorUid: typeof data.authorUid === 'string' ? data.authorUid : undefined,
           sectionOrRole: (sectionOrRole || 'Grade 12 Visitor').slice(0, 60),
           rating: Math.min(5, Math.max(1, Math.round(rating))),
           comment: comment.slice(0, 280),
           createdAt,
           createdAtMs,
+          updatedAt,
+          updatedAtMs,
+          likeCount: sanitizeCount(data.likeCount),
+          dislikeCount: sanitizeCount(data.dislikeCount),
         });
       });
 
@@ -202,12 +230,191 @@ export async function submitPublicFeedback(input: {
   return {
     id: feedbackId,
     author: cleanAuthor,
+    authorUid: user.uid,
     sectionOrRole: cleanSection,
     rating: clampedRating,
     comment: cleanComment,
     createdAt: new Date(now).toISOString().slice(0, 10),
     createdAtMs: now,
+    likeCount: 0,
+    dislikeCount: 0,
   };
+}
+
+export async function updatePublicFeedback(
+  feedbackId: string,
+  input: {
+    author: string;
+    sectionOrRole: string;
+    rating: number;
+    comment: string;
+  },
+): Promise<{
+  author: string;
+  sectionOrRole: string;
+  rating: number;
+  comment: string;
+  updatedAt: string;
+  updatedAtMs: number;
+}> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!user.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
+
+  const moderation = moderateFeedbackSubmission(input);
+  if (!moderation.allowed) {
+    throw new Error('MODERATION_REJECTED');
+  }
+
+  const cleanAuthor = (
+    input.author.trim() ||
+    user.displayName?.trim() ||
+    'MMDBCSI Student'
+  ).slice(0, 60);
+  const cleanSection = (input.sectionOrRole.trim() || 'Grade 12 Visitor').slice(0, 60);
+  const cleanComment = input.comment.trim().slice(0, 280);
+  const clampedRating = Math.min(5, Math.max(1, Math.round(input.rating)));
+
+  const path = `${FEEDBACK_COLLECTION}/${feedbackId}`;
+  try {
+    await updateDoc(doc(db, FEEDBACK_COLLECTION, feedbackId), {
+      author: cleanAuthor,
+      sectionOrRole: cleanSection,
+      rating: clampedRating,
+      comment: cleanComment,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+
+  const now = Date.now();
+  return {
+    author: cleanAuthor,
+    sectionOrRole: cleanSection,
+    rating: clampedRating,
+    comment: cleanComment,
+    updatedAt: new Date(now).toISOString().slice(0, 10),
+    updatedAtMs: now,
+  };
+}
+
+export async function deleteOwnFeedbackById(feedbackId: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!user.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
+  const path = `${FEEDBACK_COLLECTION}/${feedbackId}`;
+  try {
+    await deleteDoc(doc(db, FEEDBACK_COLLECTION, feedbackId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchUserFeedbackVotes(
+  feedbackIds: readonly string[],
+): Promise<Record<string, FeedbackVoteChoice | null>> {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified || feedbackIds.length === 0) {
+    return {};
+  }
+
+  const uniqueIds = Array.from(new Set(feedbackIds)).slice(0, 40);
+  const results = await Promise.all(
+    uniqueIds.map(async (feedbackId): Promise<[string, FeedbackVoteChoice | null]> => {
+      try {
+        const snap = await getDoc(
+          doc(db, FEEDBACK_COLLECTION, feedbackId, 'votes', user.uid),
+        );
+        if (!snap.exists()) return [feedbackId, null];
+        const vote = snap.data().vote;
+        return [
+          feedbackId,
+          vote === 'like' || vote === 'dislike' ? vote : null,
+        ];
+      } catch {
+        return [feedbackId, null];
+      }
+    }),
+  );
+
+  return Object.fromEntries(results);
+}
+
+export async function toggleFeedbackReaction(
+  feedbackId: string,
+  targetVote: FeedbackVoteChoice,
+): Promise<{
+  nextVote: FeedbackVoteChoice | null;
+  likeCount: number;
+  dislikeCount: number;
+}> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!user.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
+
+  const feedbackRef = doc(db, FEEDBACK_COLLECTION, feedbackId);
+  const voteRef = doc(db, FEEDBACK_COLLECTION, feedbackId, 'votes', user.uid);
+  const path = `${FEEDBACK_COLLECTION}/${feedbackId}/votes/${user.uid}`;
+
+  try {
+    return await runTransaction(db, async (tx) => {
+      const fbSnap = await tx.get(feedbackRef);
+      if (!fbSnap.exists()) {
+        throw new Error('FEEDBACK_NOT_FOUND');
+      }
+      const voteSnap = await tx.get(voteRef);
+      const rawVote = voteSnap.exists() ? voteSnap.data().vote : null;
+      const currentVote: FeedbackVoteChoice | null =
+        rawVote === 'like' || rawVote === 'dislike' ? rawVote : null;
+
+      const fbData = fbSnap.data();
+      const prevLikeCount = sanitizeCount(fbData.likeCount);
+      const prevDislikeCount = sanitizeCount(fbData.dislikeCount);
+
+      const transition = computeReactionTransition(
+        currentVote,
+        targetVote,
+        prevLikeCount,
+        prevDislikeCount,
+      );
+
+      tx.update(feedbackRef, {
+        likeCount: transition.nextLikeCount,
+        dislikeCount: transition.nextDislikeCount,
+      });
+
+      if (transition.nextVote === null) {
+        tx.delete(voteRef);
+      } else {
+        tx.set(voteRef, {
+          voterUid: user.uid,
+          vote: transition.nextVote,
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      return {
+        nextVote: transition.nextVote,
+        likeCount: transition.nextLikeCount,
+        dislikeCount: transition.nextDislikeCount,
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
 }
 
 export async function fetchAllFeedbackForAdmin(): Promise<AdminFeedbackRecord[]> {
@@ -230,6 +437,7 @@ export async function fetchAllFeedbackForAdmin(): Promise<AdminFeedbackRecord[]>
       const schemaVersion = typeof data.schemaVersion === 'number' ? data.schemaVersion : 1;
       const authorUid = typeof data.authorUid === 'string' ? data.authorUid : 'legacy-unverified';
       const { createdAt, createdAtMs } = parseCreatedAt(data.createdAt);
+      const { updatedAt, updatedAtMs } = parseOptionalUpdatedAt(data.updatedAt);
 
       const mod = moderateFeedbackSubmission({ author, sectionOrRole, comment });
 
@@ -241,6 +449,10 @@ export async function fetchAllFeedbackForAdmin(): Promise<AdminFeedbackRecord[]>
         comment,
         createdAt,
         createdAtMs,
+        updatedAt,
+        updatedAtMs,
+        likeCount: sanitizeCount(data.likeCount),
+        dislikeCount: sanitizeCount(data.dislikeCount),
         status,
         schemaVersion,
         authorUid,
@@ -273,7 +485,6 @@ export async function deleteAllFeedbackForAdmin(): Promise<number> {
   }
   let totalDeleted = 0;
   try {
-    // Loop in bounded 100-doc batches until empty
     while (true) {
       const snap = await getDocs(query(collection(db, FEEDBACK_COLLECTION), limit(100)));
       if (snap.empty) break;

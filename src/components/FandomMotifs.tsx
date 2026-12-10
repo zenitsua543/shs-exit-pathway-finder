@@ -1,7 +1,4 @@
-'use client';
-
 import { useId, type CSSProperties, type SVGProps } from 'react';
-import Image from 'next/image';
 
 interface MotifProps {
   muted?: boolean;
@@ -22,7 +19,7 @@ export function TeleportWaypointIcon({
   style,
 }: MotifProps) {
   return (
-    <Image
+    <img
       src="/assets/aistudio/2yv5x9hto5f61_e489effe.png"
       alt=""
       aria-hidden="true"

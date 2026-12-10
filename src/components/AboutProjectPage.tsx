@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect, useState, type FormEvent } from 'react';
-import Image from 'next/image';
 import type { User } from 'firebase/auth';
 import {
   Award,
@@ -306,18 +303,16 @@ export function AboutProjectPage({
       <article className="ios-card mt-9 overflow-hidden rounded-[28px]">
         <div className="grid md:grid-cols-12">
           <div className="relative min-h-[220px] bg-[#4A2E1A] md:col-span-5">
-            <Image
+            <img
               src="/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg"
               alt="Mother Margherita De Brincat Catholic School, Inc. campus facade in Tucop, Dinalupihan, Bataan"
-              fill
               loading="eager"
-              sizes="(max-width: 768px) 100vw, 42vw"
               referrerPolicy="no-referrer"
-              className="object-cover object-center"
+              className="absolute inset-0 h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#321E10]/85 via-[#321E10]/20 to-transparent" />
             <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 text-white">
-              <Image
+              <img
                 src="/assets/aistudio/received_4648486112095613_047fcebd.webp"
                 alt="MMDBCSI official seal"
                 width={48}
@@ -583,8 +578,8 @@ export function AboutProjectPage({
           </div>
           <p className="mt-5 text-sm leading-relaxed text-[#433227]">
             Includes all <span className="font-sans font-semibold tabular-nums">{sourceFiles.length}</span>{' '}
-            Next.js project files, <code className="font-mono text-xs text-[#231710]">public/</code> logos &amp; assets, plus{' '}
-            <code className="font-mono text-xs text-[#231710]">next.config.ts</code>,{' '}
+            React + Vite CSR source files, <code className="font-mono text-xs text-[#231710]">public/</code> logos &amp; assets, plus{' '}
+            <code className="font-mono text-xs text-[#231710]">vite.config.ts</code>,{' '}
             <code className="font-mono text-xs text-[#231710]">vercel.json</code>, and{' '}
             <code className="font-mono text-xs text-[#231710]">netlify.toml</code> so you can deploy straight to Vercel, Netlify, or Node hosting.
           </p>
@@ -933,6 +928,18 @@ export function AboutProjectPage({
               </p>
             )}
 
+            <p className="mt-2.5 text-[11px] leading-relaxed text-[#5C4738]">
+              You can edit, delete, filter, or vote helpful on reviews anytime in the{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'home' })}
+                className="font-bold text-[#9A6B00] underline underline-offset-2 hover:text-[#231710] cursor-pointer"
+              >
+                Homepage Student Feedback section
+              </button>
+              .
+            </p>
+
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="submit"
@@ -953,7 +960,7 @@ export function AboutProjectPage({
                 onClick={() => onNavigate({ view: 'home' })}
                 className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-bold text-[#4A2E1A] cursor-pointer"
               >
-                <span>View on Homepage</span>
+                <span>View &amp; Manage on Homepage</span>
               </button>
             </div>
           </form>
