@@ -324,9 +324,10 @@
        * Smoked clear on dark (.ios26-btn-clear-dark): transparent glass with crisp white text over dark surfaces
        * Light airy pills (.ios26-btn-light): clear-ice frosted pills with top-left glint
        * Grounded card CTAs (.ios26-btn-stone): toasted-oat glass with reversed diagonal rim & anchored shadow
-       * Soft honey halo (.ios26-btn-amber-soft): clear ivory with warm amber lower-right glow
+       * Warm honey halo (.ios26-btn-amber-soft): translucent apricot-honey glass with warm amber lower-right glow
        * Dark smoked espresso (.ios26-btn-dark): translucent dark espresso with white text & warm bronze rim
-       * Institutional Facebook (.ios26-btn-blue): translucent blue glass with white text */
+       * Sapphire blue (.ios26-btn-blue): vibrant sapphire tinted liquid glass for Facebook links (white text)
+       * Caramel bronze (.ios26-btn-bronze): warm amber-bronze tinted liquid glass fitting the school theme (white text) */
   .ios-glass-btn-gold,
   .ios-glass-btn-clear,
   .ios26-btn-gold,
@@ -335,7 +336,8 @@
   .ios26-btn-stone,
   .ios26-btn-amber-soft,
   .ios26-btn-dark,
-  .ios26-btn-blue {
+  .ios26-btn-blue,
+  .ios26-btn-bronze {
     position: relative;
     isolation: isolate;
     border-radius: 9999px;
@@ -358,6 +360,7 @@
   .ios26-btn-amber-soft::before,
   .ios26-btn-dark::before,
   .ios26-btn-blue::before,
+  .ios26-btn-bronze::before,
   .ios-glass-btn-gold::after,
   .ios-glass-btn-clear::after,
   .ios26-btn-gold::after,
@@ -366,7 +369,8 @@
   .ios26-btn-stone::after,
   .ios26-btn-amber-soft::after,
   .ios26-btn-dark::after,
-  .ios26-btn-blue::after {
+  .ios26-btn-blue::after,
+  .ios26-btn-bronze::after {
     content: '';
     position: absolute;
     border-radius: inherit;
@@ -391,7 +395,8 @@
   .ios26-btn-stone::before,
   .ios26-btn-amber-soft::before,
   .ios26-btn-dark::before,
-  .ios26-btn-blue::before {
+  .ios26-btn-blue::before,
+  .ios26-btn-bronze::before {
     inset: 0;
     padding: 1.25px;
     opacity: 0.86;
@@ -405,7 +410,8 @@
   .ios26-btn-stone::after,
   .ios26-btn-amber-soft::after,
   .ios26-btn-dark::after,
-  .ios26-btn-blue::after {
+  .ios26-btn-blue::after,
+  .ios26-btn-bronze::after {
     inset: 1.5px;
     padding: 1px;
     opacity: 0.44;
@@ -472,19 +478,19 @@
       radial-gradient(30% 82% at 86% 94%, rgba(255, 248, 232, 0.32) 0%, rgba(210, 232, 255, 0.12) 44%, rgba(255, 255, 255, 0) 74%);
   }
 
-  /* 1. Warm Champagne Sunlit Glass — Primary Actions & Active Pills */
+  /* 1. Vibrant Honey-Gold Tinted Liquid Glass — Primary Actions & Active Pills */
   .ios26-btn-gold {
     background:
-      radial-gradient(58% 86% at 22% 0%, rgba(255, 254, 242, 0.2) 0%, rgba(255, 254, 242, 0) 52%),
-      radial-gradient(54% 84% at 80% 100%, rgba(244, 180, 0, 0.24) 0%, rgba(244, 180, 0, 0) 58%),
-      linear-gradient(155deg, rgba(255, 230, 134, 0.64) 0%, rgba(244, 192, 48, 0.5) 54%, rgba(252, 218, 104, 0.6) 100%);
-    backdrop-filter: blur(8px) saturate(126%) brightness(1.04);
+      radial-gradient(60% 88% at 22% 0%, rgba(255, 254, 240, 0.28) 0%, rgba(255, 254, 240, 0) 54%),
+      radial-gradient(56% 86% at 80% 100%, rgba(245, 168, 8, 0.34) 0%, rgba(245, 168, 8, 0) 60%),
+      linear-gradient(155deg, rgba(255, 222, 92, 0.78) 0%, rgba(244, 178, 16, 0.62) 54%, rgba(255, 206, 54, 0.72) 100%);
+    backdrop-filter: blur(8px) saturate(148%) brightness(1.04);
     box-shadow:
-      inset 0 1px 0 rgba(255, 254, 242, 0.56),
-      inset 0 6px 12px -9px rgba(255, 253, 236, 0.36),
-      inset 0 -8px 14px -11px rgba(138, 88, 0, 0.18),
-      0 0 0 0.5px rgba(92, 58, 33, 0.2),
-      0 8px 20px -10px rgba(59, 35, 18, 0.28),
+      inset 0 1px 0 rgba(255, 254, 242, 0.66),
+      inset 0 6px 12px -9px rgba(255, 253, 236, 0.42),
+      inset 0 -8px 14px -10px rgba(156, 94, 0, 0.24),
+      0 0 0 0.5px rgba(124, 74, 14, 0.24),
+      0 8px 22px -9px rgba(168, 108, 0, 0.34),
       0 2px 6px rgba(59, 35, 18, 0.1);
   }
 
@@ -587,20 +593,20 @@
       radial-gradient(32% 82% at 16% 92%, rgba(253, 236, 190, 0.32) 0%, rgba(255, 234, 226, 0.12) 44%, rgba(255, 250, 238, 0) 74%);
   }
 
-  /* 5. Delicate Honey-Halo Clear Glass — Gentle Amber Utility Actions */
+  /* 5. Warm Apricot-Honey Tinted Liquid Glass — Secondary Amber Actions */
   .ios26-btn-amber-soft {
     background:
-      radial-gradient(64% 96% at 86% 96%, rgba(244, 180, 0, 0.22) 0%, rgba(244, 180, 0, 0) 60%),
-      radial-gradient(50% 80% at 14% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 52%),
-      linear-gradient(155deg, rgba(255, 250, 232, 0.3) 0%, rgba(248, 228, 172, 0.16) 54%, rgba(255, 244, 204, 0.26) 100%);
-    backdrop-filter: blur(8px) saturate(122%) brightness(1.02);
+      radial-gradient(66% 98% at 86% 96%, rgba(244, 174, 12, 0.34) 0%, rgba(244, 174, 12, 0) 62%),
+      radial-gradient(54% 84% at 14% 0%, rgba(255, 255, 248, 0.24) 0%, rgba(255, 255, 248, 0) 54%),
+      linear-gradient(155deg, rgba(255, 236, 162, 0.5) 0%, rgba(246, 194, 64, 0.34) 54%, rgba(255, 224, 120, 0.46) 100%);
+    backdrop-filter: blur(8px) saturate(144%) brightness(1.03);
     box-shadow:
-      inset 0 1px 0 rgba(255, 254, 244, 0.5),
-      inset 0 5px 10px -8px rgba(255, 254, 244, 0.3),
-      inset 0 -8px 14px -10px rgba(217, 155, 0, 0.18),
-      0 0 0 0.5px rgba(184, 130, 0, 0.26),
-      0 8px 18px -10px rgba(154, 107, 0, 0.18),
-      0 2px 5px rgba(92, 58, 33, 0.05);
+      inset 0 1px 0 rgba(255, 254, 244, 0.58),
+      inset 0 5px 10px -8px rgba(255, 254, 244, 0.34),
+      inset 0 -8px 14px -10px rgba(196, 134, 0, 0.24),
+      0 0 0 0.5px rgba(184, 130, 0, 0.3),
+      0 8px 20px -9px rgba(180, 122, 0, 0.24),
+      0 2px 5px rgba(92, 58, 33, 0.06);
   }
 
   .ios26-btn-amber-soft::before {
@@ -616,20 +622,20 @@
       radial-gradient(34% 88% at 86% 94%, rgba(253, 230, 138, 0.44) 0%, rgba(255, 228, 210, 0.14) 44%, rgba(255, 249, 220, 0) 74%);
   }
 
-  /* 6. Dark Tinted Espresso Liquid Glass — Floating Icon Controls & Dark Actions (white text) */
+  /* 6. Dark Tinted Bronze-Espresso Liquid Glass — Floating Icon Controls & Dark Actions (white text) */
   .ios26-btn-dark {
     text-shadow: 0 1px 2px rgba(14, 7, 2, 0.45);
     background:
-      radial-gradient(54% 84% at 86% 0%, rgba(255, 242, 208, 0.12) 0%, rgba(255, 242, 208, 0) 54%),
-      radial-gradient(50% 82% at 14% 100%, rgba(244, 180, 0, 0.14) 0%, rgba(244, 180, 0, 0) 58%),
-      linear-gradient(160deg, rgba(78, 46, 24, 0.62) 0%, rgba(42, 23, 10, 0.48) 54%, rgba(60, 35, 17, 0.56) 100%);
-    backdrop-filter: blur(9px) saturate(118%) brightness(1.02);
+      radial-gradient(54% 84% at 86% 0%, rgba(255, 238, 196, 0.16) 0%, rgba(255, 238, 196, 0) 54%),
+      radial-gradient(52% 84% at 14% 100%, rgba(244, 168, 24, 0.22) 0%, rgba(244, 168, 24, 0) 58%),
+      linear-gradient(160deg, rgba(86, 48, 22, 0.68) 0%, rgba(44, 24, 10, 0.54) 54%, rgba(68, 38, 17, 0.62) 100%);
+    backdrop-filter: blur(9px) saturate(135%) brightness(1.03);
     box-shadow:
-      inset 0 1px 0 rgba(255, 244, 218, 0.28),
-      inset 0 6px 12px -9px rgba(255, 244, 218, 0.18),
-      inset 0 -8px 14px -10px rgba(18, 9, 3, 0.34),
+      inset 0 1px 0 rgba(255, 244, 218, 0.32),
+      inset 0 6px 12px -9px rgba(255, 244, 218, 0.22),
+      inset 0 -8px 14px -10px rgba(18, 9, 3, 0.36),
       0 0 0 0.5px rgba(24, 13, 6, 0.32),
-      0 10px 22px -10px rgba(24, 13, 6, 0.42),
+      0 10px 22px -10px rgba(24, 13, 6, 0.44),
       0 2px 6px rgba(24, 13, 6, 0.14);
   }
 
@@ -646,37 +652,67 @@
       radial-gradient(30% 80% at 14% 94%, rgba(244, 180, 0, 0.28) 0%, rgba(255, 228, 200, 0.1) 44%, rgba(255, 240, 210, 0) 74%);
   }
 
-  /* 7. Institutional Facebook Blue Liquid Glass (white text) */
+  /* 7. Vibrant Sapphire Blue Tinted Liquid Glass — Facebook Links (white text) */
   .ios26-btn-blue {
-    text-shadow: 0 1px 2px rgba(10, 38, 92, 0.35);
+    text-shadow: 0 1px 2px rgba(7, 32, 86, 0.42);
     background:
-      radial-gradient(56% 84% at 16% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 52%),
-      radial-gradient(52% 82% at 86% 100%, rgba(186, 224, 255, 0.16) 0%, rgba(186, 224, 255, 0) 58%),
-      linear-gradient(155deg, rgba(48, 124, 216, 0.64) 0%, rgba(26, 94, 188, 0.5) 54%, rgba(38, 108, 204, 0.6) 100%);
-    backdrop-filter: blur(8px) saturate(120%) brightness(1.03);
+      radial-gradient(58% 86% at 16% 0%, rgba(196, 236, 255, 0.28) 0%, rgba(196, 236, 255, 0) 56%),
+      radial-gradient(54% 84% at 86% 100%, rgba(56, 178, 255, 0.34) 0%, rgba(56, 178, 255, 0) 60%),
+      linear-gradient(155deg, rgba(44, 138, 255, 0.74) 0%, rgba(20, 102, 234, 0.58) 54%, rgba(42, 134, 248, 0.7) 100%);
+    backdrop-filter: blur(8px) saturate(155%) brightness(1.05);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      inset 0 6px 12px -9px rgba(255, 255, 255, 0.28),
-      inset 0 -8px 14px -10px rgba(12, 61, 138, 0.26),
-      0 0 0 0.5px rgba(12, 61, 138, 0.26),
-      0 8px 18px -8px rgba(42, 114, 206, 0.34),
-      0 2px 5px rgba(24, 82, 164, 0.14);
+      inset 0 1px 0 rgba(255, 255, 255, 0.56),
+      inset 0 6px 12px -9px rgba(206, 238, 255, 0.38),
+      inset 0 -8px 14px -10px rgba(8, 52, 134, 0.34),
+      0 0 0 0.5px rgba(12, 68, 168, 0.3),
+      0 8px 20px -7px rgba(24, 119, 242, 0.44),
+      0 2px 6px rgba(15, 76, 170, 0.16);
   }
 
   .ios26-btn-blue::before {
     background:
-      radial-gradient(38% 100% at 10% 0%, rgba(255, 255, 255, 0.68) 0%, rgba(214, 236, 255, 0.34) 38%, rgba(255, 255, 255, 0) 72%),
-      radial-gradient(38% 106% at 90% 100%, rgba(235, 246, 255, 0.64) 0%, rgba(186, 224, 255, 0.3) 40%, rgba(240, 248, 255, 0) 72%),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(12, 61, 138, 0.2) 54%, rgba(255, 255, 255, 0.04) 100%);
+      radial-gradient(38% 100% at 10% 0%, rgba(255, 255, 255, 0.8) 0%, rgba(186, 232, 255, 0.44) 38%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(38% 106% at 90% 100%, rgba(226, 246, 255, 0.76) 0%, rgba(120, 204, 255, 0.42) 40%, rgba(240, 248, 255, 0) 72%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 58, 146, 0.24) 54%, rgba(255, 255, 255, 0.06) 100%);
   }
 
   .ios26-btn-blue::after {
     background:
-      radial-gradient(30% 80% at 14% 6%, rgba(255, 255, 255, 0.34) 0%, rgba(220, 240, 255, 0.12) 44%, rgba(220, 240, 255, 0) 74%),
-      radial-gradient(32% 84% at 86% 94%, rgba(196, 230, 255, 0.34) 0%, rgba(230, 224, 255, 0.14) 44%, rgba(220, 240, 255, 0) 74%);
+      radial-gradient(30% 80% at 14% 6%, rgba(255, 255, 255, 0.44) 0%, rgba(196, 234, 255, 0.2) 44%, rgba(220, 240, 255, 0) 74%),
+      radial-gradient(32% 84% at 86% 94%, rgba(176, 226, 255, 0.46) 0%, rgba(190, 206, 255, 0.2) 44%, rgba(220, 240, 255, 0) 74%);
   }
 
-  /* Optical background refraction (Chromium Blink SVG meniscus lens + crisp blur, restrained natural saturation) */
+  /* 8. Warm Caramel-Bronze Tinted Liquid Glass — Commute Routes & TESDA Exit Actions (white text) */
+  .ios26-btn-bronze {
+    text-shadow: 0 1px 2px rgba(48, 18, 4, 0.45);
+    background:
+      radial-gradient(58% 86% at 16% 0%, rgba(255, 232, 184, 0.28) 0%, rgba(255, 232, 184, 0) 56%),
+      radial-gradient(54% 84% at 86% 100%, rgba(234, 128, 36, 0.34) 0%, rgba(234, 128, 36, 0) 60%),
+      linear-gradient(155deg, rgba(188, 96, 28, 0.76) 0%, rgba(142, 66, 16, 0.62) 54%, rgba(172, 86, 24, 0.72) 100%);
+    backdrop-filter: blur(8px) saturate(146%) brightness(1.04);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 218, 0.54),
+      inset 0 6px 12px -9px rgba(255, 234, 194, 0.36),
+      inset 0 -8px 14px -10px rgba(72, 28, 6, 0.36),
+      0 0 0 0.5px rgba(108, 46, 10, 0.32),
+      0 8px 20px -7px rgba(156, 72, 18, 0.42),
+      0 2px 6px rgba(72, 28, 6, 0.18);
+  }
+
+  .ios26-btn-bronze::before {
+    background:
+      radial-gradient(38% 100% at 10% 0%, rgba(255, 252, 238, 0.78) 0%, rgba(255, 224, 162, 0.42) 38%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(38% 106% at 90% 100%, rgba(255, 240, 198, 0.74) 0%, rgba(244, 164, 62, 0.42) 40%, rgba(255, 248, 226, 0) 72%),
+      linear-gradient(135deg, rgba(255, 250, 234, 0.06) 0%, rgba(72, 28, 6, 0.24) 54%, rgba(255, 250, 234, 0.06) 100%);
+  }
+
+  .ios26-btn-bronze::after {
+    background:
+      radial-gradient(30% 80% at 14% 6%, rgba(255, 252, 236, 0.42) 0%, rgba(255, 226, 168, 0.18) 44%, rgba(255, 246, 224, 0) 74%),
+      radial-gradient(32% 84% at 86% 94%, rgba(255, 214, 146, 0.42) 0%, rgba(253, 186, 116, 0.18) 44%, rgba(255, 246, 224, 0) 74%);
+  }
+
+  /* Optical background refraction (Chromium Blink SVG meniscus lens + crisp blur, restrained natural saturation on hero curriculum buttons and rich vibrance on tinted accent buttons) */
   html.has-svg-backdrop-refract .ios-lens,
   html.has-svg-backdrop-refract .ios-glass-btn-gold,
   html.has-svg-backdrop-refract .ios-glass-btn-clear,
@@ -689,18 +725,28 @@
   }
 
   html.has-svg-backdrop-refract .ios26-btn-light,
-  html.has-svg-backdrop-refract .ios26-btn-stone,
-  html.has-svg-backdrop-refract .ios26-btn-amber-soft {
+  html.has-svg-backdrop-refract .ios26-btn-stone {
     backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(120%) brightness(1.03);
   }
 
-  html.has-svg-backdrop-refract .ios26-btn-gold {
-    backdrop-filter: url(#ios26-liquid-refract) blur(3px) saturate(126%) brightness(1.04);
+  html.has-svg-backdrop-refract .ios26-btn-amber-soft {
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.4px) saturate(144%) brightness(1.03);
   }
 
-  html.has-svg-backdrop-refract .ios26-btn-dark,
+  html.has-svg-backdrop-refract .ios26-btn-gold {
+    backdrop-filter: url(#ios26-liquid-refract) blur(3px) saturate(148%) brightness(1.04);
+  }
+
+  html.has-svg-backdrop-refract .ios26-btn-dark {
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.6px) saturate(135%) brightness(1.03);
+  }
+
   html.has-svg-backdrop-refract .ios26-btn-blue {
-    backdrop-filter: url(#ios26-liquid-refract) blur(3.6px) saturate(118%) brightness(1.02);
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.2px) saturate(155%) brightness(1.05);
+  }
+
+  html.has-svg-backdrop-refract .ios26-btn-bronze {
+    backdrop-filter: url(#ios26-liquid-refract) blur(3.2px) saturate(146%) brightness(1.04);
   }
 
   /* Edge RGB chromatic dispersion prism tier for focal Liquid Glass lenses on capable devices */
@@ -716,7 +762,15 @@
   }
 
   html.has-svg-prism-refract .ios26-btn-gold {
-    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3px) saturate(126%) brightness(1.04);
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3px) saturate(148%) brightness(1.04);
+  }
+
+  html.has-svg-prism-refract .ios26-btn-blue {
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3.2px) saturate(155%) brightness(1.05);
+  }
+
+  html.has-svg-prism-refract .ios26-btn-bronze {
+    backdrop-filter: url(#ios26-liquid-refract-prism) blur(3.2px) saturate(146%) brightness(1.04);
   }
 
   /* Keep nested buttons inside animating modals/sheets free of expensive SVG displacement filters */
@@ -727,6 +781,7 @@
   html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-amber-soft,
   html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-dark,
   html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-blue,
+  html.has-svg-backdrop-refract .ios-glass-strong .ios26-btn-bronze,
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-gold,
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-clear-dark,
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-light,
@@ -734,6 +789,7 @@
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-amber-soft,
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-dark,
   html.has-svg-prism-refract .ios-glass-strong .ios26-btn-blue,
+  html.has-svg-prism-refract .ios-glass-strong .ios26-btn-bronze,
   .ios-glass-strong .ios26-btn-gold,
   .ios-glass-strong .ios26-btn-clear-dark,
   .ios-glass-strong .ios26-btn-light,
@@ -741,16 +797,20 @@
   .ios-glass-strong .ios26-btn-amber-soft,
   .ios-glass-strong .ios26-btn-dark,
   .ios-glass-strong .ios26-btn-blue,
+  .ios-glass-strong .ios26-btn-bronze,
   html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-gold,
   html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-light,
   html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-stone,
+  html.has-svg-backdrop-refract .ios-sheet-surface .ios26-btn-bronze,
   html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-gold,
   html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-light,
   html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-stone,
+  html.has-svg-prism-refract .ios-sheet-surface .ios26-btn-bronze,
   .ios-sheet-surface .ios26-btn-gold,
   .ios-sheet-surface .ios26-btn-light,
-  .ios-sheet-surface .ios26-btn-stone {
-    backdrop-filter: blur(6px) saturate(116%);
+  .ios-sheet-surface .ios26-btn-stone,
+  .ios-sheet-surface .ios26-btn-bronze {
+    backdrop-filter: blur(6px) saturate(126%);
   }
 
   /* Focus ring — high-contrast accessible keyboard indicator outside the glass */
@@ -759,7 +819,8 @@
   .ios26-btn-gold:focus-visible,
   .ios26-btn-clear-dark:focus-visible,
   .ios26-btn-dark:focus-visible,
-  .ios26-btn-blue:focus-visible {
+  .ios26-btn-blue:focus-visible,
+  .ios26-btn-bronze:focus-visible {
     outline: 2px solid #fffdf9;
     outline-offset: 3px;
   }
@@ -881,13 +942,23 @@
     }
 
     .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true']) {
-      filter: brightness(1.06);
+      filter: brightness(1.07);
       box-shadow:
-        inset 0 9px 16px -10px rgba(255, 255, 255, 0.56),
-        inset 0 -8px 14px -10px rgba(12, 61, 138, 0.26),
-        0 0 0 0.5px rgba(12, 61, 138, 0.3),
-        0 12px 24px -8px rgba(24, 119, 242, 0.42),
-        0 3px 8px rgba(15, 84, 181, 0.16);
+        inset 0 9px 18px -10px rgba(255, 255, 255, 0.66),
+        inset 0 -8px 14px -10px rgba(8, 52, 134, 0.32),
+        0 0 0 0.5px rgba(12, 68, 168, 0.36),
+        0 14px 28px -8px rgba(24, 119, 242, 0.52),
+        0 3px 8px rgba(15, 76, 170, 0.2);
+    }
+
+    .ios26-btn-bronze:hover:not(:disabled):not([aria-disabled='true']) {
+      filter: brightness(1.07);
+      box-shadow:
+        inset 0 9px 18px -10px rgba(255, 246, 224, 0.62),
+        inset 0 -8px 14px -10px rgba(72, 28, 6, 0.32),
+        0 0 0 0.5px rgba(108, 46, 10, 0.36),
+        0 14px 28px -8px rgba(156, 72, 18, 0.5),
+        0 3px 8px rgba(72, 28, 6, 0.2);
     }
 
     .ios-glass-btn-gold:hover:not(:disabled):not([aria-disabled='true'])::before,
@@ -898,7 +969,8 @@
     .ios26-btn-stone:hover:not(:disabled):not([aria-disabled='true'])::before,
     .ios26-btn-amber-soft:hover:not(:disabled):not([aria-disabled='true'])::before,
     .ios26-btn-dark:hover:not(:disabled):not([aria-disabled='true'])::before,
-    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true'])::before {
+    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true'])::before,
+    .ios26-btn-bronze:hover:not(:disabled):not([aria-disabled='true'])::before {
       opacity: 1;
     }
 
@@ -910,7 +982,8 @@
     .ios26-btn-stone:hover:not(:disabled):not([aria-disabled='true'])::after,
     .ios26-btn-amber-soft:hover:not(:disabled):not([aria-disabled='true'])::after,
     .ios26-btn-dark:hover:not(:disabled):not([aria-disabled='true'])::after,
-    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true'])::after {
+    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true'])::after,
+    .ios26-btn-bronze:hover:not(:disabled):not([aria-disabled='true'])::after {
       opacity: 0.94;
       background:
         radial-gradient(36% 88% at var(--lg-x, 18%) var(--lg-y, 8%), rgba(255, 255, 255, 0.5) 0%, rgba(253, 238, 184, 0.2) 44%, rgba(255, 255, 255, 0) 76%),
@@ -927,7 +1000,8 @@
     .ios26-btn-stone:hover:not(:disabled):not([aria-disabled='true']),
     .ios26-btn-amber-soft:hover:not(:disabled):not([aria-disabled='true']),
     .ios26-btn-dark:hover:not(:disabled):not([aria-disabled='true']),
-    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true']) {
+    .ios26-btn-blue:hover:not(:disabled):not([aria-disabled='true']),
+    .ios26-btn-bronze:hover:not(:disabled):not([aria-disabled='true']) {
       transform: translate3d(0, -1px, 0);
     }
   }
@@ -941,7 +1015,8 @@
   .ios26-btn-stone:active:not(:disabled):not([aria-disabled='true']),
   .ios26-btn-amber-soft:active:not(:disabled):not([aria-disabled='true']),
   .ios26-btn-dark:active:not(:disabled):not([aria-disabled='true']),
-  .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true']) {
+  .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true']),
+  .ios26-btn-bronze:active:not(:disabled):not([aria-disabled='true']) {
     transform: translate3d(0, 1px, 0) scale(0.972);
     filter: brightness(1.04) saturate(1.02);
   }
@@ -984,10 +1059,18 @@
 
   .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true']) {
     box-shadow:
-      inset 0 0 18px rgba(224, 242, 255, 0.4),
-      inset 0 -1px 3px rgba(12, 61, 138, 0.34),
-      0 0 0 0.5px rgba(12, 61, 138, 0.32),
-      0 3px 9px -3px rgba(24, 119, 242, 0.36);
+      inset 0 0 18px rgba(224, 242, 255, 0.44),
+      inset 0 -1px 3px rgba(8, 52, 134, 0.36),
+      0 0 0 0.5px rgba(12, 68, 168, 0.34),
+      0 3px 9px -3px rgba(24, 119, 242, 0.38);
+  }
+
+  .ios26-btn-bronze:active:not(:disabled):not([aria-disabled='true']) {
+    box-shadow:
+      inset 0 0 18px rgba(255, 234, 192, 0.44),
+      inset 0 -1px 3px rgba(72, 28, 6, 0.36),
+      0 0 0 0.5px rgba(108, 46, 10, 0.34),
+      0 3px 9px -3px rgba(156, 72, 18, 0.4);
   }
 
   .ios-glass-btn-gold:active:not(:disabled):not([aria-disabled='true'])::before,
@@ -999,6 +1082,7 @@
   .ios26-btn-amber-soft:active:not(:disabled):not([aria-disabled='true'])::before,
   .ios26-btn-dark:active:not(:disabled):not([aria-disabled='true'])::before,
   .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true'])::before,
+  .ios26-btn-bronze:active:not(:disabled):not([aria-disabled='true'])::before,
   .ios-glass-btn-gold:active:not(:disabled):not([aria-disabled='true'])::after,
   .ios-glass-btn-clear:active:not(:disabled):not([aria-disabled='true'])::after,
   .ios26-btn-gold:active:not(:disabled):not([aria-disabled='true'])::after,
@@ -1007,7 +1091,8 @@
   .ios26-btn-stone:active:not(:disabled):not([aria-disabled='true'])::after,
   .ios26-btn-amber-soft:active:not(:disabled):not([aria-disabled='true'])::after,
   .ios26-btn-dark:active:not(:disabled):not([aria-disabled='true'])::after,
-  .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true'])::after {
+  .ios26-btn-blue:active:not(:disabled):not([aria-disabled='true'])::after,
+  .ios26-btn-bronze:active:not(:disabled):not([aria-disabled='true'])::after {
     opacity: 1;
   }
 
@@ -1021,6 +1106,7 @@
   .ios26-btn-amber-soft:disabled,
   .ios26-btn-dark:disabled,
   .ios26-btn-blue:disabled,
+  .ios26-btn-bronze:disabled,
   .ios-glass-btn-gold[aria-disabled='true'],
   .ios-glass-btn-clear[aria-disabled='true'],
   .ios26-btn-gold[aria-disabled='true'],
@@ -1029,7 +1115,8 @@
   .ios26-btn-stone[aria-disabled='true'],
   .ios26-btn-amber-soft[aria-disabled='true'],
   .ios26-btn-dark[aria-disabled='true'],
-  .ios26-btn-blue[aria-disabled='true'] {
+  .ios26-btn-blue[aria-disabled='true'],
+  .ios26-btn-bronze[aria-disabled='true'] {
     opacity: 0.48;
     filter: saturate(0.7);
     cursor: not-allowed;
@@ -1046,6 +1133,7 @@
   .ios26-btn-amber-soft:disabled::before,
   .ios26-btn-dark:disabled::before,
   .ios26-btn-blue:disabled::before,
+  .ios26-btn-bronze:disabled::before,
   .ios-glass-btn-gold[aria-disabled='true']::before,
   .ios-glass-btn-clear[aria-disabled='true']::before,
   .ios26-btn-gold[aria-disabled='true']::before,
@@ -1054,7 +1142,8 @@
   .ios26-btn-stone[aria-disabled='true']::before,
   .ios26-btn-amber-soft[aria-disabled='true']::before,
   .ios26-btn-dark[aria-disabled='true']::before,
-  .ios26-btn-blue[aria-disabled='true']::before {
+  .ios26-btn-blue[aria-disabled='true']::before,
+  .ios26-btn-bronze[aria-disabled='true']::before {
     opacity: 0.28;
   }
 
@@ -1067,6 +1156,7 @@
   .ios26-btn-amber-soft:disabled::after,
   .ios26-btn-dark:disabled::after,
   .ios26-btn-blue:disabled::after,
+  .ios26-btn-bronze:disabled::after,
   .ios-glass-btn-gold[aria-disabled='true']::after,
   .ios-glass-btn-clear[aria-disabled='true']::after,
   .ios26-btn-gold[aria-disabled='true']::after,
@@ -1075,7 +1165,8 @@
   .ios26-btn-stone[aria-disabled='true']::after,
   .ios26-btn-amber-soft[aria-disabled='true']::after,
   .ios26-btn-dark[aria-disabled='true']::after,
-  .ios26-btn-blue[aria-disabled='true']::after {
+  .ios26-btn-blue[aria-disabled='true']::after,
+  .ios26-btn-bronze[aria-disabled='true']::after {
     opacity: 0.1;
   }
 
@@ -1164,7 +1255,10 @@
     background: rgba(74, 46, 26, 0.96);
   }
   .ios26-btn-blue {
-    background: rgba(42, 114, 206, 0.96);
+    background: rgba(32, 118, 232, 0.96);
+  }
+  .ios26-btn-bronze {
+    background: rgba(168, 86, 24, 0.96);
   }
 }
 
@@ -1180,12 +1274,15 @@
   html.has-svg-backdrop-refract .ios26-btn-amber-soft,
   html.has-svg-backdrop-refract .ios26-btn-dark,
   html.has-svg-backdrop-refract .ios26-btn-blue,
+  html.has-svg-backdrop-refract .ios26-btn-bronze,
   html.has-svg-prism-refract .ios-glass,
   html.has-svg-prism-refract .ios-lens,
   html.has-svg-prism-refract .ios-glass-btn-gold,
   html.has-svg-prism-refract .ios-glass-btn-clear,
   html.has-svg-prism-refract .ios26-btn-gold,
-  html.has-svg-prism-refract .ios26-btn-clear-dark {
+  html.has-svg-prism-refract .ios26-btn-clear-dark,
+  html.has-svg-prism-refract .ios26-btn-blue,
+  html.has-svg-prism-refract .ios26-btn-bronze {
     backdrop-filter: none;
   }
   .ios-glass,
@@ -1211,7 +1308,7 @@
     backdrop-filter: none;
   }
   .ios26-btn-gold {
-    background: linear-gradient(180deg, #e5b842 0%, #cc9a20 100%);
+    background: linear-gradient(180deg, #f4c430 0%, #d99b00 100%);
     backdrop-filter: none;
   }
   .ios26-btn-light {
@@ -1231,7 +1328,11 @@
     backdrop-filter: none;
   }
   .ios26-btn-blue {
-    background: #2a72ce;
+    background: #1d70dc;
+    backdrop-filter: none;
+  }
+  .ios26-btn-bronze {
+    background: #9c4a14;
     backdrop-filter: none;
   }
 }

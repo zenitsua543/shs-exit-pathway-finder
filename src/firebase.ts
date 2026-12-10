@@ -10,6 +10,12 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
+import {
+  buildFirestoreRestCheckUrl,
+  hasValidFirebaseConfig,
+  isOfflineFirestoreError,
+  isReachableFirestoreRestStatus,
+} from './utils/firebaseHelpers';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
@@ -18,9 +24,10 @@ function createFirestoreClient(): Firestore {
     return getFirestore(app, firebaseConfig.firestoreDatabaseId);
   }
   try {
+    // Force XHR long-polling so proxy/iframe/mobile networks do not stall 10s on streaming probes
     return initializeFirestore(
       app,
-      { experimentalAutoDetectLongPolling: true },
+      { experimentalForceLongPolling: true },
       firebaseConfig.firestoreDatabaseId,
     );
   } catch {
@@ -83,12 +90,46 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+async function verifyFirestoreConfigViaRest(): Promise<'valid' | 'invalid' | 'network'> {
+  if (typeof fetch !== 'function') return 'network';
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+    try {
+      const response = await fetch(buildFirestoreRestCheckUrl(firebaseConfig), {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller?.signal,
+      });
+      if (isReachableFirestoreRestStatus(response.status)) {
+        return 'valid';
+      }
+      if (response.status >= 400 && response.status < 500) {
+        return 'invalid';
+      }
+      return 'network';
+    } finally {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+      }
+    }
+  } catch {
+    return 'network';
+  }
+}
+
+let connectionCheckStarted = false;
+
 async function testConnection() {
+  if (!hasValidFirebaseConfig(firebaseConfig)) {
+    console.error('Please check your Firebase configuration.');
+    return;
+  }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return;
   }
 
-  const delays = [0, 1500, 3000];
+  const delays = [0, 1500];
   for (let i = 0; i < delays.length; i += 1) {
     if (delays[i] > 0) {
       await new Promise((resolve) => setTimeout(resolve, delays[i]));
@@ -100,19 +141,20 @@ async function testConnection() {
       await getDocFromServer(doc(db, 'test', 'connection'));
       return;
     } catch (error) {
-      const isOfflineMsg =
-        error instanceof Error &&
-        error.message.includes('the client is offline');
-      if (!isOfflineMsg) {
+      if (!isOfflineFirestoreError(error)) {
         return;
       }
       if (i === delays.length - 1) {
-        console.error('Please check your Firebase configuration.');
+        const restState = await verifyFirestoreConfigViaRest();
+        if (restState === 'invalid') {
+          console.error('Please check your Firebase configuration.');
+        }
       }
     }
   }
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !connectionCheckStarted) {
+  connectionCheckStarted = true;
   void testConnection();
 }

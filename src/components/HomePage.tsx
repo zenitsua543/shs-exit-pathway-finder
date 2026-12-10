@@ -220,7 +220,7 @@ export function HomePage({
       observer.observe(feedbackSectionRef.current);
     }
 
-    const timer = window.setTimeout(startRemoteSync, 2400);
+    const timer = window.setTimeout(startRemoteSync, 1200);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -654,7 +654,7 @@ export function HomePage({
                     <button
                       type="button"
                       onClick={onOpenCommute}
-                      className="ios26-btn-clear-dark inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-[#FFFDF9] whitespace-nowrap cursor-pointer"
+                      className="ios26-btn-bronze inline-flex min-h-[44px] sm:min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-sm font-bold text-white whitespace-nowrap cursor-pointer"
                     >
                       <Bus
                         className="h-4 w-4 text-[#FDE68A] shrink-0"
@@ -903,6 +903,8 @@ export function HomePage({
                   cta: fil ? 'Buksan ang TESDA' : 'Explore TESDA Hub',
                   Icon: TesdaWrenchGearIcon,
                   route: { view: 'tesda' } as AppRoute,
+                  btnClass: 'ios26-btn-bronze text-white',
+                  arrowClass: 'text-[#FDE68A]',
                 },
                 {
                   id: 'exit-employment',
@@ -915,6 +917,8 @@ export function HomePage({
                   cta: fil ? 'Tingnan ang Trabaho' : 'View Job Pathways',
                   Icon: CareerBriefcaseIcon,
                   route: { view: 'work-business', exitType: 'employment' } as AppRoute,
+                  btnClass: 'ios26-btn-dark text-white',
+                  arrowClass: 'text-[#FDE68A]',
                 },
                 {
                   id: 'exit-business',
@@ -927,6 +931,8 @@ export function HomePage({
                   cta: fil ? 'Buksan ang Negosyo' : 'Explore Business Grants',
                   Icon: MoraTriquetraIcon,
                   route: { view: 'work-business', exitType: 'entrepreneurship' } as AppRoute,
+                  btnClass: 'ios26-btn-gold text-[#231710]',
+                  arrowClass: 'text-[#3B2312]',
                 },
               ].map((card, cardIdx) => {
                 const Motif = card.Icon;
@@ -966,10 +972,10 @@ export function HomePage({
                       onTouchStart={() => preloadRouteView(card.route.view)}
                       onFocus={() => preloadRouteView(card.route.view)}
                       onClick={() => onNavigate(card.route)}
-                      className="ios26-btn-stone mt-5 inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#331F12] cursor-pointer"
+                      className={`${card.btnClass} mt-5 inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold cursor-pointer`}
                     >
                       <span>{card.cta}</span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#4A2E1A]" aria-hidden="true" />
+                      <ArrowRight className={`h-4 w-4 shrink-0 ${card.arrowClass}`} aria-hidden="true" />
                     </button>
                   </motion.article>
                 );

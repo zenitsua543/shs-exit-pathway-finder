@@ -310,6 +310,7 @@ export function AboutProjectPage({
               src="/assets/aistudio/Messenger_creation_8DDFCFCF-FE29-47BC-B3B7-0F899D8E2E2E_647714ad.jpeg"
               alt="Mother Margherita De Brincat Catholic School, Inc. campus facade in Tucop, Dinalupihan, Bataan"
               fill
+              loading="eager"
               sizes="(max-width: 768px) 100vw, 42vw"
               referrerPolicy="no-referrer"
               className="object-cover object-center"
@@ -360,10 +361,10 @@ export function AboutProjectPage({
                 href="https://www.facebook.com/share/1EWYbU6Aw7/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ios26-btn-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#FFFDF9] cursor-pointer"
+                className="ios26-btn-blue inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-bold text-white cursor-pointer"
               >
                 <span>Visit MMDBCSI Official Facebook Page</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-white/90" aria-hidden="true" />
               </a>
               <button
                 type="button"

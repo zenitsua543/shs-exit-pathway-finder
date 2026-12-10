@@ -490,7 +490,7 @@ export function CommutePlannerModal({
                 href={plan.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ios26-btn-dark inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 font-sans text-xs font-semibold text-white"
+                className="ios26-btn-bronze inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 font-sans text-xs font-semibold text-white"
               >
                 <Navigation className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
                 <span>{t.commute.openMapsBtn}</span>

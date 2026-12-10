@@ -68,6 +68,8 @@
     "src/utils/feedbackModeration.test.ts",
     "src/utils/feedbackModeration.ts",
     "src/utils/feedbackRemote.ts",
+    "src/utils/firebaseHelpers.test.ts",
+    "src/utils/firebaseHelpers.ts",
     "src/utils/heroBackdropPng.ts",
     "src/utils/lazyWithRetry.test.ts",
     "src/utils/lazyWithRetry.ts",

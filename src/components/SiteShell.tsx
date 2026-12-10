@@ -380,7 +380,7 @@ function SiteShellInner({ children }: { children: ReactNode }) {
       window.matchMedia('(hover: hover) and (pointer: fine)').matches
     ) {
       const GLASS_BTN_SELECTOR =
-        '.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue';
+        '.ios-glass-btn-gold, .ios-glass-btn-clear, .ios26-btn-gold, .ios26-btn-clear-dark, .ios26-btn-light, .ios26-btn-stone, .ios26-btn-amber-soft, .ios26-btn-dark, .ios26-btn-blue, .ios26-btn-bronze';
       let activeEl: HTMLElement | null = null;
       let cachedRect: DOMRect | null = null;
 
