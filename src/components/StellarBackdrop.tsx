@@ -56,20 +56,83 @@ export function StellarBackdrop() {
       <div
         className="relative h-full w-full overflow-hidden"
         style={{
-          backgroundImage:
-            'linear-gradient(180deg, #180E07 0%, #29170C 34%, #412614 64%, rgba(104, 65, 36, 0.62) 84%, rgba(246, 238, 224, 0) 100%)',
+          backgroundColor: '#1C1008',
+          backgroundImage: [
+            'radial-gradient(62% 48% at 50% 34%, rgba(212, 138, 32, 0.28) 0%, rgba(154, 92, 22, 0.14) 44%, rgba(28, 16, 8, 0) 76%)',
+            'radial-gradient(95% 58% at 50% 8%, rgba(16, 9, 4, 0.56) 0%, rgba(28, 16, 8, 0) 68%)',
+            'linear-gradient(180deg, #160C06 0%, #26150B 34%, #3D2312 66%, rgba(92, 54, 28, 0.72) 86%, rgba(244, 236, 224, 0) 100%)',
+          ].join(', '),
         }}
       >
-        <img
-          src="/assets/hero-sky-backdrop.webp"
-          alt=""
-          width={960}
-          height={547}
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          className="h-full w-full select-none object-cover object-top"
-        />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 750"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+        >
+          <defs>
+            <radialGradient id="stellar-sky-core" cx="50%" cy="36%" r="54%">
+              <stop offset="0%" stopColor="#F4B400" stopOpacity="0.16" />
+              <stop offset="48%" stopColor="#B8741A" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#180E07" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="750" fill="url(#stellar-sky-core)" />
+          <circle
+            cx="600"
+            cy="270"
+            r="355"
+            fill="none"
+            stroke="#FDE68A"
+            strokeWidth="0.9"
+            strokeOpacity="0.11"
+          />
+          <circle
+            cx="600"
+            cy="270"
+            r="490"
+            fill="none"
+            stroke="#F4B400"
+            strokeWidth="0.7"
+            strokeDasharray="3 11"
+            strokeOpacity="0.09"
+          />
+          <g fill="#FFFBEB">
+            <circle cx="94" cy="96" r="1.2" opacity="0.48" />
+            <circle cx="158" cy="214" r="1.5" opacity="0.38" />
+            <circle cx="212" cy="72" r="1.1" opacity="0.45" />
+            <circle cx="288" cy="158" r="1.6" opacity="0.52" />
+            <circle cx="342" cy="284" r="1.1" opacity="0.34" />
+            <circle cx="412" cy="112" r="1.3" opacity="0.46" />
+            <circle cx="476" cy="54" r="1.0" opacity="0.36" />
+            <circle cx="534" cy="144" r="1.5" opacity="0.42" />
+            <circle cx="678" cy="64" r="1.2" opacity="0.44" />
+            <circle cx="742" cy="136" r="1.6" opacity="0.5" />
+            <circle cx="818" cy="84" r="1.1" opacity="0.42" />
+            <circle cx="894" cy="188" r="1.4" opacity="0.48" />
+            <circle cx="964" cy="108" r="1.2" opacity="0.38" />
+            <circle cx="1048" cy="68" r="1.5" opacity="0.46" />
+            <circle cx="1116" cy="166" r="1.2" opacity="0.4" />
+            <circle cx="1142" cy="288" r="1.4" opacity="0.36" />
+            <circle cx="68" cy="348" r="1.4" opacity="0.38" />
+            <circle cx="192" cy="402" r="1.2" opacity="0.32" />
+            <circle cx="298" cy="488" r="1.5" opacity="0.28" />
+            <circle cx="888" cy="462" r="1.3" opacity="0.32" />
+            <circle cx="1012" cy="396" r="1.5" opacity="0.38" />
+            <circle cx="1096" cy="512" r="1.2" opacity="0.28" />
+          </g>
+          <g fill="#FDE68A">
+            <circle cx="126" cy="146" r="1.9" opacity="0.56" />
+            <circle cx="256" cy="236" r="1.4" opacity="0.44" />
+            <circle cx="386" cy="196" r="1.7" opacity="0.48" />
+            <circle cx="642" cy="176" r="1.8" opacity="0.45" />
+            <circle cx="792" cy="238" r="1.5" opacity="0.46" />
+            <circle cx="932" cy="282" r="1.9" opacity="0.54" />
+            <circle cx="1064" cy="234" r="1.6" opacity="0.48" />
+            <circle cx="148" cy="464" r="1.5" opacity="0.3" />
+            <circle cx="968" cy="542" r="1.4" opacity="0.26" />
+          </g>
+        </svg>
 
         {/* Twinkling Ambient Sky Stars (paused automatically when scrolled off-screen) */}
         {!reduceMotion &&

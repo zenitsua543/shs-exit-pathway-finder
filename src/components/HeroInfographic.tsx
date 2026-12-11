@@ -719,21 +719,21 @@ export function HeroInfographic({
               decoding="async"
               draggable={false}
               referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="h-full w-full object-contain"
             />
           </div>
 
-          {/* Static pre-rendered astronomical cartography WebP underlay */}
-          <img
-            src="/assets/hero-center-depth.webp"
-            alt=""
-            width={544}
-            height={608}
-            fetchPriority="high"
-            decoding="async"
-            draggable={false}
+          {/* Circular solar corona & astronomical cartography vector underlay (zero network dependency) */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
+            className="pointer-events-none absolute inset-[6%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 48%, rgba(254, 240, 170, 0.22) 0%, rgba(244, 180, 0, 0.11) 38%, rgba(184, 116, 26, 0.05) 62%, transparent 76%)',
+            }}
           />
 
           <svg
@@ -755,7 +755,58 @@ export function HeroInfographic({
                 <stop offset="68%" stopColor="#F2B705" stopOpacity="0.18" />
                 <stop offset="100%" stopColor="#F2B705" stopOpacity="0" />
               </radialGradient>
+              <radialGradient id="hero-center-depth-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFF4D6" stopOpacity="0.22" />
+                <stop offset="45%" stopColor="#F4B400" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#F4B400" stopOpacity="0" />
+              </radialGradient>
             </defs>
+
+            {/* Static astronomical cartography depth underlay */}
+            <g aria-hidden="true">
+              <circle cx={CX} cy={CY} r="168" fill="url(#hero-center-depth-glow)" />
+              <circle
+                cx={CX}
+                cy={CY}
+                r="164"
+                fill="none"
+                stroke="#FDE68A"
+                strokeWidth="0.7"
+                strokeDasharray="2 9"
+                strokeOpacity="0.24"
+              />
+              <circle
+                cx={CX}
+                cy={CY}
+                r="108"
+                fill="none"
+                stroke="#F4B400"
+                strokeWidth="0.7"
+                strokeOpacity="0.2"
+              />
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx="154"
+                ry="46"
+                transform={`rotate(-18 ${CX} ${CY})`}
+                fill="none"
+                stroke="#FFE27A"
+                strokeWidth="0.65"
+                strokeOpacity="0.16"
+              />
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx="150"
+                ry="54"
+                transform={`rotate(26 ${CX} ${CY})`}
+                fill="none"
+                stroke="#F4B400"
+                strokeWidth="0.65"
+                strokeOpacity="0.14"
+              />
+            </g>
 
             {/* Quiet glint particle gliding along diagonal ribbons */}
             <g aria-hidden="true">

@@ -27,6 +27,9 @@ export function TeleportWaypointIcon({
       height={49}
       draggable={false}
       referrerPolicy="no-referrer"
+      onError={(e) => {
+        e.currentTarget.style.display = 'none';
+      }}
       style={{
         opacity: muted ? 0.5 : 1,
         filter: muted ? 'grayscale(1)' : undefined,
