@@ -56,11 +56,13 @@ export function StellarBackdrop() {
       <div
         className="relative h-full w-full overflow-hidden"
         style={{
-          backgroundColor: '#1C1008',
+          backgroundColor: '#100804',
           backgroundImage: [
-            'radial-gradient(62% 48% at 50% 34%, rgba(212, 138, 32, 0.28) 0%, rgba(154, 92, 22, 0.14) 44%, rgba(28, 16, 8, 0) 76%)',
-            'radial-gradient(95% 58% at 50% 8%, rgba(16, 9, 4, 0.56) 0%, rgba(28, 16, 8, 0) 68%)',
-            'linear-gradient(180deg, #160C06 0%, #26150B 34%, #3D2312 66%, rgba(92, 54, 28, 0.72) 86%, rgba(244, 236, 224, 0) 100%)',
+            'radial-gradient(54% 42% at 50% 34%, rgba(124, 70, 24, 0.17) 0%, rgba(72, 39, 14, 0.09) 46%, rgba(16, 8, 4, 0) 76%)',
+            'radial-gradient(46% 36% at 18% 22%, rgba(92, 50, 18, 0.14) 0%, rgba(16, 8, 4, 0) 72%)',
+            'radial-gradient(44% 34% at 84% 26%, rgba(98, 54, 20, 0.13) 0%, rgba(16, 8, 4, 0) 72%)',
+            'radial-gradient(100% 62% at 50% 4%, rgba(8, 4, 2, 0.62) 0%, rgba(16, 8, 4, 0) 68%)',
+            'linear-gradient(180deg, #0D0603 0%, #160B06 28%, #241309 56%, rgba(56, 32, 16, 0.86) 78%, rgba(244, 236, 224, 0) 100%)',
           ].join(', '),
         }}
       >
@@ -71,66 +73,98 @@ export function StellarBackdrop() {
           className="pointer-events-none absolute inset-0 h-full w-full select-none"
         >
           <defs>
-            <radialGradient id="stellar-sky-core" cx="50%" cy="36%" r="54%">
-              <stop offset="0%" stopColor="#F4B400" stopOpacity="0.16" />
-              <stop offset="48%" stopColor="#B8741A" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#180E07" stopOpacity="0" />
+            <radialGradient id="stellar-sky-core" cx="50%" cy="35%" r="48%">
+              <stop offset="0%" stopColor="#B8741A" stopOpacity="0.09" />
+              <stop offset="48%" stopColor="#6E3D14" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#0E0704" stopOpacity="0" />
             </radialGradient>
+            <pattern id="sky-stipple-grain" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="4" r="0.6" fill="#FDE68A" opacity="0.035" />
+              <circle cx="12" cy="11" r="0.55" fill="#FFFBEB" opacity="0.028" />
+              <circle cx="8" cy="16" r="0.5" fill="#D4A359" opacity="0.03" />
+            </pattern>
           </defs>
+
           <rect width="1200" height="750" fill="url(#stellar-sky-core)" />
-          <circle
-            cx="600"
-            cy="270"
-            r="355"
-            fill="none"
-            stroke="#FDE68A"
-            strokeWidth="0.9"
-            strokeOpacity="0.11"
-          />
-          <circle
-            cx="600"
-            cy="270"
-            r="490"
-            fill="none"
-            stroke="#F4B400"
-            strokeWidth="0.7"
-            strokeDasharray="3 11"
-            strokeOpacity="0.09"
-          />
-          <g fill="#FFFBEB">
-            <circle cx="94" cy="96" r="1.2" opacity="0.48" />
-            <circle cx="158" cy="214" r="1.5" opacity="0.38" />
-            <circle cx="212" cy="72" r="1.1" opacity="0.45" />
-            <circle cx="288" cy="158" r="1.6" opacity="0.52" />
-            <circle cx="342" cy="284" r="1.1" opacity="0.34" />
-            <circle cx="412" cy="112" r="1.3" opacity="0.46" />
-            <circle cx="476" cy="54" r="1.0" opacity="0.36" />
-            <circle cx="534" cy="144" r="1.5" opacity="0.42" />
-            <circle cx="678" cy="64" r="1.2" opacity="0.44" />
-            <circle cx="742" cy="136" r="1.6" opacity="0.5" />
-            <circle cx="818" cy="84" r="1.1" opacity="0.42" />
-            <circle cx="894" cy="188" r="1.4" opacity="0.48" />
-            <circle cx="964" cy="108" r="1.2" opacity="0.38" />
-            <circle cx="1048" cy="68" r="1.5" opacity="0.46" />
-            <circle cx="1116" cy="166" r="1.2" opacity="0.4" />
-            <circle cx="1142" cy="288" r="1.4" opacity="0.36" />
-            <circle cx="68" cy="348" r="1.4" opacity="0.38" />
-            <circle cx="192" cy="402" r="1.2" opacity="0.32" />
-            <circle cx="298" cy="488" r="1.5" opacity="0.28" />
-            <circle cx="888" cy="462" r="1.3" opacity="0.32" />
-            <circle cx="1012" cy="396" r="1.5" opacity="0.38" />
-            <circle cx="1096" cy="512" r="1.2" opacity="0.28" />
+          <rect width="1200" height="750" fill="url(#sky-stipple-grain)" />
+
+          {/* Architectural Celestial Meridians & Astrolabe Coordinate Grid */}
+          <g fill="none" stroke="#D9A85C">
+            <line x1="600" y1="0" x2="600" y2="540" strokeWidth="0.6" strokeOpacity="0.06" />
+            <line x1="120" y1="265" x2="1080" y2="265" strokeWidth="0.6" strokeOpacity="0.05" />
+            <ellipse cx="600" cy="265" rx="540" ry="205" strokeWidth="0.65" strokeOpacity="0.065" />
+            <ellipse cx="600" cy="265" rx="285" ry="380" strokeWidth="0.65" strokeOpacity="0.055" />
+            <circle cx="600" cy="265" r="275" strokeWidth="0.7" strokeOpacity="0.09" />
+            <circle
+              cx="600"
+              cy="265"
+              r="360"
+              strokeWidth="0.85"
+              strokeDasharray="1.5 14"
+              strokeOpacity="0.14"
+            />
+            <circle
+              cx="600"
+              cy="265"
+              r="465"
+              strokeWidth="0.7"
+              strokeDasharray="3 10"
+              strokeOpacity="0.09"
+            />
+            <circle cx="600" cy="265" r="575" strokeWidth="0.6" strokeOpacity="0.055" />
+            {/* Flanking observatory arc sweeps */}
+            <path d="M 40 430 Q 600 320 1160 430" strokeWidth="0.75" strokeOpacity="0.07" />
+            <path d="M 80 120 Q 600 220 1120 120" strokeWidth="0.65" strokeOpacity="0.055" />
           </g>
-          <g fill="#FDE68A">
-            <circle cx="126" cy="146" r="1.9" opacity="0.56" />
-            <circle cx="256" cy="236" r="1.4" opacity="0.44" />
-            <circle cx="386" cy="196" r="1.7" opacity="0.48" />
-            <circle cx="642" cy="176" r="1.8" opacity="0.45" />
-            <circle cx="792" cy="238" r="1.5" opacity="0.46" />
-            <circle cx="932" cy="282" r="1.9" opacity="0.54" />
-            <circle cx="1064" cy="234" r="1.6" opacity="0.48" />
-            <circle cx="148" cy="464" r="1.5" opacity="0.3" />
-            <circle cx="968" cy="542" r="1.4" opacity="0.26" />
+
+          {/* Flanking Micro-Constellation Asterisms */}
+          <g fill="none" stroke="#FDE68A" strokeWidth="0.6" strokeOpacity="0.11">
+            <polyline points="118,162 174,118 238,144 276,204 206,232 174,118" />
+            <polyline points="926,184 988,128 1054,158 1094,218 1018,242" />
+            <polyline points="144,368 210,336 258,392" />
+            <polyline points="942,356 1014,324 1068,378" />
+          </g>
+
+          {/* Subtle White & Pale-Gold Pinpoint Starfield */}
+          <g fill="#FFFBEB">
+            <circle cx="72" cy="74" r="1.1" opacity="0.38" />
+            <circle cx="118" cy="162" r="1.4" opacity="0.46" />
+            <circle cx="174" cy="118" r="1.6" opacity="0.52" />
+            <circle cx="214" cy="58" r="1.0" opacity="0.34" />
+            <circle cx="238" cy="144" r="1.3" opacity="0.44" />
+            <circle cx="276" cy="204" r="1.4" opacity="0.4" />
+            <circle cx="206" cy="232" r="1.1" opacity="0.34" />
+            <circle cx="322" cy="88" r="1.2" opacity="0.38" />
+            <circle cx="368" cy="252" r="1.0" opacity="0.3" />
+            <circle cx="424" cy="64" r="1.2" opacity="0.36" />
+            <circle cx="486" cy="138" r="0.9" opacity="0.3" />
+            <circle cx="718" cy="68" r="1.1" opacity="0.35" />
+            <circle cx="776" cy="126" r="1.3" opacity="0.38" />
+            <circle cx="848" cy="78" r="1.0" opacity="0.32" />
+            <circle cx="926" cy="184" r="1.4" opacity="0.45" />
+            <circle cx="988" cy="128" r="1.6" opacity="0.5" />
+            <circle cx="1054" cy="158" r="1.3" opacity="0.42" />
+            <circle cx="1094" cy="218" r="1.4" opacity="0.44" />
+            <circle cx="1018" cy="242" r="1.1" opacity="0.34" />
+            <circle cx="1136" cy="96" r="1.2" opacity="0.38" />
+            <circle cx="1152" cy="298" r="1.3" opacity="0.32" />
+            <circle cx="64" cy="312" r="1.2" opacity="0.34" />
+            <circle cx="144" cy="368" r="1.4" opacity="0.38" />
+            <circle cx="210" cy="336" r="1.3" opacity="0.34" />
+            <circle cx="258" cy="392" r="1.1" opacity="0.28" />
+            <circle cx="942" cy="356" r="1.3" opacity="0.34" />
+            <circle cx="1014" cy="324" r="1.5" opacity="0.4" />
+            <circle cx="1068" cy="378" r="1.2" opacity="0.3" />
+            <circle cx="182" cy="468" r="1.2" opacity="0.24" />
+            <circle cx="1032" cy="474" r="1.2" opacity="0.24" />
+          </g>
+
+          {/* Delicate 4-Point Astrolabe Sparkle Markers */}
+          <g fill="#FDE68A" opacity="0.58">
+            <path d="M 174 111 L 175.4 116.6 L 181 118 L 175.4 119.4 L 174 125 L 172.6 119.4 L 167 118 L 172.6 116.6 Z" />
+            <path d="M 988 121 L 989.4 126.6 L 995 128 L 989.4 129.4 L 988 135 L 986.6 129.4 L 981 128 L 986.6 126.6 Z" />
+            <path d="M 1014 318 L 1015.2 322.8 L 1020 324 L 1015.2 325.2 L 1014 330 L 1012.8 325.2 L 1008 324 L 1012.8 322.8 Z" opacity="0.72" />
+            <path d="M 144 362 L 145.2 366.8 L 150 368 L 145.2 369.2 L 144 374 L 142.8 369.2 L 138 368 L 142.8 366.8 Z" opacity="0.72" />
           </g>
         </svg>
 

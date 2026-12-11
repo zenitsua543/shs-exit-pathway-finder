@@ -6,6 +6,9 @@ import {
   SKY_SECTORS,
   STAR_ORBIT_RADII,
   easeCosine01,
+  easeInOutQuad01,
+  easeOutCubic01,
+  easeSmootherStep01,
   expApproach,
   fadeSine01,
   getAllSkySlots,
@@ -16,6 +19,7 @@ import {
   getSkySectorEdges,
   getTargetRotationForStar,
   pointOnTiltedEllipse,
+  stepLinearProgress,
   stepWheelInertia,
   wrapAngleDelta,
 } from './constellation';
@@ -61,6 +65,27 @@ test('particle easing & opacity endpoints behave smoothly', () => {
   assert.equal(fadeSine01(0), 0);
   assert.ok(Math.abs(fadeSine01(0.5) - 1) < 1e-6);
   assert.ok(fadeSine01(1) < 1e-6);
+
+  assert.equal(easeSmootherStep01(0), 0);
+  assert.equal(easeSmootherStep01(0.5), 0.5);
+  assert.equal(easeSmootherStep01(1), 1);
+  assert.ok(easeSmootherStep01(0.25) < 0.25);
+  assert.ok(easeSmootherStep01(0.75) > 0.75);
+
+  const grown = stepLinearProgress(0, true, 0.325, 0.65, 0.85);
+  assert.ok(Math.abs(grown - 0.5) < 1e-6);
+  assert.equal(stepLinearProgress(0.8, true, 0.5, 0.65, 0.85), 1);
+  const shrunk = stepLinearProgress(1, false, 0.425, 0.65, 0.85);
+  assert.ok(Math.abs(shrunk - 0.5) < 1e-6);
+  assert.equal(stepLinearProgress(0.1, false, 0.5, 0.65, 0.85), 0);
+
+  assert.equal(easeOutCubic01(0), 0);
+  assert.equal(easeOutCubic01(1), 1);
+  assert.ok(easeOutCubic01(0.25) > 0.55);
+
+  assert.equal(easeInOutQuad01(0), 0);
+  assert.equal(easeInOutQuad01(0.5), 0.5);
+  assert.equal(easeInOutQuad01(1), 1);
 });
 
 test('expApproach converges monotonically toward target', () => {

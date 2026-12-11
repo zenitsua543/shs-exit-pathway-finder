@@ -7,6 +7,8 @@ import {
   SKY_SECTORS,
   STAR_ORBIT_RADII,
   easeCosine01,
+  easeInOutQuad01,
+  easeOutCubic01,
   expApproach,
   fadeSine01,
   getAllSkySlots,
@@ -15,6 +17,7 @@ import {
   getSkySectorEdges,
   pointOnQuadBezier,
   pointOnTiltedEllipse,
+  stepLinearProgress,
   computeInitialConstellationGeometry,
   type CategoryNodeItem,
   type ConstellationCategoryId,
@@ -24,8 +27,10 @@ const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
 const MAX_EDGE_POOL = 9;
 const INITIAL_WHEEL_ROTATION_DEG = 28;
-const AUTO_STEP_INTERVAL_MS = 2300;
+const AUTO_STEP_INTERVAL_MS = 1650;
 const WHEEL_DRIFT_DEG_PER_SEC = 2.4;
+const STAR_GROW_DURATION_SEC = 0.65;
+const STAR_SHRINK_DURATION_SEC = 0.85;
 
 const INITIAL_CONSTELLATION_GEOMETRY = computeInitialConstellationGeometry(
   INITIAL_WHEEL_ROTATION_DEG,
@@ -138,14 +143,23 @@ export function HeroInfographic({
   const reduceMotion = Boolean(useReducedMotion());
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(true);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(min-width: 768px)').matches;
+    }
+    return true;
+  });
   const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(min-width: 768px)');
-    const handleChange = () => setIsDesktop(mq.matches);
-    handleChange();
+    const handleChange = () => {
+      setIsDesktop(mq.matches);
+      dotActivationRef.current.fill(-1);
+      animStateRef.current.lastBoundKey = '';
+    };
+    setIsDesktop(mq.matches);
     mq.addEventListener('change', handleChange);
     return () => mq.removeEventListener('change', handleChange);
   }, []);
@@ -220,6 +234,7 @@ export function HeroInfographic({
     inView: true,
     elapsed: 0,
     groupRotation: INITIAL_WHEEL_ROTATION_DEG,
+    starProgress: [1, 0, 0, 0, 0, 0] as number[],
     starHighlights: [1, 0, 0, 0, 0, 0] as number[],
     lastAutoStepAt: 0,
     burstAge: 99,
@@ -246,7 +261,7 @@ export function HeroInfographic({
 
       const rawDt = (now - lastTs) / 1000;
       lastTs = now;
-      const dt = Math.min(0.05, Math.max(0.001, rawDt));
+      const dt = Math.min(0.25, Math.max(0.001, rawDt));
 
       if (!reduceMotion) {
         state.elapsed += dt;
@@ -362,10 +377,24 @@ export function HeroInfographic({
       const currentActiveIdx = activeIndexRef.current;
 
       for (let i = 0; i < 6; i += 1) {
-        const targetH = i === currentActiveIdx ? 1 : 0;
+        const isTargetActive = i === currentActiveIdx;
+        const nextProg = reduceMotion
+          ? isTargetActive
+            ? 1
+            : 0
+          : stepLinearProgress(
+              state.starProgress[i],
+              isTargetActive,
+              dt,
+              STAR_GROW_DURATION_SEC,
+              STAR_SHRINK_DURATION_SEC,
+            );
+        state.starProgress[i] = nextProg;
         state.starHighlights[i] = reduceMotion
-          ? targetH
-          : expApproach(state.starHighlights[i], targetH, 13.5, dt);
+          ? nextProg
+          : isTargetActive
+            ? easeOutCubic01(nextProg)
+            : easeInOutQuad01(nextProg);
         const h = state.starHighlights[i];
 
         const angleDeg = i * 60 + state.groupRotation;
@@ -454,26 +483,26 @@ export function HeroInfographic({
         }
       }
 
-      // Brisk star-lock reticle & spoke solar pulse (~0.24s)
+      // Fluid star-lock reticle & spoke solar pulse synchronized with smootherstep bloom
       const activeStarPos = starPositions[currentActiveIdx];
-      if (state.burstAge < 0.6) {
+      if (state.burstAge < 0.75) {
         state.burstAge += dt;
       }
-      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.24);
+      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.52);
       const lockEase = 1 - Math.pow(1 - lockRaw, 3);
       if (starReticleRef.current && activeStarPos) {
-        const retScale = 1.65 - lockEase * 0.65;
-        const retRot = (1 - lockEase) * 45 + (reduceMotion ? 0 : tSec * 14);
+        const retScale = 1.48 - lockEase * 0.48;
+        const retRot = (1 - lockEase) * 40 + (reduceMotion ? 0 : tSec * 14);
         starReticleRef.current.setAttribute(
           'transform',
           `translate(${activeStarPos.x.toFixed(2)} ${activeStarPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${retScale.toFixed(3)})`,
         );
-        starReticleRef.current.setAttribute('opacity', (0.35 + lockEase * 0.55).toFixed(3));
+        starReticleRef.current.setAttribute('opacity', (0.18 + lockEase * 0.72).toFixed(3));
       }
       if (spokeFlashRef.current && activeStarPos) {
-        if (!reduceMotion && state.burstAge < 0.26) {
-          const beamT = Math.min(1, state.burstAge / 0.24);
-          const u = 1 - Math.pow(1 - beamT, 2);
+        if (!reduceMotion && state.burstAge < 0.42) {
+          const beamT = Math.min(1, state.burstAge / 0.4);
+          const u = easeOutCubic01(beamT);
           const bx = CX + (activeStarPos.x - CX) * u;
           const by = CY + (activeStarPos.y - CY) * u;
           spokeFlashRef.current.setAttribute(
@@ -482,7 +511,7 @@ export function HeroInfographic({
           );
           spokeFlashRef.current.setAttribute(
             'opacity',
-            (Math.sin(beamT * Math.PI) * 0.95).toFixed(3),
+            (Math.sin(beamT * Math.PI) * 0.92).toFixed(3),
           );
           state.burstCleared = false;
         } else if (!state.burstCleared) {
@@ -503,7 +532,7 @@ export function HeroInfographic({
 
       state.branchProgress = reduceMotion
         ? 1
-        : expApproach(state.branchProgress, 1, 11.0, dt);
+        : Math.min(1, state.branchProgress + dt / 0.48);
 
       const desk = isDesktopRef.current;
       const activeCat = state.activeCategoryId;
@@ -585,7 +614,7 @@ export function HeroInfographic({
         }
       }
 
-      // Brisk activation easing across 36 sky dots
+      // Smooth overlapping activation easing across all 36 sky dots
       const glowCache = dotActivationRef.current;
       for (let dIdx = 0; dIdx < slots.length; dIdx += 1) {
         const slot = slots[dIdx];
@@ -598,7 +627,7 @@ export function HeroInfographic({
         const prevGlow = glowCache[dIdx];
         const nextGlow = reduceMotion
           ? targetGlow
-          : expApproach(prevGlow, targetGlow, isLit ? 20.0 : 36.0, dt);
+          : expApproach(prevGlow < 0 ? 0 : prevGlow, targetGlow, isLit ? 14.0 : 6.5, dt);
 
         const settledValue = Math.abs(nextGlow - targetGlow) < 0.02 ? targetGlow : nextGlow;
         if (settledValue === prevGlow) {
@@ -726,13 +755,13 @@ export function HeroInfographic({
             />
           </div>
 
-          {/* Circular solar corona & astronomical cartography vector underlay (zero network dependency) */}
+          {/* Subdued smoked-amber depth aura (zero washed-out center brightness) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[6%] rounded-full"
+            className="pointer-events-none absolute inset-[8%] rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 50% 48%, rgba(254, 240, 170, 0.22) 0%, rgba(244, 180, 0, 0.11) 38%, rgba(184, 116, 26, 0.05) 62%, transparent 76%)',
+                'radial-gradient(circle at 50% 48%, rgba(168, 108, 28, 0.11) 0%, rgba(112, 68, 20, 0.055) 38%, rgba(28, 15, 7, 0.02) 64%, transparent 76%)',
             }}
           />
 
@@ -756,9 +785,9 @@ export function HeroInfographic({
                 <stop offset="100%" stopColor="#F2B705" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="hero-center-depth-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFF4D6" stopOpacity="0.22" />
-                <stop offset="45%" stopColor="#F4B400" stopOpacity="0.09" />
-                <stop offset="100%" stopColor="#F4B400" stopOpacity="0" />
+                <stop offset="0%" stopColor="#D49A3A" stopOpacity="0.10" />
+                <stop offset="48%" stopColor="#7C4A15" stopOpacity="0.045" />
+                <stop offset="100%" stopColor="#160B06" stopOpacity="0" />
               </radialGradient>
             </defs>
 
@@ -771,18 +800,45 @@ export function HeroInfographic({
                 r="164"
                 fill="none"
                 stroke="#FDE68A"
-                strokeWidth="0.7"
-                strokeDasharray="2 9"
-                strokeOpacity="0.24"
+                strokeWidth="0.6"
+                strokeOpacity="0.14"
+              />
+              <circle
+                cx={CX}
+                cy={CY}
+                r="160"
+                fill="none"
+                stroke="#FDE68A"
+                strokeWidth="1.2"
+                strokeDasharray="1 11.4"
+                strokeOpacity="0.22"
               />
               <circle
                 cx={CX}
                 cy={CY}
                 r="108"
                 fill="none"
-                stroke="#F4B400"
-                strokeWidth="0.7"
-                strokeOpacity="0.2"
+                stroke="#D49A3A"
+                strokeWidth="0.65"
+                strokeOpacity="0.16"
+              />
+              {/* Delicate compass construction octagram */}
+              <polygon
+                points={`${CX},${CY - 134} ${CX + 134},${CY} ${CX},${CY + 134} ${CX - 134},${CY}`}
+                fill="none"
+                stroke="#D49A3A"
+                strokeWidth="0.55"
+                strokeOpacity="0.10"
+              />
+              <rect
+                x={CX - 94}
+                y={CY - 94}
+                width="188"
+                height="188"
+                fill="none"
+                stroke="#D49A3A"
+                strokeWidth="0.55"
+                strokeOpacity="0.08"
               />
               <ellipse
                 cx={CX}
@@ -793,7 +849,7 @@ export function HeroInfographic({
                 fill="none"
                 stroke="#FFE27A"
                 strokeWidth="0.65"
-                strokeOpacity="0.16"
+                strokeOpacity="0.13"
               />
               <ellipse
                 cx={CX}
@@ -802,9 +858,9 @@ export function HeroInfographic({
                 ry="54"
                 transform={`rotate(26 ${CX} ${CY})`}
                 fill="none"
-                stroke="#F4B400"
+                stroke="#D49A3A"
                 strokeWidth="0.65"
-                strokeOpacity="0.14"
+                strokeOpacity="0.12"
               />
             </g>
 
@@ -1118,7 +1174,11 @@ export function HeroInfographic({
                 const baseFontSize = isDesktop ? '10.5' : '8.5';
 
                 return (
-                  <g key={slot.id} transform={`translate(${placement.x} ${placement.y})`}>
+                  <g
+                    key={slot.id}
+                    data-sky-slot={slot.id}
+                    transform={`translate(${placement.x} ${placement.y})`}
+                  >
                     <circle
                       ref={(el) => {
                         skyDotAuraRefs.current[idx] = el;

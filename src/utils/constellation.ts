@@ -121,6 +121,53 @@ export function easeCosine01(t: number): number {
 }
 
 /**
+ * Quintic smootherstep curve on [0, 1] with zero velocity & acceleration at both
+ * endpoints, giving star swell/shrink animations a fluid weighted feel.
+ */
+export function easeSmootherStep01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+/**
+ * Responsive cubic ease-out on [0, 1] so star blooms begin moving on frame 1
+ * and glide cleanly to rest at full brightness.
+ */
+export function easeOutCubic01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  const inv = 1 - x;
+  return 1 - inv * inv * inv;
+}
+
+/**
+ * Smooth quadratic ease-in-out on [0, 1] for graceful, non-abrupt star shrink release.
+ */
+export function easeInOutQuad01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+}
+
+/**
+ * Advances normalized linear progress in [0, 1] toward 1 or 0 over finite
+ * grow/shrink durations so animations settle cleanly without long creeping tails.
+ */
+export function stepLinearProgress(
+  current: number,
+  targetActive: boolean,
+  dtSec: number,
+  growDurationSec = 0.65,
+  shrinkDurationSec = 0.85,
+): number {
+  if (dtSec <= 0) return Math.max(0, Math.min(1, current));
+  if (targetActive) {
+    const dur = Math.max(0.01, growDurationSec);
+    return Math.min(1, current + dtSec / dur);
+  }
+  const dur = Math.max(0.01, shrinkDurationSec);
+  return Math.max(0, current - dtSec / dur);
+}
+
+/**
  * Sine bell fade in/out along [0, 1] (0 at endpoints, 1 at center).
  */
 export function fadeSine01(t: number): number {
