@@ -36,9 +36,12 @@ test('hasValidFirebaseConfig validates real applet config and rejects placeholde
 
 test('buildFirestoreRestCheckUrl targets named firestoreDatabaseId cleanly', () => {
   const url = buildFirestoreRestCheckUrl(firebaseConfig);
+  const escapedProject = firebaseConfig.projectId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   assert.match(
     url,
-    /^https:\/\/firestore\.googleapis\.com\/v1\/projects\/sustained-tube-qf900\/databases\/ai-studio-shsexitpathwayfi-[^/]+\/documents\/test\/connection\?key=AIza/,
+    new RegExp(
+      `^https:\\/\\/firestore\\.googleapis\\.com\\/v1\\/projects\\/${escapedProject}\\/databases\\/ai-studio-shsexitpathwayfi-[^/]+\\/documents\\/test\\/connection\\?key=AIza`,
+    ),
   );
 });
 

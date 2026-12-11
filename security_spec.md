@@ -9,7 +9,7 @@
 6. Public `get` and `list` queries are strictly scoped to `resource.data.status == 'published' && resource.data.schemaVersion == 2`.
 7. `createdAt` and `authorUid` are strictly immutable after creation; `createdAt` on create and `updatedAt` on edit must equal `request.time`.
 8. Reviews containing profanity, slurs, or phonetic sound-alike evasions are rejected both client-side and by the server-side RE2 guard on create and edit.
-9. Authors (`resource.data.authorUid == request.auth.uid`) may edit only `author`, `sectionOrRole`, `rating`, `comment`, and `updatedAt`, and may delete their own review. The verified bootstrap moderator (`zenitsua543@gmail.com`) can delete or list all reviews.
+9. Authors (`resource.data.authorUid == request.auth.uid`) may edit only `author`, `sectionOrRole`, `rating`, `comment`, and `updatedAt`, and may delete their own review. Verified bootstrap moderators (`greengrassa13@gmail.com`, `zenitsua543@gmail.com`) can delete or list all reviews.
 10. Verified users may react (`like` or `dislike`) via `/feedback/{feedbackId}/votes/{voterUid}` (`voterUid == request.auth.uid`), and every vote create/update/delete is atomically coupled via `getAfter`/`existsAfter` so parent `likeCount` and `dislikeCount` shift by the exact single-vote delta (`-1`, `0`, or `+1`). `allow list` on `/votes` is denied (`false`) to prevent voter scraping.
 
 ## 2. Adversarial Test Payloads ("Dirty Dozen")

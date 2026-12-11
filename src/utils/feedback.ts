@@ -40,6 +40,15 @@ export interface TeamCreditMember {
 }
 
 export const BOOTSTRAP_ADMIN_EMAIL = 'zenitsua543@gmail.com';
+export const BOOTSTRAP_ADMIN_EMAILS: readonly string[] = [
+  'greengrassa13@gmail.com',
+  'zenitsua543@gmail.com',
+];
+
+export function isBootstrapAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return BOOTSTRAP_ADMIN_EMAILS.includes(email.trim().toLowerCase());
+}
 
 export const DEVELOPER_CREDITS = {
   mainDeveloper: 'King Castilla',

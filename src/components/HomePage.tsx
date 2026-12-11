@@ -43,12 +43,12 @@ import {
 } from './FandomMotifs';
 import { copyTextSafely } from '../utils/lightHelpers';
 import {
-  BOOTSTRAP_ADMIN_EMAIL,
   DEVELOPER_CREDITS,
   buildDeveloperMailto,
   computeFeedbackSummary,
   computeReactionTransition,
   filterAndSortFeedback,
+  isBootstrapAdminEmail,
   loadFeedbackEntries,
   type FeedbackEntry,
   type FeedbackSortMode,
@@ -184,10 +184,7 @@ export function HomePage({
   const [adminBusyAction, setAdminBusyAction] = useState<string | null>(null);
 
   const isAdmin = Boolean(
-    authUser &&
-      authUser.emailVerified &&
-      authUser.email &&
-      authUser.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL,
+    authUser && authUser.emailVerified && isBootstrapAdminEmail(authUser.email),
   );
 
   const refreshAdminRecords = useCallback(async () => {

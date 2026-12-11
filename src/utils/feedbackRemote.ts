@@ -25,6 +25,7 @@ import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   computeReactionTransition,
+  isBootstrapAdminEmail,
   type FeedbackEntry,
   type FeedbackVoteChoice,
 } from './feedback';
@@ -43,10 +44,7 @@ export interface AdminFeedbackRecord extends FeedbackEntry {
 
 export function isBootstrapAdminUser(user: User | null): boolean {
   return Boolean(
-    user &&
-      user.emailVerified &&
-      user.email &&
-      user.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL,
+    user && user.emailVerified && isBootstrapAdminEmail(user.email),
   );
 }
 

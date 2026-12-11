@@ -25,11 +25,11 @@ service cloud.firestore {
 
     function isBootstrapAdmin() {
       return isSignedInVerified()
-        && request.auth.token.email == 'zenitsua543@gmail.com';
+        && request.auth.token.email in ['greengrassa13@gmail.com', 'zenitsua543@gmail.com'];
     }
 
     function isCleanText(text) {
-      return !text.lower().matches('(^|.*[^a-z0-9])(fuck|fuk|fck|phuck|fawk|fack|fucker|fucking|fucked|motherfucker|mofo|fakyu|pakyu|pakyo|shit|shyt|sheyt|syet|bullshit|bitch|biatch|b1atch|ashole|asshole|cunt|kunt|fag|faggot|fagot|nigger|nigga|niga|putangina|potangina|putangna|tangina|tngina|tangna|kingina|taena|punyeta|poneta|gago|gagu|gaga|bobo|bubu|vovo|tanga|ulol|kupal|kopal|pakshet|pakset|tarantado|tarantada|hinayupak|kantot|kantut|hindot|hindut|jakol|jabol|etits|etitz|puke|poke|burat|tite|titi)([^a-z0-9].*|$)');
+      return !text.lower().matches('(?s)(^|.*[^a-z0-9])(fuck|fuk|fck|phuck|fawk|fack|fucker|fucking|fucked|motherfucker|mofo|fakyu|pakyu|pakyo|shit|shyt|sheyt|syet|bullshit|bitch|biatch|b1atch|ashole|asshole|cunt|kunt|fag|faggot|fagot|nigger|nigga|niga|putangina|potangina|putangna|tangina|tngina|tangna|kingina|taena|punyeta|poneta|gago|gagu|gaga|bobo|bubu|vovo|tanga|ulol|kupal|kopal|pakshet|pakset|tarantado|tarantada|hinayupak|kantot|kantut|hindot|hindut|jakol|jabol|etits|etitz|puke|poke|burat|tite|titi)([^a-z0-9].*|$)');
     }
 
     function likeCountOf(data) {
