@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Bookmark, RotateCcw, Search } from 'lucide-react';
-import type { AppRoute, StrandId } from '../types/directory';
+import { motion } from 'motion/react';
+import type { AppRoute, CollegeProgram, StrandId } from '../types/directory';
 import {
   getAllStrands,
   getCategoriesByStrand,
@@ -21,6 +22,110 @@ interface ProgramDirectoryPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
+const PROGRAMS_PAGE_SIZE = 12;
+
+interface ProgramDirectoryCardProps {
+  program: CollegeProgram;
+  index: number;
+  strandId: StrandId;
+  strandCode: string;
+  isSaved: boolean;
+  onOpenProgram: (programId: string) => void;
+  onToggleSaved: (programId: string) => void;
+}
+
+const ProgramDirectoryCard = memo(function ProgramDirectoryCard({
+  program,
+  index,
+  strandId,
+  strandCode,
+  isSaved,
+  onOpenProgram,
+  onToggleSaved,
+}: ProgramDirectoryCardProps) {
+  const counts = useMemo(() => getProgramOfferingCounts(program), [program]);
+  const totalPublic = counts.bataanPublic + counts.pampangaPublic;
+
+  return (
+    <InteractiveCard
+      index={index}
+      onClick={() => onOpenProgram(program.id)}
+      topRightAction={
+        <button
+          type="button"
+          onClick={() => onToggleSaved(program.id)}
+          aria-label={
+            isSaved
+              ? `Remove ${program.name} from saved`
+              : `Save ${program.name} to shortlist`
+          }
+          aria-pressed={isSaved}
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer ${
+            isSaved
+              ? 'ios26-btn-gold text-[#231710]'
+              : 'ios26-btn-stone text-[#5C4738] hover:text-[#231710]'
+          }`}
+        >
+          <Bookmark
+            className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      }
+    >
+      <div className="w-full pr-11">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
+          <span className="tabular-nums">
+            {strandCode} ·{' '}
+            {String(program.strandId === strandId ? program.order : index + 1).padStart(
+              2,
+              '0',
+            )}
+          </span>
+          <span className="text-[#C7B39B]" aria-hidden="true">
+            ·
+          </span>
+          <span className="font-semibold normal-case tracking-normal text-[#5C4738]">
+            {program.category}
+          </span>
+        </div>
+
+        <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
+          {program.name}
+        </h2>
+
+        <p
+          className={`mt-2 text-sm text-[#433227] leading-relaxed ${
+            program.isDescriptionPending ? 'italic' : ''
+          }`}
+        >
+          {program.shortDescription}
+        </p>
+      </div>
+
+      <div className="mt-5 w-full">
+        <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2 text-xs text-[#5C4738]">
+          {counts.total > 0 ? (
+            <span className="font-sans font-semibold tabular-nums text-[#231710]">
+              Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
+              {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
+            </span>
+          ) : (
+            <span>{getProgramAvailabilitySummary(program)}</span>
+          )}
+        </div>
+
+        <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
+          <span>View Course &amp; Schools</span>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+    </InteractiveCard>
+  );
+});
+
 export function ProgramDirectoryPage({
   strandId,
   savedProgramIds,
@@ -29,25 +134,49 @@ export function ProgramDirectoryPage({
 }: ProgramDirectoryPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [visibleCount, setVisibleCount] = useState<number>(PROGRAMS_PAGE_SIZE);
 
   useEffect(() => {
     setSelectedCategory('');
     setSearchQuery('');
+    setVisibleCount(PROGRAMS_PAGE_SIZE);
   }, [strandId]);
+
+  useEffect(() => {
+    setVisibleCount(PROGRAMS_PAGE_SIZE);
+  }, [selectedCategory, searchQuery]);
 
   useEffect(() => {
     preloadRouteView('program-detail');
   }, [strandId]);
 
-  const strand = getStrandById(strandId);
-  const allStrandPrograms = getProgramsByStrand(strandId);
-  const categories = getCategoriesByStrand(strandId);
-  const filteredPrograms = getProgramsByStrandAndCategory(
-    strandId,
-    selectedCategory,
-    searchQuery,
+  const handleOpenProgram = useCallback(
+    (programId: string) => {
+      onNavigate({ view: 'program-detail', programId });
+    },
+    [onNavigate],
   );
-  const allStrands = getAllStrands();
+
+  const strand = useMemo(() => getStrandById(strandId), [strandId]);
+  const allStrandPrograms = useMemo(() => getProgramsByStrand(strandId), [strandId]);
+  const categories = useMemo(() => getCategoriesByStrand(strandId), [strandId]);
+  const categoryCountMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of allStrandPrograms) {
+      map.set(p.category, (map.get(p.category) ?? 0) + 1);
+    }
+    return map;
+  }, [allStrandPrograms]);
+  const filteredPrograms = useMemo(
+    () =>
+      getProgramsByStrandAndCategory(strandId, selectedCategory, searchQuery),
+    [strandId, selectedCategory, searchQuery],
+  );
+  const visiblePrograms = useMemo(
+    () => filteredPrograms.slice(0, visibleCount),
+    [filteredPrograms, visibleCount],
+  );
+  const allStrands = useMemo(() => getAllStrands(), []);
 
   if (!strand) {
     return (
@@ -168,9 +297,7 @@ export function ProgramDirectoryPage({
             </button>
             {categories.map((category) => {
               const isSelected = selectedCategory === category;
-              const categoryCount = allStrandPrograms.filter(
-                (p) => p.category === category,
-              ).length;
+              const categoryCount = categoryCountMap.get(category) ?? 0;
               return (
                 <button
                   key={category}
@@ -226,88 +353,38 @@ export function ProgramDirectoryPage({
             </button>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {filteredPrograms.map((program, idx) => {
-              const counts = getProgramOfferingCounts(program);
-              const isSaved = savedProgramIds.includes(program.id);
-              const totalPublic = counts.bataanPublic + counts.pampangaPublic;
-              return (
-                <InteractiveCard
+          <>
+            <div className="below-fold-section grid gap-5 md:grid-cols-2">
+              {visiblePrograms.map((program, idx) => (
+                <ProgramDirectoryCard
                   key={program.id}
+                  program={program}
                   index={idx}
+                  strandId={strand.id}
+                  strandCode={strand.code}
+                  isSaved={savedProgramIds.includes(program.id)}
+                  onOpenProgram={handleOpenProgram}
+                  onToggleSaved={onToggleSaved}
+                />
+              ))}
+            </div>
+
+            {visiblePrograms.length < filteredPrograms.length && (
+              <div className="mt-8 flex justify-center">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
                   onClick={() =>
-                    onNavigate({ view: 'program-detail', programId: program.id })
+                    setVisibleCount((prev) => prev + PROGRAMS_PAGE_SIZE)
                   }
-                  topRightAction={
-                    <button
-                      type="button"
-                      onClick={() => onToggleSaved(program.id)}
-                      aria-label={
-                        isSaved
-                          ? `Remove ${program.name} from saved`
-                          : `Save ${program.name} to shortlist`
-                      }
-                      aria-pressed={isSaved}
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer ${
-                        isSaved
-                          ? 'ios26-btn-gold text-[#231710]'
-                          : 'ios26-btn-stone text-[#5C4738] hover:text-[#231710]'
-                      }`}
-                    >
-                      <Bookmark
-                        className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  }
+                  className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
                 >
-                  <div className="w-full pr-11">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
-                      <span className="tabular-nums">
-                        {strand.code} · {String(program.strandId === strand.id ? program.order : idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                      <span className="font-semibold normal-case tracking-normal text-[#5C4738]">
-                        {program.category}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
-                      {program.name}
-                    </h2>
-
-                    <p
-                      className={`mt-2 text-sm text-[#433227] leading-relaxed ${
-                        program.isDescriptionPending ? 'italic' : ''
-                      }`}
-                    >
-                      {program.shortDescription}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 w-full">
-                    <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2 text-xs text-[#5C4738]">
-                      {counts.total > 0 ? (
-                        <span className="font-sans font-semibold tabular-nums text-[#231710]">
-                          Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
-                          {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
-                        </span>
-                      ) : (
-                        <span>{getProgramAvailabilitySummary(program)}</span>
-                      )}
-                    </div>
-
-                    <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
-                      <span>View Course &amp; Schools</span>
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </InteractiveCard>
-              );
-            })}
-          </div>
+                  Load More Courses (
+                  {filteredPrograms.length - visiblePrograms.length} remaining)
+                </motion.button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

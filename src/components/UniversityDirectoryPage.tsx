@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import {
@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import type {
   AppRoute,
+  CampusBranch,
+  InstitutionProfile,
   InstitutionSector,
   Province,
   StrandId,
@@ -49,8 +51,14 @@ import {
   getInstitutionSupportProfile,
 } from '../utils/pathwaysExtras';
 import { Breadcrumbs } from './Breadcrumbs';
-import { CampusMapSection } from './CampusMapSection';
 import { JotaroBadgeIcon, TeleportWaypointIcon } from './FandomMotifs';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const CampusMapSection = lazyWithRetry(() =>
+  import('./CampusMapSection').then((m) => ({
+    default: m.CampusMapSection,
+  })),
+);
 
 interface UniversityDirectoryPageProps {
   initialProgramId?: string;
@@ -65,7 +73,9 @@ interface UniversityDirectoryPageProps {
   onOpenAdmissionGuide: (opts: { schoolName?: string }) => void;
 }
 
-const OFFERINGS_PAGE_SIZE = 24;
+const OFFERINGS_PAGE_SIZE = 12;
+const INSTITUTIONS_PAGE_SIZE = 12;
+const DETAIL_COURSES_PAGE_SIZE = 12;
 
 function statusLabel(status: VerificationStatus): string {
   if (status === 'Supplemental Lead (Verify Before Publishing)') {
@@ -73,6 +83,512 @@ function statusLabel(status: VerificationStatus): string {
   }
   return status;
 }
+
+type OfferingRow = ReturnType<typeof filterUniversityEntries>[number];
+
+interface UniversityOfferingCardProps {
+  row: OfferingRow;
+  index: number;
+  onOpenSchoolDetail: (institutionId: string, branchId?: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
+  onNavigateProgram: (programId: string) => void;
+}
+
+const UniversityOfferingCard = memo(function UniversityOfferingCard({
+  row,
+  index,
+  onOpenSchoolDetail,
+  onOpenCommute,
+  onNavigateProgram,
+}: UniversityOfferingCardProps) {
+  const { entry, program, strand } = row;
+  const isPublic = entry.sector === 'Public';
+  const instObj = useMemo(
+    () => getInstitutionById(entry.institutionId),
+    [entry.institutionId],
+  );
+  const support = useMemo(
+    () => (instObj ? getInstitutionSupportProfile(instObj, program) : undefined),
+    [instObj, program],
+  );
+  const isClosed =
+    instObj?.verificationStatus === 'Reported Closed / Unverified';
+
+  return (
+    <motion.article
+      {...cardScrollRevealProps(index)}
+      className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
+    >
+      <span
+        aria-hidden="true"
+        className={`h-1 w-full shrink-0 ${
+          isPublic ? 'bg-[#F4B400]' : 'bg-[#5C3A21]/55'
+        }`}
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#9A6B00]">
+            <span>
+              {strand.code} · {entry.province} · {entry.sector}
+            </span>
+            <span className="text-[#C7B39B]" aria-hidden="true">
+              ·
+            </span>
+            <span
+              className={
+                support?.isFreeTuitionEligible
+                  ? 'text-[#166534]'
+                  : entry.isPendingVerification
+                    ? 'text-[#9A3412]'
+                    : 'text-[#5C4738]'
+              }
+            >
+              {support?.isFreeTuitionEligible
+                ? 'Possible RA 10931'
+                : entry.isPendingVerification
+                  ? 'Confirm Campus'
+                  : 'Verified Listing'}
+            </span>
+            {instObj?.ladderizedTrack?.isLadderized && (
+              <>
+                <span className="text-[#C7B39B]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#166534]">
+                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Ladderized</span>
+                </span>
+              </>
+            )}
+          </p>
+
+          <p className="mt-1.5 font-sans text-xs font-semibold text-[#5C4738]">
+            {program.name}
+          </p>
+
+          <h2 className="mt-1 w-full font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710]">
+            <button
+              type="button"
+              onClick={() =>
+                onOpenSchoolDetail(entry.institutionId, entry.branchIds?.[0])
+              }
+              className="text-left hover:text-[#9A6B00] hover:underline cursor-pointer"
+            >
+              {entry.universityName}
+            </button>
+          </h2>
+
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-3">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <dt className="text-xs font-semibold text-[#756153]">
+                  Campus / Location
+                </dt>
+                <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
+                  {entry.location}
+                </dd>
+              </div>
+            </div>
+
+            {support && (
+              <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF7F2] px-3 py-2.5 text-xs space-y-1">
+                <p className="font-bold text-[#231710]">
+                  <span className="text-[#9A6B00]">Tuition / Fees:</span>{' '}
+                  {support.tuitionEstimate}
+                </p>
+                <p className="flex items-center gap-1.5 text-[#5C4738]">
+                  <Calendar
+                    className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+                    aria-hidden="true"
+                  />
+                  <span>Admissions: {support.applicationWindow}</span>
+                </p>
+              </div>
+            )}
+
+            <div className="pt-1">
+              <dt className="text-xs font-semibold text-[#756153]">
+                Institution Notes
+              </dt>
+              <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
+                {entry.universityInfo}
+              </dd>
+            </div>
+
+            <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
+              <Globe
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <dt className="text-xs font-semibold text-[#756153]">
+                  Official Links, Email &amp; Commute
+                </dt>
+                <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                  {entry.officialWebsiteUrl ? (
+                    <a
+                      href={entry.officialWebsiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
+                    >
+                      <span>{entry.officialWebsiteLabel}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="font-sans text-xs text-[#5C4738]">
+                      {entry.officialWebsiteLabel}
+                    </span>
+                  )}
+
+                  {instObj?.facebookUrl &&
+                    instObj.facebookUrl !== entry.officialWebsiteUrl && (
+                      <a
+                        href={instObj.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${instObj.name} on Facebook`}
+                        className="ios26-btn-blue inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-white cursor-pointer"
+                      >
+                        <span>Facebook</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
+
+                  {instObj?.contactInfo?.email && (
+                    <a
+                      href={`mailto:${instObj.contactInfo.email}`}
+                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
+                    >
+                      <Mail className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  )}
+
+                  {!isClosed && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenCommute(entry.institutionId, entry.branchIds?.[0])
+                      }
+                      className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
+                    >
+                      <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Commute &amp; Fare</span>
+                    </button>
+                  )}
+                </dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-2 border-t border-[#5C3A21]/[0.1] pt-4 sm:grid-cols-[1fr_auto]">
+          <button
+            type="button"
+            onClick={() =>
+              onOpenSchoolDetail(entry.institutionId, entry.branchIds?.[0])
+            }
+            className="ios26-btn-gold inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
+          >
+            <span>School Profile &amp; Apply</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateProgram(program.id)}
+            className="ios26-btn-stone inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
+          >
+            <span>Course Guide</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+});
+
+interface UniversityInstitutionCardProps {
+  inst: InstitutionProfile;
+  index: number;
+  activeBranch?: CampusBranch;
+  onSelectBranch: (institutionId: string, branchId: string) => void;
+  onOpenSchoolDetail: (institutionId: string, branchId?: string) => void;
+  onOpenCommute: (institutionId: string, branchId?: string) => void;
+}
+
+const UniversityInstitutionCard = memo(function UniversityInstitutionCard({
+  inst,
+  index,
+  activeBranch,
+  onSelectBranch,
+  onOpenSchoolDetail,
+  onOpenCommute,
+}: UniversityInstitutionCardProps) {
+  const campuses = inst.campuses ?? [];
+  const cardProvince = activeBranch?.province ?? inst.province;
+  const cardLocation = activeBranch?.location ?? inst.location;
+  const cardStatus = activeBranch?.verificationStatus ?? inst.verificationStatus;
+  const cardSummary = activeBranch?.summary ?? inst.summary;
+  const cardWebsiteUrl =
+    activeBranch?.websiteUrl !== undefined
+      ? activeBranch.websiteUrl
+      : inst.websiteUrl;
+  const cardWebsiteLabel = activeBranch?.websiteLabel ?? inst.websiteLabel;
+  const isClosedFlag = cardStatus === 'Reported Closed / Unverified';
+  const offeredCount = useMemo(
+    () => getInstitutionProgramCount(inst.id),
+    [inst.id],
+  );
+  const isPublic = inst.sector === 'Public';
+  const support = useMemo(() => getInstitutionSupportProfile(inst), [inst]);
+  const branchEmail = activeBranch?.contactInfo?.email ?? inst.contactInfo?.email;
+  const branchPhone = activeBranch?.contactInfo?.phone ?? inst.contactInfo?.phone;
+
+  return (
+    <motion.article
+      {...cardScrollRevealProps(index)}
+      className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
+    >
+      <span
+        aria-hidden="true"
+        className={`h-1 w-full shrink-0 ${
+          isPublic ? 'bg-[#F4B400]' : 'bg-[#5C3A21]/55'
+        }`}
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#9A6B00]">
+            <span>
+              {cardProvince} · {inst.sector}
+            </span>
+            <span className="text-[#C7B39B]" aria-hidden="true">
+              ·
+            </span>
+            <span
+              className={
+                support.isFreeTuitionEligible ? 'text-[#166534]' : 'text-[#5C4738]'
+              }
+            >
+              {support.isFreeTuitionEligible ? 'Possible RA 10931' : 'Private Tuition'}
+            </span>
+            {inst.ladderizedTrack?.isLadderized && (
+              <>
+                <span className="text-[#C7B39B]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#166534]">
+                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Ladderized Track</span>
+                </span>
+              </>
+            )}
+            <span className="text-[#C7B39B]" aria-hidden="true">
+              ·
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 font-semibold normal-case tracking-normal ${
+                isClosedFlag ? 'text-[#B45309]' : 'text-[#5C4738]'
+              }`}
+            >
+              {isClosedFlag && (
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{statusLabel(cardStatus)}</span>
+            </span>
+          </p>
+
+          <h2 className="mt-1.5 w-full font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710]">
+            <button
+              type="button"
+              onClick={() => onOpenSchoolDetail(inst.id, activeBranch?.id)}
+              className="text-left hover:text-[#9A6B00] hover:underline cursor-pointer"
+            >
+              {inst.name}
+            </button>
+          </h2>
+
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="rounded-xl bg-[#FAF4E8] p-3 space-y-2.5">
+              {campuses.length > 1 && (
+                <div className="space-y-1.5 border-b border-[#5C3A21]/[0.08] pb-2.5">
+                  <label
+                    htmlFor={`card-branch-${inst.id}`}
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#9A6B00] tabular-nums"
+                  >
+                    Select Campus ({campuses.length} branches)
+                  </label>
+                  <select
+                    id={`card-branch-${inst.id}`}
+                    value={activeBranch?.id ?? ''}
+                    onChange={(e) => onSelectBranch(inst.id, e.target.value)}
+                    className="block min-h-[40px] w-full rounded-xl border border-[#5C3A21]/18 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
+                  >
+                    {campuses.map((campus) => (
+                      <option key={campus.id} value={campus.id}>
+                        {campus.shortName} ({campus.province})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className="flex items-start gap-2">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <dt className="text-xs font-semibold text-[#756153]">
+                    {activeBranch ? `${activeBranch.name}` : 'Location'}
+                  </dt>
+                  <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
+                    {cardLocation}
+                  </dd>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#EDE3D4] bg-[#FAF7F2] p-3 text-xs space-y-1.5">
+              <div className="flex items-start gap-1.5">
+                <Wallet
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+                  aria-hidden="true"
+                />
+                <p className="font-bold text-[#3B2312]">
+                  <span className="text-[#9A6B00]">Tuition / Cost:</span>{' '}
+                  {support.tuitionEstimate}
+                </p>
+              </div>
+              <p className="flex items-start gap-1.5 text-[#5C4738]">
+                <Calendar
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+                  aria-hidden="true"
+                />
+                <span>Admissions: {support.applicationWindow}</span>
+              </p>
+              {support.usefulInfo.length > 0 && (
+                <p className="flex items-start gap-1.5 text-[#433227]">
+                  <Sparkles
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
+                    aria-hidden="true"
+                  />
+                  <span className="leading-snug">{support.usefulInfo[0]}</span>
+                </p>
+              )}
+            </div>
+
+            {cardSummary && (
+              <div className="pt-1">
+                <dt className="text-xs font-semibold text-[#756153]">
+                  School Overview &amp; Verified Notes
+                </dt>
+                <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
+                  {cardSummary}
+                </dd>
+              </div>
+            )}
+
+            <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
+              <Globe
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <dt className="text-xs font-semibold text-[#756153]">
+                  Official Links, Contact &amp; Commute
+                </dt>
+                <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                  {cardWebsiteUrl ? (
+                    <a
+                      href={cardWebsiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
+                    >
+                      <span>{cardWebsiteLabel}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="font-sans text-xs text-[#5C4738]">
+                      {cardWebsiteLabel}
+                    </span>
+                  )}
+
+                  {inst.facebookUrl && inst.facebookUrl !== cardWebsiteUrl && (
+                    <a
+                      href={inst.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${inst.name} on Facebook`}
+                      className="ios26-btn-blue inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-white cursor-pointer"
+                    >
+                      <span>Facebook</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+
+                  {branchEmail && (
+                    <a
+                      href={`mailto:${branchEmail}`}
+                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
+                    >
+                      <Mail className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  )}
+
+                  {branchPhone && (
+                    <a
+                      href={`tel:${branchPhone.replace(/[^+\d]/g, '')}`}
+                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
+                    >
+                      <Phone className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
+                      <span>Call</span>
+                    </a>
+                  )}
+
+                  {!isClosedFlag && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCommute(inst.id, activeBranch?.id)}
+                      className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
+                    >
+                      <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Commute &amp; Fare</span>
+                    </button>
+                  )}
+                </dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+
+        <div className="mt-5 border-t border-[#5C3A21]/[0.1] pt-4">
+          <button
+            type="button"
+            onClick={() => onOpenSchoolDetail(inst.id, activeBranch?.id)}
+            className="ios26-btn-gold inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
+          >
+            <span>Open School Profile, Contacts &amp; Apply</span>
+            <span className="inline-flex items-center gap-1.5 shrink-0">
+              {offeredCount > 0 && (
+                <span className="rounded-md bg-[#4A2E1A]/10 px-2 py-0.5 text-[11px] font-bold text-[#231710] tabular-nums">
+                  {offeredCount} {offeredCount === 1 ? 'course' : 'courses'}
+                </span>
+              )}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+});
 
 export function UniversityDirectoryPage({
   initialProgramId,
@@ -114,6 +630,10 @@ export function UniversityDirectoryPage({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleOfferingsCount, setVisibleOfferingsCount] =
     useState<number>(OFFERINGS_PAGE_SIZE);
+  const [visibleInstitutionsCount, setVisibleInstitutionsCount] =
+    useState<number>(INSTITUTIONS_PAGE_SIZE);
+  const [visibleDetailCoursesCount, setVisibleDetailCoursesCount] =
+    useState<number>(DETAIL_COURSES_PAGE_SIZE);
 
   useEffect(() => {
     setSelectedStrand(initialStrandId ?? '');
@@ -122,6 +642,8 @@ export function UniversityDirectoryPage({
     setSelectedBranchId(initialBranchId ?? '');
     setActiveTab(initialTab ?? 'offerings');
     setVisibleOfferingsCount(OFFERINGS_PAGE_SIZE);
+    setVisibleInstitutionsCount(INSTITUTIONS_PAGE_SIZE);
+    setVisibleDetailCoursesCount(DETAIL_COURSES_PAGE_SIZE);
   }, [
     initialProgramId,
     initialStrandId,
@@ -132,45 +654,73 @@ export function UniversityDirectoryPage({
 
   useEffect(() => {
     setVisibleOfferingsCount(OFFERINGS_PAGE_SIZE);
+    setVisibleInstitutionsCount(INSTITUTIONS_PAGE_SIZE);
   }, [
     selectedStrand,
     selectedProgram,
     selectedInstitution,
     selectedProvince,
     selectedSector,
+    selectedStatus,
     searchQuery,
   ]);
 
-  const strands = getAllStrands();
-  const allActiveInstitutions = getAllInstitutions();
-  const availablePrograms = selectedStrand
-    ? getProgramsByStrand(selectedStrand)
-    : getAllPrograms();
+  const strands = useMemo(() => getAllStrands(), []);
+  const allActiveInstitutions = useMemo(() => getAllInstitutions(), []);
+  const availablePrograms = useMemo(
+    () => (selectedStrand ? getProgramsByStrand(selectedStrand) : getAllPrograms()),
+    [selectedStrand],
+  );
 
-  const filteredEntries = filterUniversityEntries({
-    strandId: selectedStrand,
-    programId: selectedProgram || undefined,
-    institutionId: selectedInstitution || undefined,
-    province: selectedProvince,
-    sector: selectedSector,
-    query: searchQuery,
-  });
+  const filteredEntries = useMemo(
+    () =>
+      filterUniversityEntries({
+        strandId: selectedStrand,
+        programId: selectedProgram || undefined,
+        institutionId: selectedInstitution || undefined,
+        province: selectedProvince,
+        sector: selectedSector,
+        query: searchQuery,
+      }),
+    [
+      selectedStrand,
+      selectedProgram,
+      selectedInstitution,
+      selectedProvince,
+      selectedSector,
+      searchQuery,
+    ],
+  );
 
-  const visibleEntries = filteredEntries.slice(0, visibleOfferingsCount);
+  const visibleEntries = useMemo(
+    () => filteredEntries.slice(0, visibleOfferingsCount),
+    [filteredEntries, visibleOfferingsCount],
+  );
 
-  const filteredInstitutions = filterInstitutions({
-    province: selectedProvince,
-    sector: selectedSector,
-    status: selectedStatus,
-    query: searchQuery,
-  });
+  const filteredInstitutions = useMemo(
+    () =>
+      filterInstitutions({
+        province: selectedProvince,
+        sector: selectedSector,
+        status: selectedStatus,
+        query: searchQuery,
+      }),
+    [selectedProvince, selectedSector, selectedStatus, searchQuery],
+  );
 
-  const activeProgramObj = selectedProgram
-    ? getProgramById(selectedProgram)
-    : undefined;
-  const activeInstitutionObj = selectedInstitution
-    ? getInstitutionById(selectedInstitution)
-    : undefined;
+  const visibleInstitutions = useMemo(
+    () => filteredInstitutions.slice(0, visibleInstitutionsCount),
+    [filteredInstitutions, visibleInstitutionsCount],
+  );
+
+  const activeProgramObj = useMemo(
+    () => (selectedProgram ? getProgramById(selectedProgram) : undefined),
+    [selectedProgram],
+  );
+  const activeInstitutionObj = useMemo(
+    () => (selectedInstitution ? getInstitutionById(selectedInstitution) : undefined),
+    [selectedInstitution],
+  );
 
   const detailInstitution =
     activeInstitutionObj ?? getInstitutionById('bpsu') ?? allActiveInstitutions[0];
@@ -179,20 +729,40 @@ export function UniversityDirectoryPage({
     ? getDefaultBranch(detailInstitution, selectedBranchId || undefined)
     : undefined;
 
-  const handleOpenSchoolDetail = (institutionId: string, branchId?: string) => {
-    const inst = getInstitutionById(institutionId);
-    const resolvedId = inst?.id ?? institutionId;
-    const defaultBranch = inst ? getDefaultBranch(inst, branchId) : undefined;
-    setSelectedInstitution(resolvedId);
-    setSelectedBranchId(defaultBranch?.id ?? '');
-    setActiveTab('school-detail');
-    onNavigate({
-      view: 'universities',
-      institutionId: resolvedId,
-      branchId: defaultBranch?.id,
-      tab: 'school-detail',
-    });
-  };
+  const handleOpenSchoolDetail = useCallback(
+    (institutionId: string, branchId?: string) => {
+      const inst = getInstitutionById(institutionId);
+      const resolvedId = inst?.id ?? institutionId;
+      const defaultBranch = inst ? getDefaultBranch(inst, branchId) : undefined;
+      setSelectedInstitution(resolvedId);
+      setSelectedBranchId(defaultBranch?.id ?? '');
+      setActiveTab('school-detail');
+      onNavigate({
+        view: 'universities',
+        institutionId: resolvedId,
+        branchId: defaultBranch?.id,
+        tab: 'school-detail',
+      });
+    },
+    [onNavigate],
+  );
+
+  const handleNavigateProgram = useCallback(
+    (programId: string) => {
+      onNavigate({ view: 'program-detail', programId });
+    },
+    [onNavigate],
+  );
+
+  const handleSelectCardBranch = useCallback(
+    (institutionId: string, branchId: string) => {
+      setCardBranchMap((prev) => ({
+        ...prev,
+        [institutionId]: branchId,
+      }));
+    },
+    [],
+  );
 
   const handleStrandChange = (value: string) => {
     const nextStrand = (value as StrandId) || '';
@@ -245,20 +815,33 @@ export function UniversityDirectoryPage({
     });
   };
 
-  const detailSupport = detailInstitution
-    ? getInstitutionSupportProfile(detailInstitution)
-    : undefined;
-  const detailCommute = detailInstitution
-    ? buildCommutePlanForBranch(
-        customOrigin,
-        detailInstitution,
-        detailBranch,
-        selectedPresetId,
-      )
-    : undefined;
-  const detailCourses = detailInstitution
-    ? filterUniversityEntries({ institutionId: detailInstitution.id })
-    : [];
+  const detailSupport = useMemo(
+    () => (detailInstitution ? getInstitutionSupportProfile(detailInstitution) : undefined),
+    [detailInstitution],
+  );
+  const detailCommute = useMemo(
+    () =>
+      detailInstitution
+        ? buildCommutePlanForBranch(
+            customOrigin,
+            detailInstitution,
+            detailBranch,
+            selectedPresetId,
+          )
+        : undefined,
+    [customOrigin, detailInstitution, detailBranch, selectedPresetId],
+  );
+  const detailCourses = useMemo(
+    () =>
+      detailInstitution
+        ? filterUniversityEntries({ institutionId: detailInstitution.id })
+        : [],
+    [detailInstitution],
+  );
+  const visibleDetailCourses = useMemo(
+    () => detailCourses.slice(0, visibleDetailCoursesCount),
+    [detailCourses, visibleDetailCoursesCount],
+  );
   const detailWebsiteUrl =
     detailBranch?.websiteUrl ?? detailInstitution?.websiteUrl ?? null;
   const detailWebsiteLabel =
@@ -298,10 +881,14 @@ export function UniversityDirectoryPage({
     return getDefaultBranch(inst);
   };
 
-  const freeTuitionCount = allActiveInstitutions.filter(
-    (inst) => getInstitutionSupportProfile(inst).isFreeTuitionEligible,
-  ).length;
-  const totalCoursesCount = getAllPrograms().length;
+  const freeTuitionCount = useMemo(
+    () =>
+      allActiveInstitutions.filter(
+        (inst) => getInstitutionSupportProfile(inst).isFreeTuitionEligible,
+      ).length,
+    [allActiveInstitutions],
+  );
+  const totalCoursesCount = useMemo(() => getAllPrograms().length, []);
   const hasActiveFilters = Boolean(
     selectedStrand ||
       selectedProgram ||
@@ -1038,58 +1625,76 @@ export function UniversityDirectoryPage({
                 This institution is listed from regional CHED registries, and individual degree listings are still being confirmed. Check the Official Website or Facebook Page buttons at the top for current course openings.
               </p>
             ) : (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {detailCourses.map(({ entry, program, strand }) => {
-                  const offeredAtSelectedBranch =
-                    detailBranch && entry.branchIds?.length
-                      ? entry.branchIds.includes(detailBranch.id)
-                      : true;
+              <>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {visibleDetailCourses.map(({ entry, program, strand }) => {
+                    const offeredAtSelectedBranch =
+                      detailBranch && entry.branchIds?.length
+                        ? entry.branchIds.includes(detailBranch.id)
+                        : true;
 
-                  return (
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() =>
+                          onNavigate({
+                            view: 'program-detail',
+                            programId: program.id,
+                          })
+                        }
+                        className="flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4 text-left transition-colors hover:border-[#D99B00] hover:bg-white cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-[#9A6B00]">
+                            {program.category} · Ref {strand.code}
+                          </p>
+                          <p className="mt-1 font-display text-sm font-bold text-[#231710]">
+                            {program.name}
+                          </p>
+                          {detailBranch && detailInstitution.campuses && detailInstitution.campuses.length > 1 ? (
+                            <p
+                              className={`mt-1 text-[11px] font-medium ${
+                                offeredAtSelectedBranch
+                                  ? 'text-[#166534]'
+                                  : 'text-[#9A3412]'
+                              }`}
+                            >
+                              {offeredAtSelectedBranch
+                                ? `Confirmed at ${detailBranch.shortName}`
+                                : `System listing — confirm with ${detailBranch.shortName} campus`}
+                            </p>
+                          ) : entry.isPendingVerification ? (
+                            <p className="mt-1 text-[11px] text-[#9A3412]">
+                              Confirm campus offering directly
+                            </p>
+                          ) : null}
+                        </div>
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 text-[#5C3A21]"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {visibleDetailCourses.length < detailCourses.length && (
+                  <div className="mt-5 flex justify-center">
                     <button
-                      key={entry.id}
                       type="button"
                       onClick={() =>
-                        onNavigate({
-                          view: 'program-detail',
-                          programId: program.id,
-                        })
+                        setVisibleDetailCoursesCount(
+                          (prev) => prev + DETAIL_COURSES_PAGE_SIZE,
+                        )
                       }
-                      className="flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-[#5C3A21]/14 bg-[#FAF4E8] p-4 text-left transition-colors hover:border-[#D99B00] hover:bg-white"
+                      className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-xs font-bold text-[#3B2312] cursor-pointer"
                     >
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-bold text-[#9A6B00]">
-                          {program.category} · Ref {strand.code}
-                        </p>
-                        <p className="mt-1 font-display text-sm font-bold text-[#231710]">
-                          {program.name}
-                        </p>
-                        {detailBranch && detailInstitution.campuses && detailInstitution.campuses.length > 1 ? (
-                          <p
-                            className={`mt-1 text-[11px] font-medium ${
-                              offeredAtSelectedBranch
-                                ? 'text-[#166534]'
-                                : 'text-[#9A3412]'
-                            }`}
-                          >
-                            {offeredAtSelectedBranch
-                              ? `Confirmed at ${detailBranch.shortName}`
-                              : `System listing — confirm with ${detailBranch.shortName} campus`}
-                          </p>
-                        ) : entry.isPendingVerification ? (
-                          <p className="mt-1 text-[11px] text-[#9A3412]">
-                            Confirm campus offering directly
-                          </p>
-                        ) : null}
-                      </div>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-[#5C3A21]"
-                        aria-hidden="true"
-                      />
+                      Load More Courses ({detailCourses.length - visibleDetailCourses.length} remaining)
                     </button>
-                  );
-                })}
-              </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -1358,245 +1963,17 @@ export function UniversityDirectoryPage({
                 </div>
               ) : (
                 <>
-                  <div className="mt-4 grid gap-5 md:grid-cols-2">
-                    {visibleEntries.map(({ entry, program, strand }, entryIdx) => {
-                      const isPublic = entry.sector === 'Public';
-                      const instObj = getInstitutionById(entry.institutionId);
-                      const support = instObj
-                        ? getInstitutionSupportProfile(instObj, program)
-                        : undefined;
-                      const isClosed =
-                        instObj?.verificationStatus ===
-                        'Reported Closed / Unverified';
-
-                      return (
-                        <motion.article
-                          key={entry.id}
-                          {...cardScrollRevealProps(entryIdx)}
-                          className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`h-1 w-full shrink-0 ${
-                              isPublic
-                                ? 'bg-[#F4B400]'
-                                : 'bg-[#5C3A21]/55'
-                            }`}
-                          />
-                          <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                          <div>
-                            {/* Full-width single-line metadata kicker (zero crushed columns) */}
-                            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#9A6B00]">
-                              <span>{strand.code} · {entry.province} · {entry.sector}</span>
-                              <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                              <span
-                                className={
-                                  support?.isFreeTuitionEligible
-                                    ? 'text-[#166534]'
-                                    : entry.isPendingVerification
-                                      ? 'text-[#9A3412]'
-                                      : 'text-[#5C4738]'
-                                }
-                              >
-                                {support?.isFreeTuitionEligible
-                                  ? 'Possible RA 10931'
-                                  : entry.isPendingVerification
-                                    ? 'Confirm Campus'
-                                    : 'Verified Listing'}
-                              </span>
-                              {instObj?.ladderizedTrack?.isLadderized && (
-                                <>
-                                  <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                                  <span className="inline-flex items-center gap-1 text-[#166534]">
-                                    <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                    <span>Ladderized</span>
-                                  </span>
-                                </>
-                              )}
-                            </p>
-
-                            <p className="mt-1.5 font-sans text-xs font-semibold text-[#5C4738]">
-                              {program.name}
-                            </p>
-
-                            <h2 className="mt-1 w-full font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710]">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleOpenSchoolDetail(
-                                    entry.institutionId,
-                                    entry.branchIds?.[0],
-                                  )
-                                }
-                                className="text-left hover:text-[#9A6B00] hover:underline cursor-pointer"
-                              >
-                                {entry.universityName}
-                              </button>
-                            </h2>
-
-                            <dl className="mt-4 space-y-3 text-sm">
-                              <div className="flex items-start gap-2 rounded-xl bg-[#FAF4E8] p-3">
-                                <MapPin
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
-                                  aria-hidden="true"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <dt className="text-xs font-semibold text-[#756153]">
-                                    Campus / Location
-                                  </dt>
-                                  <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
-                                    {entry.location}
-                                  </dd>
-                                </div>
-                              </div>
-
-                              {support && (
-                                <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF7F2] px-3 py-2.5 text-xs space-y-1">
-                                  <p className="font-bold text-[#231710]">
-                                    <span className="text-[#9A6B00]">Tuition / Fees:</span>{' '}
-                                    {support.tuitionEstimate}
-                                  </p>
-                                  <p className="flex items-center gap-1.5 text-[#5C4738]">
-                                    <Calendar
-                                      className="h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
-                                      aria-hidden="true"
-                                    />
-                                    <span>
-                                      Admissions: {support.applicationWindow}
-                                    </span>
-                                  </p>
-                                </div>
-                              )}
-
-                              <div className="pt-1">
-                                <dt className="text-xs font-semibold text-[#756153]">
-                                  Institution Notes
-                                </dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
-                                  {entry.universityInfo}
-                                </dd>
-                              </div>
-
-                              <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
-                                <Globe
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
-                                  aria-hidden="true"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <dt className="text-xs font-semibold text-[#756153]">
-                                    Official Links, Email &amp; Commute
-                                  </dt>
-                                  <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                                    {entry.officialWebsiteUrl ? (
-                                      <a
-                                        href={entry.officialWebsiteUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
-                                      >
-                                        <span>{entry.officialWebsiteLabel}</span>
-                                        <ExternalLink
-                                          className="h-3 w-3"
-                                          aria-hidden="true"
-                                        />
-                                      </a>
-                                    ) : (
-                                      <span className="font-sans text-xs text-[#5C4738]">
-                                        {entry.officialWebsiteLabel}
-                                      </span>
-                                    )}
-
-                                    {instObj?.facebookUrl &&
-                                      instObj.facebookUrl !==
-                                        entry.officialWebsiteUrl && (
-                                        <a
-                                          href={instObj.facebookUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          aria-label={`${instObj.name} on Facebook`}
-                                          className="ios26-btn-blue inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-white cursor-pointer"
-                                        >
-                                          <span>Facebook</span>
-                                          <ExternalLink
-                                            className="h-3 w-3"
-                                            aria-hidden="true"
-                                          />
-                                        </a>
-                                      )}
-
-                                    {instObj?.contactInfo?.email && (
-                                      <a
-                                        href={`mailto:${instObj.contactInfo.email}`}
-                                        className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
-                                      >
-                                        <Mail className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
-                                        <span>Email</span>
-                                      </a>
-                                    )}
-
-                                    {!isClosed && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          onOpenCommute(
-                                            entry.institutionId,
-                                            entry.branchIds?.[0],
-                                          )
-                                        }
-                                        className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
-                                      >
-                                        <Bus
-                                          className="h-3.5 w-3.5"
-                                          aria-hidden="true"
-                                        />
-                                        <span>Commute &amp; Fare</span>
-                                      </button>
-                                    )}
-                                  </dd>
-                                </div>
-                              </div>
-                            </dl>
-                          </div>
-
-                          <div className="mt-5 grid grid-cols-1 gap-2 border-t border-[#5C3A21]/[0.1] pt-4 sm:grid-cols-[1fr_auto]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOpenSchoolDetail(
-                                  entry.institutionId,
-                                  entry.branchIds?.[0],
-                                )
-                              }
-                              className="ios26-btn-gold inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
-                            >
-                              <span>School Profile &amp; Apply</span>
-                              <ArrowRight
-                                className="h-3.5 w-3.5 shrink-0"
-                                aria-hidden="true"
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onNavigate({
-                                  view: 'program-detail',
-                                  programId: program.id,
-                                })
-                              }
-                              className="ios26-btn-stone inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-4.5 py-2.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
-                            >
-                              <span>Course Guide</span>
-                              <ArrowRight
-                                className="h-3.5 w-3.5 shrink-0"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </div>
-                          </div>
-                        </motion.article>
-                      );
-                    })}
+                  <div className="below-fold-section mt-4 grid gap-5 md:grid-cols-2">
+                    {visibleEntries.map((row, entryIdx) => (
+                      <UniversityOfferingCard
+                        key={row.entry.id}
+                        row={row}
+                        index={entryIdx}
+                        onOpenSchoolDetail={handleOpenSchoolDetail}
+                        onOpenCommute={onOpenCommute}
+                        onNavigateProgram={handleNavigateProgram}
+                      />
+                    ))}
                   </div>
 
                   {visibleEntries.length < filteredEntries.length && (
@@ -1629,10 +2006,19 @@ export function UniversityDirectoryPage({
                 >
                   <TeleportWaypointIcon className="h-5.5 w-5.5" />
                 </span>
-                <CampusMapSection
-                  onSelectInstitution={(id) => handleOpenSchoolDetail(id)}
-                  onOpenCommute={(id) => onOpenCommute(id)}
-                />
+                <Suspense
+                  fallback={
+                    <div
+                      aria-hidden="true"
+                      className="h-[340px] w-full rounded-[24px] border border-[#5C3A21]/12 bg-[#FAF4E8]/75 animate-pulse"
+                    />
+                  }
+                >
+                  <CampusMapSection
+                    onSelectInstitution={(id) => handleOpenSchoolDetail(id)}
+                    onOpenCommute={(id) => onOpenCommute(id)}
+                  />
+                </Suspense>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4738]">
@@ -1667,299 +2053,40 @@ export function UniversityDirectoryPage({
                   </button>
                 </div>
               ) : (
-                <div className="mt-4 grid gap-5 md:grid-cols-2">
-                  {filteredInstitutions.map((inst, instIdx) => {
-                    const activeBranch = getSmartCardBranch(inst);
-                    const campuses = inst.campuses ?? [];
-                    const cardProvince = activeBranch?.province ?? inst.province;
-                    const cardLocation = activeBranch?.location ?? inst.location;
-                    const cardStatus =
-                      activeBranch?.verificationStatus ?? inst.verificationStatus;
-                    const cardSummary = activeBranch?.summary ?? inst.summary;
-                    const cardWebsiteUrl =
-                      activeBranch?.websiteUrl !== undefined
-                        ? activeBranch.websiteUrl
-                        : inst.websiteUrl;
-                    const cardWebsiteLabel =
-                      activeBranch?.websiteLabel ?? inst.websiteLabel;
-                    const isClosedFlag =
-                      cardStatus === 'Reported Closed / Unverified';
-                    const offeredCount = getInstitutionProgramCount(inst.id);
-                    const isPublic = inst.sector === 'Public';
-                    const support = getInstitutionSupportProfile(inst);
-
-                    return (
-                      <motion.article
+                <>
+                  <div className="below-fold-section mt-4 grid gap-5 md:grid-cols-2">
+                    {visibleInstitutions.map((inst, instIdx) => (
+                      <UniversityInstitutionCard
                         key={inst.id}
-                        {...cardScrollRevealProps(instIdx)}
-                        className="ios-card flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-150 hover:border-[#D99B00]"
+                        inst={inst}
+                        index={instIdx}
+                        activeBranch={getSmartCardBranch(inst)}
+                        onSelectBranch={handleSelectCardBranch}
+                        onOpenSchoolDetail={handleOpenSchoolDetail}
+                        onOpenCommute={onOpenCommute}
+                      />
+                    ))}
+                  </div>
+
+                  {visibleInstitutions.length < filteredInstitutions.length && (
+                    <div className="mt-8 flex justify-center">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() =>
+                          setVisibleInstitutionsCount(
+                            (prev) => prev + INSTITUTIONS_PAGE_SIZE,
+                          )
+                        }
+                        className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`h-1 w-full shrink-0 ${
-                            isPublic
-                              ? 'bg-[#F4B400]'
-                              : 'bg-[#5C3A21]/55'
-                          }`}
-                        />
-                        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                        <div>
-                          {/* Full-width single metadata line — eliminates narrow squeezed word wrap bug */}
-                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#9A6B00]">
-                            <span>{cardProvince} · {inst.sector}</span>
-                            <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                            <span
-                              className={
-                                support.isFreeTuitionEligible
-                                  ? 'text-[#166534]'
-                                  : 'text-[#5C4738]'
-                              }
-                            >
-                              {support.isFreeTuitionEligible
-                                ? 'Possible RA 10931'
-                                : 'Private Tuition'}
-                            </span>
-                            {inst.ladderizedTrack?.isLadderized && (
-                              <>
-                                <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1 text-[#166534]">
-                                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                  <span>Ladderized Track</span>
-                                </span>
-                              </>
-                            )}
-                            <span className="text-[#C7B39B]" aria-hidden="true">·</span>
-                            <span
-                              className={`inline-flex items-center gap-1 font-semibold normal-case tracking-normal ${
-                                isClosedFlag ? 'text-[#B45309]' : 'text-[#5C4738]'
-                              }`}
-                            >
-                              {isClosedFlag && (
-                                <AlertTriangle
-                                  className="h-3.5 w-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span>{statusLabel(cardStatus)}</span>
-                            </span>
-                          </p>
-
-                          <h2 className="mt-1.5 w-full font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOpenSchoolDetail(inst.id, activeBranch?.id)
-                              }
-                              className="text-left hover:text-[#9A6B00] hover:underline cursor-pointer"
-                            >
-                              {inst.name}
-                            </button>
-                          </h2>
-
-                          <dl className="mt-4 space-y-3 text-sm">
-                            <div className="rounded-xl bg-[#FAF4E8] p-3 space-y-2.5">
-                              {campuses.length > 1 && (
-                                <div className="space-y-1.5 border-b border-[#5C3A21]/[0.08] pb-2.5">
-                                  <label
-                                    htmlFor={`card-branch-${inst.id}`}
-                                    className="block text-[11px] font-bold uppercase tracking-wider text-[#9A6B00] tabular-nums"
-                                  >
-                                    Select Campus ({campuses.length} branches)
-                                  </label>
-                                  <select
-                                    id={`card-branch-${inst.id}`}
-                                    value={activeBranch?.id ?? ''}
-                                    onChange={(e) =>
-                                      setCardBranchMap((prev) => ({
-                                        ...prev,
-                                        [inst.id]: e.target.value,
-                                      }))
-                                    }
-                                    className="block min-h-[40px] w-full rounded-xl border border-[#5C3A21]/18 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#231710]"
-                                  >
-                                    {campuses.map((campus) => (
-                                      <option key={campus.id} value={campus.id}>
-                                        {campus.shortName} ({campus.province})
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-                              )}
-                              <div className="flex items-start gap-2">
-                                <MapPin
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
-                                  aria-hidden="true"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <dt className="text-xs font-semibold text-[#756153]">
-                                    {activeBranch
-                                      ? `${activeBranch.name}`
-                                      : 'Location'}
-                                  </dt>
-                                  <dd className="text-xs text-[#231710] mt-0.5 leading-relaxed">
-                                    {cardLocation}
-                                  </dd>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Tuition Estimate + Admissions Window + Public Perks */}
-                            <div className="rounded-xl border border-[#EDE3D4] bg-[#FAF7F2] p-3 text-xs space-y-1.5">
-                              <div className="flex items-start gap-1.5">
-                                <Wallet
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
-                                  aria-hidden="true"
-                                />
-                                <p className="font-bold text-[#3B2312]">
-                                  <span className="text-[#9A6B00]">Tuition / Cost:</span>{' '}
-                                  {support.tuitionEstimate}
-                                </p>
-                              </div>
-                              <p className="flex items-start gap-1.5 text-[#5C4738]">
-                                <Calendar
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
-                                  aria-hidden="true"
-                                />
-                                <span>
-                                  Admissions: {support.applicationWindow}
-                                </span>
-                              </p>
-                              {support.usefulInfo.length > 0 && (
-                                <p className="flex items-start gap-1.5 text-[#433227]">
-                                  <Sparkles
-                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B00]"
-                                    aria-hidden="true"
-                                  />
-                                  <span className="leading-snug">{support.usefulInfo[0]}</span>
-                                </p>
-                              )}
-                            </div>
-
-                            {cardSummary && (
-                              <div className="pt-1">
-                                <dt className="text-xs font-semibold text-[#756153]">
-                                  School Overview &amp; Verified Notes
-                                </dt>
-                                <dd className="mt-1 text-xs leading-relaxed text-[#5C4738]">
-                                  {cardSummary}
-                                </dd>
-                              </div>
-                            )}
-
-                            <div className="flex items-start gap-2 border-t border-[#5C3A21]/[0.08] pt-3">
-                              <Globe
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#756153]"
-                                aria-hidden="true"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <dt className="text-xs font-semibold text-[#756153]">
-                                  Official Links, Contact &amp; Commute
-                                </dt>
-                                <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                                  {cardWebsiteUrl ? (
-                                    <a
-                                      href={cardWebsiteUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
-                                    >
-                                      <span>{cardWebsiteLabel}</span>
-                                      <ExternalLink
-                                        className="h-3 w-3"
-                                        aria-hidden="true"
-                                      />
-                                    </a>
-                                  ) : (
-                                    <span className="font-sans text-xs text-[#5C4738]">
-                                      {cardWebsiteLabel}
-                                    </span>
-                                  )}
-
-                                  {inst.facebookUrl &&
-                                    inst.facebookUrl !== cardWebsiteUrl && (
-                                      <a
-                                        href={inst.facebookUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={`${inst.name} on Facebook`}
-                                        className="ios26-btn-blue inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-white cursor-pointer"
-                                      >
-                                        <span>Facebook</span>
-                                        <ExternalLink
-                                          className="h-3 w-3"
-                                          aria-hidden="true"
-                                        />
-                                      </a>
-                                    )}
-
-                                  {(activeBranch?.contactInfo?.email ?? inst.contactInfo?.email) && (
-                                    <a
-                                      href={`mailto:${activeBranch?.contactInfo?.email ?? inst.contactInfo?.email}`}
-                                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
-                                    >
-                                      <Mail className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
-                                      <span>Email</span>
-                                    </a>
-                                  )}
-
-                                  {(activeBranch?.contactInfo?.phone ?? inst.contactInfo?.phone) && (
-                                    <a
-                                      href={`tel:${(activeBranch?.contactInfo?.phone ?? inst.contactInfo?.phone ?? '').replace(/[^+\d]/g, '')}`}
-                                      className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21] cursor-pointer"
-                                    >
-                                      <Phone className="h-3 w-3 text-[#9A6B00]" aria-hidden="true" />
-                                      <span>Call</span>
-                                    </a>
-                                  )}
-
-                                  {!isClosedFlag && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        onOpenCommute(inst.id, activeBranch?.id)
-                                      }
-                                      className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
-                                    >
-                                      <Bus
-                                        className="h-3.5 w-3.5"
-                                        aria-hidden="true"
-                                      />
-                                      <span>Commute &amp; Fare</span>
-                                    </button>
-                                  )}
-                                </dd>
-                              </div>
-                            </div>
-                          </dl>
-                        </div>
-
-                        <div className="mt-5 border-t border-[#5C3A21]/[0.1] pt-4">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleOpenSchoolDetail(inst.id, activeBranch?.id)
-                            }
-                            className="ios26-btn-gold inline-flex min-h-[46px] w-full items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#231710] cursor-pointer"
-                          >
-                            <span>Open School Profile, Contacts &amp; Apply</span>
-                            <span className="inline-flex items-center gap-1.5 shrink-0">
-                              {offeredCount > 0 && (
-                                <span className="rounded-md bg-[#4A2E1A]/10 px-2 py-0.5 text-[11px] font-bold text-[#231710] tabular-nums">
-                                  {offeredCount} {offeredCount === 1 ? 'course' : 'courses'}
-                                </span>
-                              )}
-                              <ArrowRight
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </button>
-                        </div>
-                        </div>
-                      </motion.article>
-                    );
-                  })}
-                </div>
+                        Load More Schools (
+                        {filteredInstitutions.length - visibleInstitutions.length}{' '}
+                        remaining)
+                      </motion.button>
+                    </div>
+                  )}
+                </>
               )}
             </>
           )}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import type { User } from 'firebase/auth';
 import { cardScrollRevealProps } from '../utils/motion';
@@ -43,7 +43,7 @@ import {
   SaikiKCoffeeJellyIcon,
   TesdaWrenchGearIcon,
 } from './FandomMotifs';
-import { copyTextSafely } from '../utils/features';
+import { copyTextSafely } from '../utils/lightHelpers';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   DEVELOPER_CREDITS,
@@ -85,7 +85,7 @@ interface HomePageProps {
   careerPathCount?: number;
 }
 
-function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }) {
+const StarRow = memo(function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }) {
   const iconClass = size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5';
   return (
     <span
@@ -105,7 +105,7 @@ function StarRow({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }
       ))}
     </span>
   );
-}
+});
 
 export function HomePage({
   onStartExplore,
@@ -120,7 +120,7 @@ export function HomePage({
   savedCount,
   courseProfileCount = 119,
   tesdaQualificationCount = 18,
-  careerPathCount = 46,
+  careerPathCount = 54,
 }: HomePageProps) {
   const { t, lang } = useLanguage();
   const fil = lang === 'fil';
@@ -198,18 +198,25 @@ export function HomePage({
 
   const feedbackSectionRef = useRef<HTMLElement>(null);
   const authPanelRef = useRef<HTMLDivElement>(null);
+  const shareTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  const remoteStartedRef = useRef(false);
+  const remoteCleanupRef = useRef<() => void>(() => {});
+  const [remoteSyncStarted, setRemoteSyncStarted] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    let started = false;
+  const ensureRemoteSync = useCallback(() => {
+    if (!mountedRef.current || remoteStartedRef.current) return;
+    remoteStartedRef.current = true;
+    setRemoteSyncStarted(true);
     let unsubscribeAuth = () => {};
     let unsubscribeFeedback = () => {};
-
-    const startRemoteSync = () => {
-      if (!active || started) return;
-      started = true;
-      void getFeedbackRemote().then((remote) => {
-        if (!active) return;
+    remoteCleanupRef.current = () => {
+      unsubscribeAuth();
+      unsubscribeFeedback();
+    };
+    void getFeedbackRemote()
+      .then((remote) => {
+        if (!mountedRef.current) return;
         unsubscribeAuth = remote.subscribeFeedbackAuth(({ user, ready }) => {
           setAuthUser(user);
           setAuthReady(ready);
@@ -220,37 +227,22 @@ export function HomePage({
         unsubscribeFeedback = remote.subscribePublicFeedback((remoteEntries) => {
           setFeedbackEntries(remoteEntries);
         });
-      }).catch(() => {
-        if (active) {
+      })
+      .catch(() => {
+        if (mountedRef.current) {
           setAuthReady(true);
         }
       });
-    };
+  }, []);
 
-    let observer: IntersectionObserver | null = null;
-    if (
-      typeof IntersectionObserver !== 'undefined' &&
-      feedbackSectionRef.current
-    ) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            startRemoteSync();
-            observer?.disconnect();
-          }
-        },
-        { rootMargin: '500px 0px' },
-      );
-      observer.observe(feedbackSectionRef.current);
-    }
-
-    const timer = window.setTimeout(startRemoteSync, 1200);
+  useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      active = false;
-      window.clearTimeout(timer);
-      observer?.disconnect();
-      unsubscribeAuth();
-      unsubscribeFeedback();
+      mountedRef.current = false;
+      remoteCleanupRef.current();
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
     };
   }, []);
 
@@ -303,17 +295,22 @@ export function HomePage({
     };
   }, [currentUid, feedbackIdSignature]);
 
-  const summary = computeFeedbackSummary(feedbackEntries);
-  const filteredReviews = filterAndSortFeedback(feedbackEntries, {
-    sortBy,
-    starFilter,
-  });
-  const visibleReviews = showAllReviews
-    ? filteredReviews
-    : filteredReviews.slice(0, 6);
+  const summary = useMemo(
+    () => computeFeedbackSummary(feedbackEntries),
+    [feedbackEntries],
+  );
+  const filteredReviews = useMemo(
+    () => filterAndSortFeedback(feedbackEntries, { sortBy, starFilter }),
+    [feedbackEntries, sortBy, starFilter],
+  );
+  const visibleReviews = useMemo(
+    () => (showAllReviews ? filteredReviews : filteredReviews.slice(0, 6)),
+    [showAllReviews, filteredReviews],
+  );
 
   const handleGoogleSignIn = async () => {
     if (authBusy) return;
+    ensureRemoteSync();
     setAuthBusy(true);
     setFeedbackNotice(null);
     try {
@@ -355,6 +352,7 @@ export function HomePage({
     targetVote: FeedbackVoteChoice,
   ) => {
     if (voteBusyId === entry.id) return;
+    ensureRemoteSync();
 
     if (!authUser || !authUser.emailVerified) {
       const msg = fil
@@ -716,7 +714,13 @@ export function HomePage({
     if (ok) {
       setLinkCopied(true);
       showToast(fil ? 'Nakopya ang link ng SHS Exit!' : 'SHS Exit link copied!');
-      window.setTimeout(() => setLinkCopied(false), 2600);
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setLinkCopied(false);
+        shareTimerRef.current = null;
+      }, 2600);
     }
   };
 
@@ -1004,7 +1008,7 @@ export function HomePage({
       <section
         id="home-exits-overview"
         aria-labelledby="home-showcase-heading"
-        className="relative z-10 scroll-mt-16 pt-2 pb-12 sm:pt-4 sm:pb-16"
+        className="below-fold-section relative z-10 scroll-mt-16 pt-2 pb-12 sm:pt-4 sm:pb-16"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-10">
           {/* 1. Editorial Header + Asymmetric 4 Post-SHS Exits Showcase */}
@@ -1461,7 +1465,7 @@ export function HomePage({
             ref={feedbackSectionRef}
             id="student-feedback"
             aria-labelledby="home-feedback-heading"
-            className="ios-glass-soft scroll-mt-20 sm:scroll-mt-24 rounded-[28px] p-6 shadow-[0_16px_38px_-18px_rgba(59,35,18,0.14)] sm:p-9"
+            className="below-fold-section ios-glass-soft scroll-mt-20 sm:scroll-mt-24 rounded-[28px] p-6 shadow-[0_16px_38px_-18px_rgba(59,35,18,0.14)] sm:p-9"
           >
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#5C3A21]/10 pb-5">
               <div>
@@ -1478,20 +1482,33 @@ export function HomePage({
                 </h2>
               </div>
 
-              {!authUser && authReady && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    authPanelRef.current?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'center',
-                    })
-                  }
-                  className="ios26-btn-light inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#5C3A21] cursor-pointer"
-                >
-                  <Pencil className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                  <span>{fil ? 'Magsulat ng Review' : 'Write a Review'}</span>
-                </button>
+              {!authUser && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {!remoteSyncStarted && (
+                    <button
+                      type="button"
+                      onClick={ensureRemoteSync}
+                      className="ios26-btn-stone inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#433227] cursor-pointer"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                      <span>{fil ? 'I-sync ang Reviews' : 'Sync Live Reviews'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ensureRemoteSync();
+                      authPanelRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                      });
+                    }}
+                    className="ios26-btn-light inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#5C3A21] cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+                    <span>{fil ? 'Magsulat ng Review' : 'Write a Review'}</span>
+                  </button>
+                </div>
               )}
             </div>
 
@@ -2151,7 +2168,7 @@ export function HomePage({
                   ref={authPanelRef}
                   className="mt-3 rounded-xl border border-[#5C3A21]/15 bg-[#FAF4E8] p-3"
                 >
-                  {!authReady ? (
+                  {remoteSyncStarted && !authReady ? (
                     <p className="text-[11px] font-medium text-[#756153]">
                       Checking sign-in status...
                     </p>
@@ -2204,7 +2221,10 @@ export function HomePage({
                         <button
                           key={value}
                           type="button"
-                          onClick={() => setRatingInput(value)}
+                          onClick={() => {
+                            ensureRemoteSync();
+                            setRatingInput(value);
+                          }}
                           onMouseEnter={() => setHoverRating(value)}
                           onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${value} out of 5 stars`}

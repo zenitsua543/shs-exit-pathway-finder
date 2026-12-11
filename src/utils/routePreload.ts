@@ -91,26 +91,37 @@ function runOnce(key: string, loader: () => Promise<unknown>): void {
   });
 }
 
+export interface NetworkConnectionLike {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+export function shouldSkipBackgroundPreload(
+  connection: NetworkConnectionLike | undefined = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & { connection?: NetworkConnectionLike }).connection
+    : undefined,
+): boolean {
+  if (!connection) return false;
+  if (connection.saveData) return true;
+  return (
+    connection.effectiveType === 'slow-2g' ||
+    connection.effectiveType === '2g'
+  );
+}
+
 export function preloadWaveOne(): void {
   runOnce('tracks', loadTrackSelectionPage);
-  runOnce('universities', loadUniversityDirectoryPage);
-  runOnce('tesda', loadTesdaDirectoryPage);
-  runOnce('work-business', loadWorkBusinessDirectoryPage);
   runOnce('strands', loadStrandSelectionPage);
-  runOnce('cluster-programs', loadClusterDirectoryPage);
   runOnce('about', loadAboutProjectPage);
-  runOnce('search-modal', loadQuickFinderModal);
-  runOnce('commute-modal', loadCommutePlannerModal);
-  runOnce('shortlist-modal', loadShortlistModal);
-  runOnce('feedback-remote', loadFeedbackRemote);
 }
 
 export function preloadWaveTwo(): void {
+  runOnce('universities', loadUniversityDirectoryPage);
+  runOnce('tesda', loadTesdaDirectoryPage);
+  runOnce('work-business', loadWorkBusinessDirectoryPage);
+  runOnce('cluster-programs', loadClusterDirectoryPage);
   runOnce('strand-programs', loadProgramDirectoryPage);
   runOnce('program-detail', loadProgramDetailPage);
-  runOnce('tutorial-modal', loadTutorialModal);
-  runOnce('admission-modal', loadAdmissionGuideModal);
-  runOnce('qr-poster-modal', loadQrPosterModal);
 }
 
 export function preloadRouteView(target: PreloadTarget): void {
@@ -171,7 +182,6 @@ export function preloadRouteView(target: PreloadTarget): void {
       runOnce('tesda', loadTesdaDirectoryPage);
       runOnce('work-business', loadWorkBusinessDirectoryPage);
       runOnce('about', loadAboutProjectPage);
-      runOnce('commute-modal', loadCommutePlannerModal);
       return;
     case 'all':
       preloadWaveOne();
@@ -181,11 +191,12 @@ export function preloadRouteView(target: PreloadTarget): void {
 }
 
 export function preloadBottomTabRoutes(): void {
+  if (shouldSkipBackgroundPreload()) return;
   preloadWaveOne();
 }
 
 export function scheduleBottomTabPreload(): () => void {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || shouldSkipBackgroundPreload()) {
     return () => {};
   }
 
@@ -204,17 +215,17 @@ export function scheduleBottomTabPreload(): () => void {
   let timerTwo: number | undefined;
 
   const scheduleWaveTwo = () => {
-    if (cancelled) return;
+    if (cancelled || shouldSkipBackgroundPreload()) return;
     if (typeof win.requestIdleCallback === 'function') {
       idleIdTwo = win.requestIdleCallback(
         () => {
-          if (!cancelled) preloadWaveTwo();
+          if (!cancelled && !shouldSkipBackgroundPreload()) preloadWaveTwo();
         },
         { timeout: 2200 },
       );
     } else {
       timerTwo = window.setTimeout(() => {
-        if (!cancelled) preloadWaveTwo();
+        if (!cancelled && !shouldSkipBackgroundPreload()) preloadWaveTwo();
       }, 900);
     }
   };
@@ -222,7 +233,7 @@ export function scheduleBottomTabPreload(): () => void {
   if (typeof win.requestIdleCallback === 'function') {
     idleIdOne = win.requestIdleCallback(
       () => {
-        if (!cancelled) {
+        if (!cancelled && !shouldSkipBackgroundPreload()) {
           preloadWaveOne();
           scheduleWaveTwo();
         }
@@ -231,7 +242,7 @@ export function scheduleBottomTabPreload(): () => void {
     );
   } else {
     timerOne = window.setTimeout(() => {
-      if (!cancelled) {
+      if (!cancelled && !shouldSkipBackgroundPreload()) {
         preloadWaveOne();
         scheduleWaveTwo();
       }

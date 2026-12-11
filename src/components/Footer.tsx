@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
-import { RESEARCH_PROJECT_INFO } from '../data/directory';
+import { RESEARCH_PROJECT_INFO } from '../data/projectInfo';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
-import { buildRoutePath } from '../utils/directory';
+import { buildRoutePath } from '../utils/routes';
 import { DEVELOPER_CREDITS } from '../utils/feedback';
 import { preloadRouteView } from '../utils/routePreload';
 import {
@@ -61,7 +61,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
 
   return (
     <footer
-      className={`mt-14 border-t border-[#5C3A21]/[0.14] bg-[#FFFDF9]/82 ${
+      className={`below-fold-section mt-14 border-t border-[#5C3A21]/[0.14] bg-[#FFFDF9]/82 ${
         bottomBarVisible ? 'pb-24 lg:pb-0' : ''
       }`}
     >

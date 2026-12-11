@@ -84,3 +84,23 @@ test('getCategoryShortLabel produces concise labels for all directory categories
   assert.equal(getCategoryShortLabel('Hospitality and Tourism'), 'Hospitality');
   assert.equal(getCategoryShortLabel('Custom Unmapped Category'), 'Custom Unmapped Category');
 });
+
+import { LANDING_SUMMARY_COUNTS } from '../data/projectInfo';
+import { TESDA_PROGRAMS } from '../data/tesda';
+import { shouldSkipBackgroundPreload } from './routePreload';
+
+test('LANDING_SUMMARY_COUNTS matches live course, TESDA, and career counts', () => {
+  assert.equal(LANDING_SUMMARY_COUNTS.courseProfileCount, getAllPrograms().length);
+  assert.equal(LANDING_SUMMARY_COUNTS.tesdaQualificationCount, TESDA_PROGRAMS.length);
+  const careerCount = new Set(TESDA_PROGRAMS.flatMap((p) => p.careerPaths)).size;
+  assert.equal(LANDING_SUMMARY_COUNTS.careerPathCount, careerCount);
+});
+
+test('shouldSkipBackgroundPreload skips slow connections and saveData', () => {
+  assert.equal(shouldSkipBackgroundPreload(undefined), false);
+  assert.equal(shouldSkipBackgroundPreload({ saveData: true, effectiveType: '4g' }), true);
+  assert.equal(shouldSkipBackgroundPreload({ saveData: false, effectiveType: 'slow-2g' }), true);
+  assert.equal(shouldSkipBackgroundPreload({ saveData: false, effectiveType: '2g' }), true);
+  assert.equal(shouldSkipBackgroundPreload({ saveData: false, effectiveType: '3g' }), false);
+  assert.equal(shouldSkipBackgroundPreload({ saveData: false, effectiveType: '4g' }), false);
+});

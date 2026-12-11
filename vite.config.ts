@@ -83,34 +83,56 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    minify: 'oxc',
+    cssCodeSplit: true,
+    sourcemap: false,
     chunkSizeWarningLimit: 650,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
+        minify: {
+          compress: {
+            dropConsole: true,
+            dropDebugger: true,
+          },
+        },
         manualChunks(id) {
-          if (id.includes('node_modules/@firebase/firestore') || id.includes('node_modules/firebase/firestore')) {
-            return 'firebase-firestore';
+          const normalizedId = id.replace(/\\/g, '/');
+          if (
+            normalizedId.includes('node_modules/firebase') ||
+            normalizedId.includes('node_modules/@firebase')
+          ) {
+            return 'firebase-vendor';
           }
-          if (id.includes('node_modules/@firebase/auth') || id.includes('node_modules/firebase/auth')) {
-            return 'firebase-auth';
-          }
-          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
-            return 'firebase-core';
-          }
-          if (id.includes('node_modules/@vis.gl/react-google-maps')) {
+          if (normalizedId.includes('node_modules/@vis.gl/react-google-maps')) {
             return 'google-maps';
           }
-          if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+          if (
+            normalizedId.includes('node_modules/motion') ||
+            normalizedId.includes('node_modules/framer-motion')
+          ) {
             return 'motion';
           }
-          if (id.includes('node_modules/lucide-react')) {
+          if (normalizedId.includes('node_modules/lucide-react')) {
             return 'icons';
           }
           if (
-            id.includes('node_modules/react') ||
-            id.includes('node_modules/react-dom') ||
-            id.includes('node_modules/scheduler')
+            normalizedId.includes('node_modules/react/') ||
+            normalizedId.includes('node_modules/react-dom/') ||
+            normalizedId.includes('node_modules/scheduler/')
           ) {
             return 'react-vendor';
+          }
+          if (normalizedId.endsWith('/src/data/institutions.ts')) {
+            return 'data-institutions';
+          }
+          if (normalizedId.endsWith('/src/data/tesda.ts')) {
+            return 'data-tesda';
+          }
+          if (normalizedId.endsWith('/src/data/directory.ts')) {
+            return 'data-directory';
+          }
+          if (normalizedId.endsWith('/src/utils/pathwaysExtras.ts')) {
+            return 'data-pathways';
           }
           return undefined;
         },

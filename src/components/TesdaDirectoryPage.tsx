@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import {
@@ -30,6 +30,7 @@ import {
   getTesdaCentersByProvince,
   isPotentialFreeTvetProvider,
   type TesdaCenter,
+  type TesdaQualification,
 } from '../data/tesda';
 import type { AppRoute, Province, StrandId } from '../types/directory';
 import { getAllStrands, getStrandById } from '../utils/directory';
@@ -46,6 +47,257 @@ interface TesdaDirectoryPageProps {
 
 type TesdaTab = 'courses' | 'centers' | 'guide';
 
+const COURSES_PAGE_SIZE = 12;
+const CENTERS_PAGE_SIZE = 12;
+
+interface TesdaCourseCardProps {
+  course: TesdaQualification;
+  index: number;
+  selectedProvince: Province | '';
+  isSaved: boolean;
+  onToggleSaved?: (entryId: string) => void;
+  onOpenCommute: (targetId: string) => void;
+}
+
+const TesdaCourseCard = memo(function TesdaCourseCard({
+  course,
+  index,
+  selectedProvince,
+  isSaved,
+  onToggleSaved,
+  onOpenCommute,
+}: TesdaCourseCardProps) {
+  const centers = useMemo(
+    () =>
+      course.centerIds
+        .map((cid) => getTesdaCenterById(cid))
+        .filter((c): c is TesdaCenter => Boolean(c))
+        .filter((c) => !selectedProvince || c.province === selectedProvince),
+    [course.centerIds, selectedProvince],
+  );
+  const shortlistKey = `tesda:${course.id}`;
+
+  return (
+    <motion.article
+      {...cardScrollRevealProps(index)}
+      className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+    >
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#9A6B00]"
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
+              {course.level} · {course.sector}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {course.ladderizedTrack?.isLadderized && (
+                <span
+                  title={course.ladderizedTrack.creditNotes}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534]"
+                >
+                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Ladderized (Diploma → Degree)</span>
+                </span>
+              )}
+              {course.eTesdaAvailable && (
+                <span className="text-[#166534]">e-TESDA Theory</span>
+              )}
+            </div>
+          </div>
+
+          <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
+            {course.title}
+          </h2>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#231710]">
+              <Clock className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+              <span>
+                {course.durationHours} ({course.typicalDurationNote})
+              </span>
+            </span>
+            <span className="font-semibold text-[#9A6B00]">
+              Related previous pathways:{' '}
+              {course.alignedTracks.map((t) => t.toUpperCase()).join(' / ')}
+            </span>
+          </div>
+
+          <p className="mt-3 text-sm leading-relaxed text-[#433227]">
+            {course.summary}
+          </p>
+
+          {course.ladderizedTrack?.isLadderized && (
+            <div className="mt-3 rounded-xl border border-[#15803D]/20 bg-[#F0FDF4]/80 px-3 py-2 text-[11px] leading-relaxed text-[#14532D]">
+              <p className="font-bold">
+                LEP Bridge: {course.ladderizedTrack.partnerInstitution}
+              </p>
+              <p className="mt-0.5">{course.ladderizedTrack.creditNotes}</p>
+            </div>
+          )}
+
+          <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
+            <p className="font-semibold text-[#5C3A21]">Jobs &amp; Next Step:</p>
+            <p className="mt-0.5 leading-relaxed">
+              {course.careerPaths.join(' · ')}
+            </p>
+            <p className="mt-1 text-[11px] text-[#5C4738]">
+              Assessment: {course.assessmentNote}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 border-t border-[#5C3A21]/[0.08] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#756153]">
+              Offered At (Tap for Commute &amp; Fare):
+            </p>
+            {onToggleSaved && (
+              <button
+                type="button"
+                onClick={() => onToggleSaved(shortlistKey)}
+                aria-pressed={isSaved}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
+                  isSaved
+                    ? 'ios26-btn-gold text-[#231710]'
+                    : 'ios26-btn-stone text-[#5C3A21]'
+                }`}
+              >
+                <Bookmark
+                  className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#231710]' : 'text-[#9A6B00]'}`}
+                  aria-hidden="true"
+                />
+                <span>{isSaved ? 'Saved' : '+ Save'}</span>
+              </button>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {centers.map((center) => (
+              <button
+                key={center.id}
+                type="button"
+                onClick={() => onOpenCommute(center.id)}
+                className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
+              >
+                <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {center.shortName} ({center.province})
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+});
+
+interface TesdaCenterCardProps {
+  center: TesdaCenter;
+  index: number;
+  onOpenCommute: (targetId: string) => void;
+}
+
+const TesdaCenterCard = memo(function TesdaCenterCard({
+  center,
+  index,
+  onOpenCommute,
+}: TesdaCenterCardProps) {
+  const isPublicCenter = isPotentialFreeTvetProvider(center);
+
+  return (
+    <motion.article
+      {...cardScrollRevealProps(index)}
+      className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+    >
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-full shrink-0 ${
+          isPublicCenter
+            ? 'bg-gradient-to-r from-[#166534] via-[#10B981] to-[#F4B400]'
+            : 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#FDE68A]'
+        }`}
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <span className={isPublicCenter ? 'text-[#166534]' : 'text-[#5C4738]'}>
+              {isPublicCenter
+                ? 'Potential Free TVET (RA 10931)'
+                : center.id === 'tesda-bataan-office'
+                  ? 'Scholarship / Assessment Desk'
+                  : 'Private TVI · Ask TWSP / PESFA'}
+            </span>
+            <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
+              {center.province}
+            </span>
+          </div>
+
+          <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
+            {center.name}
+          </h2>
+
+          <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#231710]">
+            <MapPin
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-semibold">{center.location}</p>
+              <p className="mt-0.5 text-[#5C4738]">{center.contactNote}</p>
+            </div>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-[#433227]">
+            {center.summary}
+          </p>
+
+          <div className="mt-3">
+            <p className="text-xs font-semibold text-[#756153]">
+              Featured Qualifications:
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {center.featuredPrograms.map((fp) => (
+                <span
+                  key={fp}
+                  className="rounded-lg border border-[#5C3A21]/10 bg-[#FAF7F2] px-2 py-1 text-[11px] font-medium text-[#231710]"
+                >
+                  {fp}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#5C3A21]/[0.08] pt-4 text-xs">
+          {center.websiteUrl && (
+            <a
+              href={center.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21]"
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{center.websiteLabel}</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => onOpenCommute(center.id)}
+            className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
+          >
+            <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Plan Commute &amp; Fare</span>
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+});
+
 export function TesdaDirectoryPage({
   initialTrackId,
   savedProgramIds = [],
@@ -59,20 +311,38 @@ export function TesdaDirectoryPage({
   );
   const [selectedProvince, setSelectedProvince] = useState<Province | ''>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [visibleCoursesCount, setVisibleCoursesCount] =
+    useState<number>(COURSES_PAGE_SIZE);
+  const [visibleCentersCount, setVisibleCentersCount] =
+    useState<number>(CENTERS_PAGE_SIZE);
 
   useEffect(() => {
     setSelectedTrack(initialTrackId ?? '');
   }, [initialTrackId]);
 
-  const strands = getAllStrands();
-  const filteredPrograms = filterTesdaQualifications({
-    trackId: selectedTrack,
-    province: selectedProvince,
-    query: searchQuery,
-  });
-  const filteredCenters = getTesdaCentersByProvince(selectedProvince).filter(
-    (center) => {
-      const q = searchQuery.trim().toLowerCase();
+  useEffect(() => {
+    setVisibleCoursesCount(COURSES_PAGE_SIZE);
+    setVisibleCentersCount(CENTERS_PAGE_SIZE);
+  }, [selectedTrack, selectedProvince, searchQuery]);
+
+  const strands = useMemo(() => getAllStrands(), []);
+  const filteredPrograms = useMemo(
+    () =>
+      filterTesdaQualifications({
+        trackId: selectedTrack,
+        province: selectedProvince,
+        query: searchQuery,
+      }),
+    [selectedTrack, selectedProvince, searchQuery],
+  );
+  const visiblePrograms = useMemo(
+    () => filteredPrograms.slice(0, visibleCoursesCount),
+    [filteredPrograms, visibleCoursesCount],
+  );
+
+  const filteredCenters = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return getTesdaCentersByProvince(selectedProvince).filter((center) => {
       if (!q) return true;
       return [
         center.name,
@@ -86,13 +356,20 @@ export function TesdaDirectoryPage({
         .join(' ')
         .toLowerCase()
         .includes(q);
-    },
+    });
+  }, [selectedProvince, searchQuery]);
+
+  const visibleCenters = useMemo(
+    () => filteredCenters.slice(0, visibleCentersCount),
+    [filteredCenters, visibleCentersCount],
   );
 
   const handleReset = () => {
     setSelectedTrack('');
     setSelectedProvince('');
     setSearchQuery('');
+    setVisibleCoursesCount(COURSES_PAGE_SIZE);
+    setVisibleCentersCount(CENTERS_PAGE_SIZE);
     onNavigate({ view: 'tesda' });
   };
 
@@ -321,138 +598,37 @@ export function TesdaDirectoryPage({
               </button>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
-              {filteredPrograms.map((course, courseIdx) => {
-                const centers = course.centerIds
-                  .map((cid) => getTesdaCenterById(cid))
-                  .filter((c): c is TesdaCenter => Boolean(c))
-                  .filter((c) => !selectedProvince || c.province === selectedProvince);
-
-                const shortlistKey = `tesda:${course.id}`;
-                const isSaved = savedProgramIds.includes(shortlistKey);
-
-                return (
-                  <motion.article
+            <>
+              <div className="below-fold-section grid gap-6 md:grid-cols-2">
+                {visiblePrograms.map((course, courseIdx) => (
+                  <TesdaCourseCard
                     key={course.id}
-                    {...cardScrollRevealProps(courseIdx)}
-                    className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
+                    course={course}
+                    index={courseIdx}
+                    selectedProvince={selectedProvince}
+                    isSaved={savedProgramIds.includes(`tesda:${course.id}`)}
+                    onToggleSaved={onToggleSaved}
+                    onOpenCommute={onOpenCommute}
+                  />
+                ))}
+              </div>
+
+              {visiblePrograms.length < filteredPrograms.length && (
+                <div className="mt-8 flex justify-center">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() =>
+                      setVisibleCoursesCount((prev) => prev + COURSES_PAGE_SIZE)
+                    }
+                    className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#9A6B00]"
-                    />
-                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-                        <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
-                          {course.level} · {course.sector}
-                        </span>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {course.ladderizedTrack?.isLadderized && (
-                            <span
-                              title={course.ladderizedTrack.creditNotes}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#15803D]/25 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#166534]"
-                            >
-                              <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                              <span>Ladderized (Diploma → Degree)</span>
-                            </span>
-                          )}
-                          {course.eTesdaAvailable && (
-                            <span className="text-[#166534]">e-TESDA Theory</span>
-                          )}
-                        </div>
-                      </div>
-
-                      <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
-                        {course.title}
-                      </h2>
-
-                      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C4738]">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#231710]">
-                          <Clock className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                          <span>
-                            {course.durationHours} ({course.typicalDurationNote})
-                          </span>
-                        </span>
-                        <span className="font-semibold text-[#9A6B00]">
-                          Related previous pathways:{' '}
-                          {course.alignedTracks
-                            .map((t) => t.toUpperCase())
-                            .join(' / ')}
-                        </span>
-                      </div>
-
-                      <p className="mt-3 text-sm leading-relaxed text-[#433227]">
-                        {course.summary}
-                      </p>
-
-                      {course.ladderizedTrack?.isLadderized && (
-                        <div className="mt-3 rounded-xl border border-[#15803D]/20 bg-[#F0FDF4]/80 px-3 py-2 text-[11px] leading-relaxed text-[#14532D]">
-                          <p className="font-bold">
-                            LEP Bridge: {course.ladderizedTrack.partnerInstitution}
-                          </p>
-                          <p className="mt-0.5">{course.ladderizedTrack.creditNotes}</p>
-                        </div>
-                      )}
-
-                      <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
-                        <p className="font-semibold text-[#5C3A21]">
-                          Jobs &amp; Next Step:
-                        </p>
-                        <p className="mt-0.5 leading-relaxed">
-                          {course.careerPaths.join(' · ')}
-                        </p>
-                        <p className="mt-1 text-[11px] text-[#5C4738]">
-                          Assessment: {course.assessmentNote}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 border-t border-[#5C3A21]/[0.08] pt-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#756153]">
-                          Offered At (Tap for Commute &amp; Fare):
-                        </p>
-                        {onToggleSaved && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleSaved(shortlistKey)}
-                            aria-pressed={isSaved}
-                            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
-                              isSaved
-                                ? 'ios26-btn-gold text-[#231710]'
-                                : 'ios26-btn-stone text-[#5C3A21]'
-                            }`}
-                          >
-                            <Bookmark
-                              className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#231710]' : 'text-[#9A6B00]'}`}
-                              aria-hidden="true"
-                            />
-                            <span>{isSaved ? 'Saved' : '+ Save'}</span>
-                          </button>
-                        )}
-                      </div>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
-                        {centers.map((center) => (
-                          <button
-                            key={center.id}
-                            type="button"
-                            onClick={() => onOpenCommute(center.id)}
-                            className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
-                          >
-                            <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>
-                              {center.shortName} ({center.province})
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
+                    Load More Courses (
+                    {filteredPrograms.length - visiblePrograms.length} remaining)
+                  </motion.button>
+                </div>
+              )}
+            </>
           )}
 
           {/* Bottom Banner linking to Scholarships & Requirements */}
@@ -499,111 +675,38 @@ export function TesdaDirectoryPage({
             </span>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {filteredCenters.map((center, centerIdx) => {
-              const isPublicCenter = isPotentialFreeTvetProvider(center);
-              return (
-                <motion.article
-                  key={center.id}
-                  {...cardScrollRevealProps(centerIdx)}
-                  className="ios-card flex flex-col justify-between overflow-hidden rounded-[22px] transition-[border-color,box-shadow] duration-150 hover:border-[#D99B00]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-full shrink-0 ${
-                      isPublicCenter
-                        ? 'bg-gradient-to-r from-[#166534] via-[#10B981] to-[#F4B400]'
-                        : 'bg-gradient-to-r from-[#D99B00] via-[#F4B400] to-[#FDE68A]'
-                    }`}
-                  />
-                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-                      <span
-                        className={
-                          isPublicCenter ? 'text-[#166534]' : 'text-[#5C4738]'
-                        }
-                      >
-                        {isPublicCenter
-                          ? 'Potential Free TVET (RA 10931)'
-                          : center.id === 'tesda-bataan-office'
-                            ? 'Scholarship / Assessment Desk'
-                            : 'Private TVI · Ask TWSP / PESFA'}
-                      </span>
-                      <span className="uppercase tracking-[0.06em] text-[#9A6B00]">
-                        {center.province}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
-                      {center.name}
-                    </h2>
-
-                    <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#231710]">
-                      <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B00]"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-semibold">{center.location}</p>
-                        <p className="mt-0.5 text-[#5C4738]">{center.contactNote}</p>
-                      </div>
-                    </div>
-
-                    <p className="mt-3 text-xs leading-relaxed text-[#433227]">
-                      {center.summary}
-                    </p>
-
-                    <div className="mt-3">
-                      <p className="text-xs font-semibold text-[#756153]">
-                        Featured Qualifications:
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {center.featuredPrograms.map((fp) => (
-                          <span
-                            key={fp}
-                            className="rounded-lg border border-[#5C3A21]/10 bg-[#FAF7F2] px-2 py-1 text-[11px] font-medium text-[#231710]"
-                          >
-                            {fp}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#5C3A21]/[0.08] pt-4 text-xs">
-                    {center.websiteUrl && (
-                      <a
-                        href={center.websiteUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ios26-btn-stone inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold text-[#5C3A21]"
-                      >
-                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{center.websiteLabel}</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onOpenCommute(center.id)}
-                      className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold text-[#5C3A21] cursor-pointer"
-                    >
-                      <Bus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Plan Commute &amp; Fare</span>
-                    </button>
-                  </div>
-                  </div>
-                </motion.article>
-              );
-            })}
+          <div className="below-fold-section grid gap-6 md:grid-cols-2">
+            {visibleCenters.map((center, centerIdx) => (
+              <TesdaCenterCard
+                key={center.id}
+                center={center}
+                index={centerIdx}
+                onOpenCommute={onOpenCommute}
+              />
+            ))}
           </div>
+
+          {visibleCenters.length < filteredCenters.length && (
+            <div className="mt-8 flex justify-center">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={() =>
+                  setVisibleCentersCount((prev) => prev + CENTERS_PAGE_SIZE)
+                }
+                className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
+              >
+                Load More Centers (
+                {filteredCenters.length - visibleCenters.length} remaining)
+              </motion.button>
+            </div>
+          )}
         </div>
       )}
 
       {/* TAB 3: SCHOLARSHIPS, REQUIREMENTS & HOW TO APPLY */}
       {activeTab === 'guide' && (
-        <div className="mt-7 space-y-8">
+        <div className="below-fold-section mt-7 space-y-8">
           {/* NC Levels Guide */}
           <div>
             <div className="flex items-center gap-2 mb-4">

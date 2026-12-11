@@ -1,6 +1,6 @@
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
-import { buildRoutePath } from '../utils/directory';
+import { buildRoutePath } from '../utils/routes';
 
 export interface BreadcrumbItem {
   label: string;

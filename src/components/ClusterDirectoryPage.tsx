@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -9,10 +9,11 @@ import {
   Search,
   Wrench,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { SHS_CLUSTERS, SHS_TRACKS, getClusterById } from '../data/curriculum';
-import { getTesdaCenterById, type TesdaCenter } from '../data/tesda';
+import { getTesdaCenterById, type TesdaCenter, type TesdaQualification } from '../data/tesda';
 import { useLanguage } from '../i18n/LanguageContext';
-import type { AppRoute, ClusterId } from '../types/directory';
+import type { AppRoute, ClusterId, CollegeProgram } from '../types/directory';
 import {
   getCategoriesByCluster,
   getCategoryShortLabel,
@@ -35,6 +36,152 @@ interface ClusterDirectoryPageProps {
   onOpenCommute: (targetId: string) => void;
 }
 
+const CLUSTER_PROGRAMS_PAGE_SIZE = 12;
+const CLUSTER_TESDA_PAGE_SIZE = 12;
+
+interface ClusterProgramCardProps {
+  program: CollegeProgram;
+  index: number;
+  isSaved: boolean;
+  onOpenProgram: (programId: string) => void;
+  onToggleSaved: (programId: string) => void;
+}
+
+const ClusterProgramCard = memo(function ClusterProgramCard({
+  program,
+  index,
+  isSaved,
+  onOpenProgram,
+  onToggleSaved,
+}: ClusterProgramCardProps) {
+  const counts = useMemo(() => getProgramOfferingCounts(program), [program]);
+  const totalPublic = counts.bataanPublic + counts.pampangaPublic;
+
+  return (
+    <InteractiveCard
+      index={index}
+      onClick={() => onOpenProgram(program.id)}
+      topRightAction={
+        <button
+          type="button"
+          onClick={() => onToggleSaved(program.id)}
+          aria-label={
+            isSaved
+              ? `Remove ${program.name} from saved`
+              : `Save ${program.name} to shortlist`
+          }
+          aria-pressed={isSaved}
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer ${
+            isSaved
+              ? 'ios26-btn-gold text-[#231710]'
+              : 'ios26-btn-stone text-[#5C4738] hover:text-[#231710]'
+          }`}
+        >
+          <Bookmark
+            className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      }
+    >
+      <div className="w-full pr-11">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
+          <span>{program.category}</span>
+        </div>
+
+        <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
+          {program.name}
+        </h2>
+
+        <p
+          className={`mt-2 text-sm text-[#433227] leading-relaxed ${
+            program.isDescriptionPending ? 'italic' : ''
+          }`}
+        >
+          {program.shortDescription}
+        </p>
+      </div>
+
+      <div className="mt-5 w-full">
+        <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2 text-xs text-[#5C4738]">
+          {counts.total > 0 ? (
+            <span className="font-sans font-semibold tabular-nums text-[#231710]">
+              Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
+              {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
+            </span>
+          ) : (
+            <span>{getProgramAvailabilitySummary(program)}</span>
+          )}
+        </div>
+
+        <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
+          <span>View Course &amp; Schools</span>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+    </InteractiveCard>
+  );
+});
+
+interface ClusterTesdaCardProps {
+  tesda: TesdaQualification;
+  onOpenCommute: (targetId: string) => void;
+}
+
+const ClusterTesdaCard = memo(function ClusterTesdaCard({
+  tesda,
+  onOpenCommute,
+}: ClusterTesdaCardProps) {
+  const centers = useMemo(
+    () =>
+      tesda.centerIds
+        .map((cid) => getTesdaCenterById(cid))
+        .filter((c): c is TesdaCenter => Boolean(c)),
+    [tesda.centerIds],
+  );
+
+  return (
+    <article className="ios-card flex flex-col justify-between rounded-[20px] p-4 sm:p-5">
+      <div>
+        <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+          <span className="text-[#9A6B00] uppercase tracking-wide">
+            {tesda.level}
+          </span>
+          <span className="font-semibold text-[#5C4738] tabular-nums">
+            {tesda.durationHours}
+          </span>
+        </div>
+        <h3 className="mt-1.5 font-display text-base font-bold text-[#231710]">
+          {tesda.title}
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-[#433227]">
+          {tesda.summary}
+        </p>
+      </div>
+
+      {centers.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-[#5C3A21]/10 pt-3">
+          {centers.map((center) => (
+            <button
+              key={center.id}
+              type="button"
+              onClick={() => onOpenCommute(center.id)}
+              className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
+            >
+              <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {center.shortName} ({center.province})
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+});
+
 export function ClusterDirectoryPage({
   clusterId,
   savedProgramIds,
@@ -46,17 +193,81 @@ export function ClusterDirectoryPage({
   const fil = lang === 'fil';
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [visibleProgramsCount, setVisibleProgramsCount] = useState<number>(
+    CLUSTER_PROGRAMS_PAGE_SIZE,
+  );
+  const [visibleTesdaCount, setVisibleTesdaCount] = useState<number>(
+    CLUSTER_TESDA_PAGE_SIZE,
+  );
 
   useEffect(() => {
     setSelectedCategory('');
     setSearchQuery('');
+    setVisibleProgramsCount(CLUSTER_PROGRAMS_PAGE_SIZE);
+    setVisibleTesdaCount(CLUSTER_TESDA_PAGE_SIZE);
   }, [clusterId]);
+
+  useEffect(() => {
+    setVisibleProgramsCount(CLUSTER_PROGRAMS_PAGE_SIZE);
+  }, [selectedCategory, searchQuery]);
 
   useEffect(() => {
     preloadRouteView('program-detail');
   }, [clusterId]);
 
-  const cluster = getClusterById(clusterId);
+  const handleOpenProgram = useCallback(
+    (programId: string) => {
+      onNavigate({ view: 'program-detail', programId });
+    },
+    [onNavigate],
+  );
+
+  const cluster = useMemo(() => getClusterById(clusterId), [clusterId]);
+  const track = useMemo(
+    () => (cluster ? SHS_TRACKS.find((t) => t.id === cluster.trackId) : undefined),
+    [cluster],
+  );
+  const trackClusters = useMemo(
+    () =>
+      cluster
+        ? SHS_CLUSTERS.filter((item) => item.trackId === cluster.trackId)
+        : [],
+    [cluster],
+  );
+  const allAlignedPrograms = useMemo(
+    () => (cluster ? getProgramsByCluster(cluster.id) : []),
+    [cluster],
+  );
+  const categories = useMemo(
+    () => (cluster ? getCategoriesByCluster(cluster.id) : []),
+    [cluster],
+  );
+  const categoryCountMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of allAlignedPrograms) {
+      map.set(p.category, (map.get(p.category) ?? 0) + 1);
+    }
+    return map;
+  }, [allAlignedPrograms]);
+  const filteredPrograms = useMemo(
+    () =>
+      cluster
+        ? getProgramsByClusterAndCategory(cluster.id, selectedCategory, searchQuery)
+        : [],
+    [cluster, selectedCategory, searchQuery],
+  );
+  const visiblePrograms = useMemo(
+    () => filteredPrograms.slice(0, visibleProgramsCount),
+    [filteredPrograms, visibleProgramsCount],
+  );
+  const alignedTesda = useMemo(
+    () => (cluster ? getTesdaByCluster(cluster.id) : []),
+    [cluster],
+  );
+  const visibleTesda = useMemo(
+    () => alignedTesda.slice(0, visibleTesdaCount),
+    [alignedTesda, visibleTesdaCount],
+  );
 
   if (!cluster) {
     return (
@@ -76,19 +287,6 @@ export function ClusterDirectoryPage({
       </section>
     );
   }
-
-  const track = SHS_TRACKS.find((t) => t.id === cluster.trackId);
-  const trackClusters = SHS_CLUSTERS.filter(
-    (item) => item.trackId === cluster.trackId,
-  );
-  const allAlignedPrograms = getProgramsByCluster(cluster.id);
-  const categories = getCategoriesByCluster(cluster.id);
-  const filteredPrograms = getProgramsByClusterAndCategory(
-    cluster.id,
-    selectedCategory,
-    searchQuery,
-  );
-  const alignedTesda = getTesdaByCluster(cluster.id);
 
   return (
     <section className="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8">
@@ -221,9 +419,7 @@ export function ClusterDirectoryPage({
             </button>
             {categories.map((category) => {
               const isSelected = selectedCategory === category;
-              const categoryCount = allAlignedPrograms.filter(
-                (p) => p.category === category,
-              ).length;
+              const categoryCount = categoryCountMap.get(category) ?? 0;
               const shortLabel = getCategoryShortLabel(category);
               return (
                 <button
@@ -285,88 +481,44 @@ export function ClusterDirectoryPage({
             </button>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {filteredPrograms.map((program, idx) => {
-              const counts = getProgramOfferingCounts(program);
-              const isSaved = savedProgramIds.includes(program.id);
-              const totalPublic = counts.bataanPublic + counts.pampangaPublic;
-              return (
-                <InteractiveCard
+          <>
+            <div className="below-fold-section grid gap-5 md:grid-cols-2">
+              {visiblePrograms.map((program, idx) => (
+                <ClusterProgramCard
                   key={program.id}
+                  program={program}
                   index={idx}
+                  isSaved={savedProgramIds.includes(program.id)}
+                  onOpenProgram={handleOpenProgram}
+                  onToggleSaved={onToggleSaved}
+                />
+              ))}
+            </div>
+
+            {visiblePrograms.length < filteredPrograms.length && (
+              <div className="mt-8 flex justify-center">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
                   onClick={() =>
-                    onNavigate({ view: 'program-detail', programId: program.id })
+                    setVisibleProgramsCount(
+                      (prev) => prev + CLUSTER_PROGRAMS_PAGE_SIZE,
+                    )
                   }
-                  topRightAction={
-                    <button
-                      type="button"
-                      onClick={() => onToggleSaved(program.id)}
-                      aria-label={
-                        isSaved
-                          ? `Remove ${program.name} from saved`
-                          : `Save ${program.name} to shortlist`
-                      }
-                      aria-pressed={isSaved}
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer ${
-                        isSaved
-                          ? 'ios26-btn-gold text-[#231710]'
-                          : 'ios26-btn-stone text-[#5C4738] hover:text-[#231710]'
-                      }`}
-                    >
-                      <Bookmark
-                        className={`h-4 w-4 ${isSaved ? 'fill-[#231710]' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  }
+                  className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
                 >
-                  <div className="w-full pr-11">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A6B00]">
-                      <span>{program.category}</span>
-                    </div>
-
-                    <h2 className="mt-2 font-display text-lg sm:text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#231710] group-hover:text-[#5C3A21] transition-colors">
-                      {program.name}
-                    </h2>
-
-                    <p
-                      className={`mt-2 text-sm text-[#433227] leading-relaxed ${
-                        program.isDescriptionPending ? 'italic' : ''
-                      }`}
-                    >
-                      {program.shortDescription}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 w-full">
-                    <div className="rounded-xl border border-[#5C3A21]/10 bg-[#FAF4E8] px-3.5 py-2 text-xs text-[#5C4738]">
-                      {counts.total > 0 ? (
-                        <span className="font-sans font-semibold tabular-nums text-[#231710]">
-                          Bataan: {counts.bataan} · Pampanga: {counts.pampanga}
-                          {totalPublic > 0 ? ` · ${totalPublic} Public` : ''}
-                        </span>
-                      ) : (
-                        <span>{getProgramAvailabilitySummary(program)}</span>
-                      )}
-                    </div>
-
-                    <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-[#5C3A21]">
-                      <span>View Course &amp; Schools</span>
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#4A2E1A] text-[#FDE68A] transition-[transform,background-color,color] duration-150 group-hover:translate-x-0.5 group-hover:bg-[#F4B400] group-hover:text-[#231710]">
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </InteractiveCard>
-              );
-            })}
-          </div>
+                  Load More Courses (
+                  {filteredPrograms.length - visiblePrograms.length} remaining)
+                </motion.button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
       {/* Aligned TESDA Qualifications Section */}
       {alignedTesda.length > 0 && (
-        <div className="ios-glass-soft mt-10 rounded-[24px] p-5 sm:p-6">
+        <div className="below-fold-section ios-glass-soft mt-10 rounded-[24px] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5C3A21]/12 pb-3.5">
             <div className="flex items-center gap-2">
               <Wrench className="h-5 w-5 text-[#9A6B00]" aria-hidden="true" />
@@ -387,54 +539,30 @@ export function ClusterDirectoryPage({
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {alignedTesda.map((tesda) => {
-              const centers = tesda.centerIds
-                .map((cid) => getTesdaCenterById(cid))
-                .filter((c): c is TesdaCenter => Boolean(c));
-
-              return (
-                <article
-                  key={tesda.id}
-                  className="ios-card flex flex-col justify-between rounded-[20px] p-4 sm:p-5"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                      <span className="text-[#9A6B00] uppercase tracking-wide">
-                        {tesda.level}
-                      </span>
-                      <span className="font-semibold text-[#5C4738] tabular-nums">
-                        {tesda.durationHours}
-                      </span>
-                    </div>
-                    <h3 className="mt-1.5 font-display text-base font-bold text-[#231710]">
-                      {tesda.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#433227]">
-                      {tesda.summary}
-                    </p>
-                  </div>
-
-                  {centers.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#5C3A21]/10 pt-3">
-                      {centers.map((center) => (
-                        <button
-                          key={center.id}
-                          type="button"
-                          onClick={() => onOpenCommute(center.id)}
-                          className="ios26-btn-amber-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#5C3A21] cursor-pointer"
-                        >
-                          <Bus className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {center.shortName} ({center.province})
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+            {visibleTesda.map((tesda) => (
+              <ClusterTesdaCard
+                key={tesda.id}
+                tesda={tesda}
+                onOpenCommute={onOpenCommute}
+              />
+            ))}
           </div>
+
+          {visibleTesda.length < alignedTesda.length && (
+            <div className="mt-6 flex justify-center">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={() =>
+                  setVisibleTesdaCount((prev) => prev + CLUSTER_TESDA_PAGE_SIZE)
+                }
+                className="ios26-btn-amber-soft inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-xs font-bold text-[#3B2312] cursor-pointer"
+              >
+                Load More Qualifications (
+                {alignedTesda.length - visibleTesda.length} remaining)
+              </motion.button>
+            </div>
+          )}
         </div>
       )}
 

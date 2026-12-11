@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
@@ -45,6 +45,128 @@ interface WorkBusinessDirectoryPageProps {
   onOpenCommute: (targetId: string) => void;
 }
 
+const WORK_PAGE_SIZE = 12;
+
+interface WorkOpportunityCardProps {
+  item: WorkBusinessOpportunity;
+  index: number;
+  isSaved: boolean;
+  onSelectDetail: (item: WorkBusinessOpportunity) => void;
+  onToggleSaved: (entryId: string) => void;
+}
+
+const WorkOpportunityCard = memo(function WorkOpportunityCard({
+  item,
+  index,
+  isSaved,
+  onSelectDetail,
+  onToggleSaved,
+}: WorkOpportunityCardProps) {
+  const savedKey = `work:${item.id}`;
+  const isEmployment = item.exitType === 'employment';
+
+  return (
+    <InteractiveCard
+      index={index}
+      onClick={() => onSelectDetail(item)}
+      ariaLabel={`View details for ${item.title}`}
+      topRightAction={
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSaved(savedKey);
+          }}
+          aria-pressed={isSaved}
+          aria-label={
+            isSaved
+              ? `Remove ${item.title} from Shortlist`
+              : `Add ${item.title} to Shortlist`
+          }
+          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
+            isSaved
+              ? 'ios26-btn-gold text-[#231710]'
+              : 'ios26-btn-amber-soft text-[#5C3A21]'
+          }`}
+        >
+          <Bookmark
+            className={`h-3.5 w-3.5 ${
+              isSaved ? 'fill-[#231710] text-[#231710]' : 'text-[#9A6B00]'
+            }`}
+            aria-hidden="true"
+          />
+          <span>{isSaved ? 'Saved' : '+ Save'}</span>
+        </button>
+      }
+    >
+      <div className="w-full">
+        <div className="flex flex-wrap items-center gap-2 pr-20 text-[11px] font-bold">
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
+              isEmployment
+                ? 'border-[#166534]/25 bg-[#ECFDF5] text-[#166534]'
+                : 'border-[#D99B00]/40 bg-[#FFFBEB] text-[#9A6B00]'
+            }`}
+          >
+            {isEmployment ? (
+              <Briefcase className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Store className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>
+              {isEmployment ? 'Exit 3 · Employment' : 'Exit 4 · Entrepreneurship'}
+            </span>
+          </span>
+
+          <span className="rounded-lg border border-[#5C3A21]/12 bg-[#FAF4E8] px-2 py-0.5 text-[#5C4738]">
+            {item.province} · {item.municipality}
+          </span>
+        </div>
+
+        <h2 className="mt-2.5 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
+          {item.title}
+        </h2>
+
+        <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#9A6B00]">
+          <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{item.organization}</span>
+        </p>
+
+        <p className="mt-3 text-sm leading-relaxed text-[#433227]">
+          {item.summary}
+        </p>
+
+        <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
+          <p className="flex items-center gap-1.5 font-semibold text-[#5C3A21]">
+            <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
+            <span>Starting Pay / Allowance / Grant:</span>
+          </p>
+          <p className="mt-0.5 leading-relaxed">{item.benefitsOrPayRange}</p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {item.recommendedStrands.map((st) => (
+            <span
+              key={st}
+              className="rounded-md border border-[#5C3A21]/12 bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-[#5C4738]"
+            >
+              {st}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 flex w-full items-center justify-between border-t border-[#5C3A21]/[0.08] pt-3 text-xs font-bold text-[#9A6B00]">
+        <span>View Requirements &amp; Details</span>
+        <ArrowRight
+          className="h-4 w-4 transition-transform group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      </div>
+    </InteractiveCard>
+  );
+});
+
 export function WorkBusinessDirectoryPage({
   initialExitType,
   initialStrandId,
@@ -65,6 +187,7 @@ export function WorkBusinessDirectoryPage({
     initialStrandId ?? '',
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState<number>(WORK_PAGE_SIZE);
   const [activeDetail, setActiveDetail] =
     useState<WorkBusinessOpportunity | null>(null);
 
@@ -75,6 +198,16 @@ export function WorkBusinessDirectoryPage({
   useEffect(() => {
     setSelectedStrand(initialStrandId ?? '');
   }, [initialStrandId]);
+
+  useEffect(() => {
+    setVisibleCount(WORK_PAGE_SIZE);
+  }, [
+    exitType,
+    selectedProvince,
+    selectedMunicipality,
+    selectedStrand,
+    searchQuery,
+  ]);
 
   useEffect(() => {
     if (!activeDetail) return;
@@ -89,7 +222,7 @@ export function WorkBusinessDirectoryPage({
     };
   }, [activeDetail]);
 
-  const strands = getAllStrands();
+  const strands = useMemo(() => getAllStrands(), []);
 
   const municipalities = useMemo(() => {
     const set = new Set<string>();
@@ -118,12 +251,25 @@ export function WorkBusinessDirectoryPage({
     searchQuery,
   ]);
 
-  const employmentCount = WORK_AND_BUSINESS_OPPORTUNITIES.filter(
-    (item) => item.exitType === 'employment',
-  ).length;
-  const entrepreneurshipCount = WORK_AND_BUSINESS_OPPORTUNITIES.filter(
-    (item) => item.exitType === 'entrepreneurship',
-  ).length;
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount],
+  );
+
+  const employmentCount = useMemo(
+    () =>
+      WORK_AND_BUSINESS_OPPORTUNITIES.filter(
+        (item) => item.exitType === 'employment',
+      ).length,
+    [],
+  );
+  const entrepreneurshipCount = useMemo(
+    () =>
+      WORK_AND_BUSINESS_OPPORTUNITIES.filter(
+        (item) => item.exitType === 'entrepreneurship',
+      ).length,
+    [],
+  );
 
   const handleReset = () => {
     setExitType('');
@@ -131,6 +277,7 @@ export function WorkBusinessDirectoryPage({
     setSelectedMunicipality('');
     setSelectedStrand('');
     setSearchQuery('');
+    setVisibleCount(WORK_PAGE_SIZE);
     onNavigate({ view: 'work-business' });
   };
 
@@ -401,119 +548,34 @@ export function WorkBusinessDirectoryPage({
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
-          {filteredItems.map((item, idx) => {
-            const savedKey = `work:${item.id}`;
-            const isSaved = savedProgramIds.includes(savedKey);
-            const isEmployment = item.exitType === 'employment';
-
-            return (
-              <InteractiveCard
+        <>
+          <div className="below-fold-section grid gap-6 md:grid-cols-2">
+            {visibleItems.map((item, idx) => (
+              <WorkOpportunityCard
                 key={item.id}
+                item={item}
                 index={idx}
-                onClick={() => setActiveDetail(item)}
-                ariaLabel={`View details for ${item.title}`}
-                topRightAction={
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleSaved(savedKey);
-                    }}
-                    aria-pressed={isSaved}
-                    aria-label={
-                      isSaved
-                        ? `Remove ${item.title} from Shortlist`
-                        : `Add ${item.title} to Shortlist`
-                    }
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer ${
-                      isSaved
-                        ? 'ios26-btn-gold text-[#231710]'
-                        : 'ios26-btn-amber-soft text-[#5C3A21]'
-                    }`}
-                  >
-                    <Bookmark
-                      className={`h-3.5 w-3.5 ${
-                        isSaved ? 'fill-[#231710] text-[#231710]' : 'text-[#9A6B00]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{isSaved ? 'Saved' : '+ Save'}</span>
-                  </button>
-                }
+                isSaved={savedProgramIds.includes(`work:${item.id}`)}
+                onSelectDetail={setActiveDetail}
+                onToggleSaved={onToggleSaved}
+              />
+            ))}
+          </div>
+
+          {visibleItems.length < filteredItems.length && (
+            <div className="mt-8 flex justify-center">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setVisibleCount((prev) => prev + WORK_PAGE_SIZE)}
+                className="ios26-btn-amber-soft inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-bold text-[#3B2312] cursor-pointer"
               >
-                <div className="w-full">
-                  <div className="flex flex-wrap items-center gap-2 pr-20 text-[11px] font-bold">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
-                        isEmployment
-                          ? 'border-[#166534]/25 bg-[#ECFDF5] text-[#166534]'
-                          : 'border-[#D99B00]/40 bg-[#FFFBEB] text-[#9A6B00]'
-                      }`}
-                    >
-                      {isEmployment ? (
-                        <Briefcase className="h-3 w-3" aria-hidden="true" />
-                      ) : (
-                        <Store className="h-3 w-3" aria-hidden="true" />
-                      )}
-                      <span>
-                        {isEmployment
-                          ? 'Exit 3 · Employment'
-                          : 'Exit 4 · Entrepreneurship'}
-                      </span>
-                    </span>
-
-                    <span className="rounded-lg border border-[#5C3A21]/12 bg-[#FAF4E8] px-2 py-0.5 text-[#5C4738]">
-                      {item.province} · {item.municipality}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-2.5 font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#231710]">
-                    {item.title}
-                  </h2>
-
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#9A6B00]">
-                    <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{item.organization}</span>
-                  </p>
-
-                  <p className="mt-3 text-sm leading-relaxed text-[#433227]">
-                    {item.summary}
-                  </p>
-
-                  <div className="mt-3 rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#433227]">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#5C3A21]">
-                      <Wallet className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                      <span>Starting Pay / Allowance / Grant:</span>
-                    </p>
-                    <p className="mt-0.5 leading-relaxed">
-                      {item.benefitsOrPayRange}
-                    </p>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    {item.recommendedStrands.map((st) => (
-                      <span
-                        key={st}
-                        className="rounded-md border border-[#5C3A21]/12 bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-[#5C4738]"
-                      >
-                        {st}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-4 flex w-full items-center justify-between border-t border-[#5C3A21]/[0.08] pt-3 text-xs font-bold text-[#9A6B00]">
-                  <span>View Requirements &amp; Details</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </div>
-              </InteractiveCard>
-            );
-          })}
-        </div>
+                Load More Pathways (
+                {filteredItems.length - visibleItems.length} remaining)
+              </motion.button>
+            </div>
+          )}
+        </>
       )}
 
       {/* Detail Modal for Selected Work & Business Entry (portaled to body so transformed route wrappers never clip fixed positioning) */}

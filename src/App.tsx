@@ -16,17 +16,15 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import { Bookmark } from 'lucide-react';
-import { COLLEGE_PROGRAMS } from './data/directory';
-import { TESDA_PROGRAMS } from './data/tesda';
+import { LANDING_SUMMARY_COUNTS } from './data/projectInfo';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import type { AppRoute, CollegeProgram, StrandId } from './types/directory';
 import {
   buildRoutePath,
-  getProgramById,
   parseRouteHash,
   parseRoutePath,
-} from './utils/directory';
-import { toggleSavedProgramId } from './utils/features';
+} from './utils/routes';
+import { toggleSavedProgramId } from './utils/lightHelpers';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import {
   DOCK_VARIANTS,
@@ -34,7 +32,6 @@ import {
   PAGE_BLUR_REDUCED,
   SPRING,
 } from './utils/motion';
-import { getPageTitle, recordRecentlyViewed } from './utils/pageMeta';
 import {
   loadAboutProjectPage,
   loadAdmissionGuideModal,
@@ -106,11 +103,11 @@ const PrintableFamilySummary = lazyWithRetry(loadPrintableFamilySummary);
 const SAVED_STORAGE_KEY = 'shs_exit_mmdbcsi_saved_programs';
 const PREFS_STORAGE_KEY = 'shs_exit_mmdbcsi_student_prefs';
 
-const COURSE_PROFILE_COUNT = COLLEGE_PROGRAMS.length;
-const TESDA_QUALIFICATION_COUNT = TESDA_PROGRAMS.length;
-const CAREER_PATH_COUNT = new Set(
-  TESDA_PROGRAMS.flatMap((program) => program.careerPaths),
-).size;
+const {
+  courseProfileCount: COURSE_PROFILE_COUNT,
+  tesdaQualificationCount: TESDA_QUALIFICATION_COUNT,
+  careerPathCount: CAREER_PATH_COUNT,
+} = LANDING_SUMMARY_COUNTS;
 
 export interface StudentPrefs {
   studentTrack: StrandId;
@@ -323,10 +320,8 @@ function AppShell() {
     if (typeof window === 'undefined') return;
     const armTapOverlay = () => setTapOverlayMounted(true);
     window.addEventListener('pointerdown', armTapOverlay, { once: true, passive: true });
-    const idleTimer = window.setTimeout(armTapOverlay, 2000);
     return () => {
       window.removeEventListener('pointerdown', armTapOverlay);
-      window.clearTimeout(idleTimer);
     };
   }, []);
 
@@ -572,8 +567,19 @@ function AppShell() {
   );
 
   useEffect(() => {
-    document.title = getPageTitle(currentRoute, lang);
-    recordRecentlyViewed(currentRoute);
+    if (currentRoute.view === 'home') {
+      document.title = 'SHS Exit — College Pathways & University Directory | MMDBCSI';
+      return;
+    }
+    let cancelled = false;
+    void import('./utils/pageMeta').then(({ getPageTitle, recordRecentlyViewed }) => {
+      if (cancelled) return;
+      document.title = getPageTitle(currentRoute, lang);
+      recordRecentlyViewed(currentRoute);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [currentRoute, lang]);
 
   const stageKey = useMemo(() => {
@@ -630,17 +636,23 @@ function AppShell() {
   const toggleSaved = useCallback(
     (programId: string) => {
       const wasSaved = savedProgramIds.includes(programId);
-      const program = getProgramById(programId);
       setSavedProgramIds((prev) => toggleSavedProgramId(prev, programId));
-      if (program) {
-        showToast(
-          wasSaved
-            ? `Removed ${program.name} from Shortlist`
-            : `Saved ${program.name} to Shortlist`,
-        );
-      } else {
-        showToast(wasSaved ? 'Removed from Shortlist' : 'Saved to Shortlist');
-      }
+      void import('./utils/directory')
+        .then(({ getProgramById }) => {
+          const program = getProgramById(programId);
+          if (program) {
+            showToast(
+              wasSaved
+                ? `Removed ${program.name} from Shortlist`
+                : `Saved ${program.name} to Shortlist`,
+            );
+          } else {
+            showToast(wasSaved ? 'Removed from Shortlist' : 'Saved to Shortlist');
+          }
+        })
+        .catch(() => {
+          showToast(wasSaved ? 'Removed from Shortlist' : 'Saved to Shortlist');
+        });
     },
     [savedProgramIds],
   );
@@ -713,13 +725,25 @@ function AppShell() {
     }));
   };
 
-  const savedPrograms = useMemo(
-    () =>
-      savedProgramIds
-        .map((id) => getProgramById(id))
-        .filter((p): p is CollegeProgram => Boolean(p)),
-    [savedProgramIds],
-  );
+  const [savedPrograms, setSavedPrograms] = useState<CollegeProgram[]>([]);
+  useEffect(() => {
+    if (savedProgramIds.length === 0) {
+      setSavedPrograms([]);
+      return;
+    }
+    let cancelled = false;
+    void import('./utils/directory').then(({ getProgramById }) => {
+      if (cancelled) return;
+      setSavedPrograms(
+        savedProgramIds
+          .map((id) => getProgramById(id))
+          .filter((p): p is CollegeProgram => Boolean(p)),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [savedProgramIds]);
 
   const renderRouteView = () => {
     switch (currentRoute.view) {

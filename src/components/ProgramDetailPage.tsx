@@ -19,8 +19,8 @@ import {
   Share2,
   Sparkles,
 } from 'lucide-react';
-import { RESEARCH_PROJECT_INFO } from '../data/directory';
-import { copyTextSafely } from '../utils/features';
+import { RESEARCH_PROJECT_INFO } from '../data/projectInfo';
+import { copyTextSafely } from '../utils/lightHelpers';
 import { showToast } from '../utils/toast';
 import { useLanguage } from '../i18n/LanguageContext';
 import type {

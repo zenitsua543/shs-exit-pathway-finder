@@ -3,7 +3,7 @@ import { LayoutGroup, motion } from 'motion/react';
 import { Search, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
-import { buildRoutePath } from '../utils/directory';
+import { buildRoutePath } from '../utils/routes';
 import {
   isTapSoundEnabled,
   setTapSoundEnabled,

@@ -13,6 +13,7 @@ export function TapEasterOverlay() {
   const [tapStyle, setTapStyleState] = useState<TapStyleOption>('compass');
   const [bursts, setBursts] = useState<TapBurst[]>([]);
   const nextIdRef = useRef(1);
+  const timersRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     setTapStyleState(getTapStyle());
@@ -24,9 +25,11 @@ export function TapEasterOverlay() {
     let startY = 0;
     let startTime = 0;
     let hasMoved = false;
+    let isPointerActive = false;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      isPointerActive = true;
       startX = event.clientX;
       startY = event.clientY;
       startTime = Date.now();
@@ -34,6 +37,7 @@ export function TapEasterOverlay() {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (!isPointerActive || hasMoved) return;
       const dx = Math.abs(event.clientX - startX);
       const dy = Math.abs(event.clientY - startY);
       if (dx > 8 || dy > 8) {
@@ -42,6 +46,8 @@ export function TapEasterOverlay() {
     };
 
     const handlePointerUp = (event: PointerEvent) => {
+      if (!isPointerActive) return;
+      isPointerActive = false;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       const duration = Date.now() - startTime;
 
@@ -69,19 +75,30 @@ export function TapEasterOverlay() {
 
       setBursts((prev) => [...prev.slice(-3), burst]);
 
-      window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
+        timersRef.current.delete(timerId);
         setBursts((prev) => prev.filter((item) => item.id !== id));
       }, 250);
+      timersRef.current.add(timerId);
+    };
+
+    const handlePointerCancel = () => {
+      isPointerActive = false;
     };
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('pointercancel', handlePointerCancel, { passive: true });
 
+    const activeTimers = timersRef.current;
     return () => {
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerCancel);
+      activeTimers.forEach((id) => window.clearTimeout(id));
+      activeTimers.clear();
     };
   }, [reduceMotion]);
 

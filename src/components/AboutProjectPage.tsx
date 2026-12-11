@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Award,
@@ -22,7 +22,7 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { RESEARCH_PROJECT_INFO } from '../data/directory';
+import { RESEARCH_PROJECT_INFO } from '../data/projectInfo';
 import { PEAC_OVERVIEW } from '../data/peac';
 import type { AppRoute } from '../types/directory';
 import {
@@ -48,7 +48,7 @@ import {
   getExportableFilePaths,
   type ProjectZipResult,
 } from '../utils/projectExport';
-import { copyTextSafely } from '../utils/features';
+import { copyTextSafely } from '../utils/lightHelpers';
 import { Breadcrumbs } from './Breadcrumbs';
 import {
   BlueMoonWeedIcon,
@@ -100,17 +100,30 @@ export function AboutProjectPage({
   const [feedbackEntries, setFeedbackEntries] = useState<FeedbackEntry[]>(() =>
     loadFeedbackEntries(),
   );
-  const summary = computeFeedbackSummary(feedbackEntries);
-  const sourceFiles = getExportableFilePaths();
+  const summary = useMemo(
+    () => computeFeedbackSummary(feedbackEntries),
+    [feedbackEntries],
+  );
+  const sourceFiles = useMemo(() => getExportableFilePaths(), []);
 
-  useEffect(() => {
-    let active = true;
+  const mountedRef = useRef(true);
+  const remoteStartedRef = useRef(false);
+  const remoteCleanupRef = useRef<() => void>(() => {});
+  const [remoteSyncStarted, setRemoteSyncStarted] = useState(false);
+
+  const ensureRemoteSync = useCallback(() => {
+    if (!mountedRef.current || remoteStartedRef.current) return;
+    remoteStartedRef.current = true;
+    setRemoteSyncStarted(true);
     let unsubAuth = () => {};
     let unsubFeedback = () => {};
-
+    remoteCleanupRef.current = () => {
+      unsubAuth();
+      unsubFeedback();
+    };
     void getFeedbackRemote()
       .then((remote) => {
-        if (!active) return;
+        if (!mountedRef.current) return;
         unsubAuth = remote.subscribeFeedbackAuth(({ user, ready }) => {
           setAuthUser(user);
           setAuthReady(ready);
@@ -123,18 +136,21 @@ export function AboutProjectPage({
         });
       })
       .catch(() => {
-        if (active) setAuthReady(true);
+        if (mountedRef.current) setAuthReady(true);
       });
+  }, []);
 
+  useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      active = false;
-      unsubAuth();
-      unsubFeedback();
+      mountedRef.current = false;
+      remoteCleanupRef.current();
     };
   }, []);
 
   const handleGoogleSignIn = async () => {
     if (authBusy) return;
+    ensureRemoteSync();
     setAuthBusy(true);
     setSubmittedNote(null);
     try {
@@ -638,7 +654,7 @@ export function AboutProjectPage({
       {/* Team Credits, Contact Info & Support Us Section */}
       <article
         id="developer-credits"
-        className="ios-card mt-7 rounded-[28px] p-6 sm:p-8"
+        className="below-fold-section ios-card mt-7 rounded-[28px] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#5C3A21]/10 pb-5">
           <div className="flex items-start gap-3">
@@ -811,7 +827,7 @@ export function AboutProjectPage({
 
             {/* Google Auth Verification Strip */}
             <div className="mt-3 rounded-xl border border-[#5C3A21]/15 bg-[#FFFDF9] p-2.5">
-              {!authReady ? (
+              {remoteSyncStarted && !authReady ? (
                 <p className="text-[11px] font-medium text-[#756153]">
                   Checking sign-in status...
                 </p>
@@ -858,7 +874,10 @@ export function AboutProjectPage({
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setRating(value)}
+                  onClick={() => {
+                    ensureRemoteSync();
+                    setRating(value);
+                  }}
                   aria-label={`Rate ${value} out of 5 stars`}
                   aria-pressed={rating === value}
                   className={`flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer ${

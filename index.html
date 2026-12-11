@@ -22,9 +22,23 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" as="image" type="image/webp" href="/assets/hero-sky-backdrop.webp" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/assets/hero-center-depth.webp" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/png" href="/assets/fandom/zoltraak-outer.png" fetchpriority="high" />
+    <script>
+      if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+        [
+          { href: '/assets/hero-sky-backdrop.webp', type: 'image/webp' },
+          { href: '/assets/hero-center-depth.webp', type: 'image/webp' },
+          { href: '/assets/fandom/zoltraak-outer.png', type: 'image/png' },
+        ].forEach(function (asset) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'image';
+          l.type = asset.type;
+          l.href = asset.href;
+          l.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

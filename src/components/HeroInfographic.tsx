@@ -122,6 +122,8 @@ const STATION_LABELS: ReadonlyArray<{ id: ConstellationCategoryId; shortLabel: s
   { id: 'strand', shortLabel: 'Strand' },
 ];
 
+const RING_SPEEDS = [2.2, -13, -3.2, 5.4, -7.2, 11.5] as const;
+
 export function HeroInfographic({
   children,
 }: {
@@ -210,6 +212,9 @@ export function HeroInfographic({
   const dotActivationRef = useRef<Float32Array>(new Float32Array(40));
   const starLabelActiveRef = useRef<boolean[]>([true, false, false, false, false, false]);
   const starLabelYRef = useRef<number[]>([-22, -15.5, -15.5, -15.5, -15.5, -15.5]);
+  const starPositionsRef = useRef<{ x: number; y: number }[]>(
+    Array.from({ length: 6 }, () => ({ x: 0, y: 0 })),
+  );
 
   const animStateRef = useRef({
     inView: true,
@@ -265,13 +270,12 @@ export function HeroInfographic({
       }
 
       // Rotate the 6 main ring layers
-      const ringSpeeds = [2.2, -13, -3.2, 5.4, -7.2, 11.5];
-      for (let i = 0; i < ringSpeeds.length; i += 1) {
+      for (let i = 0; i < RING_SPEEDS.length; i += 1) {
         const ringEl = ringRefs.current[i];
         if (ringEl) {
           ringEl.setAttribute(
             'transform',
-            `rotate(${(ringSpeeds[i] * tSec).toFixed(2)} ${CX} ${CY})`,
+            `rotate(${(RING_SPEEDS[i] * tSec).toFixed(2)} ${CX} ${CY})`,
           );
         }
       }
@@ -354,7 +358,7 @@ export function HeroInfographic({
       }
 
       // Compute 6 faceted main star positions + brisk scale highlights
-      const starPositions: { x: number; y: number }[] = [];
+      const starPositions = starPositionsRef.current;
       const currentActiveIdx = activeIndexRef.current;
 
       for (let i = 0; i < 6; i += 1) {
@@ -369,7 +373,8 @@ export function HeroInfographic({
         const radius = STAR_ORBIT_RADII[i];
         const sx = CX + radius * Math.cos(rad);
         const sy = CY + radius * Math.sin(rad);
-        starPositions.push({ x: sx, y: sy });
+        starPositions[i].x = sx;
+        starPositions[i].y = sy;
 
         const sg = starGroupRefs.current[i];
         if (sg) {
