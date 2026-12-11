@@ -118,7 +118,7 @@ export function subscribePublicFeedback(
     collection(db, FEEDBACK_COLLECTION),
     where('status', '==', 'published'),
     where('schemaVersion', '==', FEEDBACK_SCHEMA_VERSION),
-    limit(40),
+    limit(100),
   );
 
   return onSnapshot(
@@ -327,7 +327,7 @@ export async function fetchUserFeedbackVotes(
     return {};
   }
 
-  const uniqueIds = Array.from(new Set(feedbackIds)).slice(0, 40);
+  const uniqueIds = Array.from(new Set(feedbackIds)).slice(0, 100);
   const results = await Promise.all(
     uniqueIds.map(async (feedbackId): Promise<[string, FeedbackVoteChoice | null]> => {
       try {

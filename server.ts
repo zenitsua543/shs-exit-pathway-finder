@@ -77,7 +77,7 @@ const server = http.createServer(async (req, res) => {
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const isImmutable = pathname.startsWith('/assets/');
 
-    res.writeHead(200, {
+    const headers: Record<string, string> = {
       'Content-Type': contentType,
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': isImmutable
@@ -85,7 +85,12 @@ const server = http.createServer(async (req, res) => {
         : ext === '.html'
           ? 'no-cache'
           : 'public, max-age=3600',
-    });
+    };
+    if (ext === '.html') {
+      headers['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups';
+    }
+
+    res.writeHead(200, headers);
     res.end(data);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });

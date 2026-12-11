@@ -56,13 +56,29 @@ import {
 } from '../utils/feedback';
 import { moderateFeedbackSubmission } from '../utils/feedbackModeration';
 import type { AdminFeedbackRecord } from '../utils/feedbackRemote';
+import {
+  classifyFeedbackActionError,
+  classifyFirebaseAuthError,
+} from '../utils/firebaseHelpers';
 import { showToast } from '../utils/toast';
 
 type FeedbackRemoteModule = typeof import('../utils/feedbackRemote');
+let cachedFeedbackRemote: FeedbackRemoteModule | null = null;
 let feedbackRemotePromise: Promise<FeedbackRemoteModule> | null = null;
 function getFeedbackRemote(): Promise<FeedbackRemoteModule> {
+  if (cachedFeedbackRemote) {
+    return Promise.resolve(cachedFeedbackRemote);
+  }
   if (!feedbackRemotePromise) {
-    feedbackRemotePromise = import('../utils/feedbackRemote');
+    feedbackRemotePromise = import('../utils/feedbackRemote')
+      .then((mod) => {
+        cachedFeedbackRemote = mod;
+        return mod;
+      })
+      .catch((err) => {
+        feedbackRemotePromise = null;
+        throw err;
+      });
   }
   return feedbackRemotePromise;
 }
@@ -142,6 +158,7 @@ export function HomePage({
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const [sortBy, setSortBy] = useState<FeedbackSortMode>('helpful');
   const [userVotes, setUserVotes] = useState<Record<string, FeedbackVoteChoice | null>>({});
@@ -195,14 +212,22 @@ export function HomePage({
   const authPanelRef = useRef<HTMLDivElement>(null);
   const shareTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  const filRef = useRef(fil);
+  filRef.current = fil;
   const remoteStartedRef = useRef(false);
   const remoteCleanupRef = useRef<() => void>(() => {});
   const [remoteSyncStarted, setRemoteSyncStarted] = useState(false);
+  const [feedbackSyncError, setFeedbackSyncError] = useState<string | null>(null);
 
-  const ensureRemoteSync = useCallback(() => {
-    if (!mountedRef.current || remoteStartedRef.current) return;
+  const startRemoteSync = useCallback((forceRestart = false) => {
+    if (!mountedRef.current) return;
+    if (remoteStartedRef.current && !forceRestart) return;
+    if (forceRestart) {
+      remoteCleanupRef.current();
+    }
     remoteStartedRef.current = true;
     setRemoteSyncStarted(true);
+    setFeedbackSyncError(null);
     let unsubscribeAuth = () => {};
     let unsubscribeFeedback = () => {};
     remoteCleanupRef.current = () => {
@@ -219,27 +244,102 @@ export function HomePage({
             setAuthorInput((prev) => prev || user.displayName || '');
           }
         });
-        unsubscribeFeedback = remote.subscribePublicFeedback((remoteEntries) => {
-          setFeedbackEntries(remoteEntries);
-        });
+        unsubscribeFeedback = remote.subscribePublicFeedback(
+          (remoteEntries) => {
+            setFeedbackSyncError(null);
+            setFeedbackEntries(remoteEntries);
+          },
+          (err) => {
+            if (mountedRef.current) {
+              setFeedbackSyncError(
+                classifyFeedbackActionError(err, 'sync', filRef.current),
+              );
+            }
+          },
+        );
       })
-      .catch(() => {
+      .catch((err) => {
         if (mountedRef.current) {
+          remoteStartedRef.current = false;
           setAuthReady(true);
+          setFeedbackSyncError(
+            classifyFeedbackActionError(err, 'sync', filRef.current),
+          );
         }
       });
   }, []);
 
+  const ensureRemoteSync = useCallback(() => {
+    startRemoteSync(false);
+  }, [startRemoteSync]);
+
   useEffect(() => {
     mountedRef.current = true;
+    let idleTimerId: number | null = null;
+    let idleCallbackId: number | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const triggerAutoSync = () => {
+      ensureRemoteSync();
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    };
+
+    if (typeof window !== 'undefined' && window.location.hash === '#student-feedback') {
+      triggerAutoSync();
+    } else {
+      const sectionEl = feedbackSectionRef.current;
+      if (sectionEl && typeof IntersectionObserver !== 'undefined') {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              triggerAutoSync();
+            }
+          },
+          { rootMargin: '500px 0px' },
+        );
+        observer.observe(sectionEl);
+      }
+
+      if (typeof window !== 'undefined') {
+        const win = window as Window & {
+          requestIdleCallback?: (
+            cb: () => void,
+            opts?: { timeout: number },
+          ) => number;
+          cancelIdleCallback?: (id: number) => void;
+        };
+        if (typeof win.requestIdleCallback === 'function') {
+          idleCallbackId = win.requestIdleCallback(triggerAutoSync, {
+            timeout: 1100,
+          });
+        } else {
+          idleTimerId = window.setTimeout(triggerAutoSync, 850);
+        }
+      }
+    }
+
     return () => {
       mountedRef.current = false;
+      if (observer) observer.disconnect();
+      if (idleTimerId !== null) window.clearTimeout(idleTimerId);
+      if (
+        idleCallbackId !== null &&
+        typeof (window as Window & { cancelIdleCallback?: (id: number) => void })
+          .cancelIdleCallback === 'function'
+      ) {
+        (
+          window as Window & { cancelIdleCallback: (id: number) => void }
+        ).cancelIdleCallback(idleCallbackId);
+      }
       remoteCleanupRef.current();
       if (shareTimerRef.current !== null) {
         window.clearTimeout(shareTimerRef.current);
       }
     };
-  }, []);
+  }, [ensureRemoteSync]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -307,20 +407,21 @@ export function HomePage({
     if (authBusy) return;
     ensureRemoteSync();
     setAuthBusy(true);
+    setAuthError(null);
     setFeedbackNotice(null);
     try {
-      const remote = await getFeedbackRemote();
+      const remote = cachedFeedbackRemote ?? (await getFeedbackRemote());
       const signedIn = await remote.signInWithGoogleForFeedback();
+      setAuthError(null);
       if (signedIn.displayName) {
         setAuthorInput((prev) => prev || signedIn.displayName || '');
       }
-    } catch {
-      setFeedbackNotice({
-        type: 'error',
-        text: fil
-          ? 'Hindi nakumpleto ang Google Sign-In. Pakisubukan muli.'
-          : 'Google Sign-In was cancelled or blocked. Please try again.',
-      });
+    } catch (err) {
+      const hostname =
+        typeof window !== 'undefined' ? window.location.hostname : '';
+      const message = classifyFirebaseAuthError(err, hostname, filRef.current);
+      setAuthError(message);
+      showToast(message);
     } finally {
       setAuthBusy(false);
     }
@@ -332,6 +433,7 @@ export function HomePage({
     try {
       const remote = await getFeedbackRemote();
       await remote.signOutFeedbackUser();
+      setAuthError(null);
       setFeedbackNotice(null);
       setUserVotes({});
       fetchedVoteKeysRef.current.clear();
@@ -407,18 +509,7 @@ export function HomePage({
             : item,
         ),
       );
-      const rawMsg = err instanceof Error ? err.message : '';
-      const isPerm =
-        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
-      showToast(
-        isPerm
-          ? fil
-            ? 'Kailangan munang ma-deploy ang bagong Firestore security rules para sa votes.'
-            : 'Vote blocked by Firestore rules — deploy updated security rules to enable live reactions.'
-          : fil
-            ? 'Hindi na-save ang boto. Pakisubukan muli.'
-            : 'Could not save your vote. Please try again.',
-      );
+      showToast(classifyFeedbackActionError(err, 'vote', fil));
     } finally {
       setVoteBusyId(null);
     }
@@ -500,18 +591,7 @@ export function HomePage({
         void refreshAdminRecords();
       }
     } catch (err) {
-      const rawMsg = err instanceof Error ? err.message : '';
-      const isPerm =
-        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
-      setEditError(
-        isPerm
-          ? fil
-            ? 'Hindi ma-edit hanggang ma-deploy ang bagong Firestore security rules.'
-            : 'Editing requires deploying the updated Firestore security rules.'
-          : fil
-            ? 'Hindi ma-update ang review. Pakisubukan muli.'
-            : 'Could not update your review. Please try again.',
-      );
+      setEditError(classifyFeedbackActionError(err, 'edit', fil));
     } finally {
       setEditSubmitting(false);
     }
@@ -543,18 +623,7 @@ export function HomePage({
       }
       showToast(fil ? 'Nabura na ang review.' : 'Review deleted.');
     } catch (err) {
-      const rawMsg = err instanceof Error ? err.message : '';
-      const isPerm =
-        rawMsg.includes('permission') || rawMsg.includes('PERMISSION_DENIED');
-      showToast(
-        isPerm
-          ? fil
-            ? 'Hindi mabura hanggang ma-deploy ang bagong Firestore security rules.'
-            : 'Deleting requires deploying the updated Firestore security rules.'
-          : fil
-            ? 'Hindi mabura ang review. Pakisubukan muli.'
-            : 'Could not delete this review. Please try again.',
-      );
+      showToast(classifyFeedbackActionError(err, 'delete', fil));
     } finally {
       setDeleteBusyId(null);
     }
@@ -677,12 +746,10 @@ export function HomePage({
       if (isAdmin) {
         void refreshAdminRecords();
       }
-    } catch {
+    } catch (err) {
       setFeedbackNotice({
         type: 'error',
-        text: fil
-          ? 'Hindi naipadala ang iyong feedback. Tiyaking naka-sign in at walang pinagbabawal na salita.'
-          : 'Could not publish your feedback. Make sure you are signed in and keep wording respectful.',
+        text: classifyFeedbackActionError(err, 'submit', fil),
       });
     } finally {
       setIsSubmittingFeedback(false);
@@ -1474,18 +1541,20 @@ export function HomePage({
 
               {!authUser && (
                 <div className="flex flex-wrap items-center gap-2">
-                  {!remoteSyncStarted && (
+                  {feedbackSyncError && (
                     <button
                       type="button"
-                      onClick={ensureRemoteSync}
+                      onClick={() => startRemoteSync(true)}
                       className="ios26-btn-stone inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#433227] cursor-pointer"
                     >
                       <RefreshCw className="h-3.5 w-3.5 text-[#9A6B00]" aria-hidden="true" />
-                      <span>{fil ? 'I-sync ang Reviews' : 'Sync Live Reviews'}</span>
+                      <span>{fil ? 'Subukan Muli' : 'Retry Reviews'}</span>
                     </button>
                   )}
                   <button
                     type="button"
+                    onPointerEnter={ensureRemoteSync}
+                    onFocus={ensureRemoteSync}
                     onClick={() => {
                       ensureRemoteSync();
                       authPanelRef.current?.scrollIntoView({
@@ -1679,6 +1748,23 @@ export function HomePage({
                         );
                       })}
                     </div>
+                  </div>
+                )}
+
+                {feedbackSyncError && (
+                  <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#9A3412]/30 bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#9A3412]"
+                  >
+                    <span>{feedbackSyncError}</span>
+                    <button
+                      type="button"
+                      onClick={() => startRemoteSync(true)}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#9A3412]/35 bg-white px-3 py-1 text-[11px] font-bold text-[#9A3412] hover:bg-[#FEE2E2] cursor-pointer"
+                    >
+                      <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                      <span>{fil ? 'I-retry' : 'Retry'}</span>
+                    </button>
                   </div>
                 )}
 
@@ -2121,6 +2207,8 @@ export function HomePage({
                       </span>
                       <button
                         type="button"
+                        onPointerEnter={ensureRemoteSync}
+                        onFocus={ensureRemoteSync}
                         onClick={() => void handleGoogleSignIn()}
                         disabled={authBusy}
                         className="ios26-btn-gold inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#231710] disabled:opacity-60 cursor-pointer"
@@ -2129,6 +2217,15 @@ export function HomePage({
                         <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
                       </button>
                     </div>
+                  )}
+
+                  {authError && (
+                    <p
+                      role="alert"
+                      className="mt-2.5 rounded-lg border border-[#9A3412]/25 bg-[#FEF2F2] px-2.5 py-2 text-[11px] font-semibold leading-snug text-[#9A3412]"
+                    >
+                      {authError}
+                    </p>
                   )}
                 </div>
 

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   buildFirestoreRestCheckUrl,
+  classifyFeedbackActionError,
+  classifyFirebaseAuthError,
+  extractFirebaseErrorCode,
   hasValidFirebaseConfig,
   isOfflineFirestoreError,
   isReachableFirestoreRestStatus,
@@ -65,3 +68,67 @@ test('isReachableFirestoreRestStatus treats 200 and 404 as healthy database conn
   assert.equal(isReachableFirestoreRestStatus(403), false);
   assert.equal(isReachableFirestoreRestStatus(400), false);
 });
+
+test('extractFirebaseErrorCode detects Firebase Auth codes and wrapped Firestore JSON errors', () => {
+  assert.equal(
+    extractFirebaseErrorCode({ code: 'auth/unauthorized-domain', message: 'Firebase: Error' }),
+    'auth/unauthorized-domain',
+  );
+  assert.equal(
+    extractFirebaseErrorCode(new Error('Firebase: Error (auth/popup-blocked).')),
+    'auth/popup-blocked',
+  );
+  assert.equal(
+    extractFirebaseErrorCode(
+      new Error(
+        JSON.stringify({
+          error: '7 PERMISSION_DENIED: Missing or insufficient permissions.',
+          operationType: 'create',
+          path: 'feedback/fb_1',
+        }),
+      ),
+    ),
+    'permission-denied',
+  );
+});
+
+test('classifyFirebaseAuthError returns clear domain and popup diagnostics', () => {
+  const domainMsg = classifyFirebaseAuthError(
+    { code: 'auth/unauthorized-domain' },
+    'ais-dev-example.run.app',
+  );
+  assert.match(domainMsg, /ais-dev-example\.run\.app/);
+  assert.match(domainMsg, /Authorized Domains/i);
+
+  const popupMsg = classifyFirebaseAuthError({ code: 'auth/popup-blocked' }, 'localhost');
+  assert.match(popupMsg, /popup/i);
+
+  const filClosedMsg = classifyFirebaseAuthError(
+    { code: 'auth/popup-closed-by-user' },
+    'localhost',
+    true,
+  );
+  assert.match(filClosedMsg, /Isinara/);
+});
+
+test('classifyFeedbackActionError classifies permission, offline, and moderation errors', () => {
+  assert.match(
+    classifyFeedbackActionError(
+      new Error(JSON.stringify({ error: 'Missing or insufficient permissions.' })),
+      'submit',
+    ),
+    /security rules/i,
+  );
+  assert.match(
+    classifyFeedbackActionError(
+      new Error('Failed to get document because the client is offline.'),
+      'sync',
+    ),
+    /firewall|offline/i,
+  );
+  assert.match(
+    classifyFeedbackActionError(new Error('MODERATION_REJECTED'), 'submit'),
+    /blocked wording/i,
+  );
+});
+
