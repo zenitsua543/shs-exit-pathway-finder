@@ -27,10 +27,10 @@ const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
 const MAX_EDGE_POOL = 9;
 const INITIAL_WHEEL_ROTATION_DEG = 28;
-const AUTO_STEP_INTERVAL_MS = 1650;
+const AUTO_STEP_INTERVAL_MS = 2050;
 const WHEEL_DRIFT_DEG_PER_SEC = 2.4;
-const STAR_GROW_DURATION_SEC = 0.65;
-const STAR_SHRINK_DURATION_SEC = 0.85;
+const STAR_GROW_DURATION_SEC = 0.85;
+const STAR_SHRINK_DURATION_SEC = 1.1;
 
 const INITIAL_CONSTELLATION_GEOMETRY = computeInitialConstellationGeometry(
   INITIAL_WHEEL_ROTATION_DEG,
@@ -74,6 +74,59 @@ const RIBBON_PATHS = [
 
 const PH_CARDINAL_DEGS = [0, 90, 180, 270] as const;
 const PH_INTERCARDINAL_DEGS = [45, 135, 225, 315] as const;
+
+/**
+ * Builds an 8-point celestial starburst silhouette with elongated cardinal needles,
+ * shorter intercardinal spikes, and sweeping concave valleys.
+ */
+function buildCelestialStarburstPath(
+  cx: number,
+  cy: number,
+  cardinalR: number,
+  intercardinalR: number,
+  waistR: number,
+): string {
+  const toXY = (degFromTop: number, r: number) => {
+    const rad = ((degFromTop - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)] as const;
+  };
+
+  const parts: string[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const isCardinal = i % 2 === 0;
+    const nextIsCardinal = !isCardinal;
+    const degA = i * 45;
+    const degW = degA + 22.5;
+    const degB = (i + 1) * 45;
+
+    const tipA = toXY(degA, isCardinal ? cardinalR : intercardinalR);
+    const ctrlA = toXY(
+      degA + (isCardinal ? 9 : 13),
+      waistR * (isCardinal ? 1.48 : 1.25),
+    );
+    const waist = toXY(degW, waistR);
+    const ctrlB = toXY(
+      degB - (nextIsCardinal ? 9 : 13),
+      waistR * (nextIsCardinal ? 1.48 : 1.25),
+    );
+    const tipB = toXY(degB, nextIsCardinal ? cardinalR : intercardinalR);
+
+    if (i === 0) {
+      parts.push(`M ${tipA[0].toFixed(2)} ${tipA[1].toFixed(2)}`);
+    }
+    parts.push(
+      `Q ${ctrlA[0].toFixed(2)} ${ctrlA[1].toFixed(2)} ${waist[0].toFixed(2)} ${waist[1].toFixed(2)}`,
+    );
+    parts.push(
+      `Q ${ctrlB[0].toFixed(2)} ${ctrlB[1].toFixed(2)} ${tipB[0].toFixed(2)} ${tipB[1].toFixed(2)}`,
+    );
+  }
+  parts.push('Z');
+  return parts.join(' ');
+}
+
+const CENTERPIECE_OUTER_STAR = buildCelestialStarburstPath(CX, CY, 52, 30, 14.8);
+const CENTERPIECE_INNER_STAR = buildCelestialStarburstPath(CX, CY, 44.5, 24.5, 11.4);
 
 function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
   const startRad = ((startDeg - 90) * Math.PI) / 180;
@@ -532,7 +585,7 @@ export function HeroInfographic({
 
       state.branchProgress = reduceMotion
         ? 1
-        : Math.min(1, state.branchProgress + dt / 0.48);
+        : Math.min(1, state.branchProgress + dt / 0.56);
 
       const desk = isDesktopRef.current;
       const activeCat = state.activeCategoryId;
@@ -627,7 +680,7 @@ export function HeroInfographic({
         const prevGlow = glowCache[dIdx];
         const nextGlow = reduceMotion
           ? targetGlow
-          : expApproach(prevGlow < 0 ? 0 : prevGlow, targetGlow, isLit ? 14.0 : 6.5, dt);
+          : expApproach(prevGlow < 0 ? 0 : prevGlow, targetGlow, isLit ? 11.0 : 5.2, dt);
 
         const settledValue = Math.abs(nextGlow - targetGlow) < 0.02 ? targetGlow : nextGlow;
         if (settledValue === prevGlow) {
@@ -788,6 +841,22 @@ export function HeroInfographic({
                 <stop offset="0%" stopColor="#D49A3A" stopOpacity="0.10" />
                 <stop offset="48%" stopColor="#7C4A15" stopOpacity="0.045" />
                 <stop offset="100%" stopColor="#160B06" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="centerpiece-halo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFFDF7" stopOpacity="0.42" />
+                <stop offset="38%" stopColor="#FFE27A" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#F2B705" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="centerpiece-gold-body" cx="50%" cy="50%" r="54%">
+                <stop offset="0%" stopColor="#FFFDF9" />
+                <stop offset="32%" stopColor="#FFE68A" />
+                <stop offset="68%" stopColor="#E5A717" />
+                <stop offset="100%" stopColor="#B8710B" />
+              </radialGradient>
+              <radialGradient id="centerpiece-core-shine" cx="50%" cy="50%" r="52%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                <stop offset="48%" stopColor="#FFFBEB" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#FFE27A" stopOpacity="0.72" />
               </radialGradient>
             </defs>
 
@@ -1225,94 +1294,136 @@ export function HeroInfographic({
               })}
             </g>
 
-            {/* Cel-Shaded 8-Ray Philippine Sun Emblem */}
+            {/* 8-Point Celestial Starburst & Orbital Emblem */}
             <g aria-hidden="true">
-              <g ref={hubMinorStarRef}>
-                <polygon
-                  points={regularHexagonPoints(CX, CY, 28.5)}
+              <circle cx={CX} cy={CY} r="44" fill="url(#centerpiece-halo)" />
+
+              {/* Counter-tilted broken outer ring & sweeping primary gold orbit */}
+              <g transform={`rotate(33 ${CX} ${CY})`}>
+                <ellipse
+                  cx={CX}
+                  cy={CY}
+                  rx="36"
+                  ry="12"
                   fill="none"
-                  stroke="#FFE27A"
-                  strokeWidth="0.7"
-                  strokeOpacity="0.34"
+                  stroke="#EAB308"
+                  strokeWidth="1.05"
+                  strokeDasharray="20 6 10 8 18 7"
+                  strokeOpacity="0.72"
+                />
+              </g>
+              <g transform={`rotate(-43 ${CX} ${CY})`}>
+                <ellipse
+                  cx={CX}
+                  cy={CY}
+                  rx="39"
+                  ry="11.5"
+                  fill="none"
+                  stroke="#D99B00"
+                  strokeWidth="2.1"
+                  strokeOpacity="0.82"
+                />
+                <ellipse
+                  cx={CX}
+                  cy={CY}
+                  rx="38.2"
+                  ry="10.8"
+                  fill="none"
+                  stroke="#FFE68A"
+                  strokeWidth="0.75"
+                  strokeOpacity="0.78"
                 />
               </g>
 
-              {PH_INTERCARDINAL_DEGS.map((deg) => (
-                <g key={`minor-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
-                  <path
-                    d={`M ${CX} ${CY - 35} L ${CX} ${CY - 16.5} L ${CX - 3} ${CY - 16.5} Z`}
-                    fill="#FFF4D6"
-                  />
-                  <path
-                    d={`M ${CX} ${CY - 35} L ${CX + 3} ${CY - 16.5} L ${CX} ${CY - 16.5} Z`}
-                    fill="#D99B00"
-                  />
-                </g>
-              ))}
+              {/* Orbiting 4-point mini starlet on upper-right orbital intersection */}
+              <g transform={`translate(${CX + 18.5} ${CY - 9.5}) rotate(14)`}>
+                <path
+                  d="M 0 -5.4 L 0.9 -0.9 L 5.4 0 L 0.9 0.9 L 0 5.4 L -0.9 0.9 L -5.4 0 L -0.9 -0.9 Z"
+                  fill="#FFFDF5"
+                  stroke="#D99B00"
+                  strokeWidth="0.45"
+                />
+              </g>
 
+              {/* Main 8-point concave celestial starburst + bright core */}
+              <path
+                d={CENTERPIECE_OUTER_STAR}
+                fill="url(#centerpiece-gold-body)"
+                stroke="#925407"
+                strokeWidth="1"
+                strokeLinejoin="round"
+              />
+              <path
+                d={CENTERPIECE_INNER_STAR}
+                fill="url(#centerpiece-core-shine)"
+                stroke="#D48A10"
+                strokeWidth="0.6"
+                strokeLinejoin="round"
+              />
+
+              {/* Detached pinpoint tip accents past the 4 cardinal & 4 diagonal tips */}
               {PH_CARDINAL_DEGS.map((deg) => (
-                <g key={`major-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
-                  <path
-                    d={`M ${CX - 7.8} ${CY - 37.5} L ${CX - 2.6} ${CY - 17} L ${CX - 5.4} ${CY - 16} Z`}
-                    fill="#FFE27A"
-                    stroke="#7D4E00"
-                    strokeWidth="0.5"
-                    strokeLinejoin="round"
+                <g key={`tip-card-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
+                  <line
+                    x1={CX}
+                    y1={CY - 54}
+                    x2={CX}
+                    y2={CY - 56.4}
+                    stroke="#FFE27A"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
                   />
-                  <path
-                    d={`M ${CX + 7.8} ${CY - 37.5} L ${CX + 5.4} ${CY - 16} L ${CX + 2.6} ${CY - 17} Z`}
-                    fill="#D99B00"
-                    stroke="#7D4E00"
-                    strokeWidth="0.5"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d={`M ${CX} ${CY - 50} L ${CX} ${CY - 16.5} L ${CX - 3.8} ${CY - 16.5} Z`}
-                    fill="#FFFDF9"
-                  />
-                  <path
-                    d={`M ${CX} ${CY - 50} L ${CX + 3.8} ${CY - 16.5} L ${CX} ${CY - 16.5} Z`}
-                    fill="#F2B705"
-                  />
-                  <path
-                    d={`M ${CX} ${CY - 50} L ${CX + 3.8} ${CY - 16.5} L ${CX - 3.8} ${CY - 16.5} Z`}
-                    fill="none"
-                    stroke="#7D4E00"
-                    strokeWidth="0.55"
-                    strokeLinejoin="round"
-                  />
+                  <circle cx={CX} cy={CY - 58.6} r="0.85" fill="#FFFDF5" />
+                </g>
+              ))}
+              {PH_INTERCARDINAL_DEGS.map((deg) => (
+                <g key={`tip-diag-${deg}`} transform={`rotate(${deg} ${CX} ${CY})`}>
+                  <circle cx={CX} cy={CY - 33.8} r="1.05" fill="#FFE27A" />
                 </g>
               ))}
 
+              {/* Asymmetric 4-point sparkle satellites & gold dust motes */}
+              <g fill="#FFE27A">
+                <path d={`M ${CX - 25} ${CY - 23} l 1.0 3.2 l 3.2 1.0 l -3.2 1.0 l -1.0 3.2 l -1.0 -3.2 l -3.2 -1.0 l 3.2 -1.0 z`} opacity="0.92" />
+                <path d={`M ${CX - 19.5} ${CY - 27.5} l 0.65 2.0 l 2.0 0.65 l -2.0 0.65 l -0.65 2.0 l -0.65 -2.0 l -2.0 -0.65 l 2.0 -0.65 z`} opacity="0.82" />
+                <path d={`M ${CX + 16.5} ${CY + 24.5} l 0.9 2.9 l 2.9 0.9 l -2.9 0.9 l -0.9 2.9 l -0.9 -2.9 l -2.9 -0.9 l 2.9 -0.9 z`} opacity="0.9" />
+                <path d={`M ${CX + 11.5} ${CY - 38.5} l 0.7 2.2 l 2.2 0.7 l -2.2 0.7 l -0.7 2.2 l -0.7 -2.2 l -2.2 -0.7 l 2.2 -0.7 z`} opacity="0.84" />
+                <path d={`M ${CX - 28.5} ${CY + 10.5} l 0.65 2.0 l 2.0 0.65 l -2.0 0.65 l -0.65 2.0 l -0.65 -2.0 l -2.0 -0.65 l 2.0 -0.65 z`} opacity="0.78" />
+                <circle cx={CX + 32} cy={CY - 9} r="1.35" opacity="0.85" />
+                <circle cx={CX - 9} cy={CY + 41} r="1.45" opacity="0.82" />
+                <circle cx={CX - 33} cy={CY - 31} r="0.9" fill="#FFFDF5" opacity="0.7" />
+              </g>
+
+              {/* Center Grade 12 Core Medallion */}
               <circle
                 cx={CX}
                 cy={CY}
-                r="16.2"
-                fill="#160B05"
-                fillOpacity="0.64"
+                r="13"
+                fill="#170B05"
+                fillOpacity="0.68"
                 stroke="#FFE27A"
-                strokeWidth="1.15"
-                strokeOpacity="0.92"
+                strokeWidth="0.9"
+                strokeOpacity="0.9"
               />
 
               <text
                 x={CX}
-                y={CY - 3.8}
+                y={CY - 2.6}
                 textAnchor="middle"
                 fill="#FFE27A"
-                fontSize="5.6"
+                fontSize="4.1"
                 fontFamily="var(--font-display)"
                 fontWeight="700"
-                letterSpacing="1.8"
+                letterSpacing="1.05"
               >
                 GRADE
               </text>
               <text
                 x={CX}
-                y={CY + 10.6}
+                y={CY + 8.6}
                 textAnchor="middle"
                 fill="#FFFDF9"
-                fontSize="14.2"
+                fontSize="11.4"
                 fontFamily="var(--font-display)"
                 fontWeight="800"
                 letterSpacing="0.02em"

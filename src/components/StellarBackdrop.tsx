@@ -8,17 +8,148 @@ const SKY_TWINKLE_STARS: ReadonlyArray<{
   delay: string;
   duration: string;
 }> = [
-  { top: '64px', left: '9%', size: 2.5, delay: '0s', duration: '3.8s' },
-  { top: '122px', left: '19%', size: 2, delay: '1.1s', duration: '4.4s' },
-  { top: '92px', left: '82%', size: 2.5, delay: '0.6s', duration: '3.6s' },
-  { top: '176px', left: '91%', size: 2, delay: '2.2s', duration: '4.8s' },
-  { top: '260px', left: '7%', size: 2.2, delay: '1.7s', duration: '4.2s' },
-  { top: '310px', left: '88%', size: 2.4, delay: '0.4s', duration: '5.1s' },
-  { top: '420px', left: '14%', size: 2, delay: '2.6s', duration: '4.5s' },
-  { top: '468px', left: '84%', size: 1.8, delay: '1.4s', duration: '3.9s' },
-  { top: '540px', left: '24%', size: 1.8, delay: '0.9s', duration: '4.7s' },
-  { top: '575px', left: '74%', size: 1.8, delay: '2.1s', duration: '4.3s' },
+  { top: '86px', left: '14%', size: 2.4, delay: '0s', duration: '4.1s' },
+  { top: '142px', left: '84%', size: 2.4, delay: '1.1s', duration: '4.6s' },
+  { top: '310px', left: '8%', size: 2.2, delay: '0.7s', duration: '4.9s' },
+  { top: '348px', left: '91%', size: 2.2, delay: '2.0s', duration: '4.4s' },
 ];
+
+type StarPt = readonly [number, number, number?];
+
+const BACKDROP_CONSTELLATIONS: ReadonlyArray<ReadonlyArray<StarPt>> = [
+  // Upper-left horizon asterism
+  [
+    [66, 98, 1.9],
+    [122, 64, 2.5],
+    [164, 118, 2.1],
+    [224, 92, 2.4],
+    [274, 146, 1.8],
+  ],
+  // Mid-left kite & tail constellation
+  [
+    [64, 242, 2.0],
+    [118, 206, 2.4],
+    [172, 248, 2.1],
+    [132, 314, 2.5],
+    [194, 344, 1.9],
+    [252, 302, 2.1],
+    [172, 248],
+  ],
+  // Lower-left delicate triangle
+  [
+    [104, 424, 1.9],
+    [176, 396, 2.2],
+    [228, 452, 1.8],
+    [104, 424],
+  ],
+  // Upper-left-center (also visible within mobile 390px sky framing)
+  [
+    [412, 76, 2.0],
+    [448, 46, 2.3],
+    [486, 84, 1.8],
+    [442, 112, 1.7],
+  ],
+  // Upper-right-center (also visible within mobile 390px sky framing)
+  [
+    [722, 62, 1.9],
+    [766, 94, 2.4],
+    [806, 54, 2.0],
+  ],
+  // Mid-right sweeping celestial constellation
+  [
+    [914, 168, 2.1],
+    [972, 112, 2.6],
+    [1038, 142, 2.2],
+    [1092, 204, 2.4],
+    [1018, 234, 1.9],
+    [972, 112],
+  ],
+  // Lower-right trapezoid asterism
+  [
+    [944, 324, 2.0],
+    [1018, 294, 2.5],
+    [1080, 348, 2.1],
+    [1010, 404, 1.9],
+    [944, 324],
+  ],
+];
+
+function svgCircleSubpath(cx: number, cy: number, r: number): string {
+  const x0 = (cx - r).toFixed(1);
+  const y0 = cy.toFixed(1);
+  const rs = r.toFixed(2);
+  const d = (r * 2).toFixed(2);
+  return `M ${x0} ${y0} a ${rs} ${rs} 0 1 0 ${d} 0 a ${rs} ${rs} 0 1 0 -${d} 0`;
+}
+
+function buildBakedBackdropPaths(): {
+  constellationLines: string;
+  constellationNodes: string;
+  fineStars: string;
+  mediumStars: string;
+  brightStars: string;
+} {
+  const lineSegs: string[] = [];
+  const nodeSegs: string[] = [];
+  const seenNodes = new Set<string>();
+
+  for (const chain of BACKDROP_CONSTELLATIONS) {
+    const polyPts: string[] = [];
+    for (let i = 0; i < chain.length; i += 1) {
+      const [x, y, radius] = chain[i];
+      polyPts.push(`${i === 0 ? 'M' : 'L'} ${x} ${y}`);
+      if (radius !== undefined) {
+        const key = `${x}:${y}`;
+        if (!seenNodes.has(key)) {
+          seenNodes.add(key);
+          nodeSegs.push(svgCircleSubpath(x, y, radius));
+        }
+      }
+    }
+    lineSegs.push(polyPts.join(' '));
+  }
+
+  // Deterministic pseudo-random starry sky field (no runtime allocation/lag)
+  const fineSegs: string[] = [];
+  const medSegs: string[] = [];
+  const brightSegs: string[] = [];
+  let seed = 41927;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let i = 0; i < 185; i += 1) {
+    const x = 14 + nextRand() * 1172;
+    const y = 14 + nextRand() * 568;
+    const tierRoll = nextRand();
+
+    // Keep the immediate center behind HeroInfographic uncluttered so it stays readable
+    const distFromCenter = Math.hypot((x - 600) * 0.86, y - 245);
+    if (distFromCenter < 175 && nextRand() < 0.72) {
+      continue;
+    }
+
+    if (tierRoll < 0.68) {
+      fineSegs.push(svgCircleSubpath(x, y, 0.55 + nextRand() * 0.45));
+    } else if (tierRoll < 0.93) {
+      medSegs.push(svgCircleSubpath(x, y, 1.05 + nextRand() * 0.55));
+    } else {
+      const r = 1.65 + nextRand() * 0.55;
+      brightSegs.push(svgCircleSubpath(x, y, r));
+    }
+  }
+
+  return {
+    constellationLines: lineSegs.join(' '),
+    constellationNodes: nodeSegs.join(' '),
+    fineStars: fineSegs.join(' '),
+    mediumStars: medSegs.join(' '),
+    brightStars: brightSegs.join(' '),
+  };
+}
+
+const BAKED_STARFIELD = buildBakedBackdropPaths();
 
 export function StellarBackdrop() {
   const reduceMotion = useReducedMotion();
@@ -56,119 +187,180 @@ export function StellarBackdrop() {
       <div
         className="relative h-full w-full overflow-hidden"
         style={{
-          backgroundColor: '#100804',
+          backgroundColor: '#0E0704',
           backgroundImage: [
-            'radial-gradient(54% 42% at 50% 34%, rgba(124, 70, 24, 0.17) 0%, rgba(72, 39, 14, 0.09) 46%, rgba(16, 8, 4, 0) 76%)',
-            'radial-gradient(46% 36% at 18% 22%, rgba(92, 50, 18, 0.14) 0%, rgba(16, 8, 4, 0) 72%)',
-            'radial-gradient(44% 34% at 84% 26%, rgba(98, 54, 20, 0.13) 0%, rgba(16, 8, 4, 0) 72%)',
-            'radial-gradient(100% 62% at 50% 4%, rgba(8, 4, 2, 0.62) 0%, rgba(16, 8, 4, 0) 68%)',
-            'linear-gradient(180deg, #0D0603 0%, #160B06 28%, #241309 56%, rgba(56, 32, 16, 0.86) 78%, rgba(244, 236, 224, 0) 100%)',
+            'radial-gradient(52% 40% at 50% 34%, rgba(124, 70, 24, 0.14) 0%, rgba(68, 36, 12, 0.08) 46%, rgba(14, 7, 4, 0) 76%)',
+            'radial-gradient(46% 36% at 16% 24%, rgba(88, 48, 18, 0.12) 0%, rgba(14, 7, 4, 0) 72%)',
+            'radial-gradient(44% 34% at 84% 26%, rgba(92, 50, 18, 0.11) 0%, rgba(14, 7, 4, 0) 72%)',
+            'radial-gradient(100% 62% at 50% 4%, rgba(7, 4, 2, 0.65) 0%, rgba(14, 7, 4, 0) 68%)',
+            'linear-gradient(180deg, #0B0503 0%, #140A05 30%, #221208 58%, rgba(56, 32, 16, 0.84) 79%, rgba(244, 236, 224, 0) 100%)',
           ].join(', '),
         }}
       >
+        {/* Atmospheric Aurora Lights (pre-feathered radial silk ribbons & vertical pillars, zero blur cost) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1200 750"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none transform-gpu"
         >
           <defs>
-            <radialGradient id="stellar-sky-core" cx="50%" cy="35%" r="48%">
-              <stop offset="0%" stopColor="#B8741A" stopOpacity="0.09" />
-              <stop offset="48%" stopColor="#6E3D14" stopOpacity="0.04" />
+            <radialGradient id="aurora-silk-emerald" cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0.22" />
+              <stop offset="28%" stopColor="#34D399" stopOpacity="0.14" />
+              <stop offset="58%" stopColor="#2DD4BF" stopOpacity="0.06" />
+              <stop offset="84%" stopColor="#0F766E" stopOpacity="0.015" />
               <stop offset="100%" stopColor="#0E0704" stopOpacity="0" />
             </radialGradient>
-            <pattern id="sky-stipple-grain" width="18" height="18" patternUnits="userSpaceOnUse">
-              <circle cx="3" cy="4" r="0.6" fill="#FDE68A" opacity="0.035" />
-              <circle cx="12" cy="11" r="0.55" fill="#FFFBEB" opacity="0.028" />
-              <circle cx="8" cy="16" r="0.5" fill="#D4A359" opacity="0.03" />
-            </pattern>
+            <radialGradient id="aurora-silk-gold" cx="50%" cy="52%" r="50%">
+              <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.18" />
+              <stop offset="32%" stopColor="#F59E0B" stopOpacity="0.11" />
+              <stop offset="64%" stopColor="#D97706" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#0E0704" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="aurora-silk-teal-rose" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#5EEAD4" stopOpacity="0.17" />
+              <stop offset="36%" stopColor="#A7F3D0" stopOpacity="0.085" />
+              <stop offset="68%" stopColor="#E11D48" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="#0E0704" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="aurora-vertical-ray" cx="50%" cy="68%" r="50%">
+              <stop offset="0%" stopColor="#A7F3D0" stopOpacity="0.17" />
+              <stop offset="38%" stopColor="#FDE68A" stopOpacity="0.08" />
+              <stop offset="72%" stopColor="#34D399" stopOpacity="0.025" />
+              <stop offset="100%" stopColor="#0E0704" stopOpacity="0" />
+            </radialGradient>
           </defs>
 
-          <rect width="1200" height="750" fill="url(#stellar-sky-core)" />
-          <rect width="1200" height="750" fill="url(#sky-stipple-grain)" />
-
-          {/* Architectural Celestial Meridians & Astrolabe Coordinate Grid */}
-          <g fill="none" stroke="#D9A85C">
-            <line x1="600" y1="0" x2="600" y2="540" strokeWidth="0.6" strokeOpacity="0.06" />
-            <line x1="120" y1="265" x2="1080" y2="265" strokeWidth="0.6" strokeOpacity="0.05" />
-            <ellipse cx="600" cy="265" rx="540" ry="205" strokeWidth="0.65" strokeOpacity="0.065" />
-            <ellipse cx="600" cy="265" rx="285" ry="380" strokeWidth="0.65" strokeOpacity="0.055" />
-            <circle cx="600" cy="265" r="275" strokeWidth="0.7" strokeOpacity="0.09" />
-            <circle
-              cx="600"
-              cy="265"
-              r="360"
-              strokeWidth="0.85"
-              strokeDasharray="1.5 14"
-              strokeOpacity="0.14"
+          <g
+            className={reduceMotion ? undefined : 'stellar-aurora'}
+            style={{
+              animationPlayState: playState,
+              ['--aurora-opacity' as string]: '0.88',
+              ['--aurora-dur' as string]: '22s',
+            }}
+          >
+            {/* Sweeping western emerald-jade aurora fold */}
+            <ellipse
+              cx="230"
+              cy="170"
+              rx="370"
+              ry="74"
+              transform="rotate(-12 230 170)"
+              fill="url(#aurora-silk-emerald)"
             />
-            <circle
-              cx="600"
-              cy="265"
-              r="465"
-              strokeWidth="0.7"
-              strokeDasharray="3 10"
-              strokeOpacity="0.09"
+            {/* Rising central crest veil */}
+            <ellipse
+              cx="560"
+              cy="128"
+              rx="340"
+              ry="68"
+              transform="rotate(7 560 128)"
+              fill="url(#aurora-silk-teal-rose)"
             />
-            <circle cx="600" cy="265" r="575" strokeWidth="0.6" strokeOpacity="0.055" />
-            {/* Flanking observatory arc sweeps */}
-            <path d="M 40 430 Q 600 320 1160 430" strokeWidth="0.75" strokeOpacity="0.07" />
-            <path d="M 80 120 Q 600 220 1120 120" strokeWidth="0.65" strokeOpacity="0.055" />
+            {/* Vertical curtain ray plumes */}
+            <ellipse
+              cx="275"
+              cy="125"
+              rx="78"
+              ry="145"
+              transform="rotate(-9 275 125)"
+              fill="url(#aurora-vertical-ray)"
+            />
+            <ellipse
+              cx="885"
+              cy="135"
+              rx="86"
+              ry="150"
+              transform="rotate(8 885 135)"
+              fill="url(#aurora-vertical-ray)"
+            />
           </g>
 
-          {/* Flanking Micro-Constellation Asterisms */}
-          <g fill="none" stroke="#FDE68A" strokeWidth="0.6" strokeOpacity="0.11">
-            <polyline points="118,162 174,118 238,144 276,204 206,232 174,118" />
-            <polyline points="926,184 988,128 1054,158 1094,218 1018,242" />
-            <polyline points="144,368 210,336 258,392" />
-            <polyline points="942,356 1014,324 1068,378" />
-          </g>
-
-          {/* Subtle White & Pale-Gold Pinpoint Starfield */}
-          <g fill="#FFFBEB">
-            <circle cx="72" cy="74" r="1.1" opacity="0.38" />
-            <circle cx="118" cy="162" r="1.4" opacity="0.46" />
-            <circle cx="174" cy="118" r="1.6" opacity="0.52" />
-            <circle cx="214" cy="58" r="1.0" opacity="0.34" />
-            <circle cx="238" cy="144" r="1.3" opacity="0.44" />
-            <circle cx="276" cy="204" r="1.4" opacity="0.4" />
-            <circle cx="206" cy="232" r="1.1" opacity="0.34" />
-            <circle cx="322" cy="88" r="1.2" opacity="0.38" />
-            <circle cx="368" cy="252" r="1.0" opacity="0.3" />
-            <circle cx="424" cy="64" r="1.2" opacity="0.36" />
-            <circle cx="486" cy="138" r="0.9" opacity="0.3" />
-            <circle cx="718" cy="68" r="1.1" opacity="0.35" />
-            <circle cx="776" cy="126" r="1.3" opacity="0.38" />
-            <circle cx="848" cy="78" r="1.0" opacity="0.32" />
-            <circle cx="926" cy="184" r="1.4" opacity="0.45" />
-            <circle cx="988" cy="128" r="1.6" opacity="0.5" />
-            <circle cx="1054" cy="158" r="1.3" opacity="0.42" />
-            <circle cx="1094" cy="218" r="1.4" opacity="0.44" />
-            <circle cx="1018" cy="242" r="1.1" opacity="0.34" />
-            <circle cx="1136" cy="96" r="1.2" opacity="0.38" />
-            <circle cx="1152" cy="298" r="1.3" opacity="0.32" />
-            <circle cx="64" cy="312" r="1.2" opacity="0.34" />
-            <circle cx="144" cy="368" r="1.4" opacity="0.38" />
-            <circle cx="210" cy="336" r="1.3" opacity="0.34" />
-            <circle cx="258" cy="392" r="1.1" opacity="0.28" />
-            <circle cx="942" cy="356" r="1.3" opacity="0.34" />
-            <circle cx="1014" cy="324" r="1.5" opacity="0.4" />
-            <circle cx="1068" cy="378" r="1.2" opacity="0.3" />
-            <circle cx="182" cy="468" r="1.2" opacity="0.24" />
-            <circle cx="1032" cy="474" r="1.2" opacity="0.24" />
-          </g>
-
-          {/* Delicate 4-Point Astrolabe Sparkle Markers */}
-          <g fill="#FDE68A" opacity="0.58">
-            <path d="M 174 111 L 175.4 116.6 L 181 118 L 175.4 119.4 L 174 125 L 172.6 119.4 L 167 118 L 172.6 116.6 Z" />
-            <path d="M 988 121 L 989.4 126.6 L 995 128 L 989.4 129.4 L 988 135 L 986.6 129.4 L 981 128 L 986.6 126.6 Z" />
-            <path d="M 1014 318 L 1015.2 322.8 L 1020 324 L 1015.2 325.2 L 1014 330 L 1012.8 325.2 L 1008 324 L 1012.8 322.8 Z" opacity="0.72" />
-            <path d="M 144 362 L 145.2 366.8 L 150 368 L 145.2 369.2 L 144 374 L 142.8 369.2 L 138 368 L 142.8 366.8 Z" opacity="0.72" />
+          <g
+            className={reduceMotion ? undefined : 'stellar-aurora'}
+            style={{
+              animationPlayState: playState,
+              ['--aurora-opacity' as string]: '0.84',
+              ['--aurora-dur' as string]: '28s',
+              ['--aurora-delay' as string]: '-10s',
+            }}
+          >
+            {/* Warm golden-amber horizon ribbon crossing softly behind the sky chart */}
+            <ellipse
+              cx="360"
+              cy="205"
+              rx="360"
+              ry="68"
+              transform="rotate(9 360 205)"
+              fill="url(#aurora-silk-gold)"
+            />
+            {/* Sweeping eastern emerald-gold aurora wing */}
+            <ellipse
+              cx="940"
+              cy="158"
+              rx="380"
+              ry="78"
+              transform="rotate(-14 940 158)"
+              fill="url(#aurora-silk-emerald)"
+            />
+            <ellipse
+              cx="790"
+              cy="210"
+              rx="310"
+              ry="62"
+              transform="rotate(11 790 210)"
+              fill="url(#aurora-silk-gold)"
+            />
           </g>
         </svg>
 
-        {/* Twinkling Ambient Sky Stars (paused automatically when scrolled off-screen) */}
+        {/* Static GPU-cached starry sky & constellations (baked into minimal SVG paths for zero lag) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 750"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none transform-gpu"
+        >
+          {/* Quiet Astrolabe Horizon Rings */}
+          <g fill="none" stroke="#D9A85C">
+            <circle cx="600" cy="265" r="285" strokeWidth="0.6" strokeOpacity="0.065" />
+            <circle
+              cx="600"
+              cy="265"
+              r="380"
+              strokeWidth="0.7"
+              strokeDasharray="1.5 16"
+              strokeOpacity="0.09"
+            />
+            <circle cx="600" cy="265" r="510" strokeWidth="0.55" strokeOpacity="0.05" />
+          </g>
+
+          {/* Baked Multi-Tier Starfield */}
+          <path d={BAKED_STARFIELD.fineStars} fill="#FFFBEB" opacity="0.34" />
+          <path d={BAKED_STARFIELD.mediumStars} fill="#FFF8DF" opacity="0.56" />
+          <path d={BAKED_STARFIELD.brightStars} fill="#FDE68A" opacity="0.74" />
+
+          {/* Baked Sky Constellations (hairlines + glowing star nodes) */}
+          <path
+            d={BAKED_STARFIELD.constellationLines}
+            fill="none"
+            stroke="#FDE68A"
+            strokeWidth="0.65"
+            strokeOpacity="0.22"
+          />
+          <path d={BAKED_STARFIELD.constellationNodes} fill="#FFFDF7" opacity="0.82" />
+
+          {/* Crisp 4-Point Sparkle Anchors */}
+          <g fill="#FDE68A" opacity="0.62">
+            <path d="M 122 57 L 123.3 62.7 L 129 64 L 123.3 65.3 L 122 71 L 120.7 65.3 L 115 64 L 120.7 62.7 Z" />
+            <path d="M 972 105 L 973.4 110.6 L 979 112 L 973.4 113.4 L 972 119 L 970.6 113.4 L 965 112 L 970.6 110.6 Z" />
+            <path d="M 1018 287 L 1019.2 292.8 L 1025 294 L 1019.2 295.2 L 1018 301 L 1016.8 295.2 L 1011 294 L 1016.8 292.8 Z" opacity="0.75" />
+            <path d="M 448 40 L 449 45 L 454 46 L 449 47 L 448 52 L 447 47 L 442 46 L 447 45 Z" opacity="0.7" />
+          </g>
+        </svg>
+
+        {/* Minimal Lightweight Twinkling Accents (paused automatically off-screen) */}
         {!reduceMotion &&
           SKY_TWINKLE_STARS.map((star, idx) => (
             <span

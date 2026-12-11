@@ -1456,6 +1456,18 @@
   }
 }
 
+@keyframes aurora-glide {
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0, 0) scaleY(1);
+    opacity: var(--aurora-opacity, 0.78);
+  }
+  50% {
+    transform: translate3d(1.8%, -1.4%, 0) scaleY(1.06);
+    opacity: calc(var(--aurora-opacity, 0.78) * 1.18);
+  }
+}
+
 .stellar-star {
   animation: stellar-twinkle var(--twinkle-dur, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
   will-change: opacity, transform;
@@ -1463,6 +1475,11 @@
 
 .stellar-nebula {
   animation: nebula-drift var(--nebula-dur, 22s) ease-in-out var(--nebula-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.stellar-aurora {
+  animation: aurora-glide var(--aurora-dur, 20s) ease-in-out var(--aurora-delay, 0s) infinite;
   will-change: transform, opacity;
 }
 
@@ -1483,6 +1500,7 @@
   .scroll-cue,
   .stellar-star,
   .stellar-nebula,
+  .stellar-aurora,
   .stellar-shooting-star {
     animation: none !important;
   }
