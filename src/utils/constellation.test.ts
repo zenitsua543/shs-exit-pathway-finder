@@ -174,9 +174,13 @@ test('getCategoryNodeItems and getSkySectorEdges supply valid items and edges fo
   );
 });
 
-import { computeInitialConstellationGeometry } from './constellation';
+import {
+  computeCameraFocusReticle,
+  computeInitialConstellationGeometry,
+  getOppositeStarIndex,
+} from './constellation';
 
-test('computeInitialConstellationGeometry computes non-origin frame-0 star, hexagram, and reticle coordinates', () => {
+test('computeInitialConstellationGeometry computes non-origin frame-0 star, hexagram, and dual opposite reticle coordinates', () => {
   const geom = computeInitialConstellationGeometry(28, 0);
   assert.equal(geom.stars.length, 6);
   assert.equal(geom.hexagramEdges.length, 6);
@@ -195,5 +199,42 @@ test('computeInitialConstellationGeometry computes non-origin frame-0 star, hexa
   }
 
   assert.equal(geom.starReticleTransform, geom.stars[0].transform);
+  assert.equal(geom.oppositeStarReticleTransform, geom.stars[3].transform);
+});
+
+test('getOppositeStarIndex pairs opposite stars 180 degrees apart and maps to distinct sky sectors', () => {
+  assert.equal(getOppositeStarIndex(0), 3);
+  assert.equal(getOppositeStarIndex(1), 4);
+  assert.equal(getOppositeStarIndex(2), 5);
+  assert.equal(getOppositeStarIndex(3), 0);
+  assert.equal(getOppositeStarIndex(4), 1);
+  assert.equal(getOppositeStarIndex(5), 2);
+
+  for (let rot = 0; rot < 360; rot += 5) {
+    for (let idx = 0; idx < 6; idx += 1) {
+      const oppIdx = getOppositeStarIndex(idx);
+      const sectorA = getNearestSkySectorIndex(idx * 60 + rot);
+      const sectorB = getNearestSkySectorIndex(oppIdx * 60 + rot);
+      assert.notEqual(
+        sectorA,
+        sectorB,
+        `Opposite stars ${idx} & ${oppIdx} collided on sector ${sectorA} at rot=${rot}`,
+      );
+    }
+  }
+});
+
+test('computeCameraFocusReticle performs a slow optical camera focus pull and gentle lock settle', () => {
+  const start = computeCameraFocusReticle(0, 1.35, 0, false);
+  const mid = computeCameraFocusReticle(0.972, 1.35, 1, false); // p=0.72 focal rack
+  const end = computeCameraFocusReticle(1.35, 1.35, 1.35, false);
+  const reduced = computeCameraFocusReticle(0.2, 1.35, 1, true);
+
+  assert.ok(start.scale > 1.6 && start.opacity < 0.2);
+  assert.ok(mid.scale < 1.0 && mid.scale >= 0.93);
+  assert.ok(Math.abs(end.scale - 1.02) < 0.01);
+  assert.ok(end.opacity > 0.9);
+  assert.equal(reduced.scale, 1.02);
+  assert.equal(reduced.rotationDeg, 0);
 });
 

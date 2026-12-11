@@ -58,7 +58,7 @@ function ElementMaskIcon({
   return (
     <span
       aria-hidden="true"
-      className={`inline-block shrink-0 transition-colors duration-200 ${className}`}
+      className={`inline-block shrink-0 ${className}`}
       style={{
         backgroundColor: muted ? '#6B635E' : activeColor,
         maskImage: maskUrl,

@@ -6,6 +6,8 @@ import {
   EMBLEM_CENTER,
   SKY_SECTORS,
   STAR_ORBIT_RADII,
+  computeCameraFocusReticle,
+  computeInitialConstellationGeometry,
   easeCosine01,
   easeInOutQuad01,
   easeOutCubic01,
@@ -14,23 +16,25 @@ import {
   getAllSkySlots,
   getCategoryNodeItems,
   getNearestSkySectorIndex,
+  getOppositeStarIndex,
   getSkySectorEdges,
   pointOnQuadBezier,
   pointOnTiltedEllipse,
   stepLinearProgress,
-  computeInitialConstellationGeometry,
   type CategoryNodeItem,
   type ConstellationCategoryId,
 } from '../utils/constellation';
 
 const CX = EMBLEM_CENTER.x; // 170
 const CY = EMBLEM_CENTER.y; // 190
-const MAX_EDGE_POOL = 9;
+const EDGE_SLOTS_PER_STAR = 9;
+const MAX_EDGE_POOL = EDGE_SLOTS_PER_STAR * 2; // 18 pooled lines (9 per opposite star)
 const INITIAL_WHEEL_ROTATION_DEG = 28;
-const AUTO_STEP_INTERVAL_MS = 2050;
+const AUTO_STEP_INTERVAL_MS = 2550;
 const WHEEL_DRIFT_DEG_PER_SEC = 2.4;
-const STAR_GROW_DURATION_SEC = 0.85;
-const STAR_SHRINK_DURATION_SEC = 1.1;
+const STAR_GROW_DURATION_SEC = 1.0;
+const STAR_SHRINK_DURATION_SEC = 1.15;
+const STAR_RETICLE_FOCUS_DURATION_SEC = 1.35;
 
 const INITIAL_CONSTELLATION_GEOMETRY = computeInitialConstellationGeometry(
   INITIAL_WHEEL_ROTATION_DEG,
@@ -265,8 +269,8 @@ export function HeroInfographic({
   const starCrestRefs = useRef<(SVGGElement | null)[]>([]);
   const starLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Active star lock-in reticle
-  const starReticleRef = useRef<SVGGElement>(null);
+  // Active opposite star lock-in reticles (2 opposite stars focused simultaneously)
+  const starReticleRefs = useRef<(SVGGElement | null)[]>([]);
 
   // Pooled omnidirectional constellation lines & 36 shared sky dot slots
   const edgePoolRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -276,8 +280,8 @@ export function HeroInfographic({
 
   // Cached per-dot visual activation factor & dirty-check flags
   const dotActivationRef = useRef<Float32Array>(new Float32Array(40));
-  const starLabelActiveRef = useRef<boolean[]>([true, false, false, false, false, false]);
-  const starLabelYRef = useRef<number[]>([-22, -15.5, -15.5, -15.5, -15.5, -15.5]);
+  const starLabelActiveRef = useRef<boolean[]>([true, false, false, true, false, false]);
+  const starLabelYRef = useRef<number[]>([-22, -15.5, -15.5, -22, -15.5, -15.5]);
   const starPositionsRef = useRef<{ x: number; y: number }[]>(
     Array.from({ length: 6 }, () => ({ x: 0, y: 0 })),
   );
@@ -285,13 +289,15 @@ export function HeroInfographic({
   const animStateRef = useRef({
     elapsed: 0,
     groupRotation: INITIAL_WHEEL_ROTATION_DEG,
-    starProgress: [1, 0, 0, 0, 0, 0] as number[],
-    starHighlights: [1, 0, 0, 0, 0, 0] as number[],
+    starProgress: [1, 0, 0, 1, 0, 0] as number[],
+    starHighlights: [1, 0, 0, 1, 0, 0] as number[],
     lastAutoStepAt: 0,
     burstAge: 99,
     branchProgress: 1,
     activeCategoryId: CONSTELLATION_CATEGORY_IDS[0] as ConstellationCategoryId,
+    oppositeCategoryId: CONSTELLATION_CATEGORY_IDS[3] as ConstellationCategoryId,
     activeSectorIdx: 0,
+    oppositeSectorIdx: 3,
     lastBoundKey: '',
   });
 
@@ -325,13 +331,15 @@ export function HeroInfographic({
       }
       const tSec = state.elapsed;
 
-      // Brisk automatic star cycle every ~2.3s
+      // Automatic opposite-pair star cycle
       if (!reduceMotion && now - state.lastAutoStepAt >= AUTO_STEP_INTERVAL_MS) {
         const nextIdx = (activeIndexRef.current + 1) % CONSTELLATION_CATEGORY_IDS.length;
+        const oppIdx = getOppositeStarIndex(nextIdx, CONSTELLATION_CATEGORY_IDS.length);
         state.lastAutoStepAt = now;
         state.burstAge = 0;
         state.branchProgress = 0;
         state.activeCategoryId = CONSTELLATION_CATEGORY_IDS[nextIdx];
+        state.oppositeCategoryId = CONSTELLATION_CATEGORY_IDS[oppIdx];
         state.lastBoundKey = '';
         setActiveIndex(nextIdx);
       }
@@ -428,12 +436,13 @@ export function HeroInfographic({
         fpEl.setAttribute('opacity', pulse.toFixed(3));
       }
 
-      // Compute 6 faceted main star positions + brisk scale highlights
+      // Compute 6 faceted main star positions + simultaneous opposite-pair highlights
       const starPositions = starPositionsRef.current;
       const currentActiveIdx = activeIndexRef.current;
+      const currentOppositeIdx = getOppositeStarIndex(currentActiveIdx, 6);
 
       for (let i = 0; i < 6; i += 1) {
-        const isTargetActive = i === currentActiveIdx;
+        const isTargetActive = i === currentActiveIdx || i === currentOppositeIdx;
         const nextProg = reduceMotion
           ? isTargetActive
             ? 1
@@ -539,56 +548,76 @@ export function HeroInfographic({
         }
       }
 
-      // Fluid star-lock reticle synchronized with active star bloom
-      const activeStarPos = starPositions[currentActiveIdx];
-      if (state.burstAge < 0.75) {
+      // Slow, deliberate camera-focus reticle pull synchronized across both opposite stars
+      if (state.burstAge < STAR_RETICLE_FOCUS_DURATION_SEC + 0.1) {
         state.burstAge += dt;
       }
-      const lockRaw = reduceMotion ? 1 : Math.min(1, state.burstAge / 0.52);
-      const lockEase = 1 - Math.pow(1 - lockRaw, 3);
-      if (starReticleRef.current && activeStarPos) {
-        const retScale = 1.48 - lockEase * 0.48;
-        const retRot = (1 - lockEase) * 40 + (reduceMotion ? 0 : tSec * 14);
-        starReticleRef.current.setAttribute(
-          'transform',
-          `translate(${activeStarPos.x.toFixed(2)} ${activeStarPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${retScale.toFixed(3)})`,
-        );
-        starReticleRef.current.setAttribute('opacity', (0.18 + lockEase * 0.72).toFixed(3));
+      const focusState = computeCameraFocusReticle(
+        state.burstAge,
+        STAR_RETICLE_FOCUS_DURATION_SEC,
+        tSec,
+        reduceMotion,
+      );
+      const focusTargets = [currentActiveIdx, currentOppositeIdx];
+      for (let rIdx = 0; rIdx < focusTargets.length; rIdx += 1) {
+        const reticleEl = starReticleRefs.current[rIdx];
+        const targetPos = starPositions[focusTargets[rIdx]];
+        if (reticleEl && targetPos) {
+          const retRot = focusState.rotationDeg + (rIdx === 1 ? 180 : 0);
+          reticleEl.setAttribute(
+            'transform',
+            `translate(${targetPos.x.toFixed(2)} ${targetPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${focusState.scale.toFixed(3)})`,
+          );
+          reticleEl.setAttribute('opacity', focusState.opacity.toFixed(3));
+        }
       }
 
-      // Nearest-sector constellation routing + fast label swapping
-      const activeStar = starPositions[currentActiveIdx];
-      const activeStarAngle = currentActiveIdx * 60 + state.groupRotation;
-      const nearestSectorIdx = getNearestSkySectorIndex(activeStarAngle);
+      // Nearest-sector constellation routing for BOTH opposite active stars
+      const activeStarA = starPositions[currentActiveIdx];
+      const activeStarB = starPositions[currentOppositeIdx];
+      const angleA = currentActiveIdx * 60 + state.groupRotation;
+      const angleB = currentOppositeIdx * 60 + state.groupRotation;
+      const sectorIdxA = getNearestSkySectorIndex(angleA);
+      const sectorIdxB = getNearestSkySectorIndex(angleB);
 
-      if (nearestSectorIdx !== state.activeSectorIdx) {
-        state.activeSectorIdx = nearestSectorIdx;
+      if (sectorIdxA !== state.activeSectorIdx || sectorIdxB !== state.oppositeSectorIdx) {
+        state.activeSectorIdx = sectorIdxA;
+        state.oppositeSectorIdx = sectorIdxB;
         state.branchProgress = Math.min(state.branchProgress, 0.35);
       }
 
       state.branchProgress = reduceMotion
         ? 1
-        : Math.min(1, state.branchProgress + dt / 0.56);
+        : Math.min(1, state.branchProgress + dt / 0.64);
 
       const desk = isDesktopRef.current;
-      const activeCat = state.activeCategoryId;
-      const catItems = categoryItemsMapRef.current[activeCat] ?? [];
-      const activeSector = SKY_SECTORS[nearestSectorIdx];
-      const activeEdges = getSkySectorEdges(nearestSectorIdx, catItems.length);
+      const activeCatA = state.activeCategoryId;
+      const activeCatB = state.oppositeCategoryId;
+      const catItemsA = categoryItemsMapRef.current[activeCatA] ?? [];
+      const catItemsB = categoryItemsMapRef.current[activeCatB] ?? [];
+      const sectorA = SKY_SECTORS[sectorIdxA];
+      const sectorB = SKY_SECTORS[sectorIdxB];
+      const activeEdgesA = getSkySectorEdges(sectorIdxA, catItemsA.length);
+      const activeEdgesB = getSkySectorEdges(sectorIdxB, catItemsB.length);
       const slots = skySlotsRef.current;
 
-      const boundKey = `${activeCat}:${nearestSectorIdx}:${desk ? 'd' : 'm'}:${lang}`;
+      const boundKey = `${activeCatA}:${sectorIdxA}:${activeCatB}:${sectorIdxB}:${desk ? 'd' : 'm'}:${lang}`;
       if (state.lastBoundKey !== boundKey) {
         state.lastBoundKey = boundKey;
         for (let sIdx = 0; sIdx < slots.length; sIdx += 1) {
           const slot = slots[sIdx];
-          const isMatched =
-            slot.sectorIndex === nearestSectorIdx && slot.slotIndex < catItems.length;
+          const isMatchedA =
+            slot.sectorIndex === sectorIdxA && slot.slotIndex < catItemsA.length;
+          const isMatchedB =
+            slot.sectorIndex === sectorIdxB && slot.slotIndex < catItemsB.length;
           const lbl = skyDotLabelRefs.current[sIdx];
 
           if (lbl) {
-            if (isMatched) {
-              const item = catItems[slot.slotIndex];
+            if (isMatchedA) {
+              const item = catItemsA[slot.slotIndex];
+              lbl.textContent = desk ? item.label : item.shortLabel;
+            } else if (isMatchedB) {
+              const item = catItemsB[slot.slotIndex];
               lbl.textContent = desk ? item.label : item.shortLabel;
             } else {
               lbl.textContent = '';
@@ -597,24 +626,29 @@ export function HeroInfographic({
         }
       }
 
-      // Update pooled constellation branch lines smoothly
+      // Update pooled constellation branch lines for both opposite clusters
       for (let eIdx = 0; eIdx < MAX_EDGE_POOL; eIdx += 1) {
         const lineEl = edgePoolRefs.current[eIdx];
         if (!lineEl) continue;
-        const edge = activeEdges[eIdx];
-        if (!edge || !activeSector) {
+        const isSecondCluster = eIdx >= EDGE_SLOTS_PER_STAR;
+        const localIdx = isSecondCluster ? eIdx - EDGE_SLOTS_PER_STAR : eIdx;
+        const edge = isSecondCluster ? activeEdgesB[localIdx] : activeEdgesA[localIdx];
+        const clusterSector = isSecondCluster ? sectorB : sectorA;
+        const originStar = isSecondCluster ? activeStarB : activeStarA;
+
+        if (!edge || !clusterSector) {
           lineEl.setAttribute('stroke-opacity', '0');
           continue;
         }
-        const toSlot = activeSector.slots[edge.toSlotIndex];
+        const toSlot = clusterSector.slots[edge.toSlotIndex];
         if (!toSlot) {
           lineEl.setAttribute('stroke-opacity', '0');
           continue;
         }
         const toPos = desk ? toSlot.desktop : toSlot.mobile;
-        let fromPos: { x: number; y: number } = activeStar;
+        let fromPos: { x: number; y: number } = originStar;
         if (edge.fromSlotIndex !== null) {
-          const fromSlot = activeSector.slots[edge.fromSlotIndex];
+          const fromSlot = clusterSector.slots[edge.fromSlotIndex];
           if (fromSlot) {
             fromPos = desk ? fromSlot.desktop : fromSlot.mobile;
           }
@@ -655,7 +689,8 @@ export function HeroInfographic({
       for (let dIdx = 0; dIdx < slots.length; dIdx += 1) {
         const slot = slots[dIdx];
         const isLit =
-          slot.sectorIndex === nearestSectorIdx && slot.slotIndex < catItems.length;
+          (slot.sectorIndex === sectorIdxA && slot.slotIndex < catItemsA.length) ||
+          (slot.sectorIndex === sectorIdxB && slot.slotIndex < catItemsB.length);
         const segDelay = (slot.slotIndex / 6) * 0.2;
         const segReady = Math.max(0, Math.min(1, (state.branchProgress - segDelay) / 0.72));
         const targetGlow = isLit ? 1 - Math.pow(1 - segReady, 2.2) : 0;
@@ -769,11 +804,16 @@ export function HeroInfographic({
   }, [lang, reduceMotion]);
 
   const activeStation = STATION_LABELS[activeIndex];
+  const oppositeStation = STATION_LABELS[getOppositeStarIndex(activeIndex, STATION_LABELS.length)];
 
   return (
     <div ref={rootRef} className="relative w-full">
-      <span className="sr-only" data-testid="active-constellation-category">
-        {activeStation.shortLabel}
+      <span
+        className="sr-only"
+        data-testid="active-constellation-category"
+        data-active-pair={`${activeStation.id},${oppositeStation.id}`}
+      >
+        {activeStation.shortLabel} &amp; {oppositeStation.shortLabel}
       </span>
 
       {/* =====================================================================
@@ -1116,24 +1156,32 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Celestial Star-Lock Diamond Reticle */}
+            {/* Celestial Star-Lock Camera-Focus Reticles (Dual Opposite Focus Boxes) */}
             <g aria-hidden="true">
-              <g
-                ref={starReticleRef}
-                transform={INITIAL_CONSTELLATION_GEOMETRY.starReticleTransform}
-                opacity="0.88"
-              >
-                <path
-                  d="M -13 -6 L -13 -13 L -6 -13 M 6 -13 L 13 -13 L 13 -6 M 13 6 L 13 13 L 6 13 M -6 13 L -13 13 L -13 6"
-                  fill="none"
-                  stroke="#FFE27A"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polygon points="0,-17 2,-14.5 0,-12 -2,-14.5" fill="#FFFDF9" fillOpacity="0.9" />
-                <polygon points="0,17 2,14.5 0,12 -2,14.5" fill="#FFFDF9" fillOpacity="0.9" />
-              </g>
+              {[
+                INITIAL_CONSTELLATION_GEOMETRY.starReticleTransform,
+                INITIAL_CONSTELLATION_GEOMETRY.oppositeStarReticleTransform,
+              ].map((initialTransform, rIdx) => (
+                <g
+                  key={`reticle-${rIdx}`}
+                  ref={(el) => {
+                    starReticleRefs.current[rIdx] = el;
+                  }}
+                  transform={`${initialTransform} scale(1.02)`}
+                  opacity="0.9"
+                >
+                  <path
+                    d="M -13 -6 L -13 -13 L -6 -13 M 6 -13 L 13 -13 L 13 -6 M 13 6 L 13 13 L 6 13 M -6 13 L -13 13 L -13 6"
+                    fill="none"
+                    stroke="#FFE27A"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <polygon points="0,-17 2,-14.5 0,-12 -2,-14.5" fill="#FFFDF9" fillOpacity="0.9" />
+                  <polygon points="0,17 2,14.5 0,12 -2,14.5" fill="#FFFDF9" fillOpacity="0.9" />
+                </g>
+              ))}
             </g>
 
             {/* Hub Hexagon + Inner Dashed Ring */}
@@ -1432,9 +1480,12 @@ export function HeroInfographic({
 
             {/* Six Automated Constellation Stars */}
             <g>
-              {STATION_LABELS.map((st, idx) => (
+              {STATION_LABELS.map((st, idx) => {
+                const initiallyLit = idx === 0 || idx === 3;
+                return (
                 <g
                   key={st.id}
+                  data-constellation-star={st.id}
                   ref={(el) => {
                     starGroupRefs.current[idx] = el;
                   }}
@@ -1446,9 +1497,9 @@ export function HeroInfographic({
                     }}
                     cx="0"
                     cy="0"
-                    r="12"
+                    r={initiallyLit ? '30' : '12'}
                     fill="url(#star-shine-aura)"
-                    fillOpacity="0.22"
+                    fillOpacity={initiallyLit ? '0.64' : '0.22'}
                   />
 
                   <circle
@@ -1457,17 +1508,17 @@ export function HeroInfographic({
                     }}
                     cx="0"
                     cy="0"
-                    r="6"
+                    r={initiallyLit ? '15' : '6'}
                     fill="#FFF8EE"
-                    fillOpacity="0.12"
+                    fillOpacity={initiallyLit ? '0.66' : '0.12'}
                   />
 
                   <g
                     ref={(el) => {
                       starFlareRefs.current[idx] = el;
                     }}
-                    transform={idx === 0 ? 'scale(1.3)' : 'scale(0.28)'}
-                    opacity={idx === 0 ? '0.94' : '0'}
+                    transform={initiallyLit ? 'scale(1.3)' : 'scale(0.28)'}
+                    opacity={initiallyLit ? '0.94' : '0'}
                     aria-hidden="true"
                   >
                     <path
@@ -1486,7 +1537,7 @@ export function HeroInfographic({
                     ref={(el) => {
                       starCrestRefs.current[idx] = el;
                     }}
-                    transform={idx === 0 ? 'scale(1.4)' : 'scale(0.74)'}
+                    transform={initiallyLit ? 'scale(1.42)' : 'scale(0.74)'}
                   >
                     <path
                       d="M -5.5 -5.5 L 0 -1.8 L 5.5 -5.5 L 1.8 0 L 5.5 5.5 L 0 1.8 L -5.5 5.5 L -1.8 0 Z"
@@ -1519,17 +1570,17 @@ export function HeroInfographic({
                     x="0"
                     y="0"
                     transform={
-                      idx === 0
+                      initiallyLit
                         ? 'translate(0 -22) scale(1.04)'
                         : 'translate(0 -15.5) scale(0.96)'
                     }
                     textAnchor="middle"
-                    fill={idx === 0 ? '#FFE27A' : '#F8EAD0'}
+                    fill={initiallyLit ? '#FFE27A' : '#F8EAD0'}
                     fontSize="11.5"
                     fontFamily="var(--font-display)"
                     fontWeight="600"
                     letterSpacing="0.06em"
-                    opacity={idx === 0 ? '1' : '0.86'}
+                    opacity={initiallyLit ? '1' : '0.86'}
                     style={{
                       textShadow: '0 1px 4px rgba(14, 8, 4, 0.96)',
                     }}
@@ -1537,7 +1588,8 @@ export function HeroInfographic({
                     {st.shortLabel}
                   </text>
                 </g>
-              ))}
+                );
+              })}
             </g>
           </svg>
         </div>

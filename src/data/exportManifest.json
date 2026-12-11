@@ -63,6 +63,7 @@
     "src/utils/firebaseHelpers.ts",
     "src/utils/lazyWithRetry.test.ts",
     "src/utils/lazyWithRetry.ts",
+    "src/utils/lightHelpers.test.ts",
     "src/utils/lightHelpers.ts",
     "src/utils/liquidGlass.test.ts",
     "src/utils/liquidGlass.ts",

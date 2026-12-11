@@ -10,6 +10,19 @@ export function toggleSavedProgramId(
   return next.slice(0, maxItems);
 }
 
+export function toggleFooterElementMap(
+  currentLitIds: Readonly<Record<string, boolean>>,
+  id: string,
+): Record<string, boolean> {
+  const isCurrentlyLit = Boolean(currentLitIds[id]);
+  if (isCurrentlyLit) {
+    const next = { ...currentLitIds };
+    delete next[id];
+    return next;
+  }
+  return { ...currentLitIds, [id]: true };
+}
+
 export async function copyTextSafely(text: string): Promise<boolean> {
   if (!text || typeof document === 'undefined') return false;
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {

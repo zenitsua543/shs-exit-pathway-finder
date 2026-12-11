@@ -778,6 +778,7 @@ export interface InitialConstellationGeometry {
   stars: Array<{ x: number; y: number; transform: string }>;
   hexagramEdges: Array<{ x1: string; y1: string; x2: string; y2: string }>;
   starReticleTransform: string;
+  oppositeStarReticleTransform: string;
 }
 
 const DEFAULT_HEXAGRAM_PAIRS: readonly [number, number][] = [
@@ -790,8 +791,65 @@ const DEFAULT_HEXAGRAM_PAIRS: readonly [number, number][] = [
 ];
 
 /**
+ * Returns the diametrically opposite star index on the 6-star wheel (180 deg apart).
+ */
+export function getOppositeStarIndex(starIndex: number, count = 6): number {
+  const safeCount = Math.max(2, count);
+  const safeIdx = ((starIndex % safeCount) + safeCount) % safeCount;
+  return (safeIdx + Math.floor(safeCount / 2)) % safeCount;
+}
+
+export interface CameraFocusReticleState {
+  scale: number;
+  opacity: number;
+  rotationDeg: number;
+}
+
+/**
+ * Computes the optical camera-focus reticle transform values over `durationSec`:
+ * starts wide & soft, smoothly contracts slightly past focal lock (~0.94),
+ * then settles gently onto crisp lock (1.02).
+ */
+export function computeCameraFocusReticle(
+  ageSec: number,
+  durationSec = 1.35,
+  continuousTimeSec = 0,
+  reduceMotion = false,
+): CameraFocusReticleState {
+  if (reduceMotion) {
+    return {
+      scale: 1.02,
+      opacity: 0.92,
+      rotationDeg: 0,
+    };
+  }
+  const dur = Math.max(0.1, durationSec);
+  const p = Math.max(0, Math.min(1, ageSec / dur));
+
+  let scale: number;
+  if (p < 0.72) {
+    const k = easeCosine01(p / 0.72);
+    scale = 1.66 - k * 0.72;
+  } else {
+    const k = easeCosine01((p - 0.72) / 0.28);
+    scale = 0.94 + k * 0.08;
+  }
+
+  const acquireEase = easeCosine01(Math.min(1, p / 0.8));
+  const opacity = 0.14 + acquireEase * 0.78;
+  const lockTwist = (1 - easeCosine01(Math.min(1, p / 0.72))) * 24;
+  const rotationDeg = lockTwist + continuousTimeSec * 6.5;
+
+  return {
+    scale,
+    opacity,
+    rotationDeg,
+  };
+}
+
+/**
  * Pure frame-0 geometry so SSR HTML renders the 6 stars, spokes, hexagram, and
- * active star reticle at their orbital coordinates immediately (zero (0,0) stacking).
+ * both opposite active star reticles at their orbital coordinates immediately.
  */
 export function computeInitialConstellationGeometry(
   rotationDeg = 28,
@@ -821,12 +879,15 @@ export function computeInitialConstellationGeometry(
   });
 
   const safeIdx = ((activeIndex % stars.length) + stars.length) % stars.length;
+  const oppIdx = getOppositeStarIndex(safeIdx, stars.length);
   const activeStar = stars[safeIdx];
+  const oppositeStar = stars[oppIdx];
 
   return {
     stars,
     hexagramEdges,
     starReticleTransform: `translate(${activeStar.x.toFixed(2)} ${activeStar.y.toFixed(2)})`,
+    oppositeStarReticleTransform: `translate(${oppositeStar.x.toFixed(2)} ${oppositeStar.y.toFixed(2)})`,
   };
 }
 

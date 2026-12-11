@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from '../types/directory';
 import { buildRoutePath } from '../utils/routes';
 import { DEVELOPER_CREDITS } from '../utils/feedback';
+import { toggleFooterElementMap } from '../utils/lightHelpers';
 import { preloadRouteView } from '../utils/routePreload';
 import {
   AnemoElementIcon,
@@ -24,19 +25,18 @@ interface FooterProps {
 }
 
 const GENSHIN_FOOTER_ELEMENTS = [
-  { id: 'pyro', Icon: PyroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(239,68,68,0.55)]' },
-  { id: 'hydro', Icon: HydroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(14,165,233,0.55)]' },
-  { id: 'anemo', Icon: AnemoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(16,185,129,0.55)]' },
-  { id: 'electro', Icon: ElectroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(168,85,247,0.55)]' },
-  { id: 'dendro', Icon: DendroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(34,197,94,0.55)]' },
-  { id: 'cryo', Icon: CryoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(6,182,212,0.55)]' },
-  { id: 'geo', Icon: GeoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]' },
+  { id: 'pyro', label: 'Pyro', Icon: PyroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(239,68,68,0.55)]' },
+  { id: 'hydro', label: 'Hydro', Icon: HydroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(14,165,233,0.55)]' },
+  { id: 'anemo', label: 'Anemo', Icon: AnemoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(16,185,129,0.55)]' },
+  { id: 'electro', label: 'Electro', Icon: ElectroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(168,85,247,0.55)]' },
+  { id: 'dendro', label: 'Dendro', Icon: DendroElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(34,197,94,0.55)]' },
+  { id: 'cryo', label: 'Cryo', Icon: CryoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(6,182,212,0.55)]' },
+  { id: 'geo', label: 'Geo', Icon: GeoElementIcon, glow: 'drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]' },
 ] as const;
 
 export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
   const { t } = useLanguage();
   const [litIds, setLitIds] = useState<Record<string, boolean>>({});
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -56,7 +56,7 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
   };
 
   const toggleElement = (id: string) => {
-    setLitIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setLitIds((prev) => toggleFooterElementMap(prev, id));
   };
 
   return (
@@ -106,38 +106,40 @@ export function Footer({ onNavigate, bottomBarVisible = true }: FooterProps) {
         </p>
 
         {/* Quiet clickable 7 Genshin Elemental Icons aligned on a single horizontal line */}
-        <div
-          aria-hidden="true"
-          className="mt-5 flex items-center justify-center gap-2 text-[#756153] sm:gap-3"
-        >
-          <span className="hidden h-px w-8 bg-[#5C3A21]/14 sm:block md:w-12" />
+        <div className="mt-5 flex items-center justify-center gap-2 text-[#756153] sm:gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden h-px w-8 bg-[#5C3A21]/14 sm:block md:w-12"
+          />
           <span
             aria-hidden="true"
             className="hidden sm:inline-flex items-center justify-center opacity-35 transition-[transform,opacity] duration-200 hover:scale-125 hover:rotate-12 hover:opacity-100"
           >
             <SteelBallIcon className="h-5 w-5" />
           </span>
-          <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-2">
-            {GENSHIN_FOOTER_ELEMENTS.map(({ id, Icon, glow }) => {
+          <div
+            role="group"
+            aria-label="Elemental crests"
+            className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-2"
+          >
+            {GENSHIN_FOOTER_ELEMENTS.map(({ id, label, Icon, glow }) => {
               const isLit = Boolean(litIds[id]);
-              const active = isLit || hoveredId === id;
               return (
                 <button
                   key={id}
                   type="button"
-                  tabIndex={-1}
+                  aria-label={`Toggle ${label} element`}
+                  aria-pressed={isLit}
+                  data-element={id}
+                  data-lit={isLit ? 'true' : 'false'}
                   onClick={() => toggleElement(id)}
-                  onMouseEnter={() => setHoveredId(id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-[transform,opacity] duration-200 sm:h-10 sm:w-10 ${
+                  className={`flex h-9 w-9 shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl transition-[transform,opacity] duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4B400] active:scale-95 sm:h-10 sm:w-10 ${
                     isLit
                       ? `scale-115 opacity-100 ${glow}`
-                      : active
-                        ? `scale-110 opacity-95 ${glow}`
-                        : 'opacity-70 hover:opacity-100'
+                      : 'scale-100 opacity-65 [@media(hover:hover)]:hover:opacity-85'
                   }`}
                 >
-                  <Icon muted={!active} className="h-6 w-6 sm:h-7 sm:w-7" />
+                  <Icon muted={!isLit} className="pointer-events-none h-6 w-6 sm:h-7 sm:w-7" />
                 </button>
               );
             })}
