@@ -30,22 +30,14 @@ import type {
   Province,
   StrandId,
 } from '../types/directory';
+import type { ResolvedProgramOffering } from '../utils/directory';
 import {
-  formatBranchAvailabilityLabel,
-  getProgramById,
-  getProgramAvailabilitySummary,
-  getProgramOfferingCounts,
-  getProgramOfferingsGrouped,
-  getRelatedPrograms,
-  getStrandById,
-  type ResolvedProgramOffering,
-} from '../utils/directory';
-import {
-  getInstitutionSupportProfile,
-  getProgramCareerAndLicenseNote,
-} from '../utils/pathwaysExtras';
+  programDetailBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlueMoonWeedIcon } from './FandomMotifs';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 
 interface ProgramDetailPageProps {
   programId: string;
@@ -60,6 +52,10 @@ interface ProgramDetailPageProps {
   }) => void;
 }
 
+type ProgramDetailBundle = NonNullable<
+  ReturnType<typeof programDetailBundleLoader.getSync>
+>;
+
 const IOS_SPRING = SPRING.snappy;
 
 function OfferingList({
@@ -67,6 +63,8 @@ function OfferingList({
   program,
   items,
   emptyMessage,
+  formatBranchAvailabilityLabel,
+  getInstitutionSupportProfile,
   onSelectInstitution,
   onOpenCommute,
 }: {
@@ -74,6 +72,8 @@ function OfferingList({
   program: CollegeProgram;
   items: ResolvedProgramOffering[];
   emptyMessage: string;
+  formatBranchAvailabilityLabel: ProgramDetailBundle['directory']['formatBranchAvailabilityLabel'];
+  getInstitutionSupportProfile: ProgramDetailBundle['extras']['getInstitutionSupportProfile'];
   onSelectInstitution: (institutionId: string, branchId?: string) => void;
   onOpenCommute: (institutionId: string, branchId?: string) => void;
 }) {
@@ -313,14 +313,34 @@ function OfferingList({
   );
 }
 
-export function ProgramDetailPage({
+export function ProgramDetailPage(props: ProgramDetailPageProps) {
+  const mods = useAsyncLoader(programDetailBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <ProgramDetailContent {...props} mods={mods} />;
+}
+
+function ProgramDetailContent({
   programId,
   isSaved,
   onToggleSaved,
   onNavigate,
   onOpenCommute,
   onOpenAdmissionGuide,
-}: ProgramDetailPageProps) {
+  mods,
+}: ProgramDetailPageProps & { mods: ProgramDetailBundle }) {
+  const {
+    formatBranchAvailabilityLabel,
+    getProgramById,
+    getProgramAvailabilitySummary,
+    getProgramOfferingCounts,
+    getProgramOfferingsGrouped,
+    getRelatedPrograms,
+    getStrandById,
+  } = mods.directory;
+  const { getInstitutionSupportProfile, getProgramCareerAndLicenseNote } =
+    mods.extras;
   const { lang, t } = useLanguage();
   const [provinceFilter, setProvinceFilter] = useState<'All' | Province>('All');
   const [sectorFilter, setSectorFilter] = useState<'All' | InstitutionSector>('All');
@@ -842,6 +862,8 @@ export function ProgramDetailPage({
                     program={program}
                     items={bataanItems}
                     emptyMessage={`No Bataan school is listed for ${program.name} yet.`}
+                    formatBranchAvailabilityLabel={formatBranchAvailabilityLabel}
+                    getInstitutionSupportProfile={getInstitutionSupportProfile}
                     onSelectInstitution={(institutionId, branchId) =>
                       onNavigate({
                         view: 'universities',
@@ -860,6 +882,8 @@ export function ProgramDetailPage({
                     program={program}
                     items={pampangaItems}
                     emptyMessage={`No Pampanga school is listed for ${program.name} yet.`}
+                    formatBranchAvailabilityLabel={formatBranchAvailabilityLabel}
+                    getInstitutionSupportProfile={getInstitutionSupportProfile}
                     onSelectInstitution={(institutionId, branchId) =>
                       onNavigate({
                         view: 'universities',

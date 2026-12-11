@@ -1,32 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-
 /**
  * Rich parchment/linen paper texture layered with a non-cheap architectural
  * astrolabe lattice grid and staggered miniature academic/navigation icons.
  */
 export function EditorialWarmBackdrop() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [heroActive, setHeroActive] = useState(true);
-
-  useEffect(() => {
-    const heroEl = document.getElementById('main-content');
-    const el = ref.current;
-    if (!heroEl || !el || typeof IntersectionObserver === 'undefined') return;
-    const sentinel = heroEl.firstElementChild;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setHeroActive(entry.isIntersecting),
-      { threshold: 0.01 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div
-      ref={ref}
       aria-hidden="true"
-      data-hero-active={heroActive ? 'true' : 'false'}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden"
       style={{
         contain: 'strict',

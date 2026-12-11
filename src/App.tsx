@@ -758,7 +758,6 @@ function AppShell() {
             onOpenTutorial={() => setTutorialOpen(true)}
             onOpenCommute={() => openCommute('bpsu')}
             onOpenShortlist={() => setShortlistOpen(true)}
-            onOpenQrPoster={() => setQrPosterOpen(true)}
             onOpenAbout={() => navigateTo({ view: 'about' })}
             onNavigate={navigateTo}
             onNavigateHash={navigateByHash}
@@ -1247,8 +1246,8 @@ function AppShell() {
                     Saved &amp; Compare (
                     <motion.span
                       key={savedProgramIds.length}
-                      initial={{ scale: 1.5, color: '#6E491B' }}
-                      animate={{ scale: 1, color: '#231710' }}
+                      initial={{ scale: 1.45, opacity: 0.72 }}
+                      animate={{ scale: 1, opacity: 1 }}
                       transition={SPRING.tab}
                       className="inline-block"
                     >

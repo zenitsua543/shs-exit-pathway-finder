@@ -2,17 +2,10 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Bookmark, RotateCcw, Search } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { AppRoute, CollegeProgram, StrandId } from '../types/directory';
-import {
-  getAllStrands,
-  getCategoriesByStrand,
-  getProgramOfferingCounts,
-  getProgramAvailabilitySummary,
-  getProgramsByStrand,
-  getProgramsByStrandAndCategory,
-  getStrandById,
-} from '../utils/directory';
+import { directoryUtilLoader, useAsyncLoader } from '../utils/asyncData';
 import { Breadcrumbs } from './Breadcrumbs';
 import { InteractiveCard } from './InteractiveCard';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { preloadRouteView } from '../utils/routePreload';
 
 interface ProgramDirectoryPageProps {
@@ -22,7 +15,11 @@ interface ProgramDirectoryPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-const PROGRAMS_PAGE_SIZE = 12;
+type DirectoryModule = NonNullable<
+  ReturnType<typeof directoryUtilLoader.getSync>
+>;
+
+const PROGRAMS_PAGE_SIZE = 15;
 
 interface ProgramDirectoryCardProps {
   program: CollegeProgram;
@@ -30,6 +27,8 @@ interface ProgramDirectoryCardProps {
   strandId: StrandId;
   strandCode: string;
   isSaved: boolean;
+  getProgramOfferingCounts: DirectoryModule['getProgramOfferingCounts'];
+  getProgramAvailabilitySummary: DirectoryModule['getProgramAvailabilitySummary'];
   onOpenProgram: (programId: string) => void;
   onToggleSaved: (programId: string) => void;
 }
@@ -40,10 +39,15 @@ const ProgramDirectoryCard = memo(function ProgramDirectoryCard({
   strandId,
   strandCode,
   isSaved,
+  getProgramOfferingCounts,
+  getProgramAvailabilitySummary,
   onOpenProgram,
   onToggleSaved,
 }: ProgramDirectoryCardProps) {
-  const counts = useMemo(() => getProgramOfferingCounts(program), [program]);
+  const counts = useMemo(
+    () => getProgramOfferingCounts(program),
+    [getProgramOfferingCounts, program],
+  );
   const totalPublic = counts.bataanPublic + counts.pampangaPublic;
 
   return (
@@ -126,12 +130,30 @@ const ProgramDirectoryCard = memo(function ProgramDirectoryCard({
   );
 });
 
-export function ProgramDirectoryPage({
+export function ProgramDirectoryPage(props: ProgramDirectoryPageProps) {
+  const mods = useAsyncLoader(directoryUtilLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <ProgramDirectoryContent {...props} directory={mods} />;
+}
+
+function ProgramDirectoryContent({
   strandId,
   savedProgramIds,
   onToggleSaved,
   onNavigate,
-}: ProgramDirectoryPageProps) {
+  directory,
+}: ProgramDirectoryPageProps & { directory: DirectoryModule }) {
+  const {
+    getAllStrands,
+    getCategoriesByStrand,
+    getProgramOfferingCounts,
+    getProgramAvailabilitySummary,
+    getProgramsByStrand,
+    getProgramsByStrandAndCategory,
+    getStrandById,
+  } = directory;
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleCount, setVisibleCount] = useState<number>(PROGRAMS_PAGE_SIZE);
@@ -157,9 +179,15 @@ export function ProgramDirectoryPage({
     [onNavigate],
   );
 
-  const strand = useMemo(() => getStrandById(strandId), [strandId]);
-  const allStrandPrograms = useMemo(() => getProgramsByStrand(strandId), [strandId]);
-  const categories = useMemo(() => getCategoriesByStrand(strandId), [strandId]);
+  const strand = useMemo(() => getStrandById(strandId), [getStrandById, strandId]);
+  const allStrandPrograms = useMemo(
+    () => getProgramsByStrand(strandId),
+    [getProgramsByStrand, strandId],
+  );
+  const categories = useMemo(
+    () => getCategoriesByStrand(strandId),
+    [getCategoriesByStrand, strandId],
+  );
   const categoryCountMap = useMemo(() => {
     const map = new Map<string, number>();
     for (const p of allStrandPrograms) {
@@ -170,13 +198,13 @@ export function ProgramDirectoryPage({
   const filteredPrograms = useMemo(
     () =>
       getProgramsByStrandAndCategory(strandId, selectedCategory, searchQuery),
-    [strandId, selectedCategory, searchQuery],
+    [getProgramsByStrandAndCategory, strandId, selectedCategory, searchQuery],
   );
   const visiblePrograms = useMemo(
     () => filteredPrograms.slice(0, visibleCount),
     [filteredPrograms, visibleCount],
   );
-  const allStrands = useMemo(() => getAllStrands(), []);
+  const allStrands = useMemo(() => getAllStrands(), [getAllStrands]);
 
   if (!strand) {
     return (
@@ -363,6 +391,8 @@ export function ProgramDirectoryPage({
                   strandId={strand.id}
                   strandCode={strand.code}
                   isSaved={savedProgramIds.includes(program.id)}
+                  getProgramOfferingCounts={getProgramOfferingCounts}
+                  getProgramAvailabilitySummary={getProgramAvailabilitySummary}
                   onOpenProgram={handleOpenProgram}
                   onToggleSaved={onToggleSaved}
                 />

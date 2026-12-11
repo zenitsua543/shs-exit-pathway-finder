@@ -9,12 +9,15 @@ import {
   GraduationCap,
   X,
 } from 'lucide-react';
-import { getAllStrands } from '../utils/directory';
-import { copyTextSafely } from '../utils/features';
 import type { StrandId } from '../types/directory';
-import { generateAdmissionLetterTemplate } from '../utils/pathwaysExtras';
+import {
+  admissionModalBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 
-const ALL_STRANDS = getAllStrands();
+type AdmissionBundle = NonNullable<
+  ReturnType<typeof admissionModalBundleLoader.getSync>
+>;
 
 interface AdmissionGuideModalProps {
   isOpen: boolean;
@@ -47,13 +50,33 @@ const REQUIRED_DOCUMENTS = [
   },
 ];
 
-export function AdmissionGuideModal({
+export function AdmissionGuideModal(props: AdmissionGuideModalProps) {
+  const mods = useAsyncLoader(admissionModalBundleLoader, props.isOpen);
+  return (
+    <AnimatePresence>
+      {props.isOpen && mods && (
+        <AdmissionGuideContent
+          key="admission-modal-sheet"
+          {...props}
+          mods={mods}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function AdmissionGuideContent({
   isOpen,
   defaultTrack,
   defaultProgramName,
   defaultSchoolName,
   onClose,
-}: AdmissionGuideModalProps) {
+  mods,
+}: AdmissionGuideModalProps & { mods: AdmissionBundle }) {
+  const { getAllStrands } = mods.directory;
+  const { copyTextSafely } = mods.features;
+  const { generateAdmissionLetterTemplate } = mods.extras;
+  const ALL_STRANDS = useMemo(() => getAllStrands(), [getAllStrands]);
   const [studentName, setStudentName] = useState('');
   const [studentTrack, setStudentTrack] = useState<StrandId>(defaultTrack);
   const [programName, setProgramName] = useState(
@@ -96,7 +119,13 @@ export function AdmissionGuideModal({
         programName,
         schoolName,
       }),
-    [studentName, studentTrack, programName, schoolName],
+    [
+      generateAdmissionLetterTemplate,
+      studentName,
+      studentTrack,
+      programName,
+      schoolName,
+    ],
   );
 
   const handleCopyLetter = async () => {
@@ -108,8 +137,6 @@ export function AdmissionGuideModal({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -326,7 +353,5 @@ export function AdmissionGuideModal({
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

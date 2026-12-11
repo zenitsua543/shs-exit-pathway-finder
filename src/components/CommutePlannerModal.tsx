@@ -11,14 +11,11 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { resolveInstitutionRef } from '../data/institutions';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
-  ORIGIN_PRESETS,
-  buildCommutePlan,
-  getAllCommuteTargets,
-  getCommuteTargetById,
-} from '../utils/pathwaysExtras';
+  commuteModalBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { SteelBallIcon, TeleportWaypointIcon } from './FandomMotifs';
 
 interface CommutePlannerModalProps {
@@ -31,22 +28,40 @@ interface CommutePlannerModalProps {
   onClose: () => void;
 }
 
-const ALL_TARGETS = getAllCommuteTargets();
-const BATAAN_COLLEGES = ALL_TARGETS.filter(
-  (t) => t.province === 'Bataan' && t.kind === 'college',
-);
-const BATAAN_TESDA = ALL_TARGETS.filter(
-  (t) => t.province === 'Bataan' && t.kind === 'tesda',
-);
-const PAMPANGA_COLLEGES = ALL_TARGETS.filter(
-  (t) => t.province === 'Pampanga' && t.kind === 'college',
-);
-const PAMPANGA_TESDA = ALL_TARGETS.filter(
-  (t) => t.province === 'Pampanga' && t.kind === 'tesda',
-);
-const WORK_HUBS = ALL_TARGETS.filter((t) => t.kind === 'work');
+type CommuteBundle = NonNullable<
+  ReturnType<typeof commuteModalBundleLoader.getSync>
+>;
 
-export function CommutePlannerModal({
+export function CommutePlannerModal(props: CommutePlannerModalProps) {
+  const mods = useAsyncLoader(commuteModalBundleLoader, props.isOpen);
+  const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'error'>(
+    'idle',
+  );
+  const [gpsMessage, setGpsMessage] = useState<string>('');
+
+  return (
+    <AnimatePresence
+      onExitComplete={() => {
+        setGpsStatus('idle');
+        setGpsMessage('');
+      }}
+    >
+      {props.isOpen && mods && (
+        <CommutePlannerContent
+          key="commute-modal-sheet"
+          {...props}
+          mods={mods}
+          gpsStatus={gpsStatus}
+          setGpsStatus={setGpsStatus}
+          gpsMessage={gpsMessage}
+          setGpsMessage={setGpsMessage}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function CommutePlannerContent({
   isOpen,
   initialInstitutionId,
   initialBranchId,
@@ -54,17 +69,67 @@ export function CommutePlannerModal({
   customOrigin,
   onChangeOrigin,
   onClose,
-}: CommutePlannerModalProps) {
+  mods,
+  gpsStatus,
+  setGpsStatus,
+  gpsMessage,
+  setGpsMessage,
+}: CommutePlannerModalProps & {
+  mods: CommuteBundle;
+  gpsStatus: 'idle' | 'locating' | 'error';
+  setGpsStatus: (next: 'idle' | 'locating' | 'error') => void;
+  gpsMessage: string;
+  setGpsMessage: (next: string) => void;
+}) {
+  const { resolveInstitutionRef } = mods.institutions;
+  const {
+    ORIGIN_PRESETS,
+    buildCommutePlan,
+    getAllCommuteTargets,
+    getCommuteTargetById,
+  } = mods.extras;
   const { t } = useLanguage();
   const [targetId, setTargetId] = useState<string>(
     initialInstitutionId || 'bpsu',
   );
   const [branchId, setBranchId] = useState<string>(initialBranchId || '');
-  const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'error'>(
-    'idle',
-  );
-  const [gpsMessage, setGpsMessage] = useState<string>('');
 
+  const allTargets = useMemo(
+    () => getAllCommuteTargets(),
+    [getAllCommuteTargets],
+  );
+  const BATAAN_COLLEGES = useMemo(
+    () =>
+      allTargets.filter(
+        (target) => target.province === 'Bataan' && target.kind === 'college',
+      ),
+    [allTargets],
+  );
+  const BATAAN_TESDA = useMemo(
+    () =>
+      allTargets.filter(
+        (target) => target.province === 'Bataan' && target.kind === 'tesda',
+      ),
+    [allTargets],
+  );
+  const PAMPANGA_COLLEGES = useMemo(
+    () =>
+      allTargets.filter(
+        (target) => target.province === 'Pampanga' && target.kind === 'college',
+      ),
+    [allTargets],
+  );
+  const PAMPANGA_TESDA = useMemo(
+    () =>
+      allTargets.filter(
+        (target) => target.province === 'Pampanga' && target.kind === 'tesda',
+      ),
+    [allTargets],
+  );
+  const WORK_HUBS = useMemo(
+    () => allTargets.filter((target) => target.kind === 'work'),
+    [allTargets],
+  );
   useEffect(() => {
     if (!isOpen || !initialInstitutionId) return;
     const resolved = resolveInstitutionRef(
@@ -82,7 +147,7 @@ export function CommutePlannerModal({
       );
       setBranchId((prev) => (prev === '' ? prev : ''));
     }
-  }, [isOpen, initialInstitutionId, initialBranchId]);
+  }, [isOpen, initialInstitutionId, initialBranchId, getCommuteTargetById, resolveInstitutionRef]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -95,17 +160,17 @@ export function CommutePlannerModal({
 
   const resolvedSchool = useMemo(
     () => resolveInstitutionRef(targetId, branchId || undefined),
-    [targetId, branchId],
+    [resolveInstitutionRef, targetId, branchId],
   );
   const availableBranches = resolvedSchool.institution?.campuses ?? [];
   const targetDestination = useMemo(
     () =>
-      getCommuteTargetById(targetId, branchId || undefined) ?? ALL_TARGETS[0],
-    [targetId, branchId],
+      getCommuteTargetById(targetId, branchId || undefined) ?? allTargets[0],
+    [getCommuteTargetById, allTargets, targetId, branchId],
   );
   const plan = useMemo(
     () => buildCommutePlan(customOrigin, targetDestination, selectedPresetId),
-    [customOrigin, targetDestination, selectedPresetId],
+    [buildCommutePlan, customOrigin, targetDestination, selectedPresetId],
   );
 
   const handleUseMyGps = () => {
@@ -144,13 +209,6 @@ export function CommutePlannerModal({
         : 'border-[#5C3A21]/20 bg-[#FAF7F2] text-[#4A2E1A]';
 
   return (
-    <AnimatePresence
-      onExitComplete={() => {
-        setGpsStatus('idle');
-        setGpsMessage('');
-      }}
-    >
-      {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -497,7 +555,5 @@ export function CommutePlannerModal({
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

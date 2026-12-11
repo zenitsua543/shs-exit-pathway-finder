@@ -51,7 +51,7 @@ export function InteractiveCard({
       onPointerLeave={handlePointerLeave}
       whileHover={{ y: -2, transition: IOS_SPRING }}
       whileTap={{ scale: 0.985, transition: IOS_SPRING }}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] shadow-xs transform-gpu transition-[border-color,background-color] duration-150 hover:border-[#D99B00] hover:bg-[#FFFBEB]/45 active:border-[#D99B00] ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5D9C5] bg-[#FFFDF9] shadow-xs transform-gpu transition-[transform,opacity] duration-150 hover:border-[#D99B00] hover:bg-[#FFFBEB]/45 active:border-[#D99B00] ${className}`}
     >
       {/* Signature subtle light school-yellow top hairline */}
       <span

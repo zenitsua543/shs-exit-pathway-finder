@@ -33,25 +33,14 @@ import type {
   StrandId,
   VerificationStatus,
 } from '../types/directory';
+import type { filterUniversityEntries as filterUniversityEntriesFn } from '../utils/directory';
 import {
-  filterInstitutions,
-  filterUniversityEntries,
-  getAllInstitutions,
-  getAllPrograms,
-  getAllStrands,
-  getDefaultBranch,
-  getInstitutionById,
-  getInstitutionProgramCount,
-  getProgramById,
-  getProgramAvailabilitySummary,
-  getProgramsByStrand,
-} from '../utils/directory';
-import {
-  buildCommutePlanForBranch,
-  getInstitutionSupportProfile,
-} from '../utils/pathwaysExtras';
+  universityDirectoryBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { Breadcrumbs } from './Breadcrumbs';
 import { JotaroBadgeIcon, TeleportWaypointIcon } from './FandomMotifs';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const CampusMapSection = lazyWithRetry(() =>
@@ -73,9 +62,13 @@ interface UniversityDirectoryPageProps {
   onOpenAdmissionGuide: (opts: { schoolName?: string }) => void;
 }
 
-const OFFERINGS_PAGE_SIZE = 12;
-const INSTITUTIONS_PAGE_SIZE = 12;
-const DETAIL_COURSES_PAGE_SIZE = 12;
+type UnivBundle = NonNullable<
+  ReturnType<typeof universityDirectoryBundleLoader.getSync>
+>;
+
+const OFFERINGS_PAGE_SIZE = 15;
+const INSTITUTIONS_PAGE_SIZE = 15;
+const DETAIL_COURSES_PAGE_SIZE = 15;
 
 function statusLabel(status: VerificationStatus): string {
   if (status === 'Supplemental Lead (Verify Before Publishing)') {
@@ -84,11 +77,13 @@ function statusLabel(status: VerificationStatus): string {
   return status;
 }
 
-type OfferingRow = ReturnType<typeof filterUniversityEntries>[number];
+type OfferingRow = ReturnType<typeof filterUniversityEntriesFn>[number];
 
 interface UniversityOfferingCardProps {
   row: OfferingRow;
   index: number;
+  getInstitutionById: UnivBundle['directory']['getInstitutionById'];
+  getInstitutionSupportProfile: UnivBundle['extras']['getInstitutionSupportProfile'];
   onOpenSchoolDetail: (institutionId: string, branchId?: string) => void;
   onOpenCommute: (institutionId: string, branchId?: string) => void;
   onNavigateProgram: (programId: string) => void;
@@ -97,6 +92,8 @@ interface UniversityOfferingCardProps {
 const UniversityOfferingCard = memo(function UniversityOfferingCard({
   row,
   index,
+  getInstitutionById,
+  getInstitutionSupportProfile,
   onOpenSchoolDetail,
   onOpenCommute,
   onNavigateProgram,
@@ -105,11 +102,11 @@ const UniversityOfferingCard = memo(function UniversityOfferingCard({
   const isPublic = entry.sector === 'Public';
   const instObj = useMemo(
     () => getInstitutionById(entry.institutionId),
-    [entry.institutionId],
+    [getInstitutionById, entry.institutionId],
   );
   const support = useMemo(
     () => (instObj ? getInstitutionSupportProfile(instObj, program) : undefined),
-    [instObj, program],
+    [getInstitutionSupportProfile, instObj, program],
   );
   const isClosed =
     instObj?.verificationStatus === 'Reported Closed / Unverified';
@@ -317,6 +314,8 @@ interface UniversityInstitutionCardProps {
   inst: InstitutionProfile;
   index: number;
   activeBranch?: CampusBranch;
+  getInstitutionProgramCount: UnivBundle['directory']['getInstitutionProgramCount'];
+  getInstitutionSupportProfile: UnivBundle['extras']['getInstitutionSupportProfile'];
   onSelectBranch: (institutionId: string, branchId: string) => void;
   onOpenSchoolDetail: (institutionId: string, branchId?: string) => void;
   onOpenCommute: (institutionId: string, branchId?: string) => void;
@@ -326,6 +325,8 @@ const UniversityInstitutionCard = memo(function UniversityInstitutionCard({
   inst,
   index,
   activeBranch,
+  getInstitutionProgramCount,
+  getInstitutionSupportProfile,
   onSelectBranch,
   onOpenSchoolDetail,
   onOpenCommute,
@@ -343,10 +344,13 @@ const UniversityInstitutionCard = memo(function UniversityInstitutionCard({
   const isClosedFlag = cardStatus === 'Reported Closed / Unverified';
   const offeredCount = useMemo(
     () => getInstitutionProgramCount(inst.id),
-    [inst.id],
+    [getInstitutionProgramCount, inst.id],
   );
   const isPublic = inst.sector === 'Public';
-  const support = useMemo(() => getInstitutionSupportProfile(inst), [inst]);
+  const support = useMemo(
+    () => getInstitutionSupportProfile(inst),
+    [getInstitutionSupportProfile, inst],
+  );
   const branchEmail = activeBranch?.contactInfo?.email ?? inst.contactInfo?.email;
   const branchPhone = activeBranch?.contactInfo?.phone ?? inst.contactInfo?.phone;
 
@@ -590,7 +594,15 @@ const UniversityInstitutionCard = memo(function UniversityInstitutionCard({
   );
 });
 
-export function UniversityDirectoryPage({
+export function UniversityDirectoryPage(props: UniversityDirectoryPageProps) {
+  const mods = useAsyncLoader(universityDirectoryBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <UniversityDirectoryContent {...props} mods={mods} />;
+}
+
+function UniversityDirectoryContent({
   initialProgramId,
   initialStrandId,
   initialInstitutionId,
@@ -601,7 +613,23 @@ export function UniversityDirectoryPage({
   onNavigate,
   onOpenCommute,
   onOpenAdmissionGuide,
-}: UniversityDirectoryPageProps) {
+  mods,
+}: UniversityDirectoryPageProps & { mods: UnivBundle }) {
+  const {
+    filterInstitutions,
+    filterUniversityEntries,
+    getAllInstitutions,
+    getAllPrograms,
+    getAllStrands,
+    getDefaultBranch,
+    getInstitutionById,
+    getInstitutionProgramCount,
+    getProgramById,
+    getProgramAvailabilitySummary,
+    getProgramsByStrand,
+  } = mods.directory;
+  const { buildCommutePlanForBranch, getInstitutionSupportProfile } =
+    mods.extras;
   const [activeTab, setActiveTab] = useState<
     'offerings' | 'institutions' | 'school-detail'
   >(initialTab ?? 'offerings');
@@ -655,6 +683,7 @@ export function UniversityDirectoryPage({
   useEffect(() => {
     setVisibleOfferingsCount(OFFERINGS_PAGE_SIZE);
     setVisibleInstitutionsCount(INSTITUTIONS_PAGE_SIZE);
+    setVisibleDetailCoursesCount(DETAIL_COURSES_PAGE_SIZE);
   }, [
     selectedStrand,
     selectedProgram,
@@ -665,11 +694,14 @@ export function UniversityDirectoryPage({
     searchQuery,
   ]);
 
-  const strands = useMemo(() => getAllStrands(), []);
-  const allActiveInstitutions = useMemo(() => getAllInstitutions(), []);
+  const strands = useMemo(() => getAllStrands(), [getAllStrands]);
+  const allActiveInstitutions = useMemo(
+    () => getAllInstitutions(),
+    [getAllInstitutions],
+  );
   const availablePrograms = useMemo(
     () => (selectedStrand ? getProgramsByStrand(selectedStrand) : getAllPrograms()),
-    [selectedStrand],
+    [getAllPrograms, getProgramsByStrand, selectedStrand],
   );
 
   const filteredEntries = useMemo(
@@ -683,6 +715,7 @@ export function UniversityDirectoryPage({
         query: searchQuery,
       }),
     [
+      filterUniversityEntries,
       selectedStrand,
       selectedProgram,
       selectedInstitution,
@@ -705,7 +738,13 @@ export function UniversityDirectoryPage({
         status: selectedStatus,
         query: searchQuery,
       }),
-    [selectedProvince, selectedSector, selectedStatus, searchQuery],
+    [
+      filterInstitutions,
+      selectedProvince,
+      selectedSector,
+      selectedStatus,
+      searchQuery,
+    ],
   );
 
   const visibleInstitutions = useMemo(
@@ -715,11 +754,11 @@ export function UniversityDirectoryPage({
 
   const activeProgramObj = useMemo(
     () => (selectedProgram ? getProgramById(selectedProgram) : undefined),
-    [selectedProgram],
+    [getProgramById, selectedProgram],
   );
   const activeInstitutionObj = useMemo(
     () => (selectedInstitution ? getInstitutionById(selectedInstitution) : undefined),
-    [selectedInstitution],
+    [getInstitutionById, selectedInstitution],
   );
 
   const detailInstitution =
@@ -816,8 +855,11 @@ export function UniversityDirectoryPage({
   };
 
   const detailSupport = useMemo(
-    () => (detailInstitution ? getInstitutionSupportProfile(detailInstitution) : undefined),
-    [detailInstitution],
+    () =>
+      detailInstitution
+        ? getInstitutionSupportProfile(detailInstitution)
+        : undefined,
+    [getInstitutionSupportProfile, detailInstitution],
   );
   const detailCommute = useMemo(
     () =>
@@ -829,14 +871,20 @@ export function UniversityDirectoryPage({
             selectedPresetId,
           )
         : undefined,
-    [customOrigin, detailInstitution, detailBranch, selectedPresetId],
+    [
+      buildCommutePlanForBranch,
+      customOrigin,
+      detailInstitution,
+      detailBranch,
+      selectedPresetId,
+    ],
   );
   const detailCourses = useMemo(
     () =>
       detailInstitution
         ? filterUniversityEntries({ institutionId: detailInstitution.id })
         : [],
-    [detailInstitution],
+    [filterUniversityEntries, detailInstitution],
   );
   const visibleDetailCourses = useMemo(
     () => detailCourses.slice(0, visibleDetailCoursesCount),
@@ -886,9 +934,12 @@ export function UniversityDirectoryPage({
       allActiveInstitutions.filter(
         (inst) => getInstitutionSupportProfile(inst).isFreeTuitionEligible,
       ).length,
-    [allActiveInstitutions],
+    [allActiveInstitutions, getInstitutionSupportProfile],
   );
-  const totalCoursesCount = useMemo(() => getAllPrograms().length, []);
+  const totalCoursesCount = useMemo(
+    () => getAllPrograms().length,
+    [getAllPrograms],
+  );
   const hasActiveFilters = Boolean(
     selectedStrand ||
       selectedProgram ||
@@ -1969,6 +2020,8 @@ export function UniversityDirectoryPage({
                         key={row.entry.id}
                         row={row}
                         index={entryIdx}
+                        getInstitutionById={getInstitutionById}
+                        getInstitutionSupportProfile={getInstitutionSupportProfile}
                         onOpenSchoolDetail={handleOpenSchoolDetail}
                         onOpenCommute={onOpenCommute}
                         onNavigateProgram={handleNavigateProgram}
@@ -2061,6 +2114,8 @@ export function UniversityDirectoryPage({
                         inst={inst}
                         index={instIdx}
                         activeBranch={getSmartCardBranch(inst)}
+                        getInstitutionProgramCount={getInstitutionProgramCount}
+                        getInstitutionSupportProfile={getInstitutionSupportProfile}
                         onSelectBranch={handleSelectCardBranch}
                         onOpenSchoolDetail={handleOpenSchoolDetail}
                         onOpenCommute={onOpenCommute}

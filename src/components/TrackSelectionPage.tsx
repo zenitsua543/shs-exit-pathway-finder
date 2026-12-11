@@ -13,16 +13,15 @@ import {
 import type { AppRoute } from '../types/directory';
 import { SHS_CLUSTERS, SHS_TRACKS } from '../data/curriculum';
 import { PEAC_OVERVIEW } from '../data/peac';
-import { TESDA_PROGRAMS } from '../data/tesda';
 import {
-  getAllPrograms,
-  getProgramsByCluster,
-  getTesdaByCluster,
-} from '../utils/directory';
+  trackSelectionBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { cardScrollRevealProps } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ElectiveAnimeIcon } from './ElectiveAnimeIcons';
 import { DrStoneFlaskIcon } from './FandomMotifs';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface TrackSelectionPageProps {
@@ -31,11 +30,27 @@ interface TrackSelectionPageProps {
   onOpenTutorial: () => void;
 }
 
-export function TrackSelectionPage({
+type TrackSelectionBundle = NonNullable<
+  ReturnType<typeof trackSelectionBundleLoader.getSync>
+>;
+
+export function TrackSelectionPage(props: TrackSelectionPageProps) {
+  const mods = useAsyncLoader(trackSelectionBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <TrackSelectionContent {...props} mods={mods} />;
+}
+
+function TrackSelectionContent({
   onNavigate,
   onOpenQuickSearch,
   onOpenTutorial,
-}: TrackSelectionPageProps) {
+  mods,
+}: TrackSelectionPageProps & { mods: TrackSelectionBundle }) {
+  const { TESDA_PROGRAMS } = mods.tesda;
+  const { getAllPrograms, getProgramsByCluster, getTesdaByCluster } =
+    mods.directory;
   const { lang, t } = useLanguage();
   const fil = lang === 'fil';
   const totalCourses = getAllPrograms().length;

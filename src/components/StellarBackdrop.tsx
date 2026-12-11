@@ -153,27 +153,44 @@ const BAKED_STARFIELD = buildBakedBackdropPaths();
 
 export function StellarBackdrop() {
   const reduceMotion = useReducedMotion();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inViewport, setInViewport] = useState(true);
+  const [docVisible, setDocVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
+  );
 
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsInView(entry.isIntersecting);
-      },
-      { threshold: 0.01 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const onVisChange = () => {
+      setDocVisible(document.visibilityState !== 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    const el = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) {
+            setInViewport(entry.isIntersecting);
+          }
+        },
+        { threshold: 0.01 },
+      );
+      observer.observe(el);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisChange);
+      observer?.disconnect();
+    };
   }, []);
 
-  const playState = isInView && !reduceMotion ? 'running' : 'paused';
+  const playState = !reduceMotion && inViewport && docVisible ? 'running' : 'paused';
 
   return (
     <div
-      ref={rootRef}
+      ref={containerRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[690px] sm:h-[730px] lg:h-[750px] overflow-hidden"
       style={{

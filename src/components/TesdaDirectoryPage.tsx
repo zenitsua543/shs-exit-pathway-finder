@@ -20,22 +20,18 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import {
-  TESDA_CENTERS,
-  TESDA_OVERVIEW_NOTES,
-  TESDA_PROGRAMS,
-  TESDA_SCHOLARSHIPS,
-  filterTesdaQualifications,
-  getTesdaCenterById,
-  getTesdaCentersByProvince,
-  isPotentialFreeTvetProvider,
-  type TesdaCenter,
-  type TesdaQualification,
+import type {
+  TesdaCenter,
+  TesdaQualification,
 } from '../data/tesda';
 import type { AppRoute, Province, StrandId } from '../types/directory';
-import { getAllStrands, getStrandById } from '../utils/directory';
+import {
+  tesdaDirectoryBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { Breadcrumbs } from './Breadcrumbs';
 import { StrawHatIcon } from './FandomMotifs';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 
 interface TesdaDirectoryPageProps {
   initialTrackId?: StrandId;
@@ -45,16 +41,21 @@ interface TesdaDirectoryPageProps {
   onOpenCommute: (targetId: string) => void;
 }
 
+type TesdaBundle = NonNullable<
+  ReturnType<typeof tesdaDirectoryBundleLoader.getSync>
+>;
+
 type TesdaTab = 'courses' | 'centers' | 'guide';
 
-const COURSES_PAGE_SIZE = 12;
-const CENTERS_PAGE_SIZE = 12;
+const COURSES_PAGE_SIZE = 15;
+const CENTERS_PAGE_SIZE = 15;
 
 interface TesdaCourseCardProps {
   course: TesdaQualification;
   index: number;
   selectedProvince: Province | '';
   isSaved: boolean;
+  getTesdaCenterById: TesdaBundle['tesda']['getTesdaCenterById'];
   onToggleSaved?: (entryId: string) => void;
   onOpenCommute: (targetId: string) => void;
 }
@@ -64,6 +65,7 @@ const TesdaCourseCard = memo(function TesdaCourseCard({
   index,
   selectedProvince,
   isSaved,
+  getTesdaCenterById,
   onToggleSaved,
   onOpenCommute,
 }: TesdaCourseCardProps) {
@@ -73,7 +75,7 @@ const TesdaCourseCard = memo(function TesdaCourseCard({
         .map((cid) => getTesdaCenterById(cid))
         .filter((c): c is TesdaCenter => Boolean(c))
         .filter((c) => !selectedProvince || c.province === selectedProvince),
-    [course.centerIds, selectedProvince],
+    [course.centerIds, selectedProvince, getTesdaCenterById],
   );
   const shortlistKey = `tesda:${course.id}`;
 
@@ -197,12 +199,14 @@ const TesdaCourseCard = memo(function TesdaCourseCard({
 interface TesdaCenterCardProps {
   center: TesdaCenter;
   index: number;
+  isPotentialFreeTvetProvider: TesdaBundle['tesda']['isPotentialFreeTvetProvider'];
   onOpenCommute: (targetId: string) => void;
 }
 
 const TesdaCenterCard = memo(function TesdaCenterCard({
   center,
   index,
+  isPotentialFreeTvetProvider,
   onOpenCommute,
 }: TesdaCenterCardProps) {
   const isPublicCenter = isPotentialFreeTvetProvider(center);
@@ -298,13 +302,33 @@ const TesdaCenterCard = memo(function TesdaCenterCard({
   );
 });
 
-export function TesdaDirectoryPage({
+export function TesdaDirectoryPage(props: TesdaDirectoryPageProps) {
+  const mods = useAsyncLoader(tesdaDirectoryBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <TesdaDirectoryContent {...props} mods={mods} />;
+}
+
+function TesdaDirectoryContent({
   initialTrackId,
   savedProgramIds = [],
   onToggleSaved,
   onNavigate,
   onOpenCommute,
-}: TesdaDirectoryPageProps) {
+  mods,
+}: TesdaDirectoryPageProps & { mods: TesdaBundle }) {
+  const {
+    TESDA_CENTERS,
+    TESDA_OVERVIEW_NOTES,
+    TESDA_PROGRAMS,
+    TESDA_SCHOLARSHIPS,
+    filterTesdaQualifications,
+    getTesdaCenterById,
+    getTesdaCentersByProvince,
+    isPotentialFreeTvetProvider,
+  } = mods.tesda;
+  const { getAllStrands, getStrandById } = mods.directory;
   const [activeTab, setActiveTab] = useState<TesdaTab>('courses');
   const [selectedTrack, setSelectedTrack] = useState<StrandId | ''>(
     initialTrackId ?? '',
@@ -325,7 +349,7 @@ export function TesdaDirectoryPage({
     setVisibleCentersCount(CENTERS_PAGE_SIZE);
   }, [selectedTrack, selectedProvince, searchQuery]);
 
-  const strands = useMemo(() => getAllStrands(), []);
+  const strands = useMemo(() => getAllStrands(), [getAllStrands]);
   const filteredPrograms = useMemo(
     () =>
       filterTesdaQualifications({
@@ -333,7 +357,7 @@ export function TesdaDirectoryPage({
         province: selectedProvince,
         query: searchQuery,
       }),
-    [selectedTrack, selectedProvince, searchQuery],
+    [filterTesdaQualifications, selectedTrack, selectedProvince, searchQuery],
   );
   const visiblePrograms = useMemo(
     () => filteredPrograms.slice(0, visibleCoursesCount),
@@ -357,7 +381,7 @@ export function TesdaDirectoryPage({
         .toLowerCase()
         .includes(q);
     });
-  }, [selectedProvince, searchQuery]);
+  }, [getTesdaCentersByProvince, selectedProvince, searchQuery]);
 
   const visibleCenters = useMemo(
     () => filteredCenters.slice(0, visibleCentersCount),
@@ -607,6 +631,7 @@ export function TesdaDirectoryPage({
                     index={courseIdx}
                     selectedProvince={selectedProvince}
                     isSaved={savedProgramIds.includes(`tesda:${course.id}`)}
+                    getTesdaCenterById={getTesdaCenterById}
                     onToggleSaved={onToggleSaved}
                     onOpenCommute={onOpenCommute}
                   />
@@ -681,6 +706,7 @@ export function TesdaDirectoryPage({
                 key={center.id}
                 center={center}
                 index={centerIdx}
+                isPotentialFreeTvetProvider={isPotentialFreeTvetProvider}
                 onOpenCommute={onOpenCommute}
               />
             ))}

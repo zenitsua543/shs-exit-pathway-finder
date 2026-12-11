@@ -19,7 +19,6 @@ import {
   LogOut,
   Mail,
   Pencil,
-  QrCode,
   RefreshCw,
   Send,
   Share2,
@@ -28,7 +27,6 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
-  X,
 } from 'lucide-react';
 import type { AppRoute } from '../types/directory';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -75,7 +73,6 @@ interface HomePageProps {
   onOpenTutorial: () => void;
   onOpenCommute: () => void;
   onOpenShortlist: () => void;
-  onOpenQrPoster: () => void;
   onOpenAbout: () => void;
   onNavigate: (route: AppRoute) => void;
   onNavigateHash?: (hrefHash: string) => void;
@@ -113,7 +110,6 @@ export function HomePage({
   onOpenTutorial,
   onOpenCommute,
   onOpenShortlist,
-  onOpenQrPoster,
   onOpenAbout,
   onNavigate,
   onNavigateHash,
@@ -148,7 +144,6 @@ export function HomePage({
   const [authBusy, setAuthBusy] = useState(false);
 
   const [sortBy, setSortBy] = useState<FeedbackSortMode>('helpful');
-  const [starFilter, setStarFilter] = useState<number | null>(null);
   const [userVotes, setUserVotes] = useState<Record<string, FeedbackVoteChoice | null>>({});
   const [voteBusyId, setVoteBusyId] = useState<string | null>(null);
   const fetchedVoteKeysRef = useRef<Set<string>>(new Set());
@@ -300,8 +295,8 @@ export function HomePage({
     [feedbackEntries],
   );
   const filteredReviews = useMemo(
-    () => filterAndSortFeedback(feedbackEntries, { sortBy, starFilter }),
-    [feedbackEntries, sortBy, starFilter],
+    () => filterAndSortFeedback(feedbackEntries, { sortBy }),
+    [feedbackEntries, sortBy],
   );
   const visibleReviews = useMemo(
     () => (showAllReviews ? filteredReviews : filteredReviews.slice(0, 6)),
@@ -1380,12 +1375,12 @@ export function HomePage({
 
               <button
                 type="button"
-                onClick={savedCount > 0 ? onOpenShortlist : onOpenQrPoster}
+                onClick={savedCount > 0 ? onOpenShortlist : onOpenCommute}
                 className="group flex items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[#FFFBEB] cursor-pointer"
               >
                 <div className="min-w-0">
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9A6B00]">
-                    {savedCount > 0 ? `${savedCount} Saved` : 'Tools & Print'}
+                    {savedCount > 0 ? `${savedCount} Saved` : 'Bataan & Pampanga'}
                   </p>
                   <p className="mt-0.5 font-display text-sm font-extrabold text-[#231710]">
                     {savedCount > 0
@@ -1393,11 +1388,15 @@ export function HomePage({
                         ? 'Ikumpara ang Saved'
                         : 'Compare Shortlist Costs'
                       : fil
-                        ? 'I-print ang School QR'
-                        : 'Print Hallway QR Poster'}
+                        ? 'Pamasahe at Biyahe'
+                        : 'Commute & Fare Guide'}
                   </p>
                 </div>
-                <QrCode className="h-4 w-4 shrink-0 text-[#5C3A21] transition-transform group-hover:scale-110" aria-hidden="true" />
+                {savedCount > 0 ? (
+                  <Bookmark className="h-4 w-4 shrink-0 text-[#5C3A21] transition-transform group-hover:scale-110" aria-hidden="true" />
+                ) : (
+                  <Bus className="h-4 w-4 shrink-0 text-[#5C3A21] transition-transform group-hover:scale-110" aria-hidden="true" />
+                )}
               </button>
             </div>
           </motion.div>
@@ -1446,15 +1445,6 @@ export function HomePage({
                 >
                   <span>{t.home.closingCta}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenQrPoster}
-                  className="ios26-btn-clear-dark inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#FFFDF9] cursor-pointer"
-                >
-                  <QrCode className="h-4 w-4 text-[#FDE68A]" aria-hidden="true" />
-                  <span>{fil ? 'School QR Poster' : 'Print School QR Poster'}</span>
                 </button>
               </div>
             </div>
@@ -1512,10 +1502,10 @@ export function HomePage({
               )}
             </div>
 
-            {/* Play Store Rating Overview: Giant Score + Clickable 5-to-1 Star Breakdown */}
-            <div className="mt-5 grid gap-5 rounded-2xl border border-[#5C3A21]/12 bg-[#FFFDF9]/80 p-4 sm:grid-cols-12 sm:items-center sm:p-5">
-              <div className="flex items-center gap-4 sm:col-span-4 sm:flex-col sm:items-start sm:gap-1.5 sm:border-r sm:border-[#5C3A21]/10 sm:pr-5">
-                <span className="font-display text-4xl font-extrabold leading-none tracking-[-0.03em] text-[#231710] tabular-nums sm:text-5xl">
+            {/* Compact Overall Rating Summary */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#5C3A21]/12 bg-[#FFFDF9]/80 px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="flex items-center gap-3.5">
+                <span className="font-display text-3xl font-extrabold leading-none tracking-[-0.03em] text-[#231710] tabular-nums sm:text-4xl">
                   {summary.total === 0 ? '0.0' : summary.average.toFixed(1)}
                 </span>
                 <div>
@@ -1532,43 +1522,11 @@ export function HomePage({
                   </p>
                 </div>
               </div>
-
-              <div className="space-y-1.5 sm:col-span-8">
-                {summary.distribution.map((bucket) => {
-                  const isActiveFilter = starFilter === bucket.star;
-                  return (
-                    <button
-                      key={bucket.star}
-                      type="button"
-                      onClick={() => {
-                        setStarFilter((prev) => (prev === bucket.star ? null : bucket.star));
-                        setShowAllReviews(false);
-                      }}
-                      aria-pressed={isActiveFilter}
-                      aria-label={`Filter by ${bucket.star} star reviews (${bucket.count})`}
-                      className={`group flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left transition-colors cursor-pointer ${
-                        isActiveFilter
-                          ? 'bg-[#FEF3C7]/85 ring-1 ring-[#D99B00]/60'
-                          : 'hover:bg-[#FAF4E8]'
-                      }`}
-                    >
-                      <span className="inline-flex w-8 shrink-0 items-center justify-end gap-0.5 text-xs font-bold text-[#231710] tabular-nums">
-                        <span>{bucket.star}</span>
-                        <Star className="h-3 w-3 fill-[#F4B400] text-[#D99B00]" aria-hidden="true" />
-                      </span>
-                      <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-[#5C3A21]/10">
-                        <span
-                          className="block h-full rounded-full bg-[#D99B00] transition-[width] duration-300"
-                          style={{ width: `${bucket.percent}%` }}
-                        />
-                      </span>
-                      <span className="w-10 shrink-0 text-right text-[11px] font-semibold text-[#5C4738] tabular-nums">
-                        {bucket.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-[11px] font-medium text-[#5C4738]">
+                {fil
+                  ? 'Mga totoong rating mula sa na-verify na Google accounts.'
+                  : 'Ratings from verified Google student accounts.'}
+              </p>
             </div>
 
             {isAdmin && (
@@ -1721,19 +1679,6 @@ export function HomePage({
                         );
                       })}
                     </div>
-
-                    {starFilter !== null && (
-                      <button
-                        type="button"
-                        onClick={() => setStarFilter(null)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#D99B00]/50 bg-[#FFFBEB] px-3 py-1 text-xs font-bold text-[#9A6B00] hover:bg-[#FEF3C7] cursor-pointer"
-                      >
-                        <span>
-                          {starFilter}★ · {fil ? 'I-clear' : 'Show all'}
-                        </span>
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
                   </div>
                 )}
 
@@ -1749,21 +1694,6 @@ export function HomePage({
                         ? 'Kailangan ang Google Sign-In para maging ligtas at magalang ang feedback.'
                         : 'Verified Google Sign-In is required to share a review, vote helpfulness, or edit your own post.'}
                     </p>
-                  </div>
-                ) : filteredReviews.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#5C3A21]/25 bg-[#FFFDF9]/85 p-5 text-center">
-                    <p className="font-display text-sm font-bold text-[#231710]">
-                      {fil
-                        ? `Walang review na may ${starFilter} star sa ngayon.`
-                        : `No ${starFilter}-star reviews yet.`}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setStarFilter(null)}
-                      className="ios26-btn-stone mt-3 inline-flex min-h-[38px] items-center rounded-full px-4 py-1.5 text-xs font-bold text-[#231710] cursor-pointer"
-                    >
-                      {fil ? 'Tingnan lahat ng review' : 'Show all ratings'}
-                    </button>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -2108,7 +2038,7 @@ export function HomePage({
                         {fil ? 'Suportahan ang SHS Exit' : 'Share & Support SHS Exit'}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-[#433227]">
-                        Built by <strong className="text-[#231710]">{DEVELOPER_CREDITS.section}</strong> of {DEVELOPER_CREDITS.schoolShort}. Help more seniors discover this free guide by sharing it or posting our printable school QR banner.
+                        Built by <strong className="text-[#231710]">{DEVELOPER_CREDITS.section}</strong> of {DEVELOPER_CREDITS.schoolShort}. Help more seniors discover this free guide by sharing the portal link.
                       </p>
                       <div className="mt-3.5 flex flex-wrap gap-2">
                         <button
@@ -2127,14 +2057,6 @@ export function HomePage({
                               <span>Share SHS Exit</span>
                             </>
                           )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={onOpenQrPoster}
-                          className="ios26-btn-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#FFFDF9] cursor-pointer"
-                        >
-                          <QrCode className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
-                          <span>Print School QR Poster</span>
                         </button>
                         <button
                           type="button"

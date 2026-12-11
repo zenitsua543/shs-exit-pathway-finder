@@ -22,19 +22,15 @@ import type {
   StrandId,
 } from '../types/directory';
 import {
-  getAllStrands,
-} from '../utils/directory';
-import {
-  ORIGIN_PRESETS,
-  estimateMonthlyFamilyBudget,
-  formatFamilyPlanText,
-  resolveShortlistCompareRow,
-  type ShortlistCompareRow,
-} from '../utils/pathwaysExtras';
-import { copyTextSafely } from '../utils/features';
+  shortlistModalBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
+import type { ShortlistCompareRow } from '../utils/pathwaysExtras';
 import { SaikiKCoffeeJellyIcon } from './FandomMotifs';
 
-const ALL_STRANDS = getAllStrands();
+type ShortlistBundle = NonNullable<
+  ReturnType<typeof shortlistModalBundleLoader.getSync>
+>;
 
 interface ShortlistModalProps {
   isOpen: boolean;
@@ -86,7 +82,22 @@ function getKindMeta(row: ShortlistCompareRow) {
   };
 }
 
-export function ShortlistModal({
+export function ShortlistModal(props: ShortlistModalProps) {
+  const mods = useAsyncLoader(shortlistModalBundleLoader, props.isOpen);
+  return (
+    <AnimatePresence>
+      {props.isOpen && mods && (
+        <ShortlistContent
+          key="shortlist-modal-sheet"
+          {...props}
+          mods={mods}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function ShortlistContent({
   isOpen,
   savedIds,
   studentTrack,
@@ -103,7 +114,17 @@ export function ShortlistModal({
   onRemove,
   onClearAll,
   onNavigate,
-}: ShortlistModalProps) {
+  mods,
+}: ShortlistModalProps & { mods: ShortlistBundle }) {
+  const { getAllStrands } = mods.directory;
+  const {
+    ORIGIN_PRESETS,
+    estimateMonthlyFamilyBudget,
+    formatFamilyPlanText,
+    resolveShortlistCompareRow,
+  } = mods.extras;
+  const { copyTextSafely } = mods.features;
+  const ALL_STRANDS = useMemo(() => getAllStrands(), [getAllStrands]);
   const [activeTab, setActiveTab] = useState<ShortlistTab>('saved');
   const [copied, setCopied] = useState(false);
   const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([]);
@@ -133,6 +154,7 @@ export function ShortlistModal({
             )
             .filter((row): row is ShortlistCompareRow => Boolean(row)),
     [
+      resolveShortlistCompareRow,
       savedIds,
       customOrigin,
       selectedPresetId,
@@ -193,7 +215,7 @@ export function ShortlistModal({
   const budgetTargetRows = activeTab === 'compare' ? comparedRows : resolvedRows;
   const familyBudget = useMemo(
     () => estimateMonthlyFamilyBudget(budgetTargetRows),
-    [budgetTargetRows],
+    [estimateMonthlyFamilyBudget, budgetTargetRows],
   );
 
   const sampleOriginLabel =
@@ -235,8 +257,6 @@ export function ShortlistModal({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -1070,7 +1090,5 @@ export function ShortlistModal({
             )}
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

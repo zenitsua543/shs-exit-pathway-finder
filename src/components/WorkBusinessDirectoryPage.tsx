@@ -17,10 +17,6 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import {
-  WORK_AND_BUSINESS_OPPORTUNITIES,
-  filterWorkBusinessOpportunities,
-} from '../data/workAndBusiness';
 import { useLanguage } from '../i18n/LanguageContext';
 import type {
   AppRoute,
@@ -29,12 +25,16 @@ import type {
   WorkBusinessExitType,
   WorkBusinessOpportunity,
 } from '../types/directory';
-import { getAllStrands, getStrandById } from '../utils/directory';
+import {
+  useAsyncLoader,
+  workBusinessBundleLoader,
+} from '../utils/asyncData';
 import { BACKDROP_VARIANTS, SHEET_VARIANTS, SPRING } from '../utils/motion';
 import { acquireBodyScrollLock } from '../utils/scrollLock';
 import { Breadcrumbs } from './Breadcrumbs';
 import { NoFaceIcon } from './FandomMotifs';
 import { InteractiveCard } from './InteractiveCard';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 
 interface WorkBusinessDirectoryPageProps {
   initialExitType?: WorkBusinessExitType;
@@ -45,7 +45,11 @@ interface WorkBusinessDirectoryPageProps {
   onOpenCommute: (targetId: string) => void;
 }
 
-const WORK_PAGE_SIZE = 12;
+type WorkBundle = NonNullable<
+  ReturnType<typeof workBusinessBundleLoader.getSync>
+>;
+
+const WORK_PAGE_SIZE = 15;
 
 interface WorkOpportunityCardProps {
   item: WorkBusinessOpportunity;
@@ -167,14 +171,28 @@ const WorkOpportunityCard = memo(function WorkOpportunityCard({
   );
 });
 
-export function WorkBusinessDirectoryPage({
+export function WorkBusinessDirectoryPage(
+  props: WorkBusinessDirectoryPageProps,
+) {
+  const mods = useAsyncLoader(workBusinessBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <WorkBusinessDirectoryContent {...props} mods={mods} />;
+}
+
+function WorkBusinessDirectoryContent({
   initialExitType,
   initialStrandId,
   savedProgramIds,
   onToggleSaved,
   onNavigate,
   onOpenCommute,
-}: WorkBusinessDirectoryPageProps) {
+  mods,
+}: WorkBusinessDirectoryPageProps & { mods: WorkBundle }) {
+  const { WORK_AND_BUSINESS_OPPORTUNITIES, filterWorkBusinessOpportunities } =
+    mods.workBusiness;
+  const { getAllStrands, getStrandById } = mods.directory;
   const { lang } = useLanguage();
   const fil = lang === 'fil';
 
@@ -222,7 +240,7 @@ export function WorkBusinessDirectoryPage({
     };
   }, [activeDetail]);
 
-  const strands = useMemo(() => getAllStrands(), []);
+  const strands = useMemo(() => getAllStrands(), [getAllStrands]);
 
   const municipalities = useMemo(() => {
     const set = new Set<string>();
@@ -232,7 +250,7 @@ export function WorkBusinessDirectoryPage({
       }
     }
     return Array.from(set).sort();
-  }, [selectedProvince]);
+  }, [WORK_AND_BUSINESS_OPPORTUNITIES, selectedProvince]);
 
   const filteredItems = useMemo(() => {
     return filterWorkBusinessOpportunities({
@@ -244,6 +262,7 @@ export function WorkBusinessDirectoryPage({
       selectedMunicipality ? item.municipality === selectedMunicipality : true,
     );
   }, [
+    filterWorkBusinessOpportunities,
     exitType,
     selectedProvince,
     selectedMunicipality,
@@ -261,14 +280,14 @@ export function WorkBusinessDirectoryPage({
       WORK_AND_BUSINESS_OPPORTUNITIES.filter(
         (item) => item.exitType === 'employment',
       ).length,
-    [],
+    [WORK_AND_BUSINESS_OPPORTUNITIES],
   );
   const entrepreneurshipCount = useMemo(
     () =>
       WORK_AND_BUSINESS_OPPORTUNITIES.filter(
         (item) => item.exitType === 'entrepreneurship',
       ).length,
-    [],
+    [WORK_AND_BUSINESS_OPPORTUNITIES],
   );
 
   const handleReset = () => {

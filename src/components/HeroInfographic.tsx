@@ -202,7 +202,6 @@ export function HeroInfographic({
     }
     return true;
   });
-  const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -241,6 +240,7 @@ export function HeroInfographic({
   categoryItemsMapRef.current = categoryItemsMap;
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const zoltraakRingRef = useRef<HTMLDivElement>(null);
 
   // Refs for continuously spinning SVG layers (no 60Hz React setState)
   const ringRefs = useRef<(SVGGElement | null)[]>([]);
@@ -265,9 +265,8 @@ export function HeroInfographic({
   const starCrestRefs = useRef<(SVGGElement | null)[]>([]);
   const starLabelRefs = useRef<(SVGTextElement | null)[]>([]);
 
-  // Active star lock-in reticle & directional spoke light packet
+  // Active star lock-in reticle
   const starReticleRef = useRef<SVGGElement>(null);
-  const spokeFlashRef = useRef<SVGGElement>(null);
 
   // Pooled omnidirectional constellation lines & 36 shared sky dot slots
   const edgePoolRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -284,30 +283,35 @@ export function HeroInfographic({
   );
 
   const animStateRef = useRef({
-    inView: true,
     elapsed: 0,
     groupRotation: INITIAL_WHEEL_ROTATION_DEG,
     starProgress: [1, 0, 0, 0, 0, 0] as number[],
     starHighlights: [1, 0, 0, 0, 0, 0] as number[],
     lastAutoStepAt: 0,
     burstAge: 99,
-    burstCleared: true,
     branchProgress: 1,
     activeCategoryId: CONSTELLATION_CATEGORY_IDS[0] as ConstellationCategoryId,
     activeSectorIdx: 0,
     lastBoundKey: '',
   });
 
-  // Main single requestAnimationFrame loop — completely cancelled when off-screen or hidden (0% idle CPU/GPU)
+  // Main single requestAnimationFrame loop — pauses cleanly when scrolled out of viewport or backgrounded without restarting
   useEffect(() => {
-    const el = rootRef.current;
     const state = animStateRef.current;
     let rafId = 0;
     let lastTs = performance.now();
-    state.lastAutoStepAt = lastTs;
+    let inViewport = true;
+    let pausedAt = 0;
+
+    const shouldRunLoop = () =>
+      document.visibilityState !== 'hidden' && inViewport;
+
+    if (state.lastAutoStepAt === 0) {
+      state.lastAutoStepAt = lastTs;
+    }
 
     const tick = (now: number) => {
-      if (document.visibilityState === 'hidden' || !state.inView) {
+      if (!shouldRunLoop()) {
         rafId = 0;
         return;
       }
@@ -326,7 +330,6 @@ export function HeroInfographic({
         const nextIdx = (activeIndexRef.current + 1) % CONSTELLATION_CATEGORY_IDS.length;
         state.lastAutoStepAt = now;
         state.burstAge = 0;
-        state.burstCleared = false;
         state.branchProgress = 0;
         state.activeCategoryId = CONSTELLATION_CATEGORY_IDS[nextIdx];
         state.lastBoundKey = '';
@@ -536,7 +539,7 @@ export function HeroInfographic({
         }
       }
 
-      // Fluid star-lock reticle & spoke solar pulse synchronized with smootherstep bloom
+      // Fluid star-lock reticle synchronized with active star bloom
       const activeStarPos = starPositions[currentActiveIdx];
       if (state.burstAge < 0.75) {
         state.burstAge += dt;
@@ -551,26 +554,6 @@ export function HeroInfographic({
           `translate(${activeStarPos.x.toFixed(2)} ${activeStarPos.y.toFixed(2)}) rotate(${retRot.toFixed(2)}) scale(${retScale.toFixed(3)})`,
         );
         starReticleRef.current.setAttribute('opacity', (0.18 + lockEase * 0.72).toFixed(3));
-      }
-      if (spokeFlashRef.current && activeStarPos) {
-        if (!reduceMotion && state.burstAge < 0.42) {
-          const beamT = Math.min(1, state.burstAge / 0.4);
-          const u = easeOutCubic01(beamT);
-          const bx = CX + (activeStarPos.x - CX) * u;
-          const by = CY + (activeStarPos.y - CY) * u;
-          spokeFlashRef.current.setAttribute(
-            'transform',
-            `translate(${bx.toFixed(2)} ${by.toFixed(2)})`,
-          );
-          spokeFlashRef.current.setAttribute(
-            'opacity',
-            (Math.sin(beamT * Math.PI) * 0.92).toFixed(3),
-          );
-          state.burstCleared = false;
-        } else if (!state.burstCleared) {
-          state.burstCleared = true;
-          spokeFlashRef.current.setAttribute('opacity', '0');
-        }
       }
 
       // Nearest-sector constellation routing + fast label swapping
@@ -719,44 +702,62 @@ export function HeroInfographic({
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const syncRingPlayState = (running: boolean) => {
+      if (zoltraakRingRef.current) {
+        zoltraakRingRef.current.style.animationPlayState = running ? 'running' : 'paused';
+      }
+    };
+
     const startLoop = () => {
+      if (!shouldRunLoop()) return;
+      syncRingPlayState(true);
       if (rafId !== 0) return;
-      if (document.visibilityState === 'hidden' || !state.inView) return;
-      lastTs = performance.now();
-      state.lastAutoStepAt = lastTs;
+      const now = performance.now();
+      if (pausedAt > 0) {
+        state.lastAutoStepAt += Math.max(0, now - pausedAt);
+        pausedAt = 0;
+      }
+      lastTs = now;
       rafId = window.requestAnimationFrame(tick);
     };
 
     const stopLoop = () => {
+      syncRingPlayState(false);
+      if (pausedAt === 0) {
+        pausedAt = performance.now();
+      }
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
     };
 
-    let observer: IntersectionObserver | null = null;
-    if (el && typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          const visible = entry.isIntersecting;
-          state.inView = visible;
-          setIsInView(visible);
-          if (visible) startLoop();
-          else stopLoop();
-        },
-        { threshold: 0.02 },
-      );
-      observer.observe(el);
-    }
-
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        stopLoop();
-      } else {
+      if (shouldRunLoop()) {
         startLoop();
+      } else {
+        stopLoop();
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let observer: IntersectionObserver | null = null;
+    if (rootRef.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          inViewport = entry.isIntersecting;
+          if (shouldRunLoop()) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 },
+      );
+      observer.observe(rootRef.current);
+    }
 
     startLoop();
 
@@ -782,11 +783,12 @@ export function HeroInfographic({
         <figcaption className="sr-only">{copy.ariaLabel}</figcaption>
 
         <div className="pointer-events-none relative z-10 w-[356px] max-w-[95vw] sm:w-[464px] lg:w-[508px] select-none rounded-full">
-          {/* Subtle Zoltraak outer ring (pauses CSS spin automatically off-screen) */}
+          {/* Subtle Zoltraak outer ring (pauses automatically off-screen without resetting) */}
           <div
+            ref={zoltraakRingRef}
             aria-hidden="true"
             style={{
-              animationPlayState: isInView && !reduceMotion ? 'running' : 'paused',
+              animationPlayState: reduceMotion ? 'paused' : 'running',
             }}
             className={`pointer-events-none absolute inset-[4%] h-[92%] w-[92%] select-none opacity-[0.19] transform-gpu ${
               reduceMotion ? '' : 'animate-[spin_90s_linear_infinite]'
@@ -1114,7 +1116,7 @@ export function HeroInfographic({
               ))}
             </g>
 
-            {/* Celestial Star-Lock Diamond Reticle & Solar Meridian Beam */}
+            {/* Celestial Star-Lock Diamond Reticle */}
             <g aria-hidden="true">
               <g
                 ref={starReticleRef}
@@ -1131,10 +1133,6 @@ export function HeroInfographic({
                 />
                 <polygon points="0,-17 2,-14.5 0,-12 -2,-14.5" fill="#FFFDF9" fillOpacity="0.9" />
                 <polygon points="0,17 2,14.5 0,12 -2,14.5" fill="#FFFDF9" fillOpacity="0.9" />
-              </g>
-              <g ref={spokeFlashRef} transform={`translate(${CX} ${CY})`} opacity="0">
-                <circle cx="0" cy="0" r="6.5" fill="#FFE27A" fillOpacity="0.45" />
-                <circle cx="0" cy="0" r="2.8" fill="#FFFDF9" />
               </g>
             </g>
 

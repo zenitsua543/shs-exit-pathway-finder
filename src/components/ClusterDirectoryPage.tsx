@@ -11,21 +11,16 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { SHS_CLUSTERS, SHS_TRACKS, getClusterById } from '../data/curriculum';
-import { getTesdaCenterById, type TesdaCenter, type TesdaQualification } from '../data/tesda';
+import type { TesdaCenter, TesdaQualification } from '../data/tesda';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute, ClusterId, CollegeProgram } from '../types/directory';
 import {
-  getCategoriesByCluster,
-  getCategoryShortLabel,
-  getClusterShortName,
-  getProgramAvailabilitySummary,
-  getProgramOfferingCounts,
-  getProgramsByCluster,
-  getProgramsByClusterAndCategory,
-  getTesdaByCluster,
-} from '../utils/directory';
+  clusterDirectoryBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
 import { Breadcrumbs } from './Breadcrumbs';
 import { InteractiveCard } from './InteractiveCard';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { preloadRouteView } from '../utils/routePreload';
 
 interface ClusterDirectoryPageProps {
@@ -36,13 +31,19 @@ interface ClusterDirectoryPageProps {
   onOpenCommute: (targetId: string) => void;
 }
 
-const CLUSTER_PROGRAMS_PAGE_SIZE = 12;
-const CLUSTER_TESDA_PAGE_SIZE = 12;
+type ClusterBundle = NonNullable<
+  ReturnType<typeof clusterDirectoryBundleLoader.getSync>
+>;
+
+const CLUSTER_PROGRAMS_PAGE_SIZE = 15;
+const CLUSTER_TESDA_PAGE_SIZE = 15;
 
 interface ClusterProgramCardProps {
   program: CollegeProgram;
   index: number;
   isSaved: boolean;
+  getProgramOfferingCounts: ClusterBundle['directory']['getProgramOfferingCounts'];
+  getProgramAvailabilitySummary: ClusterBundle['directory']['getProgramAvailabilitySummary'];
   onOpenProgram: (programId: string) => void;
   onToggleSaved: (programId: string) => void;
 }
@@ -51,10 +52,15 @@ const ClusterProgramCard = memo(function ClusterProgramCard({
   program,
   index,
   isSaved,
+  getProgramOfferingCounts,
+  getProgramAvailabilitySummary,
   onOpenProgram,
   onToggleSaved,
 }: ClusterProgramCardProps) {
-  const counts = useMemo(() => getProgramOfferingCounts(program), [program]);
+  const counts = useMemo(
+    () => getProgramOfferingCounts(program),
+    [getProgramOfferingCounts, program],
+  );
   const totalPublic = counts.bataanPublic + counts.pampangaPublic;
 
   return (
@@ -127,11 +133,13 @@ const ClusterProgramCard = memo(function ClusterProgramCard({
 
 interface ClusterTesdaCardProps {
   tesda: TesdaQualification;
+  getTesdaCenterById: ClusterBundle['tesda']['getTesdaCenterById'];
   onOpenCommute: (targetId: string) => void;
 }
 
 const ClusterTesdaCard = memo(function ClusterTesdaCard({
   tesda,
+  getTesdaCenterById,
   onOpenCommute,
 }: ClusterTesdaCardProps) {
   const centers = useMemo(
@@ -139,7 +147,7 @@ const ClusterTesdaCard = memo(function ClusterTesdaCard({
       tesda.centerIds
         .map((cid) => getTesdaCenterById(cid))
         .filter((c): c is TesdaCenter => Boolean(c)),
-    [tesda.centerIds],
+    [tesda.centerIds, getTesdaCenterById],
   );
 
   return (
@@ -182,13 +190,33 @@ const ClusterTesdaCard = memo(function ClusterTesdaCard({
   );
 });
 
-export function ClusterDirectoryPage({
+export function ClusterDirectoryPage(props: ClusterDirectoryPageProps) {
+  const mods = useAsyncLoader(clusterDirectoryBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <ClusterDirectoryContent {...props} mods={mods} />;
+}
+
+function ClusterDirectoryContent({
   clusterId,
   savedProgramIds,
   onToggleSaved,
   onNavigate,
   onOpenCommute,
-}: ClusterDirectoryPageProps) {
+  mods,
+}: ClusterDirectoryPageProps & { mods: ClusterBundle }) {
+  const { getTesdaCenterById } = mods.tesda;
+  const {
+    getCategoriesByCluster,
+    getCategoryShortLabel,
+    getClusterShortName,
+    getProgramAvailabilitySummary,
+    getProgramOfferingCounts,
+    getProgramsByCluster,
+    getProgramsByClusterAndCategory,
+    getTesdaByCluster,
+  } = mods.directory;
   const { lang } = useLanguage();
   const fil = lang === 'fil';
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -236,11 +264,11 @@ export function ClusterDirectoryPage({
   );
   const allAlignedPrograms = useMemo(
     () => (cluster ? getProgramsByCluster(cluster.id) : []),
-    [cluster],
+    [cluster, getProgramsByCluster],
   );
   const categories = useMemo(
     () => (cluster ? getCategoriesByCluster(cluster.id) : []),
-    [cluster],
+    [cluster, getCategoriesByCluster],
   );
   const categoryCountMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -254,7 +282,7 @@ export function ClusterDirectoryPage({
       cluster
         ? getProgramsByClusterAndCategory(cluster.id, selectedCategory, searchQuery)
         : [],
-    [cluster, selectedCategory, searchQuery],
+    [cluster, getProgramsByClusterAndCategory, selectedCategory, searchQuery],
   );
   const visiblePrograms = useMemo(
     () => filteredPrograms.slice(0, visibleProgramsCount),
@@ -262,7 +290,7 @@ export function ClusterDirectoryPage({
   );
   const alignedTesda = useMemo(
     () => (cluster ? getTesdaByCluster(cluster.id) : []),
-    [cluster],
+    [cluster, getTesdaByCluster],
   );
   const visibleTesda = useMemo(
     () => alignedTesda.slice(0, visibleTesdaCount),
@@ -489,6 +517,8 @@ export function ClusterDirectoryPage({
                   program={program}
                   index={idx}
                   isSaved={savedProgramIds.includes(program.id)}
+                  getProgramOfferingCounts={getProgramOfferingCounts}
+                  getProgramAvailabilitySummary={getProgramAvailabilitySummary}
                   onOpenProgram={handleOpenProgram}
                   onToggleSaved={onToggleSaved}
                 />
@@ -543,6 +573,7 @@ export function ClusterDirectoryPage({
               <ClusterTesdaCard
                 key={tesda.id}
                 tesda={tesda}
+                getTesdaCenterById={getTesdaCenterById}
                 onOpenCommute={onOpenCommute}
               />
             ))}

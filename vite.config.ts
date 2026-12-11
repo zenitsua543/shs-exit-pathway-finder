@@ -101,7 +101,7 @@ export default defineConfig({
             normalizedId.includes('node_modules/firebase') ||
             normalizedId.includes('node_modules/@firebase')
           ) {
-            return 'firebase-vendor';
+            return 'firebase';
           }
           if (normalizedId.includes('node_modules/@vis.gl/react-google-maps')) {
             return 'google-maps';
@@ -113,7 +113,7 @@ export default defineConfig({
             return 'motion';
           }
           if (normalizedId.includes('node_modules/lucide-react')) {
-            return 'icons';
+            return 'lucide-icons';
           }
           if (
             normalizedId.includes('node_modules/react/') ||
@@ -127,6 +127,9 @@ export default defineConfig({
           }
           if (normalizedId.endsWith('/src/data/tesda.ts')) {
             return 'data-tesda';
+          }
+          if (normalizedId.endsWith('/src/data/workAndBusiness.ts')) {
+            return 'data-work-business';
           }
           if (normalizedId.endsWith('/src/data/directory.ts')) {
             return 'data-directory';

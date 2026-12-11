@@ -125,25 +125,21 @@ export function preloadWaveTwo(): void {
 }
 
 export function preloadRouteView(target: PreloadTarget): void {
+  if (shouldSkipBackgroundPreload()) return;
   switch (target) {
     case 'home':
       return;
     case 'tracks':
       runOnce('tracks', loadTrackSelectionPage);
-      runOnce('cluster-programs', loadClusterDirectoryPage);
-      runOnce('strands', loadStrandSelectionPage);
       return;
     case 'cluster-programs':
       runOnce('cluster-programs', loadClusterDirectoryPage);
-      runOnce('program-detail', loadProgramDetailPage);
       return;
     case 'strands':
       runOnce('strands', loadStrandSelectionPage);
-      runOnce('strand-programs', loadProgramDirectoryPage);
       return;
     case 'strand-programs':
       runOnce('strand-programs', loadProgramDirectoryPage);
-      runOnce('program-detail', loadProgramDetailPage);
       return;
     case 'program-detail':
       runOnce('program-detail', loadProgramDetailPage);
@@ -196,64 +192,6 @@ export function preloadBottomTabRoutes(): void {
 }
 
 export function scheduleBottomTabPreload(): () => void {
-  if (typeof window === 'undefined' || shouldSkipBackgroundPreload()) {
-    return () => {};
-  }
-
-  const win = window as Window & {
-    requestIdleCallback?: (
-      cb: () => void,
-      opts?: { timeout: number },
-    ) => number;
-    cancelIdleCallback?: (id: number) => void;
-  };
-
-  let cancelled = false;
-  let idleIdOne: number | undefined;
-  let idleIdTwo: number | undefined;
-  let timerOne: number | undefined;
-  let timerTwo: number | undefined;
-
-  const scheduleWaveTwo = () => {
-    if (cancelled || shouldSkipBackgroundPreload()) return;
-    if (typeof win.requestIdleCallback === 'function') {
-      idleIdTwo = win.requestIdleCallback(
-        () => {
-          if (!cancelled && !shouldSkipBackgroundPreload()) preloadWaveTwo();
-        },
-        { timeout: 2200 },
-      );
-    } else {
-      timerTwo = window.setTimeout(() => {
-        if (!cancelled && !shouldSkipBackgroundPreload()) preloadWaveTwo();
-      }, 900);
-    }
-  };
-
-  if (typeof win.requestIdleCallback === 'function') {
-    idleIdOne = win.requestIdleCallback(
-      () => {
-        if (!cancelled && !shouldSkipBackgroundPreload()) {
-          preloadWaveOne();
-          scheduleWaveTwo();
-        }
-      },
-      { timeout: 1200 },
-    );
-  } else {
-    timerOne = window.setTimeout(() => {
-      if (!cancelled && !shouldSkipBackgroundPreload()) {
-        preloadWaveOne();
-        scheduleWaveTwo();
-      }
-    }, 450);
-  }
-
-  return () => {
-    cancelled = true;
-    if (idleIdOne !== undefined) win.cancelIdleCallback?.(idleIdOne);
-    if (idleIdTwo !== undefined) win.cancelIdleCallback?.(idleIdTwo);
-    if (timerOne !== undefined) window.clearTimeout(timerOne);
-    if (timerTwo !== undefined) window.clearTimeout(timerTwo);
-  };
+  // Intentionally deferred: routes and 250+ KB directory JSON load only on user intent.
+  return () => {};
 }

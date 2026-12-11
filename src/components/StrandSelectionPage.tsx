@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { ArrowRight, HelpCircle, Layers, Search } from 'lucide-react';
-import { TESDA_PROGRAMS } from '../data/tesda';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute, StrandId } from '../types/directory';
 import {
-  filterStrandsByFamily,
-  getAllPrograms,
-  getStrandFamily,
-  getStrandSummaryStats,
-  type StrandFamily,
-} from '../utils/directory';
+  trackSelectionBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
+import type { StrandFamily } from '../utils/directory';
 import { SPRING, cardScrollRevealProps } from '../utils/motion';
 import { Breadcrumbs } from './Breadcrumbs';
 import { FrierenStaffIcon } from './FandomMotifs';
+import { RouteLoadingSkeleton } from './RouteLoadingSkeleton';
 import { StrandArtwork } from './StrandArtwork';
 
 interface StrandSelectionPageProps {
@@ -21,6 +19,10 @@ interface StrandSelectionPageProps {
   onOpenQuickSearch: () => void;
   onOpenTutorial: () => void;
 }
+
+type StrandBundle = NonNullable<
+  ReturnType<typeof trackSelectionBundleLoader.getSync>
+>;
 
 type FilterOption = 'all' | StrandFamily;
 
@@ -106,11 +108,27 @@ const STRAND_ACCENT_STYLES: Record<
   },
 };
 
-export function StrandSelectionPage({
+export function StrandSelectionPage(props: StrandSelectionPageProps) {
+  const mods = useAsyncLoader(trackSelectionBundleLoader);
+  if (!mods) {
+    return <RouteLoadingSkeleton />;
+  }
+  return <StrandSelectionContent {...props} mods={mods} />;
+}
+
+function StrandSelectionContent({
   onNavigate,
   onOpenQuickSearch,
   onOpenTutorial,
-}: StrandSelectionPageProps) {
+  mods,
+}: StrandSelectionPageProps & { mods: StrandBundle }) {
+  const { TESDA_PROGRAMS } = mods.tesda;
+  const {
+    filterStrandsByFamily,
+    getAllPrograms,
+    getStrandFamily,
+    getStrandSummaryStats,
+  } = mods.directory;
   const [familyFilter, setFamilyFilter] = useState<FilterOption>('all');
   const { t, lang } = useLanguage();
   const fil = lang === 'fil';

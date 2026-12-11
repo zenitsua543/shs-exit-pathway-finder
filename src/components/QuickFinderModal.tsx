@@ -15,17 +15,11 @@ import {
 } from 'lucide-react';
 import { SHS_CLUSTERS } from '../data/curriculum';
 import type { AppRoute } from '../types/directory';
-import { getInstitutionProgramCount, getProgramAvailabilitySummary } from '../utils/directory';
 import {
-  searchGlobalDirectory,
-  searchTesdaDirectory,
-  searchWorkBusinessDirectory,
-} from '../utils/features';
-import {
-  clearRecentlyViewed,
-  loadRecentlyViewed,
-  type RecentlyViewedItem,
-} from '../utils/pageMeta';
+  quickFinderBundleLoader,
+  useAsyncLoader,
+} from '../utils/asyncData';
+import type { RecentlyViewedItem } from '../utils/pageMeta';
 
 interface QuickFinderModalProps {
   isOpen: boolean;
@@ -33,12 +27,49 @@ interface QuickFinderModalProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-export function QuickFinderModal({
+type QuickFinderBundle = NonNullable<
+  ReturnType<typeof quickFinderBundleLoader.getSync>
+>;
+
+export function QuickFinderModal(props: QuickFinderModalProps) {
+  const mods = useAsyncLoader(quickFinderBundleLoader, props.isOpen);
+  const [query, setQuery] = useState('');
+
+  return (
+    <AnimatePresence onExitComplete={() => setQuery('')}>
+      {props.isOpen && mods && (
+        <QuickFinderContent
+          key="quick-finder-sheet"
+          {...props}
+          mods={mods}
+          query={query}
+          setQuery={setQuery}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function QuickFinderContent({
   isOpen,
   onClose,
   onNavigate,
-}: QuickFinderModalProps) {
-  const [query, setQuery] = useState('');
+  mods,
+  query,
+  setQuery,
+}: QuickFinderModalProps & {
+  mods: QuickFinderBundle;
+  query: string;
+  setQuery: (q: string) => void;
+}) {
+  const { getInstitutionProgramCount, getProgramAvailabilitySummary } =
+    mods.directory;
+  const {
+    searchGlobalDirectory,
+    searchTesdaDirectory,
+    searchWorkBusinessDirectory,
+  } = mods.features;
+  const { clearRecentlyViewed, loadRecentlyViewed } = mods.pageMeta;
   const [recentItems, setRecentItems] = useState<RecentlyViewedItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const focusedForOpenRef = useRef(false);
@@ -67,7 +98,7 @@ export function QuickFinderModal({
     } else {
       focusedForOpenRef.current = false;
     }
-  }, [isOpen]);
+  }, [isOpen, loadRecentlyViewed]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -84,18 +115,18 @@ export function QuickFinderModal({
       isOpen && normalizedQ
         ? searchGlobalDirectory(query)
         : { programs: [], institutions: [] },
-    [isOpen, normalizedQ, query],
+    [searchGlobalDirectory, isOpen, normalizedQ, query],
   );
   const { qualifications: tesdaPrograms, centers: tesdaCenters } = useMemo(
     () =>
       isOpen && normalizedQ
         ? searchTesdaDirectory(query)
         : { qualifications: [], centers: [] },
-    [isOpen, normalizedQ, query],
+    [searchTesdaDirectory, isOpen, normalizedQ, query],
   );
   const workItems = useMemo(
     () => (isOpen && normalizedQ ? searchWorkBusinessDirectory(query) : []),
-    [isOpen, normalizedQ, query],
+    [searchWorkBusinessDirectory, isOpen, normalizedQ, query],
   );
   const matchingClusters = useMemo(
     () =>
@@ -123,8 +154,6 @@ export function QuickFinderModal({
     matchesPeac;
 
   return (
-    <AnimatePresence onExitComplete={() => setQuery('')}>
-      {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -493,7 +522,5 @@ export function QuickFinderModal({
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
